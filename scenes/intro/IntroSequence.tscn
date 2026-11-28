@@ -1,6 +1,7 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene format=3 uid="uid://bagl2c4q6c2cy"]
 
-[ext_resource type="Script" path="res://scripts/intro/intro_sequence.gd" id="1"]
+[ext_resource type="Script" uid="uid://bemfg5o76frnq" path="res://scripts/intro/intro_sequence.gd" id="1"]
 
-[node name="IntroSequence" type="Node2D"]
+[node name="IntroSequence" type="Node2D" unique_id=536546452]
 script = ExtResource("1")
+next_scene_path = "res://scenes/intro/PabujiIntro.tscn"

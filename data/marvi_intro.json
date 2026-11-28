@@ -1,0 +1,1718 @@
+{
+  "settings": {
+    "design_size": [
+      1920,
+      1080
+    ],
+    "overscan": 1.2,
+    "stepped_fps": 12,
+    "transition_seconds": 0.25,
+    "skip_hold": 0.6,
+    "bar_height": 90,
+    "grain_opacity": 0.06,
+    "vignette_strength": 0.65,
+    "threshold_low": 0.15,
+    "threshold_high": 0.6,
+    "tints": {
+      "far": "#1D2636",
+      "mid": "#0F1118",
+      "subject": "#000000",
+      "fg": "#000000",
+      "crowd": "#000000",
+      "firepit": "#000000"
+    },
+    "drifts": {
+      "sky": 8,
+      "far": 20,
+      "mid": 45,
+      "subject": 70,
+      "fg": 130,
+      "glow": 0,
+      "crowd": 55,
+      "firepit": 35
+    },
+    "depth_z": {
+      "sky": 0,
+      "far": 10,
+      "mid": 20,
+      "crowd": 24,
+      "firepit": 26,
+      "subject": 30,
+      "fg": 50,
+      "glow": 60
+    },
+    "subtitles": {
+      "font": "",
+      "font_size": 44,
+      "characters_per_second": 38,
+      "fade": 0.3,
+      "narrator_color": "#E8DCC3",
+      "betal_color": "#3FD0C9",
+      "speaker_colors": {
+        "umar": "#E8A0A0",
+        "marvi": "#E8DCC3"
+      }
+    },
+    "layer_groups": {
+      "village": {
+        "layers": [
+          {
+            "id": "q1_mid",
+            "path": "res://assets/marvi_intro/q1_mid.png",
+            "type": "cutout",
+            "depth": "mid",
+            "anchor": [
+              0.5,
+              0.5
+            ],
+            "shadow": {
+              "offset_px": [
+                8,
+                10
+              ],
+              "opacity": 0.35
+            }
+          },
+          {
+            "id": "q1_well",
+            "path": "res://assets/marvi_intro/q1_well.png",
+            "type": "cutout",
+            "depth": "mid",
+            "anchor": [
+              0.5,
+              0.5
+            ],
+            "shadow": {
+              "offset_px": [
+                8,
+                10
+              ],
+              "opacity": 0.35
+            },
+            "scale": 0.65
+          }
+        ]
+      }
+    }
+  },
+  "scenes": [
+    {
+      "id": "Q0",
+      "title": "Betal frames the tale",
+      "duration": 4,
+      "pan": 1,
+      "enter": {
+        "mode": "dip",
+        "duration": 0.25
+      },
+      "camera": {
+        "zoom": [
+          1,
+          1
+        ]
+      },
+      "grade": {
+        "from": "#B8D8E1",
+        "to": "#B8D8E1",
+        "t": 0,
+        "duration": 1
+      },
+      "layers": [],
+      "fog": [],
+      "subtitles": [
+        {
+          "t": 0.5,
+          "text": "Now hear another tale, king. Of a girl, a well, and a king who took what was not his.",
+          "hold": 0.35,
+          "speaker": "betal"
+        }
+      ],
+      "audio": [],
+      "carry_scene": "res://scenes/intro/CarryLoop.tscn",
+      "advance_at": 3.2,
+      "fade_in": 0.25
+    },
+    {
+      "id": "Q1",
+      "title": "The well",
+      "duration": 8,
+      "pan": 1,
+      "enter": {
+        "mode": "lamp_reveal",
+        "anchor": [
+          0.52,
+          0.7
+        ],
+        "duration": 1,
+        "softness": 0.075,
+        "edge_color": "#FFB43B"
+      },
+      "camera": {
+        "zoom": [
+          1,
+          1.08
+        ]
+      },
+      "grade": {
+        "from": "#FFE9CF",
+        "to": "#FFE9CF",
+        "t": 0,
+        "duration": 1
+      },
+      "layers": [
+        {
+          "id": "q1_sky",
+          "path": "res://assets/marvi_intro/q1_sky.png",
+          "type": "opaque",
+          "depth": "sky",
+          "anchor": [
+            0.5,
+            0.5
+          ]
+        },
+        {
+          "id": "q1_villagers",
+          "path": "res://assets/marvi_intro/q1_villagers.png",
+          "type": "cutout",
+          "depth": "crowd",
+          "anchor": [
+            0.5,
+            0.41
+          ],
+          "shadow": {
+            "offset_px": [
+              8,
+              10
+            ],
+            "opacity": 0.35
+          },
+          "rim": {
+            "color": "#FFB43B",
+            "offset_px": [
+              3,
+              -3
+            ]
+          },
+          "split_bob": true,
+          "scale": 0.8,
+          "drift": 0,
+          "bob": {
+            "px": 4,
+            "hz": 1.5,
+            "lean": 0.2
+          }
+        },
+        {
+          "id": "q1_marvi",
+          "path": "res://assets/marvi_intro/q1_marvi.png",
+          "type": "cutout",
+          "depth": "subject",
+          "anchor": [
+            0.5,
+            0.41
+          ],
+          "shadow": {
+            "offset_px": [
+              8,
+              10
+            ],
+            "opacity": 0.35
+          },
+          "rim": {
+            "color": "#FFB43B",
+            "offset_px": [
+              3,
+              -3
+            ]
+          },
+          "scale": 0.8,
+          "pivot": [
+            0.45,
+            0.98
+          ],
+          "drift": 0,
+          "bob": {
+            "px": 4,
+            "hz": 1,
+            "lean": 4
+          }
+        },
+        {
+          "id": "qfg_desert",
+          "path": "res://assets/marvi_intro/qfg_desert.png",
+          "type": "cutout",
+          "depth": "fg",
+          "anchor": [
+            0.5,
+            0.5
+          ],
+          "shadow": {
+            "offset_px": [
+              8,
+              10
+            ],
+            "opacity": 0.35
+          }
+        }
+      ],
+      "fog": [
+        {
+          "id": "fog_low",
+          "anchor": [
+            0.5,
+            0.81
+          ],
+          "size": [
+            2400,
+            400
+          ],
+          "speed": 28,
+          "opacity": 0.22,
+          "color": "#E8C890",
+          "z": 40
+        }
+      ],
+      "subtitles": [
+        {
+          "t": 0.6,
+          "text": "In the sands of the Thar, a village woke to the creak of the well rope.",
+          "hold": 0.7,
+          "speaker": "betal"
+        },
+        {
+          "t": 4.2,
+          "text": "Marvi drew water at dawn, as she did every morning, among the faces she had always known.",
+          "hold": 0.8,
+          "speaker": "betal"
+        }
+      ],
+      "audio": [
+        {
+          "t": 0,
+          "name": "village_ambience",
+          "type": "bgm",
+          "action": "play",
+          "path": null,
+          "bus": "Master",
+          "loop": true
+        },
+        {
+          "t": 0,
+          "name": "rope_creak",
+          "type": "sfx",
+          "action": "play",
+          "path": null,
+          "bus": "Master",
+          "loop": true
+        }
+      ],
+      "groups": [
+        {
+          "id": "village",
+          "template": "village",
+          "scale": 1,
+          "pivot": [
+            0.5,
+            0.5
+          ],
+          "z": 15,
+          "drift": 25
+        }
+      ],
+      "particles": {
+        "amount": 26,
+        "color": "#E8C890",
+        "direction": [
+          1,
+          -0.1
+        ],
+        "gravity": [
+          8,
+          -2
+        ],
+        "velocity_min": 12,
+        "velocity_max": 26
+      }
+    },
+    {
+      "id": "Q2",
+      "title": "The king rides past",
+      "duration": 6,
+      "pan": 1,
+      "enter": {
+        "mode": "dip",
+        "duration": 0.25
+      },
+      "camera": {
+        "zoom": [
+          1,
+          1.18
+        ],
+        "pivot": [
+          0.3,
+          0.55
+        ]
+      },
+      "grade": {
+        "from": "#FFDDB8",
+        "to": "#FFDDB8",
+        "t": 0,
+        "duration": 1
+      },
+      "layers": [
+        {
+          "id": "q2_sky",
+          "path": "res://assets/marvi_intro/q2_sky.png",
+          "type": "opaque",
+          "depth": "sky",
+          "anchor": [
+            0.5,
+            0.5
+          ]
+        },
+        {
+          "id": "q2_riders",
+          "path": "res://assets/marvi_intro/q2_riders.png",
+          "type": "cutout",
+          "depth": "subject",
+          "anchor": [
+            0.5,
+            0.42
+          ],
+          "shadow": {
+            "offset_px": [
+              8,
+              10
+            ],
+            "opacity": 0.35
+          },
+          "rim": {
+            "color": "#C42B2B",
+            "offset_px": [
+              4,
+              -4
+            ]
+          },
+          "scale": 0.83,
+          "pivot": [
+            0.28,
+            0.98
+          ],
+          "drift": 10,
+          "sway": {
+            "degrees": 1.5,
+            "speed": 1.4
+          }
+        },
+        {
+          "id": "qfg_desert",
+          "path": "res://assets/marvi_intro/qfg_desert.png",
+          "type": "cutout",
+          "depth": "fg",
+          "anchor": [
+            0.5,
+            0.5
+          ],
+          "shadow": {
+            "offset_px": [
+              8,
+              10
+            ],
+            "opacity": 0.35
+          },
+          "flip_h": true
+        }
+      ],
+      "fog": [
+        {
+          "id": "fog_low",
+          "anchor": [
+            0.5,
+            0.81
+          ],
+          "size": [
+            2400,
+            400
+          ],
+          "speed": 28,
+          "opacity": 0.22,
+          "color": "#E8C890",
+          "z": 40
+        }
+      ],
+      "subtitles": [
+        {
+          "t": 0.6,
+          "text": "But that morning a king rode past: Umar Soomro, lord of Umerkot.",
+          "hold": 0.5,
+          "speaker": "betal"
+        },
+        {
+          "t": 3.4,
+          "text": "He saw her, and decided she would be his queen. No one asked Marvi.",
+          "hold": 0.4,
+          "speaker": "betal"
+        }
+      ],
+      "audio": [
+        {
+          "t": 0,
+          "name": "rope_creak",
+          "type": "sfx",
+          "action": "stop",
+          "path": null,
+          "bus": "Master",
+          "loop": false
+        },
+        {
+          "t": 0,
+          "name": "camel_bells",
+          "type": "sfx",
+          "action": "play",
+          "path": null,
+          "bus": "Master",
+          "loop": true
+        },
+        {
+          "t": 0,
+          "name": "rising_drone",
+          "type": "bgm",
+          "action": "play",
+          "path": null,
+          "bus": "Master",
+          "loop": true,
+          "fade_in": 2
+        }
+      ],
+      "groups": [
+        {
+          "id": "village",
+          "template": "village",
+          "scale": 0.42,
+          "pivot": [
+            0.8,
+            0.8
+          ],
+          "tint": "#2A2535",
+          "shadow": false,
+          "z": 15
+        }
+      ],
+      "glows": [
+        {
+          "id": "rising_sun",
+          "anchor": [
+            0.78,
+            0.6
+          ],
+          "size": [
+            600,
+            500
+          ],
+          "color": "#FF6A2B",
+          "opacity": 0.16,
+          "pulse_min": 0.75,
+          "t": 0,
+          "fade": 3,
+          "z": 5
+        }
+      ]
+    },
+    {
+      "id": "Q3",
+      "title": "The taking",
+      "duration": 6,
+      "pan": 1,
+      "enter": {
+        "mode": "cut",
+        "flash_color": "#FFD9B0",
+        "flash_duration": 0.1,
+        "shake_strength": 16,
+        "shake_duration": 1.1
+      },
+      "camera": {
+        "zoom": [
+          1,
+          1.045
+        ],
+        "pan_event": {
+          "t": 0.5,
+          "duration": 0.7,
+          "offset": [
+            -160,
+            0
+          ]
+        }
+      },
+      "grade": {
+        "from": "#FFC890",
+        "to": "#FFC890",
+        "t": 0,
+        "duration": 1
+      },
+      "layers": [
+        {
+          "id": "q1_sky",
+          "path": "res://assets/marvi_intro/q1_sky.png",
+          "type": "opaque",
+          "depth": "sky",
+          "anchor": [
+            0.5,
+            0.5
+          ],
+          "color": "#FFB080"
+        },
+        {
+          "id": "q3_villagers",
+          "path": "res://assets/marvi_intro/q3_villagers.png",
+          "type": "cutout",
+          "depth": "crowd",
+          "anchor": [
+            0.5,
+            0.41
+          ],
+          "shadow": {
+            "offset_px": [
+              8,
+              10
+            ],
+            "opacity": 0.35
+          },
+          "rim": {
+            "color": "#FFB43B",
+            "offset_px": [
+              3,
+              -3
+            ]
+          },
+          "scatter_halves": true,
+          "scale": 0.8,
+          "drift": 0,
+          "jitter": {
+            "px": 4,
+            "until": 2
+          }
+        },
+        {
+          "id": "q3_riders",
+          "path": "res://assets/marvi_intro/q3_riders.png",
+          "type": "cutout",
+          "depth": "subject",
+          "anchor": [
+            0.5,
+            0.42
+          ],
+          "shadow": {
+            "offset_px": [
+              8,
+              10
+            ],
+            "opacity": 0.35
+          },
+          "rim": {
+            "color": "#C42B2B",
+            "offset_px": [
+              3,
+              -3
+            ]
+          },
+          "scale": 0.83,
+          "drift": 0,
+          "travel": {
+            "from": [
+              -2000,
+              0
+            ],
+            "to": [
+              2600,
+              0
+            ],
+            "t": 0.1,
+            "duration": 2.8
+          },
+          "bob": {
+            "px": 18,
+            "hz": 6,
+            "lean": 0.3
+          }
+        },
+        {
+          "id": "q3_abduct",
+          "path": "res://assets/marvi_intro/q3_abduct.png",
+          "type": "cutout",
+          "depth": "subject",
+          "anchor": [
+            0.5,
+            0.46
+          ],
+          "shadow": {
+            "offset_px": [
+              8,
+              10
+            ],
+            "opacity": 0.35
+          },
+          "rim": {
+            "color": "#C42B2B",
+            "offset_px": [
+              4,
+              -4
+            ]
+          },
+          "scale": 0.7,
+          "drift": 0,
+          "travel": {
+            "from": [
+              -1300,
+              0
+            ],
+            "to": [
+              2600,
+              0
+            ],
+            "t": 0.2,
+            "duration": 3.2
+          },
+          "bob": {
+            "px": 12,
+            "hz": 4.5,
+            "lean": 0.6
+          }
+        },
+        {
+          "id": "qfg_desert",
+          "path": "res://assets/marvi_intro/qfg_desert.png",
+          "type": "cutout",
+          "depth": "fg",
+          "anchor": [
+            0.5,
+            0.5
+          ],
+          "shadow": {
+            "offset_px": [
+              8,
+              10
+            ],
+            "opacity": 0.35
+          },
+          "flip_h": true
+        }
+      ],
+      "fog": [
+        {
+          "id": "fog_low",
+          "anchor": [
+            0.5,
+            0.81
+          ],
+          "size": [
+            2400,
+            400
+          ],
+          "speed": 28,
+          "opacity": 0.22,
+          "color": "#E8C890",
+          "z": 40
+        }
+      ],
+      "subtitles": [
+        {
+          "t": 0.5,
+          "text": "So his riders took her.",
+          "hold": 0.9,
+          "speaker": "betal"
+        },
+        {
+          "t": 3.6,
+          "text": "Away from the well. Away from the sand she knew.",
+          "hold": 0.7,
+          "speaker": "betal"
+        }
+      ],
+      "audio": [
+        {
+          "t": 0,
+          "name": "village_ambience",
+          "type": "bgm",
+          "action": "stop",
+          "path": null,
+          "bus": "Master",
+          "loop": false
+        },
+        {
+          "t": 0,
+          "name": "camel_bells",
+          "type": "sfx",
+          "action": "stop",
+          "path": null,
+          "bus": "Master",
+          "loop": false
+        },
+        {
+          "t": 0,
+          "name": "rising_drone",
+          "type": "bgm",
+          "action": "stop",
+          "path": null,
+          "bus": "Master",
+          "loop": false
+        },
+        {
+          "t": 0,
+          "name": "drum_hit",
+          "type": "sfx",
+          "action": "play",
+          "path": null,
+          "bus": "Master",
+          "loop": false
+        },
+        {
+          "t": 0,
+          "name": "galloping_hooves",
+          "type": "sfx",
+          "action": "play",
+          "path": null,
+          "bus": "Master",
+          "loop": true
+        },
+        {
+          "t": 0.3,
+          "name": "shouts",
+          "type": "sfx",
+          "action": "play",
+          "path": null,
+          "bus": "Master",
+          "loop": false
+        },
+        {
+          "t": 0.8,
+          "name": "pot_shattering",
+          "type": "sfx",
+          "action": "play",
+          "path": null,
+          "bus": "Master",
+          "loop": false
+        },
+        {
+          "t": 0.9,
+          "name": "bangle_jingle",
+          "type": "sfx",
+          "action": "play",
+          "path": null,
+          "bus": "Master",
+          "loop": false
+        },
+        {
+          "t": 3.5,
+          "name": "galloping_hooves",
+          "type": "sfx",
+          "action": "fade_out",
+          "path": null,
+          "bus": "Master",
+          "loop": false,
+          "duration": 0.4
+        }
+      ],
+      "groups": [
+        {
+          "id": "village",
+          "template": "village",
+          "scale": 1,
+          "pivot": [
+            0.5,
+            0.5
+          ],
+          "z": 15,
+          "drift": 0
+        }
+      ],
+      "shakes": [
+        {
+          "t": 0.5,
+          "strength": 12,
+          "duration": 1
+        }
+      ],
+      "particles": {
+        "amount": 48,
+        "color": "#E8C890",
+        "anchor": [
+          0.45,
+          0.84
+        ],
+        "extent": [
+          650,
+          30
+        ],
+        "direction": [
+          -1,
+          -0.1
+        ],
+        "gravity": [
+          -15,
+          -2
+        ]
+      },
+      "pot_break": {
+        "t": 0.8,
+        "anchor": [
+          0.58,
+          0.84
+        ],
+        "amount": 18,
+        "duration": 1.5
+      },
+      "rolling_pot": {
+        "t": 3.6,
+        "anchor": [
+          0.59,
+          0.84
+        ],
+        "speed": 65,
+        "spin": 4.2
+      }
+    },
+    {
+      "id": "Q4",
+      "title": "Umerkot",
+      "duration": 6,
+      "pan": 1,
+      "enter": {
+        "mode": "dip",
+        "duration": 0.25
+      },
+      "camera": {
+        "zoom": [
+          1,
+          1.08
+        ],
+        "tilt": [
+          -120,
+          60
+        ]
+      },
+      "grade": {
+        "from": "#D8BFC8",
+        "to": "#D8BFC8",
+        "t": 0,
+        "duration": 1
+      },
+      "layers": [
+        {
+          "id": "q4_sky",
+          "path": "res://assets/marvi_intro/q4_sky.png",
+          "type": "opaque",
+          "depth": "sky",
+          "anchor": [
+            0.5,
+            0.5
+          ]
+        },
+        {
+          "id": "q4_fort",
+          "path": "res://assets/marvi_intro/q4_fort.png",
+          "type": "cutout",
+          "depth": "mid",
+          "anchor": [
+            0.5,
+            0.5
+          ],
+          "shadow": {
+            "offset_px": [
+              8,
+              10
+            ],
+            "opacity": 0.35
+          },
+          "tint": "#1A0E12"
+        },
+        {
+          "id": "q4_cavalcade",
+          "path": "res://assets/marvi_intro/q4_cavalcade.png",
+          "type": "cutout",
+          "depth": "subject",
+          "anchor": [
+            0.5,
+            0.42
+          ],
+          "shadow": {
+            "offset_px": [
+              8,
+              10
+            ],
+            "opacity": 0.35
+          },
+          "rim": {
+            "color": "#C42B2B",
+            "offset_px": [
+              3,
+              -3
+            ]
+          },
+          "scale": 0.75,
+          "drift": 0,
+          "travel": {
+            "to": [
+              300,
+              0
+            ],
+            "duration": 6
+          },
+          "bob": {
+            "px": 3,
+            "hz": 1.2,
+            "lean": 0.3
+          }
+        }
+      ],
+      "fog": [
+        {
+          "id": "fog_low",
+          "anchor": [
+            0.5,
+            0.81
+          ],
+          "size": [
+            2400,
+            400
+          ],
+          "speed": 28,
+          "opacity": 0.22,
+          "color": "#C9D3D6",
+          "z": 40
+        }
+      ],
+      "subtitles": [
+        {
+          "t": 0.6,
+          "text": "They carried her to Umerkot, behind walls taller than any dune.",
+          "hold": 2,
+          "speaker": "betal"
+        }
+      ],
+      "audio": [
+        {
+          "t": 1.2,
+          "name": "fort_gate_creak",
+          "type": "sfx",
+          "action": "play",
+          "path": null,
+          "bus": "Master",
+          "loop": false
+        },
+        {
+          "t": 0,
+          "name": "torch_crackle",
+          "type": "sfx",
+          "action": "play",
+          "path": null,
+          "bus": "Master",
+          "loop": true
+        }
+      ],
+      "flames": [
+        {
+          "id": "torch_0",
+          "anchor": [
+            0.491,
+            0.6
+          ],
+          "scale": 0.23,
+          "embers": 10,
+          "z": 65,
+          "follow": "q4_cavalcade"
+        },
+        {
+          "id": "torch_1",
+          "anchor": [
+            0.55,
+            0.595
+          ],
+          "scale": 0.23,
+          "embers": 10,
+          "z": 65,
+          "follow": "q4_cavalcade"
+        }
+      ],
+      "glows": [
+        {
+          "id": "gate_glow",
+          "anchor": [
+            0.8,
+            0.74
+          ],
+          "size": [
+            300,
+            400
+          ],
+          "color": "#FF6A2B",
+          "flicker": true,
+          "pulse_min": 0.65,
+          "opacity": 0.5
+        }
+      ]
+    },
+    {
+      "id": "Q5",
+      "title": "The offer",
+      "duration": 7,
+      "pan": 1,
+      "enter": {
+        "mode": "dip",
+        "duration": 0.25
+      },
+      "camera": {
+        "zoom": [
+          1,
+          1.1
+        ],
+        "pivot": [
+          0.8,
+          0.6
+        ]
+      },
+      "grade": {
+        "from": "#E0C0C0",
+        "to": "#E0C0C0",
+        "t": 0,
+        "duration": 1
+      },
+      "layers": [
+        {
+          "id": "q5_bg",
+          "path": "res://assets/marvi_intro/q5_bg.png",
+          "type": "opaque",
+          "depth": "sky",
+          "anchor": [
+            0.5,
+            0.5
+          ]
+        },
+        {
+          "id": "q5_treasure",
+          "path": "res://assets/marvi_intro/q5_treasure.png",
+          "type": "cutout",
+          "depth": "mid",
+          "anchor": [
+            0.5,
+            0.42
+          ],
+          "shadow": {
+            "offset_px": [
+              8,
+              10
+            ],
+            "opacity": 0.35
+          },
+          "scale": 0.83,
+          "drift": 0
+        },
+        {
+          "id": "q5_umar",
+          "path": "res://assets/marvi_intro/q5_umar.png",
+          "type": "cutout",
+          "depth": "subject",
+          "anchor": [
+            0.54,
+            0.55
+          ],
+          "shadow": {
+            "offset_px": [
+              8,
+              10
+            ],
+            "opacity": 0.35
+          },
+          "rim": {
+            "color": "#C42B2B",
+            "offset_px": [
+              3,
+              -3
+            ]
+          },
+          "scale": 0.57,
+          "drift": 0,
+          "travel": {
+            "to": [
+              25,
+              0
+            ],
+            "duration": 7,
+            "stepped": true
+          }
+        },
+        {
+          "id": "q5_marvi",
+          "path": "res://assets/marvi_intro/q5_marvi.png",
+          "type": "cutout",
+          "depth": "subject",
+          "anchor": [
+            0.62,
+            0.52
+          ],
+          "shadow": {
+            "offset_px": [
+              8,
+              10
+            ],
+            "opacity": 0.35
+          },
+          "rim": {
+            "color": "#FFB43B",
+            "offset_px": [
+              3,
+              -3
+            ]
+          },
+          "scale": 0.62,
+          "pivot": [
+            0.8,
+            0.98
+          ],
+          "drift": 0,
+          "bob": {
+            "px": 2,
+            "hz": 0.45,
+            "lean": 0
+          },
+          "turn": {
+            "t": 5.2,
+            "duration": 0.5,
+            "degrees": -4
+          }
+        }
+      ],
+      "fog": [
+        {
+          "id": "fog_low",
+          "anchor": [
+            0.5,
+            0.81
+          ],
+          "size": [
+            2400,
+            400
+          ],
+          "speed": 28,
+          "opacity": 0.1,
+          "color": "#C9D3D6",
+          "z": 40
+        }
+      ],
+      "subtitles": [
+        {
+          "t": 0.5,
+          "text": "He offered her gold, jewels, and a throne beside his own.",
+          "hold": 0.7,
+          "speaker": "betal"
+        },
+        {
+          "t": 3.2,
+          "text": "Be my queen, and all of this is yours.",
+          "hold": 0.6,
+          "speaker": "umar"
+        },
+        {
+          "t": 5.2,
+          "text": "No.",
+          "hold": 1.5,
+          "speaker": "marvi"
+        }
+      ],
+      "audio": [
+        {
+          "t": 0,
+          "name": "torch_crackle",
+          "type": "sfx",
+          "action": "stop",
+          "path": null,
+          "bus": "Master",
+          "loop": false
+        },
+        {
+          "t": 0,
+          "name": "palace_lamp_hum",
+          "type": "bgm",
+          "action": "play",
+          "path": null,
+          "bus": "Master",
+          "loop": true
+        },
+        {
+          "t": 1.1,
+          "name": "coin_clinks",
+          "type": "sfx",
+          "action": "play",
+          "path": null,
+          "bus": "Master",
+          "loop": false
+        },
+        {
+          "t": 0,
+          "name": "low_strings",
+          "type": "bgm",
+          "action": "play",
+          "path": null,
+          "bus": "Master",
+          "loop": true
+        },
+        {
+          "t": 5.2,
+          "name": "drum_hit",
+          "type": "sfx",
+          "action": "play",
+          "path": null,
+          "bus": "Master",
+          "loop": false
+        }
+      ],
+      "lamp_rows": [
+        {
+          "id": "palace_niches",
+          "points": [
+            [
+              0.08,
+              0.25
+            ],
+            [
+              0.2,
+              0.25
+            ],
+            [
+              0.32,
+              0.25
+            ],
+            [
+              0.44,
+              0.25
+            ],
+            [
+              0.56,
+              0.25
+            ],
+            [
+              0.68,
+              0.25
+            ],
+            [
+              0.8,
+              0.25
+            ],
+            [
+              0.92,
+              0.25
+            ]
+          ],
+          "size": 45,
+          "color": "#FFB43B",
+          "dim": {
+            "t": 5.2,
+            "duration": 0.6,
+            "to": 0.6
+          }
+        }
+      ],
+      "sparkles": [
+        {
+          "id": "treasure_glint_0",
+          "anchor": [
+            0.1,
+            0.77
+          ],
+          "size": 14,
+          "phase": 0.0,
+          "color": "#FFE4A0",
+          "dim": {
+            "t": 5.2,
+            "duration": 0.6,
+            "to": 0.6
+          }
+        },
+        {
+          "id": "treasure_glint_1",
+          "anchor": [
+            0.16,
+            0.69
+          ],
+          "size": 17,
+          "phase": 1.7,
+          "color": "#FFE4A0",
+          "dim": {
+            "t": 5.2,
+            "duration": 0.6,
+            "to": 0.6
+          }
+        },
+        {
+          "id": "treasure_glint_2",
+          "anchor": [
+            0.23,
+            0.73
+          ],
+          "size": 20,
+          "phase": 3.4,
+          "color": "#FFE4A0",
+          "dim": {
+            "t": 5.2,
+            "duration": 0.6,
+            "to": 0.6
+          }
+        },
+        {
+          "id": "treasure_glint_3",
+          "anchor": [
+            0.29,
+            0.66
+          ],
+          "size": 14,
+          "phase": 5.1,
+          "color": "#FFE4A0",
+          "dim": {
+            "t": 5.2,
+            "duration": 0.6,
+            "to": 0.6
+          }
+        },
+        {
+          "id": "treasure_glint_4",
+          "anchor": [
+            0.34,
+            0.78
+          ],
+          "size": 17,
+          "phase": 6.8,
+          "color": "#FFE4A0",
+          "dim": {
+            "t": 5.2,
+            "duration": 0.6,
+            "to": 0.6
+          }
+        },
+        {
+          "id": "treasure_glint_5",
+          "anchor": [
+            0.4,
+            0.71
+          ],
+          "size": 20,
+          "phase": 8.5,
+          "color": "#FFE4A0",
+          "dim": {
+            "t": 5.2,
+            "duration": 0.6,
+            "to": 0.6
+          }
+        },
+        {
+          "id": "treasure_glint_6",
+          "anchor": [
+            0.18,
+            0.82
+          ],
+          "size": 14,
+          "phase": 10.2,
+          "color": "#FFE4A0",
+          "dim": {
+            "t": 5.2,
+            "duration": 0.6,
+            "to": 0.6
+          }
+        },
+        {
+          "id": "treasure_glint_7",
+          "anchor": [
+            0.36,
+            0.84
+          ],
+          "size": 17,
+          "phase": 11.9,
+          "color": "#FFE4A0",
+          "dim": {
+            "t": 5.2,
+            "duration": 0.6,
+            "to": 0.6
+          }
+        }
+      ],
+      "vignette": {
+        "from": 0.35,
+        "to": 0.55,
+        "duration": 7
+      },
+      "shakes": [
+        {
+          "t": 5.2,
+          "strength": 4,
+          "duration": 0.25
+        }
+      ]
+    },
+    {
+      "id": "Q6",
+      "title": "The decision",
+      "duration": 7,
+      "pan": 1,
+      "enter": {
+        "mode": "dip",
+        "duration": 0.25
+      },
+      "camera": {
+        "zoom": [
+          1,
+          1.1
+        ],
+        "pivot": [
+          0.62,
+          0.45
+        ],
+        "pullback": {
+          "t": 4.2,
+          "duration": 0.35,
+          "amount": 0.035
+        }
+      },
+      "grade": {
+        "from": "#AFC0DC",
+        "to": "#AFC0DC",
+        "t": 0,
+        "duration": 1
+      },
+      "layers": [
+        {
+          "id": "q6_bg",
+          "path": "res://assets/marvi_intro/q6_bg.png",
+          "type": "opaque",
+          "depth": "sky",
+          "anchor": [
+            0.3,
+            0.58
+          ]
+        },
+        {
+          "id": "q6_window",
+          "path": "res://assets/marvi_intro/q6_window.png",
+          "type": "cutout",
+          "depth": "mid",
+          "anchor": [
+            0.5,
+            0.5
+          ],
+          "shadow": {
+            "offset_px": [
+              8,
+              10
+            ],
+            "opacity": 0.35
+          }
+        },
+        {
+          "id": "q6_marvi_look",
+          "path": "res://assets/marvi_intro/q6_marvi_look.png",
+          "type": "cutout",
+          "depth": "subject",
+          "anchor": [
+            0.5,
+            0.46
+          ],
+          "shadow": {
+            "offset_px": [
+              8,
+              10
+            ],
+            "opacity": 0.35
+          },
+          "rim": {
+            "color": "#3FD0C9",
+            "offset_px": [
+              3,
+              -3
+            ]
+          },
+          "scale": 0.8,
+          "drift": 0,
+          "bob": {
+            "px": 2,
+            "hz": 0.45,
+            "lean": 0.15
+          },
+          "wind_regions": {
+            "tail": [
+              0.55,
+              0.35,
+              0.78,
+              0.72
+            ],
+            "head": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "hoof": [
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          "fade_out": {
+            "t": 4.2,
+            "duration": 0.35
+          }
+        },
+        {
+          "id": "q6_marvi_turn",
+          "path": "res://assets/marvi_intro/q6_marvi_turn.png",
+          "type": "cutout",
+          "depth": "subject",
+          "anchor": [
+            0.5,
+            0.46
+          ],
+          "shadow": {
+            "offset_px": [
+              8,
+              10
+            ],
+            "opacity": 0.35
+          },
+          "rim": {
+            "color": "#3FD0C9",
+            "offset_px": [
+              3,
+              -3
+            ]
+          },
+          "scale": 0.8,
+          "drift": 0,
+          "fade_in": 4.2,
+          "fade_duration": 0.35,
+          "pop": {
+            "t": 4.2,
+            "duration": 0.7,
+            "amount": 0.03
+          }
+        }
+      ],
+      "fog": [],
+      "subtitles": [
+        {
+          "t": 0.6,
+          "text": "That night, Marvi stood at the window and looked out across the desert.",
+          "hold": 0.6,
+          "speaker": "betal"
+        },
+        {
+          "t": 3.8,
+          "text": "And she decided to leave.",
+          "hold": 0.5,
+          "speaker": "betal"
+        },
+        {
+          "t": 5.4,
+          "text": "Watch closely, king.",
+          "hold": 0.3,
+          "speaker": "betal"
+        }
+      ],
+      "audio": [
+        {
+          "t": 0,
+          "name": "palace_lamp_hum",
+          "type": "bgm",
+          "action": "fade_out",
+          "path": null,
+          "bus": "Master",
+          "loop": false,
+          "duration": 0.5
+        },
+        {
+          "t": 0,
+          "name": "low_strings",
+          "type": "bgm",
+          "action": "fade_out",
+          "path": null,
+          "bus": "Master",
+          "loop": false,
+          "duration": 0.5
+        },
+        {
+          "t": 0,
+          "name": "night_wind",
+          "type": "bgm",
+          "action": "play",
+          "path": null,
+          "bus": "Master",
+          "loop": true
+        },
+        {
+          "t": 0,
+          "name": "distant_flute",
+          "type": "bgm",
+          "action": "play",
+          "path": null,
+          "bus": "Master",
+          "loop": true,
+          "fade_in": 1.5
+        }
+      ],
+      "glows": [
+        {
+          "id": "distant_village_lamp",
+          "anchor": [
+            0.78,
+            0.59
+          ],
+          "size": [
+            55,
+            45
+          ],
+          "color": "#FFB43B",
+          "pulse_min": 0.65,
+          "pulse_speed": 2,
+          "z": 10
+        },
+        {
+          "id": "moon_glow",
+          "anchor": [
+            0.73,
+            0.21
+          ],
+          "size": [
+            520,
+            520
+          ],
+          "color": "#3FD0C9",
+          "opacity": 0.12,
+          "pulse_min": 0.7,
+          "pulse_speed": 1.5,
+          "z": 5
+        }
+      ],
+      "particles": {
+        "amount": 22,
+        "color": "#AFC0DC",
+        "anchor": [
+          0.65,
+          0.5
+        ],
+        "extent": [
+          400,
+          280
+        ],
+        "direction": [
+          1,
+          -0.1
+        ],
+        "gravity": [
+          2,
+          -1
+        ],
+        "velocity_min": 5,
+        "velocity_max": 14
+      },
+      "finish_at": 6.3,
+      "finish_fade": 0.7
+    }
+  ]
+}

@@ -105,6 +105,7 @@ func build_hud() -> void:
 	overlay_material.set_shader_parameter("opacity", float(config.get("grain_opacity", 0.06)))
 	paper.material = overlay_material
 	var vignette: ColorRect = rect(hud, Color.WHITE, Vector2.ZERO, Vector2(1920, 1080))
+	vignette.name = "Vignette"
 	overlay_material = ShaderMaterial.new()
 	overlay_material.shader = preload("res://shaders/vignette.gdshader")
 	overlay_material.set_shader_parameter("strength", float(config.get("vignette_strength", 0.65)))
@@ -353,7 +354,7 @@ func finish() -> void:
 	if fade_tween != null:
 		fade_tween.kill()
 	fade_tween = create_tween()
-	fade_tween.tween_property(black, "color:a", 1.0, float(config.get("transition_seconds", 0.3)))
+	fade_tween.tween_property(black, "color:a", 1.0, float(scene_data.get("finish_fade", config.get("transition_seconds", 0.3))))
 	fade_tween.tween_callback(func() -> void:
 		active = false
 		audio.stop()

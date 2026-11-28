@@ -147,10 +147,14 @@ func build_layer(root: Node2D, data: Dictionary) -> void:
 	var depth: String = str(data.get("depth", "mid"))
 	holder.z_index = int(data.get("z", settings.get("depth_z", {}).get(depth, 20)))
 	var center: Vector2 = vec(data.get("anchor", [0.5, 0.5])) * SCREEN - SCREEN * 0.5
-	var pivot: Vector2 = (vec(data.get("pivot", [0.5, 0.5])) - Vector2(0.5, 0.5)) * SCREEN * float(settings.get("overscan", 1.2))
+	var pivot: Vector2 = (vec(data.get("pivot", [0.5, 0.5])) - Vector2(0.5, 0.5)) * SCREEN * float(settings.get("overscan", 1.2)) * float(data.get("scale", 1.0))
 	holder.position = center + pivot
 	var path: String = str(data.get("path", ""))
 	var texture: Texture2D = texture_for(path)
+	var brightness: float = float(data.get("brightness", 1.0))
+	holder.modulate = Color(brightness, brightness, brightness, 1.0)
+	if data.has("color"):
+		holder.modulate *= Color(data.color)
 	var main_sprite: Sprite2D = null
 	if texture == null:
 		push_warning("Intro layer missing: " + path)
@@ -191,6 +195,12 @@ func build_layer(root: Node2D, data: Dictionary) -> void:
 			sprite.texture_repeat = CanvasItem.TEXTURE_REPEAT_MIRROR
 			sprite.region_enabled = true
 			sprite.region_rect = Rect2(Vector2.ZERO, texture.get_size() * Vector2(3, 1))
+	for child: Node in holder.get_children():
+		if child is Sprite2D:
+			var sprite: Sprite2D = child as Sprite2D
+			sprite.flip_h = bool(data.get("flip_h", false))
+			if data.has("clip_x") and sprite.material is ShaderMaterial:
+				(sprite.material as ShaderMaterial).set_shader_parameter("clip_x", vec(data.clip_x))
 	records.append({"node": holder, "sprite": main_sprite, "base": holder.position, "data": data, "drift": float(data.get("drift", settings.get("drifts", {}).get(depth, 0.0)))})
 	if data.get("type", "") == "glow":
 		anchors.append({"name": holder.name, "node": holder})
@@ -206,6 +216,7 @@ func build_fog(root: Node2D, data: Dictionary) -> void:
 	var material: ShaderMaterial = ShaderMaterial.new()
 	material.shader = FOG_SHADER
 	material.set_shader_parameter("opacity", float(data.get("opacity", 0.3)))
+	material.set_shader_parameter("tint", Color(data.get("color", "#C9D3D6")))
 	sprite.material = material
 	root.add_child(sprite)
 	fog_records.append({"material": material, "speed": float(data.get("speed", 30.0)), "width": float(data.get("size", [2400, 400])[0])})
@@ -217,7 +228,7 @@ func build_glow(root: Node2D, data: Dictionary) -> void:
 	sprite.position = vec(data.get("anchor", [0.5, 0.5])) * SCREEN - SCREEN * 0.5
 	sprite.scale = vec(data.get("size", [65, 65])) / Vector2(128, 128)
 	sprite.modulate = Color(data.get("color", "#3FD0C9"))
-	sprite.z_index = 60
+	sprite.z_index = int(data.get("z", 60))
 	var material: CanvasItemMaterial = CanvasItemMaterial.new()
 	material.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
 	sprite.material = material
@@ -254,6 +265,15 @@ func build_particles(root: Node2D, data: Dictionary) -> void:
 	particles.color = Color(data.get("color", "#FF6A2B"))
 	particles.z_index = 70
 	root.add_child(particles)
+	var follow: String = str(data.get("follow", ""))
+	if not follow.is_empty():
+		for record: Dictionary in records:
+			if str(record.node.name) == follow:
+				root.remove_child(particles)
+				record.node.add_child(particles)
+				particles.position -= Vector2(record.base)
+				particles.z_as_relative = false
+				break
 
 func update(time: float, fraction: float, direction: float, stepped: float) -> void:
 	for record: Dictionary in records:
@@ -265,7 +285,9 @@ func update(time: float, fraction: float, direction: float, stepped: float) -> v
 			node.position += vec(slide.from) * (1.0 - smoothstep(0.0, float(slide.get("duration", 1.5)), time))
 		if data.has("bob"):
 			var bob: Dictionary = data.bob
-			var wave: float = sin(stepped * TAU * float(bob.get("hz", 2.0)))
+			var wave: float = sin(stepped * TAU * float(bob.get("hz", 2.0)) + float(bob.get("phase", 0.0)))
+			if bob.has("until"):
+				wave *= 1.0 - smoothstep(float(bob.until), float(bob.until) + 0.2, time)
 			node.position.y += wave * float(bob.get("px", 6.0))
 			node.rotation_degrees = wave * float(bob.get("lean", 0.5))
 		if data.has("sway"):

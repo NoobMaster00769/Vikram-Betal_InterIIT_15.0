@@ -1,0 +1,1325 @@
+{
+  "settings": {
+    "design_size": [
+      1920,
+      1080
+    ],
+    "overscan": 1.2,
+    "stepped_fps": 12,
+    "transition_seconds": 0.25,
+    "skip_hold": 0.6,
+    "bar_height": 90,
+    "grain_opacity": 0.06,
+    "vignette_strength": 0.65,
+    "threshold_low": 0.15,
+    "threshold_high": 0.6,
+    "tints": {
+      "far": "#1D2636",
+      "mid": "#0F1118",
+      "subject": "#000000",
+      "fg": "#000000",
+      "crowd": "#000000",
+      "firepit": "#000000"
+    },
+    "drifts": {
+      "sky": 8,
+      "far": 20,
+      "mid": 45,
+      "subject": 70,
+      "fg": 130,
+      "glow": 0,
+      "crowd": 55,
+      "firepit": 35
+    },
+    "depth_z": {
+      "sky": 0,
+      "far": 10,
+      "mid": 20,
+      "crowd": 24,
+      "firepit": 26,
+      "subject": 30,
+      "fg": 50,
+      "glow": 60
+    },
+    "subtitles": {
+      "font": "",
+      "font_size": 44,
+      "characters_per_second": 38,
+      "fade": 0.3,
+      "narrator_color": "#E8DCC3",
+      "betal_color": "#3FD0C9"
+    }
+  },
+  "scenes": [
+    {
+      "id": "P0",
+      "title": "Betal frames the tale",
+      "duration": 4,
+      "pan": 1,
+      "camera": {
+        "zoom": [
+          1,
+          1.0
+        ]
+      },
+      "enter": {
+        "mode": "dip",
+        "duration": 0.25
+      },
+      "layers": [],
+      "subtitles": [
+        {
+          "t": 0.5,
+          "text": "Listen well, king. This tale is of a promise, and a wedding that never ended.",
+          "hold": 0.55,
+          "speaker": "betal"
+        }
+      ],
+      "fog": [],
+      "audio": [],
+      "grade": {
+        "from": "#B8D8E1",
+        "to": "#B8D8E1",
+        "t": 0,
+        "duration": 1
+      },
+      "carry_scene": "res://scenes/intro/CarryLoop.tscn",
+      "advance_at": 3.2,
+      "fade_in": 0.25
+    },
+    {
+      "id": "P1",
+      "title": "The wedding ground",
+      "duration": 6,
+      "pan": 1,
+      "camera": {
+        "zoom": [
+          1,
+          1.08
+        ]
+      },
+      "enter": {
+        "mode": "lamp_reveal",
+        "anchor": [
+          0.3,
+          0.4
+        ],
+        "duration": 1,
+        "softness": 0.075,
+        "edge_color": "#FF6A2B"
+      },
+      "layers": [
+        {
+          "id": "p1_sky",
+          "path": "res://assets/pabuji_intro/p1_sky.png",
+          "type": "opaque",
+          "depth": "sky",
+          "anchor": [
+            0.5,
+            0.5
+          ]
+        },
+        {
+          "id": "p1_far",
+          "path": "res://assets/pabuji_intro/p1_far.png",
+          "type": "cutout",
+          "depth": "far",
+          "anchor": [
+            0.5,
+            0.5
+          ],
+          "tint": "#3A2230"
+        },
+        {
+          "id": "p1_mid",
+          "path": "res://assets/pabuji_intro/p1_mid.png",
+          "type": "cutout",
+          "depth": "mid",
+          "anchor": [
+            0.5,
+            0.5
+          ],
+          "shadow": {
+            "offset_px": [
+              8,
+              10
+            ],
+            "opacity": 0.35
+          }
+        },
+        {
+          "id": "p1_crowd",
+          "path": "res://assets/pabuji_intro/p1_crowd.png",
+          "type": "cutout",
+          "depth": "crowd",
+          "anchor": [
+            0.5,
+            0.5
+          ],
+          "shadow": {
+            "offset_px": [
+              8,
+              10
+            ],
+            "opacity": 0.35
+          },
+          "rim": {
+            "color": "#FFB43B",
+            "offset_px": [
+              3,
+              -3
+            ]
+          },
+          "split_bob": true,
+          "bob": {
+            "px": 8,
+            "hz": 3,
+            "lean": 0
+          }
+        },
+        {
+          "id": "p1_fg",
+          "path": "res://assets/pabuji_intro/p1_fg.png",
+          "type": "cutout",
+          "depth": "fg",
+          "anchor": [
+            0.5,
+            0.5
+          ],
+          "shadow": {
+            "offset_px": [
+              8,
+              10
+            ],
+            "opacity": 0.35
+          }
+        }
+      ],
+      "subtitles": [
+        {
+          "t": 0.8,
+          "text": "In Marwar, the drums rolled and a thousand lamps burned. Pabuji Rathore was to be married.",
+          "hold": 2,
+          "speaker": "betal"
+        }
+      ],
+      "fog": [
+        {
+          "id": "fog_low",
+          "anchor": [
+            0.5,
+            0.81
+          ],
+          "size": [
+            2400,
+            400
+          ],
+          "speed": 28,
+          "opacity": 0.25,
+          "z": 40
+        }
+      ],
+      "audio": [
+        {
+          "t": 0,
+          "name": "wedding_music",
+          "type": "bgm",
+          "action": "play",
+          "path": null,
+          "bus": "Master",
+          "loop": true
+        },
+        {
+          "t": 0,
+          "name": "crowd_murmur",
+          "type": "bgm",
+          "action": "play",
+          "path": null,
+          "bus": "Master",
+          "loop": true
+        }
+      ],
+      "grade": {
+        "from": "#FFE6C8",
+        "to": "#FFE6C8",
+        "t": 0,
+        "duration": 1
+      },
+      "lamp_rows": [
+        {
+          "id": "lamps_A",
+          "from": [
+            0.04,
+            0.3
+          ],
+          "to": [
+            0.58,
+            0.34
+          ],
+          "count": 14,
+          "sag": 40,
+          "size": 42,
+          "color": "#FFB43B"
+        },
+        {
+          "id": "lamps_B",
+          "from": [
+            0.42,
+            0.24
+          ],
+          "to": [
+            0.98,
+            0.29
+          ],
+          "count": 14,
+          "sag": 35,
+          "size": 42,
+          "color": "#FFB43B"
+        },
+        {
+          "id": "gate_arch",
+          "points": [
+            [
+              0.78,
+              0.4
+            ],
+            [
+              0.8,
+              0.36
+            ],
+            [
+              0.84,
+              0.34
+            ],
+            [
+              0.88,
+              0.36
+            ],
+            [
+              0.9,
+              0.4
+            ]
+          ],
+          "size": 38,
+          "color": "#FFB43B"
+        }
+      ],
+      "particles": {
+        "amount": 24,
+        "color": "#FFB43B"
+      }
+    },
+    {
+      "id": "P2",
+      "title": "The sacred fire",
+      "duration": 6.5,
+      "pan": 1,
+      "camera": {
+        "zoom": [
+          1,
+          1.07
+        ]
+      },
+      "enter": {
+        "mode": "dip",
+        "duration": 0.25
+      },
+      "layers": [
+        {
+          "id": "p2_bg",
+          "path": "res://assets/pabuji_intro/p2_bg.png",
+          "type": "opaque",
+          "depth": "sky",
+          "anchor": [
+            0.5,
+            0.5
+          ]
+        },
+        {
+          "id": "p2_mid",
+          "path": "res://assets/pabuji_intro/p2_mid.png",
+          "type": "cutout",
+          "depth": "mid",
+          "anchor": [
+            0.5,
+            0.5
+          ],
+          "shadow": {
+            "offset_px": [
+              8,
+              10
+            ],
+            "opacity": 0.35
+          },
+          "rim": {
+            "color": "#FFB43B",
+            "offset_px": [
+              2,
+              -2
+            ]
+          }
+        },
+        {
+          "id": "p2_firepit",
+          "path": "res://assets/pabuji_intro/p2_firepit.png",
+          "type": "cutout",
+          "depth": "firepit",
+          "anchor": [
+            0.5,
+            0.54
+          ],
+          "shadow": {
+            "offset_px": [
+              8,
+              10
+            ],
+            "opacity": 0.35
+          },
+          "scale": 0.65
+        },
+        {
+          "id": "p2_pabuji",
+          "path": "res://assets/pabuji_intro/p2_pabuji.png",
+          "type": "cutout",
+          "depth": "subject",
+          "anchor": [
+            0.5,
+            0.55
+          ],
+          "shadow": {
+            "offset_px": [
+              8,
+              10
+            ],
+            "opacity": 0.35
+          },
+          "rim": {
+            "color": "#FFB43B",
+            "offset_px": [
+              3,
+              -3
+            ]
+          },
+          "scale": 0.56,
+          "drift": 0,
+          "bob": {
+            "px": 3,
+            "hz": 1.2,
+            "lean": 0.15
+          },
+          "travel": {
+            "to": [
+              140,
+              0
+            ],
+            "duration": 6.5
+          }
+        },
+        {
+          "id": "p2_bride",
+          "path": "res://assets/pabuji_intro/p2_bride.png",
+          "type": "cutout",
+          "depth": "subject",
+          "anchor": [
+            0.53,
+            0.57
+          ],
+          "shadow": {
+            "offset_px": [
+              8,
+              10
+            ],
+            "opacity": 0.35
+          },
+          "rim": {
+            "color": "#FFB43B",
+            "offset_px": [
+              3,
+              -3
+            ]
+          },
+          "scale": 0.52,
+          "drift": 0,
+          "bob": {
+            "px": 2.5,
+            "hz": 1.2,
+            "phase": 0.3,
+            "lean": 0.1
+          },
+          "travel": {
+            "to": [
+              120,
+              0
+            ],
+            "duration": 6.5
+          }
+        }
+      ],
+      "subtitles": [
+        {
+          "t": 0.6,
+          "text": "Around the sacred fire he walked beside his bride, and each step was a vow.",
+          "hold": 2,
+          "speaker": "betal"
+        }
+      ],
+      "fog": [
+        {
+          "id": "fog_low",
+          "anchor": [
+            0.5,
+            0.81
+          ],
+          "size": [
+            2400,
+            400
+          ],
+          "speed": 28,
+          "opacity": 0.25,
+          "z": 40
+        }
+      ],
+      "audio": [
+        {
+          "t": 0,
+          "name": "fire_crackle",
+          "type": "sfx",
+          "action": "play",
+          "path": null,
+          "bus": "Master",
+          "loop": true
+        }
+      ],
+      "grade": {
+        "from": "#FFE6C8",
+        "to": "#FFE6C8",
+        "t": 0,
+        "duration": 1
+      },
+      "flames": [
+        {
+          "id": "wedding_fire",
+          "anchor": [
+            0.5,
+            0.74
+          ],
+          "scale": 0.9,
+          "embers": 28,
+          "z": 28
+        }
+      ]
+    },
+    {
+      "id": "P3",
+      "title": "The messenger",
+      "duration": 7,
+      "pan": 1,
+      "camera": {
+        "zoom": [
+          1,
+          1.06
+        ]
+      },
+      "enter": {
+        "mode": "cut",
+        "flash_color": "#C8E8F0",
+        "flash_duration": 0.1,
+        "shake_strength": 10,
+        "shake_duration": 0.4
+      },
+      "layers": [
+        {
+          "id": "p3_bg",
+          "path": "res://assets/pabuji_intro/p3_bg.png",
+          "type": "opaque",
+          "depth": "sky",
+          "anchor": [
+            0.5,
+            0.5
+          ]
+        },
+        {
+          "id": "p3_mid",
+          "path": "res://assets/pabuji_intro/p3_mid.png",
+          "type": "cutout",
+          "depth": "mid",
+          "anchor": [
+            0.5,
+            0.5
+          ],
+          "shadow": {
+            "offset_px": [
+              8,
+              10
+            ],
+            "opacity": 0.35
+          }
+        },
+        {
+          "id": "p3_crowd",
+          "path": "res://assets/pabuji_intro/p3_crowd.png",
+          "type": "cutout",
+          "depth": "crowd",
+          "anchor": [
+            0.35,
+            0.58
+          ],
+          "shadow": {
+            "offset_px": [
+              8,
+              10
+            ],
+            "opacity": 0.35
+          },
+          "rim": {
+            "color": "#FFB43B",
+            "offset_px": [
+              3,
+              -3
+            ]
+          },
+          "scale": 0.53,
+          "drift": 0,
+          "jolt": {
+            "t": 1.2,
+            "px": 14,
+            "duration": 0.35,
+            "tremble": 1.2
+          }
+        },
+        {
+          "id": "p3_messenger",
+          "path": "res://assets/pabuji_intro/p3_messenger.png",
+          "type": "cutout",
+          "depth": "subject",
+          "anchor": [
+            0.5,
+            0.56
+          ],
+          "shadow": {
+            "offset_px": [
+              8,
+              10
+            ],
+            "opacity": 0.35
+          },
+          "rim": {
+            "color": "#FF6A2B",
+            "offset_px": [
+              3,
+              -3
+            ]
+          },
+          "scale": 0.56,
+          "drift": 0,
+          "slide": {
+            "from": [
+              520,
+              0
+            ],
+            "duration": 1.2
+          },
+          "bob": {
+            "px": 8,
+            "hz": 3.2,
+            "lean": 1.2,
+            "until": 1.2
+          }
+        },
+        {
+          "id": "p1_fg",
+          "path": "res://assets/pabuji_intro/p1_fg.png",
+          "type": "cutout",
+          "depth": "fg",
+          "anchor": [
+            0.5,
+            0.5
+          ],
+          "shadow": {
+            "offset_px": [
+              8,
+              10
+            ],
+            "opacity": 0.35
+          },
+          "flip_h": true
+        }
+      ],
+      "subtitles": [
+        {
+          "t": 0.4,
+          "text": "Then the music broke.",
+          "hold": 0.8,
+          "speaker": "betal"
+        },
+        {
+          "t": 2.4,
+          "text": "Pabuji! Raiders under Jindrav Khichi are driving off Deval's cattle!",
+          "hold": 3,
+          "speaker": "character"
+        }
+      ],
+      "fog": [
+        {
+          "id": "fog_low",
+          "anchor": [
+            0.5,
+            0.81
+          ],
+          "size": [
+            2400,
+            400
+          ],
+          "speed": 28,
+          "opacity": 0.25,
+          "z": 40
+        }
+      ],
+      "audio": [
+        {
+          "t": 0,
+          "name": "fire_crackle",
+          "type": "sfx",
+          "action": "stop",
+          "path": null,
+          "bus": "Master",
+          "loop": false
+        },
+        {
+          "t": 0,
+          "name": "drum_hit",
+          "type": "sfx",
+          "action": "play",
+          "path": null,
+          "bus": "Master",
+          "loop": false
+        },
+        {
+          "t": 0,
+          "name": "running_footsteps",
+          "type": "sfx",
+          "action": "play",
+          "path": null,
+          "bus": "Master",
+          "loop": false
+        },
+        {
+          "t": 0,
+          "name": "panting",
+          "type": "sfx",
+          "action": "play",
+          "path": null,
+          "bus": "Master",
+          "loop": false
+        },
+        {
+          "t": 1.5,
+          "name": "wedding_music",
+          "type": "bgm",
+          "action": "stop",
+          "path": null,
+          "bus": "Master",
+          "loop": false
+        },
+        {
+          "t": 1.5,
+          "name": "crowd_murmur",
+          "type": "bgm",
+          "action": "stop",
+          "path": null,
+          "bus": "Master",
+          "loop": false
+        },
+        {
+          "t": 1.5,
+          "name": "tense_drone",
+          "type": "bgm",
+          "action": "play",
+          "path": null,
+          "bus": "Master",
+          "loop": true
+        }
+      ],
+      "grade": {
+        "from": "#FFE6C8",
+        "to": "#C8D6EE",
+        "t": 1.2,
+        "duration": 1
+      },
+      "shakes": [
+        {
+          "t": 1.2,
+          "strength": 8,
+          "duration": 0.5
+        }
+      ],
+      "lamp_rows": [
+        {
+          "id": "gate_lamps",
+          "from": [
+            0.12,
+            0.34
+          ],
+          "to": [
+            0.48,
+            0.36
+          ],
+          "count": 8,
+          "sag": 45,
+          "size": 36,
+          "color": "#FFB43B",
+          "dim": {
+            "t": 1.2,
+            "to": 0.7,
+            "duration": 1
+          },
+          "flicker": 0.15,
+          "arrival_flicker": 0.5
+        }
+      ],
+      "particles": {
+        "amount": 32,
+        "anchor": [
+          0.72,
+          0.86
+        ],
+        "extent": [
+          130,
+          15
+        ],
+        "color": "#B7997A",
+        "direction": [
+          1,
+          -0.15
+        ],
+        "gravity": [
+          12,
+          -3
+        ],
+        "follow": "p3_messenger"
+      }
+    },
+    {
+      "id": "P4",
+      "title": "He rises",
+      "duration": 5.5,
+      "pan": 1,
+      "camera": {
+        "zoom": [
+          1,
+          1.1
+        ]
+      },
+      "enter": {
+        "mode": "dip",
+        "duration": 0.25
+      },
+      "layers": [
+        {
+          "id": "p2_bg",
+          "path": "res://assets/pabuji_intro/p2_bg.png",
+          "type": "opaque",
+          "depth": "sky",
+          "anchor": [
+            0.5,
+            0.5
+          ],
+          "brightness": 0.75
+        },
+        {
+          "id": "p2_mid",
+          "path": "res://assets/pabuji_intro/p2_mid.png",
+          "type": "cutout",
+          "depth": "mid",
+          "anchor": [
+            0.5,
+            0.5
+          ],
+          "shadow": {
+            "offset_px": [
+              8,
+              10
+            ],
+            "opacity": 0.35
+          }
+        },
+        {
+          "id": "p2_firepit",
+          "path": "res://assets/pabuji_intro/p2_firepit.png",
+          "type": "cutout",
+          "depth": "firepit",
+          "anchor": [
+            0.2,
+            0.62
+          ],
+          "shadow": {
+            "offset_px": [
+              8,
+              10
+            ],
+            "opacity": 0.35
+          },
+          "scale": 0.46
+        },
+        {
+          "id": "p4_bride",
+          "path": "res://assets/pabuji_intro/p4_bride.png",
+          "type": "cutout",
+          "depth": "subject",
+          "anchor": [
+            0.5,
+            0.41
+          ],
+          "shadow": {
+            "offset_px": [
+              8,
+              10
+            ],
+            "opacity": 0.35
+          },
+          "rim": {
+            "color": "#FFB43B",
+            "offset_px": [
+              2,
+              -2
+            ]
+          },
+          "scale": 0.83,
+          "drift": 0,
+          "bob": {
+            "px": 2,
+            "hz": 0.45,
+            "lean": 0
+          }
+        },
+        {
+          "id": "p4_pabuji",
+          "path": "res://assets/pabuji_intro/p4_pabuji.png",
+          "type": "cutout",
+          "depth": "subject",
+          "anchor": [
+            0.51,
+            0.53
+          ],
+          "shadow": {
+            "offset_px": [
+              8,
+              10
+            ],
+            "opacity": 0.35
+          },
+          "rim": {
+            "color": "#FF6A2B",
+            "offset_px": [
+              5,
+              -5
+            ]
+          },
+          "scale": 0.66,
+          "drift": 0,
+          "scale_motion": {
+            "from": 0.97,
+            "to": 1.03
+          },
+          "rim_pulse": {
+            "t": 2.5,
+            "duration": 0.8
+          }
+        }
+      ],
+      "subtitles": [
+        {
+          "t": 0.6,
+          "text": "A groom belongs beside the fire. Yet Pabuji rose.",
+          "hold": 2,
+          "speaker": "betal"
+        }
+      ],
+      "fog": [
+        {
+          "id": "fog_low",
+          "anchor": [
+            0.5,
+            0.81
+          ],
+          "size": [
+            2400,
+            400
+          ],
+          "speed": 28,
+          "opacity": 0.25,
+          "z": 40
+        }
+      ],
+      "audio": [
+        {
+          "t": 0,
+          "name": "running_footsteps",
+          "type": "sfx",
+          "action": "stop",
+          "path": null,
+          "bus": "Master",
+          "loop": false
+        },
+        {
+          "t": 0,
+          "name": "panting",
+          "type": "sfx",
+          "action": "stop",
+          "path": null,
+          "bus": "Master",
+          "loop": false
+        },
+        {
+          "t": 0,
+          "name": "drum_hit",
+          "type": "sfx",
+          "action": "play",
+          "path": null,
+          "bus": "Master",
+          "loop": false
+        }
+      ],
+      "grade": {
+        "from": "#C8D6EE",
+        "to": "#AFC0DC",
+        "t": 0,
+        "duration": 1.2
+      },
+      "vignette": {
+        "from": 0.35,
+        "to": 0.6,
+        "duration": 5.5
+      },
+      "flames": [
+        {
+          "id": "quiet_fire",
+          "anchor": [
+            0.2,
+            0.77
+          ],
+          "scale": 0.55,
+          "embers": 14,
+          "z": 28
+        }
+      ]
+    },
+    {
+      "id": "P5",
+      "title": "He leaves",
+      "duration": 7,
+      "pan": -1,
+      "camera": {
+        "zoom": [
+          1,
+          1.045
+        ],
+        "tilt": [
+          -100,
+          0
+        ]
+      },
+      "enter": {
+        "mode": "dip",
+        "duration": 0.25
+      },
+      "layers": [
+        {
+          "id": "p5_sky",
+          "path": "res://assets/pabuji_intro/p5_sky.png",
+          "type": "opaque",
+          "depth": "sky",
+          "anchor": [
+            0.5,
+            0.5
+          ]
+        },
+        {
+          "id": "p5_far",
+          "path": "res://assets/pabuji_intro/p5_far.png",
+          "type": "cutout",
+          "depth": "far",
+          "anchor": [
+            0.5,
+            0.5
+          ],
+          "tint": "#16222B"
+        },
+        {
+          "id": "p5_mid",
+          "path": "res://assets/pabuji_intro/p5_mid.png",
+          "type": "cutout",
+          "depth": "mid",
+          "anchor": [
+            0.5,
+            0.5
+          ],
+          "shadow": {
+            "offset_px": [
+              8,
+              10
+            ],
+            "opacity": 0.35
+          }
+        },
+        {
+          "id": "p5_mare",
+          "path": "res://assets/pabuji_intro/p5_mare.png",
+          "type": "cutout",
+          "depth": "subject",
+          "anchor": [
+            0.57,
+            0.56
+          ],
+          "shadow": {
+            "offset_px": [
+              8,
+              10
+            ],
+            "opacity": 0.35
+          },
+          "rim": {
+            "color": "#3FD0C9",
+            "offset_px": [
+              3,
+              -3
+            ]
+          },
+          "scale": 0.55,
+          "drift": 0,
+          "pivot": [
+            0.72,
+            0.92
+          ],
+          "sway": {
+            "degrees": 1.5,
+            "speed": 2.1
+          },
+          "wind_regions": {
+            "head": [
+              0.48,
+              0.2,
+              0.77,
+              0.52
+            ],
+            "tail": [
+              0.8,
+              0.3,
+              0.99,
+              0.72
+            ],
+            "hoof": [
+              0.5,
+              0.72,
+              0.76,
+              1
+            ]
+          }
+        },
+        {
+          "id": "p5_pabuji",
+          "path": "res://assets/pabuji_intro/p5_pabuji.png",
+          "type": "cutout",
+          "depth": "subject",
+          "anchor": [
+            0.4,
+            0.56
+          ],
+          "shadow": {
+            "offset_px": [
+              8,
+              10
+            ],
+            "opacity": 0.35
+          },
+          "rim": {
+            "color": "#FF6A2B",
+            "offset_px": [
+              3,
+              -3
+            ]
+          },
+          "scale": 0.5,
+          "drift": 0,
+          "bob": {
+            "px": 6,
+            "hz": 2,
+            "lean": 0.5
+          },
+          "travel": {
+            "to": [
+              633.6,
+              0
+            ],
+            "duration": 6
+          }
+        },
+        {
+          "id": "p5_fg",
+          "path": "res://assets/pabuji_intro/p5_fg.png",
+          "type": "cutout",
+          "depth": "fg",
+          "anchor": [
+            0.5,
+            0.5
+          ],
+          "shadow": {
+            "offset_px": [
+              8,
+              10
+            ],
+            "opacity": 0.35
+          }
+        }
+      ],
+      "subtitles": [
+        {
+          "t": 0.6,
+          "text": "He left the vows unfinished and walked out into the dark, where a black mare waited.",
+          "hold": 1.4,
+          "speaker": "betal"
+        },
+        {
+          "t": 5.4,
+          "text": "Watch closely, king.",
+          "hold": 0.3,
+          "speaker": "betal"
+        }
+      ],
+      "fog": [
+        {
+          "id": "fog_low",
+          "anchor": [
+            0.5,
+            0.81
+          ],
+          "size": [
+            2400,
+            400
+          ],
+          "speed": 28,
+          "opacity": 0.25,
+          "z": 40
+        }
+      ],
+      "audio": [
+        {
+          "t": 0,
+          "name": "wind",
+          "type": "bgm",
+          "action": "play",
+          "path": null,
+          "bus": "Master",
+          "loop": true,
+          "fade_in": 3
+        },
+        {
+          "t": 1.0,
+          "name": "mare_snort",
+          "type": "sfx",
+          "action": "play",
+          "path": null,
+          "bus": "Master",
+          "loop": false
+        },
+        {
+          "t": 6.3,
+          "name": "drum_hit",
+          "type": "sfx",
+          "action": "play",
+          "path": null,
+          "bus": "Master",
+          "loop": false
+        },
+        {
+          "t": 6.3,
+          "name": "tense_drone",
+          "type": "bgm",
+          "action": "fade_out",
+          "path": null,
+          "bus": "Master",
+          "loop": false,
+          "duration": 0.7
+        },
+        {
+          "t": 6.3,
+          "name": "wind",
+          "type": "bgm",
+          "action": "fade_out",
+          "path": null,
+          "bus": "Master",
+          "loop": false,
+          "duration": 0.7
+        }
+      ],
+      "grade": {
+        "from": "#AFC0DC",
+        "to": "#9FB2D0",
+        "t": 0,
+        "duration": 1.5
+      },
+      "finish_at": 6.3,
+      "finish_fade": 0.7,
+      "lamp_rows": [
+        {
+          "id": "receding_wedding",
+          "from": [
+            0.04,
+            0.66
+          ],
+          "to": [
+            0.17,
+            0.65
+          ],
+          "count": 6,
+          "sag": 15,
+          "size": 33,
+          "color": "#FFB43B",
+          "dim": {
+            "t": 0,
+            "to": 0.25,
+            "duration": 6
+          }
+        }
+      ],
+      "particles": {
+        "amount": 36,
+        "anchor": [
+          0.5,
+          0.86
+        ],
+        "extent": [
+          900,
+          20
+        ],
+        "direction": [
+          1,
+          -0.1
+        ],
+        "gravity": [
+          25,
+          -2
+        ],
+        "color": "#A8927B",
+        "velocity_min": 35,
+        "velocity_max": 70
+      },
+      "proximity": {
+        "from_x": 0.25,
+        "to_x": 0.58,
+        "target_x": 0.72,
+        "duration": 6,
+        "threshold": 0.15,
+        "audio": {
+          "t": 0,
+          "name": "mare_whinny",
+          "type": "sfx",
+          "action": "play",
+          "path": null,
+          "bus": "Master",
+          "loop": false
+        }
+      }
+    }
+  ]
+}
