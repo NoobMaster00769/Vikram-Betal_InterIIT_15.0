@@ -4,4 +4,4 @@
 
 [node name="IntroSequence" type="Node2D" unique_id=536546452]
 script = ExtResource("1")
-next_scene_path = "res://scenes/intro/PabujiIntro.tscn"
+next_scene_path = "res://vikram_main_level.tscn"
