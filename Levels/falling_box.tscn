@@ -1,0 +1,32 @@
+[gd_scene format=3 uid="uid://mq1aesmxxs6"]
+
+[ext_resource type="Texture2D" uid="uid://cxr8r2g4gg2dw" path="res://assets/TileSets/Hell Tileset/dec_props.png" id="1_8jxj6"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_qt1m6"]
+atlas = ExtResource("1_8jxj6")
+region = Rect2(512, 192, 32, 32)
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_cxyel"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_qt1m6")
+}],
+"loop": 1,
+"name": &"default",
+"speed": 5.0
+}]
+
+[sub_resource type="CapsuleShape2D" id="CapsuleShape2D_cxyel"]
+radius = 15.0
+height = 38.0
+
+[node name="Falling Box" type="Area2D" unique_id=840514564]
+
+[node name="Falling Box" type="AnimatedSprite2D" parent="." unique_id=268871718]
+position = Vector2(-97, 73)
+sprite_frames = SubResource("SpriteFrames_cxyel")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=680950928]
+position = Vector2(-97, 73)
+shape = SubResource("CapsuleShape2D_cxyel")
