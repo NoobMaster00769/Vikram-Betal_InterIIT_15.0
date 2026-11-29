@@ -1,0 +1,72 @@
+[gd_scene format=3 uid="uid://c5vrs5pp6p1q0"]
+
+[ext_resource type="Texture2D" uid="uid://synng4rd5qvp" path="res://assets/TileSets/Hell Tileset/Candles 32x18.png" id="1_qtnqq"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_0kd6e"]
+atlas = ExtResource("1_qtnqq")
+region = Rect2(0, 0, 32, 18)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_3mm08"]
+atlas = ExtResource("1_qtnqq")
+region = Rect2(32, 0, 32, 18)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_x1770"]
+atlas = ExtResource("1_qtnqq")
+region = Rect2(64, 0, 32, 18)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ewngt"]
+atlas = ExtResource("1_qtnqq")
+region = Rect2(96, 0, 32, 18)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_6xj15"]
+atlas = ExtResource("1_qtnqq")
+region = Rect2(128, 0, 32, 18)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_iy4jt"]
+atlas = ExtResource("1_qtnqq")
+region = Rect2(160, 0, 32, 18)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_nc14y"]
+atlas = ExtResource("1_qtnqq")
+region = Rect2(192, 0, 32, 18)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_cglrm"]
+atlas = ExtResource("1_qtnqq")
+region = Rect2(224, 0, 32, 18)
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_8qte2"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_0kd6e")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_3mm08")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_x1770")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ewngt")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_6xj15")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_iy4jt")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_nc14y")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_cglrm")
+}],
+"loop": 1,
+"name": &"Big Fire",
+"speed": 8.0
+}]
+
+[node name="Fire" type="AnimatedSprite2D" unique_id=2085245679]
+sprite_frames = SubResource("SpriteFrames_8qte2")
+animation = &"Big Fire"
+frame_progress = 0.8151392

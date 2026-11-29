@@ -1,0 +1,21 @@
+[gd_scene format=3 uid="uid://d14t1ty2tap16"]
+
+[ext_resource type="Texture2D" uid="uid://iduq041t0w1p" path="res://assets/TileSets/Hell Tileset/ships_col1.png" id="1_130ko"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_qrhd1"]
+atlas = ExtResource("1_130ko")
+region = Rect2(384, 136, 96, 136)
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_studv"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_qrhd1")
+}],
+"loop": 1,
+"name": &"default",
+"speed": 5.0
+}]
+
+[node name="Ship" type="AnimatedSprite2D" unique_id=1867348390]
+sprite_frames = SubResource("SpriteFrames_studv")

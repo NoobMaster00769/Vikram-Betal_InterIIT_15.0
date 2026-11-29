@@ -1,0 +1,70 @@
+[gd_scene format=3 uid="uid://cqaiutkxk2a3k"]
+
+[ext_resource type="Texture2D" uid="uid://bjxrly8ec2peu" path="res://assets/TileSets/Hell Tileset/water2.png" id="1_1gosb"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_8gn7t"]
+atlas = ExtResource("1_1gosb")
+region = Rect2(0, 0, 64, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_75gxq"]
+atlas = ExtResource("1_1gosb")
+region = Rect2(0, 32, 64, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_mckk6"]
+atlas = ExtResource("1_1gosb")
+region = Rect2(0, 64, 64, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_rhw0w"]
+atlas = ExtResource("1_1gosb")
+region = Rect2(0, 96, 64, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_vemsv"]
+atlas = ExtResource("1_1gosb")
+region = Rect2(0, 128, 64, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_bymue"]
+atlas = ExtResource("1_1gosb")
+region = Rect2(0, 160, 64, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_jv5sk"]
+atlas = ExtResource("1_1gosb")
+region = Rect2(0, 192, 64, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_iktd5"]
+atlas = ExtResource("1_1gosb")
+region = Rect2(0, 224, 64, 32)
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_d7oqf"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_8gn7t")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_75gxq")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_mckk6")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_rhw0w")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_vemsv")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_bymue")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_jv5sk")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_iktd5")
+}],
+"loop": 1,
+"name": &"default",
+"speed": 5.0
+}]
+
+[node name="Water2" type="AnimatedSprite2D" unique_id=159044253]
+sprite_frames = SubResource("SpriteFrames_d7oqf")

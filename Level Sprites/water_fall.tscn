@@ -1,0 +1,72 @@
+[gd_scene format=3 uid="uid://j7o267wg1tfw"]
+
+[ext_resource type="Texture2D" uid="uid://iywe15ucsyxy" path="res://assets/TileSets/Hell Tileset/waterfallA_col1.png" id="1_isn53"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_b0g2h"]
+atlas = ExtResource("1_isn53")
+region = Rect2(0, 0, 32, 96)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ktm2t"]
+atlas = ExtResource("1_isn53")
+region = Rect2(32, 0, 32, 96)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ppf23"]
+atlas = ExtResource("1_isn53")
+region = Rect2(64, 0, 32, 96)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_vh2fi"]
+atlas = ExtResource("1_isn53")
+region = Rect2(96, 0, 32, 96)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_kufdj"]
+atlas = ExtResource("1_isn53")
+region = Rect2(128, 0, 32, 96)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_vmv20"]
+atlas = ExtResource("1_isn53")
+region = Rect2(160, 0, 32, 96)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_j7581"]
+atlas = ExtResource("1_isn53")
+region = Rect2(192, 0, 32, 96)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_2cw48"]
+atlas = ExtResource("1_isn53")
+region = Rect2(224, 0, 32, 96)
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_tprd0"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_b0g2h")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ktm2t")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ppf23")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_vh2fi")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_kufdj")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_vmv20")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_j7581")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_2cw48")
+}],
+"loop": 1,
+"name": &"Waterfall",
+"speed": 8.0
+}]
+
+[node name="WaterFall" type="AnimatedSprite2D" unique_id=1026982803]
+sprite_frames = SubResource("SpriteFrames_tprd0")
+animation = &"Waterfall"
+frame_progress = 0.99990517
