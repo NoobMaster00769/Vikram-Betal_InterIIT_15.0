@@ -1,0 +1,99 @@
+[gd_scene format=3 uid="uid://coh7i3wt0a5j1"]
+
+[ext_resource type="Texture2D" uid="uid://b472yttjt1fvi" path="res://assets/TileSets/Hell Tileset/Genie Merchant 90x63.png" id="1_ppxjs"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_m22rx"]
+atlas = ExtResource("1_ppxjs")
+region = Rect2(0, 0, 90, 63)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_x6eip"]
+atlas = ExtResource("1_ppxjs")
+region = Rect2(90, 0, 90, 63)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_b1tq4"]
+atlas = ExtResource("1_ppxjs")
+region = Rect2(180, 0, 90, 63)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_5xfoh"]
+atlas = ExtResource("1_ppxjs")
+region = Rect2(270, 0, 90, 63)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_oe5wp"]
+atlas = ExtResource("1_ppxjs")
+region = Rect2(360, 0, 90, 63)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_writu"]
+atlas = ExtResource("1_ppxjs")
+region = Rect2(450, 0, 90, 63)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_htune"]
+atlas = ExtResource("1_ppxjs")
+region = Rect2(540, 0, 90, 63)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_6a7tu"]
+atlas = ExtResource("1_ppxjs")
+region = Rect2(630, 0, 90, 63)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_aqw0s"]
+atlas = ExtResource("1_ppxjs")
+region = Rect2(720, 0, 90, 63)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_5210u"]
+atlas = ExtResource("1_ppxjs")
+region = Rect2(810, 0, 90, 63)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_n3jc2"]
+atlas = ExtResource("1_ppxjs")
+region = Rect2(900, 0, 90, 63)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_w8glh"]
+atlas = ExtResource("1_ppxjs")
+region = Rect2(990, 0, 90, 63)
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_nbig2"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_m22rx")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_x6eip")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_b1tq4")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_5xfoh")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_oe5wp")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_writu")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_htune")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_6a7tu")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_aqw0s")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_5210u")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_n3jc2")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_w8glh")
+}],
+"loop": 1,
+"name": &"default",
+"speed": 12.0
+}]
+
+[node name="Demon 3" type="AnimatedSprite2D" unique_id=1488686603]
+sprite_frames = SubResource("SpriteFrames_nbig2")
+frame_progress = 0.47381333

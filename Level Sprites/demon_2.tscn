@@ -1,0 +1,71 @@
+[gd_scene format=3 uid="uid://bdg2383aacvsv"]
+
+[ext_resource type="Texture2D" uid="uid://c01ycomkh0nf5" path="res://assets/TileSets/Hell Tileset/Magic Merchant 65x49.png" id="1_l821h"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_vwn2o"]
+atlas = ExtResource("1_l821h")
+region = Rect2(0, 0, 65, 49)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ibf87"]
+atlas = ExtResource("1_l821h")
+region = Rect2(65, 0, 65, 49)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_3u170"]
+atlas = ExtResource("1_l821h")
+region = Rect2(130, 0, 65, 49)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_53ljo"]
+atlas = ExtResource("1_l821h")
+region = Rect2(195, 0, 65, 49)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_l4ecj"]
+atlas = ExtResource("1_l821h")
+region = Rect2(260, 0, 65, 49)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_6pp75"]
+atlas = ExtResource("1_l821h")
+region = Rect2(325, 0, 65, 49)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_cl4ue"]
+atlas = ExtResource("1_l821h")
+region = Rect2(390, 0, 65, 49)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_gxika"]
+atlas = ExtResource("1_l821h")
+region = Rect2(455, 0, 65, 49)
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_ocn3k"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_vwn2o")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ibf87")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_3u170")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_53ljo")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_l4ecj")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_6pp75")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_cl4ue")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_gxika")
+}],
+"loop": 1,
+"name": &"default",
+"speed": 8.0
+}]
+
+[node name="Demon 2" type="AnimatedSprite2D" unique_id=180459778]
+sprite_frames = SubResource("SpriteFrames_ocn3k")
+frame_progress = 0.29698616

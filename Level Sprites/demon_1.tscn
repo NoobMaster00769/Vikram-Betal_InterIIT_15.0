@@ -1,0 +1,99 @@
+[gd_scene format=3 uid="uid://bpxyxf6x1tnsp"]
+
+[ext_resource type="Texture2D" uid="uid://bmhkg4hqq0ryl" path="res://assets/TileSets/Hell Tileset/Time Traveler NPC 64x82.png" id="1_cjqrp"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_uxv76"]
+atlas = ExtResource("1_cjqrp")
+region = Rect2(0, 0, 64, 82)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_frmeq"]
+atlas = ExtResource("1_cjqrp")
+region = Rect2(64, 0, 64, 82)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_gks6l"]
+atlas = ExtResource("1_cjqrp")
+region = Rect2(128, 0, 64, 82)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_8rp2s"]
+atlas = ExtResource("1_cjqrp")
+region = Rect2(192, 0, 64, 82)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_o3nc5"]
+atlas = ExtResource("1_cjqrp")
+region = Rect2(256, 0, 64, 82)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_etbfn"]
+atlas = ExtResource("1_cjqrp")
+region = Rect2(320, 0, 64, 82)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_sr3wq"]
+atlas = ExtResource("1_cjqrp")
+region = Rect2(384, 0, 64, 82)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_okhek"]
+atlas = ExtResource("1_cjqrp")
+region = Rect2(448, 0, 64, 82)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_tcjcl"]
+atlas = ExtResource("1_cjqrp")
+region = Rect2(512, 0, 64, 82)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_s6jjk"]
+atlas = ExtResource("1_cjqrp")
+region = Rect2(576, 0, 64, 82)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_nao4v"]
+atlas = ExtResource("1_cjqrp")
+region = Rect2(640, 0, 64, 82)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_cabhh"]
+atlas = ExtResource("1_cjqrp")
+region = Rect2(704, 0, 64, 82)
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_cxyel"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_uxv76")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_frmeq")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_gks6l")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_8rp2s")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_o3nc5")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_etbfn")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_sr3wq")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_okhek")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_tcjcl")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_s6jjk")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_nao4v")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_cabhh")
+}],
+"loop": 1,
+"name": &"default",
+"speed": 6.0
+}]
+
+[node name="Demon 1" type="AnimatedSprite2D" unique_id=168009996]
+sprite_frames = SubResource("SpriteFrames_cxyel")
+frame_progress = 0.056953747
