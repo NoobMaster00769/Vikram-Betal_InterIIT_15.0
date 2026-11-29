@@ -1,0 +1,7 @@
+[gd_scene format=3 uid="uid://blar5aku38g7e"]
+
+[ext_resource type="Script" uid="uid://cyilb1pnu7j2b" path="res://scripts/finale/betal_reveal_preview.gd" id="1"]
+
+[node name="BetalReveal" type="Node" unique_id=82862674]
+process_mode = 3
+script = ExtResource("1")

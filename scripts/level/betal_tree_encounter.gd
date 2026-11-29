@@ -1,14 +1,20 @@
 extends Node
 signal encounter_finished
-const PLAYER: PackedScene = preload("res://scenes/cutscene/CutscenePlayer.tscn")
+signal pabuji_finished
+const PLAYER = preload("res://scenes/cutscene/CutscenePlayer.tscn")
 const PROMPT = preload("res://scripts/level/book_interaction_prompt.gd")
-const FOREST_BED: AudioStream = preload("res://assets/audio/intro/forest_story_bed.ogg")
+const QUESTION = preload("res://scripts/level/moral_question_panel.gd")
+const FLIGHT = preload("res://scripts/level/betal_flight.gd")
+const FINALE = preload("res://scripts/finale/finale_flow.gd")
+const FOREST_BED = preload("res://assets/audio/intro/forest_story_bed.ogg")
 @export var interaction_radius: float = 80
+@export_file("*.tscn") var next_level_scene: String = ""
 var player: CharacterBody2D
 var anchor: Node2D
 var cutscene: CanvasLayer
 var ui: CanvasLayer
 var prompt: Control
+var question_panel: Control
 var cover: ColorRect
 var atmosphere: AudioStreamPlayer
 var music_fade: Tween
@@ -17,11 +23,29 @@ var completed: bool = false
 var busy: bool = false
 var in_range: bool = false
 var previous_controls: bool = true
+var pabuji_started: bool = false
+var pabuji_completed: bool = false
+var betal_at_tree: bool = true
+var phase: String = "exploring"
+var story_index: int = 0
+var sequence_index: int = 0
+var stories: Array = []
+var shrine_point: Vector2
+var shrine_radius: float = 72
+var question_checkpoint: Vector2
+var question_pause_owned: bool = false
+var previous_pause: bool = false
+var finale_flow: Node
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	stories = JSON.parse_string(FileAccess.get_file_as_string("res://data/forest_tales.json")).stories
 	player = get_parent().player
 	anchor = get_parent().get_node("BetalTreeAnchor")
+	var shrine: TileMapLayer = get_parent().get_node("Shrine")
+	var cells: Rect2i = shrine.get_used_rect()
+	var center_cell: Vector2i = Vector2i(cells.position.x+floori(cells.size.x*.5),cells.end.y-1)
+	shrine_point = shrine.to_global(shrine.map_to_local(center_cell))
 	ui = CanvasLayer.new()
 	ui.name = "StoryInteractionUI"
 	ui.layer = 80
@@ -32,12 +56,14 @@ func _ready() -> void:
 	cover.color = Color.BLACK
 	cover.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	ui.add_child(cover)
-	return_fade = create_tween()
-	return_fade.tween_property(cover,"color:a",0.0,.65)
-	return_fade.tween_callback(cover.hide)
+	_fade_cover(0.0,.65)
 	cutscene = PLAYER.instantiate()
 	add_child(cutscene)
 	cutscene.sequence_finished.connect(_on_sequence_finished)
+	finale_flow = FINALE.new()
+	finale_flow.name = "FinaleFlow"
+	finale_flow.cutscene_player = cutscene
+	add_child(finale_flow)
 	atmosphere = AudioStreamPlayer.new()
 	atmosphere.name = "ForestMusicBed"
 	atmosphere.stream = FOREST_BED.duplicate()
@@ -46,62 +72,200 @@ func _ready() -> void:
 	_start_atmosphere()
 
 func _physics_process(_delta: float) -> void:
-	in_range = not completed and not busy and not get_tree().paused and player.is_on_floor() and player.attack_left <= 0 and absf(player.global_position.x-anchor.global_position.x) <= interaction_radius and absf(player.global_position.y-anchor.global_position.y) < 45
+	in_range = betal_at_tree and story_index < stories.size() and not busy and not get_tree().paused and player.is_on_floor() and player.attack_left <= 0 and absf(player.global_position.x-anchor.global_position.x) <= interaction_radius and absf(player.global_position.y-anchor.global_position.y) < 45
 	if in_range and prompt == null:
 		prompt = PROMPT.new()
 		ui.add_child(prompt)
 	if prompt != null:
+		prompt.set_caption("Take Betal" if completed else "Hear Betal")
 		prompt.set_available(in_range)
+	if completed and story_index < stories.size() and player.carrying_betal and not busy and not get_tree().paused and player.is_on_floor():
+		if absf(player.global_position.x-shrine_point.x) <= shrine_radius and absf(player.global_position.y-shrine_point.y) < 48:
+			_start_story()
 
 func _process(_delta: float) -> void:
 	if prompt != null:
 		prompt.follow_world(anchor)
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_pressed("vikram_interact") and not event.is_echo():
-		if try_interact():
-			get_viewport().set_input_as_handled()
+	if event.is_action_pressed("vikram_interact") and not event.is_echo() and try_interact():
+		get_viewport().set_input_as_handled()
 
 func try_interact() -> bool:
-	if not in_range or completed or busy:
+	if not in_range or busy:
 		return false
-	completed = true
 	busy = true
 	in_range = false
 	previous_controls = player.control_enabled
+	_stop_player()
+	if prompt != null:
+		prompt.set_available(false)
+	if not completed:
+		completed = true
+		phase = "tree_cutscene"
+		_fade_atmosphere()
+		cutscene.play("res://data/betal_tree_encounter.json")
+	else:
+		_pick_up_again()
+	return true
+
+func _pick_up_again() -> void:
+	phase = "pickup_flight"
+	var hanging: Node2D = get_parent().get_node("HangingBetal")
+	var from: Vector2 = hanging.global_position+Vector2(0,34)
+	hanging.hide()
+	betal_at_tree = false
+	var flight: Node2D = FLIGHT.new()
+	get_parent().add_child(flight)
+	flight.fly_to(from,player.betal_release_point(),false)
+	await flight.arrived
+	phase = "mount"
+	await player.play_betal_transition(true)
+	_resume_exploring()
+
+func _capture_betal() -> void:
+	get_parent().get_node("HangingBetal").hide()
+	betal_at_tree = false
+	player.set_carrying_betal(true)
+
+func _on_sequence_finished(_sequence_id: String) -> void:
+	if phase == "tree_cutscene":
+		_capture_betal()
+		cover.color.a = 1
+		_start_atmosphere()
+		await _fade_cover(0.0,.6).finished
+		_resume_exploring()
+		encounter_finished.emit()
+	elif phase == "story":
+		sequence_index += 1
+		if sequence_index < stories[story_index].sequences.size():
+			cutscene.play(stories[story_index].sequences[sequence_index])
+		else:
+			pabuji_completed = pabuji_completed or str(stories[story_index].id) == "pabuji"
+			_present_question()
+
+func _start_story() -> void:
+	if story_index >= stories.size():
+		return
+	busy = true
+	phase = "story_fade"
+	pabuji_started = pabuji_started or str(stories[story_index].id) == "pabuji"
+	previous_controls = player.control_enabled
+	_fade_atmosphere()
+	# Keep walking through the visible fade. Stop only behind black.
+	await _fade_cover(1.0,.55).finished
+	question_checkpoint = player.global_position
+	_stop_player()
+	sequence_index = 0
+	phase = "story"
+	cutscene.play(stories[story_index].sequences[0])
+
+func _present_question(retry: bool = false) -> void:
+	phase = "question"
+	if question_panel == null:
+		question_panel = QUESTION.new()
+		ui.add_child(question_panel)
+		question_panel.answered.connect(_on_answer)
+	previous_pause = get_tree().paused
+	question_pause_owned = true
+	get_tree().paused = true
+	question_panel.present(stories[story_index],retry)
+	cover.color.a = 1
+	_fade_cover(0.0,.4)
+	_start_atmosphere()
+
+func _on_answer(choice: int) -> void:
+	if phase != "question":
+		return
+	var correct: bool = choice == int(stories[story_index].correct_choice)
+	if correct and story_index == stories.size()-1:
+		_begin_finale()
+		return
+	phase = "answer_dialogue"
+	question_panel.present_verdict(stories[story_index],correct)
+	await question_panel.verdict_finished
+	_release_question_pause()
+	if not correct:
+		phase = "wrong_answer"
+		player.sprite.speed_scale = 1
+		player.sprite.modulate.a = 1
+		player.sprite.play("Death")
+		await get_tree().create_timer(.85).timeout
+		await _fade_cover(1.0,.35).finished
+		player.respawn()
+		player.global_position = question_checkpoint
+		player.invulnerability = 0
+		player.sprite.play("Idle")
+		_present_question(true)
+		return
+	phase = "dismount"
+	await player.play_betal_transition(false)
+	phase = "flight"
+	var flight: Node2D = FLIGHT.new()
+	get_parent().add_child(flight)
+	var hanging: Node2D = get_parent().get_node("HangingBetal")
+	flight.fly_to(player.betal_release_point(),hanging.global_position+Vector2(0,34))
+	await flight.arrived
+	hanging.show()
+	betal_at_tree = true
+	story_index += 1
+	_resume_exploring()
+
+func _stop_player() -> void:
 	player.control_enabled = false
 	player.velocity = Vector2.ZERO
 	player.sprite.play("Idle")
-	if prompt != null:
-		prompt.set_available(false)
-	if music_fade != null:
-		music_fade.kill()
-	music_fade = create_tween()
-	music_fade.tween_property(atmosphere,"volume_db",-65.0,.45)
-	music_fade.tween_callback(atmosphere.stop)
-	cutscene.play("res://data/betal_tree_encounter.json")
-	return true
+	for action: StringName in InputMap.get_actions():
+		if String(action).begins_with("vikram_"):
+			Input.action_release(action)
 
-func _on_sequence_finished(_id: String) -> void:
-	var hanging: Node2D = get_parent().get_node_or_null("HangingBetal")
-	if hanging != null:
-		hanging.hide()
+func _begin_finale() -> void:
+	phase = "finale_fade"
+	question_panel.hide()
+	_fade_atmosphere()
+	await _fade_cover(1.0,.45).finished
+	_release_question_pause()
+	phase = "finale"
+	finale_flow.on_third_answer_correct()
+	await finale_flow.reveal_finished
+	story_index = stories.size()
+	cover.color.a = 1
+	if str(stories[-1].id) == "pabuji":
+		pabuji_finished.emit()
+		if not next_level_scene.is_empty() and ResourceLoader.exists(next_level_scene):
+			get_tree().change_scene_to_file(next_level_scene)
+			return
+	_start_atmosphere()
+	await _fade_cover(0.0,.6).finished
+	_resume_exploring()
+	phase = "finale_complete"
+
+func _resume_exploring() -> void:
+	phase = "exploring"
+	player.control_enabled = previous_controls
+	busy = false
+
+func _release_question_pause() -> void:
+	if question_pause_owned:
+		get_tree().paused = previous_pause
+	question_pause_owned = false
+
+func _fade_cover(alpha: float, duration: float) -> Tween:
 	if return_fade != null:
 		return_fade.kill()
 	cover.show()
-	cover.color.a = 1
-	_start_atmosphere()
 	return_fade = create_tween()
-	return_fade.tween_property(cover,"color:a",0.0,.6)
-	return_fade.tween_callback(func() -> void:
-		cover.hide()
-		for action: StringName in InputMap.get_actions():
-			if String(action).begins_with("vikram_"):
-				Input.action_release(action)
-		player.control_enabled = previous_controls
-		busy = false
-		encounter_finished.emit()
-	)
+	return_fade.tween_property(cover,"color:a",alpha,duration)
+	if alpha == 0:
+		return_fade.tween_callback(cover.hide)
+	return return_fade
+
+func _fade_atmosphere() -> void:
+	if music_fade != null:
+		music_fade.kill()
+	music_fade = create_tween()
+	music_fade.tween_property(atmosphere,"volume_db",-65.0,.55)
+	music_fade.tween_callback(atmosphere.stop)
 
 func _start_atmosphere() -> void:
 	if music_fade != null:
@@ -111,3 +275,8 @@ func _start_atmosphere() -> void:
 		atmosphere.play()
 	music_fade = create_tween()
 	music_fade.tween_property(atmosphere,"volume_db",-12.0,1.3)
+
+func _exit_tree() -> void:
+	if is_instance_valid(atmosphere):
+		atmosphere.stop()
+	_release_question_pause()

@@ -3,6 +3,9 @@ extends CanvasLayer
 signal sequence_finished(sequence_id: String)
 
 const Renderer = preload("res://scripts/cutscene/sequence_renderer.gd")
+const PabujiRenderer = preload("res://scripts/intro/pabuji_intro.gd")
+const MarviRenderer = preload("res://scripts/intro/marvi_intro.gd")
+const RevealRenderer = preload("res://scripts/finale/betal_reveal_renderer.gd")
 var renderer: Node2D
 var playing: bool = false
 var sequence_id: String = ""
@@ -40,7 +43,11 @@ func play(json_path: String) -> void:
 	backdrop.color = Color.BLACK
 	backdrop.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(backdrop)
-	renderer = Renderer.new()
+	match str(data.get("renderer_type","")):
+		"pabuji": renderer = PabujiRenderer.new()
+		"marvi": renderer = MarviRenderer.new()
+		"betal_reveal": renderer = RevealRenderer.new()
+		_: renderer = Renderer.new()
 	renderer.name = "SequenceRenderer"
 	renderer.autoplay = false
 	renderer.next_scene_path = ""

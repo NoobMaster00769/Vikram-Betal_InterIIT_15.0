@@ -44,6 +44,8 @@ func play_cue(cue: Dictionary) -> void:
 		(stream as AudioStreamMP3).loop = bool(cue.get("loop", false))
 	elif stream is AudioStreamWAV:
 		(stream as AudioStreamWAV).loop_mode = AudioStreamWAV.LOOP_FORWARD if cue.get("loop", false) else AudioStreamWAV.LOOP_DISABLED
+		if cue.get("loop",false) and stream.loop_end <= stream.loop_begin:
+			stream.loop_end = roundi(stream.get_length()*stream.mix_rate)
 	if player == null:
 		player = AudioStreamPlayer.new()
 		add_child(player)

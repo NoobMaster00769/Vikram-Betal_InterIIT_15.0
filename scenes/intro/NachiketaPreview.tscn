@@ -1,13 +1,13 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene format=3 uid="uid://bwupm854jh7kr"]
 
-[ext_resource type="Script" path="res://scripts/level3/level3_flow.gd" id="1"]
+[ext_resource type="Script" uid="uid://desfuqic5tmu8" path="res://scripts/level3/level3_flow.gd" id="1"]
 
-[node name="NachiketaPreview" type="Node"]
+[node name="NachiketaPreview" type="Node" unique_id=689967049]
 script = ExtResource("1")
-preview_all = true
 gameplay_scene_path = ""
+preview_all = true
 
-[node name="Background" type="ColorRect" parent="."]
+[node name="Background" type="ColorRect" parent="." unique_id=1447270819]
 offset_right = 1920.0
 offset_bottom = 1080.0
 mouse_filter = 2

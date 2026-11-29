@@ -174,6 +174,7 @@ func start() -> void:
 
 func stop() -> void:
 	active = false
+	builder.release()
 	transitioning = false
 	for tween: Tween in [fade_tween, flash_tween, bar_tween]:
 		if tween != null:
@@ -427,3 +428,6 @@ func _notification(what: int) -> void:
 	if what == NOTIFICATION_APPLICATION_FOCUS_OUT:
 		held_inputs.clear()
 		skip_elapsed = 0.0
+
+func _exit_tree() -> void:
+	builder.release()

@@ -36,7 +36,7 @@ func configure(config: Dictionary, texture: Texture2D) -> void:
 	glow.texture = texture
 	glow.position = Vector2(0, -65)
 	glow.scale = Vector2(4, 3)
-	glow.modulate = Color("ff6a2b")
+	glow.modulate = Color(data.get("glow_color","#FF6A2B"))
 	var blend: CanvasItemMaterial = CanvasItemMaterial.new()
 	blend.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
 	glow.material = blend
@@ -58,7 +58,7 @@ func configure(config: Dictionary, texture: Texture2D) -> void:
 	embers.gravity = Vector2(8, -20)
 	embers.scale_amount_min = 0.015
 	embers.scale_amount_max = 0.04
-	embers.color = Color("ffb43b")
+	embers.color = Color(data.get("ember_color","#FFB43B"))
 	embers.z_index = 70
 	embers.z_as_relative = false
 	if not ignited:

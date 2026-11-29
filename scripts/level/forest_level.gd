@@ -1,6 +1,7 @@
 extends Node2D
 ## Playable forest: keyboard movement, mouse sword, and authored walking surfaces.
 const PLAYER = preload("res://scenes/player/Vikram.tscn")
+@export_file("*.tscn") var pabuji_next_level_scene: String = ""
 var player: CharacterBody2D
 var camera: Camera2D
 var left_edge: float
@@ -13,6 +14,8 @@ var bridges: Array[Node2D] = []
 
 func _ready() -> void:
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	# Follow after the player's movement, on the same fixed tick.
+	process_physics_priority = 100
 	_build_terrain()
 	player = PLAYER.instantiate()
 	player.position = Vector2(-930, -2)
@@ -31,6 +34,7 @@ func _ready() -> void:
 	camera.limit_top = -100000
 	camera.limit_bottom = 64
 	camera.position_smoothing_enabled = false
+	camera.process_callback = Camera2D.CAMERA2D_PROCESS_PHYSICS
 	camera_position = Vector2(player.position.x + 25, CAMERA_Y)
 	_update_pixel_zoom()
 	camera.position = camera_position.round()
@@ -43,6 +47,7 @@ func _ready() -> void:
 			Input.action_release(action)
 	var encounter: Node = preload("res://scripts/level/betal_tree_encounter.gd").new()
 	encounter.name = "BetalTreeEncounter"
+	encounter.next_level_scene = pabuji_next_level_scene
 	add_child(encounter)
 
 func _build_terrain() -> void:
@@ -115,7 +120,7 @@ func _update_pixel_zoom() -> void:
 	pixel_scale = roundf(desired_pixels) if desired_pixels >= 1.0 else desired_pixels
 	camera.zoom = Vector2.ONE * pixel_scale / maxf(stretch, 0.01)
 
-func _process(delta: float) -> void:
+func _physics_process(delta: float) -> void:
 	_update_pixel_zoom()
 	var look: float = player.facing * 25
 	var target := Vector2(player.position.x + look, CAMERA_Y)
@@ -123,5 +128,9 @@ func _process(delta: float) -> void:
 	camera_position.y = CAMERA_Y
 	camera.position = Vector2(roundf(camera_position.x * pixel_scale) / pixel_scale, CAMERA_Y)
 	camera.force_update_scroll()
+
+func _process(_delta: float) -> void:
+	# Pixel alignment may update every rendered frame; camera travel must not
+	# drift between the fixed player steps and create a vibrating silhouette.
 	player.snap_visual_to_pixels(pixel_scale)
 	$ForestBackground.align_to_camera(camera)

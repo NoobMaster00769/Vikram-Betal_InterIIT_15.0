@@ -1,0 +1,54 @@
+{
+  "stories": [
+    {
+      "id": "nachiketa",
+      "title": "Nachiketa’s Choice",
+      "sequences": [
+        "res://data/nachiketa_intro.json",
+        "res://data/nachiketa_mid.json",
+        "res://data/nachiketa_outro.json"
+      ],
+      "question": "Yama offered pleasures and riches. What made Nachiketa’s choice of śreyas the wiser path?",
+      "choices": [
+        "He sought lasting truth instead of the easiest immediate pleasure.",
+        "He accepted whatever would make his life most comfortable."
+      ],
+      "correct_choice": 0,
+      "correct_response": "Correct! Truth is worth more than pleasure.\nI return to the tree. Come find me again.",
+      "wrong_response": "Wrong, Vikram. Comfort is not lasting truth.\nYour life is forfeit! Return and try again.",
+      "lesson": "The pleasant can tempt us away from the good."
+    },
+    {
+      "id": "marvi",
+      "title": "Marvi’s Refusal",
+      "sequences": [
+        "res://data/marvi_intro.json"
+      ],
+      "question": "Umar offered Marvi wealth and a throne. Why was her refusal worthy of respect?",
+      "choices": [
+        "A king’s generosity gives him the right to decide her future.",
+        "Neither wealth nor power can replace her freedom to choose."
+      ],
+      "correct_choice": 1,
+      "correct_response": "Correct! No king can buy her freedom.\nI return to the tree. Come find me again.",
+      "wrong_response": "Wrong! Power gives no right over her freedom.\nYour life is forfeit! Return and try again.",
+      "lesson": "A gilded offer cannot purchase another person’s freedom."
+    },
+    {
+      "id": "pabuji",
+      "title": "Pabuji’s Promise",
+      "sequences": [
+        "res://data/pabuji_intro.json"
+      ],
+      "question": "Pabuji left his wedding unfinished to protect Deval’s cattle. Which choice best explains his duty?",
+      "choices": [
+        "A promise to protect the vulnerable still binds him, even at a personal cost.",
+        "His wedding means he may set every earlier promise aside."
+      ],
+      "correct_choice": 0,
+      "correct_response": "Correct, Vikram. A promise must be kept.\nNow hear the truth about the ascetic.",
+      "wrong_response": "Wrong, Vikram. A promise cannot be forgotten.\nYour life is forfeit! Return and try again.",
+      "lesson": "A promise has weight when keeping it costs something."
+    }
+  ]
+}

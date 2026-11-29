@@ -1,4 +1,7 @@
 {
+  "id": "pabuji_intro",
+  "pause_game": true,
+  "renderer_type": "pabuji",
   "settings": {
     "design_size": [
       1920,
