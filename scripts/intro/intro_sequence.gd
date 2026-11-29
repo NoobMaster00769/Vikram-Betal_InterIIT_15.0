@@ -12,11 +12,13 @@ const SubtitlePlayer = preload("res://scripts/intro/subtitle_player.gd")
 const AudioCuePlayer = preload("res://scripts/intro/audio_cue_player.gd")
 const SkipRing = preload("res://scripts/intro/skip_ring.gd")
 const CinematicText = preload("res://scripts/intro/cinematic_text.gd")
+const IntroScorePlayer = preload("res://scripts/intro/intro_score_player.gd")
 var builder: RefCounted = LayerBuilder.new()
 var prepared_next_scene: PackedScene
 var subtitle: RichTextLabel
 var cinematic_text: Control
 var audio: Node
+var score: Node
 var world: Node2D
 var shot: Node2D
 var hud: CanvasLayer
@@ -85,6 +87,11 @@ func _ready() -> void:
 	audio = AudioCuePlayer.new()
 	audio.name = "AudioCues"
 	add_child(audio)
+	if not loop_capture and config.has("score"):
+		score = IntroScorePlayer.new()
+		score.name = "IntroScore"
+		add_child(score)
+		score.configure(config.score)
 	if autoplay:
 		start()
 
@@ -145,6 +152,8 @@ func build_hud() -> void:
 func start() -> void:
 	if scenes.is_empty():
 		return
+	if score != null:
+		score.stop()
 	if fade_tween != null:
 		fade_tween.kill()
 	finishing = false
@@ -170,6 +179,8 @@ func stop() -> void:
 		if tween != null:
 			tween.kill()
 	audio.stop()
+	if score != null:
+		score.stop()
 	held_inputs.clear()
 	skip_elapsed = 0.0
 	skip_ring.progress = 0.0
@@ -200,6 +211,8 @@ func load_scene(index: int) -> void:
 		build_shot(scene_data)
 	else:
 		load_cut(0)
+	if score != null and active:
+		score.sync_scene(float(scene_data.get("score_time",0)))
 	if not loop_capture and scene_index + 1 < scenes.size():
 		builder.prefetch(scenes[scene_index + 1])
 
@@ -355,13 +368,18 @@ func finish() -> void:
 	if finishing:
 		return
 	finishing = true
+	var finish_duration: float = float(scene_data.get("finish_fade", config.get("transition_seconds", 0.3)))
+	if score != null:
+		score.fade_out(finish_duration)
 	if fade_tween != null:
 		fade_tween.kill()
 	fade_tween = create_tween()
-	fade_tween.tween_property(black, "color:a", 1.0, float(scene_data.get("finish_fade", config.get("transition_seconds", 0.3))))
+	fade_tween.tween_property(black, "color:a", 1.0, finish_duration)
 	fade_tween.tween_callback(func() -> void:
 		active = false
 		audio.stop()
+		if score != null:
+			score.stop()
 		intro_finished.emit()
 		if not next_scene_path.is_empty() and ResourceLoader.exists(next_scene_path):
 			if prepared_next_scene != null:

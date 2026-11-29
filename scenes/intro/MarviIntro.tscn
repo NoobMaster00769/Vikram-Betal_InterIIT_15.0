@@ -1,8 +1,8 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene format=3 uid="uid://2uqyda6uv4pw"]
 
-[ext_resource type="Script" path="res://scripts/intro/marvi_intro.gd" id="1"]
+[ext_resource type="Script" uid="uid://bdsgol0kebnug" path="res://scripts/intro/marvi_intro.gd" id="1"]
 
-[node name="MarviIntro" type="Node2D"]
+[node name="MarviIntro" type="Node2D" unique_id=128298833]
 script = ExtResource("1")
+next_scene_path = "res://scenes/intro/NachiketaPreview.tscn"
 sequence_path = "res://data/marvi_intro.json"
-next_scene_path = "res://scenes/levels/Level2_Marvi.tscn"

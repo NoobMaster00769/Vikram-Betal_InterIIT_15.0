@@ -280,6 +280,8 @@ func update(time: float, fraction: float, direction: float, stepped: float) -> v
 		var node: Node2D = record.node
 		var data: Dictionary = record.data
 		node.position = record.base + Vector2(float(record.drift) * direction * (fraction - 0.5), 0)
+		# Rebuild the pose each frame; additive gestures must never accumulate.
+		node.rotation = 0.0
 		if data.has("slide"):
 			var slide: Dictionary = data.slide
 			node.position += vec(slide.from) * (1.0 - smoothstep(0.0, float(slide.get("duration", 1.5)), time))

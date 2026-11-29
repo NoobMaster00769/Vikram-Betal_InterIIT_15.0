@@ -1,0 +1,14 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/level3/level3_flow.gd" id="1"]
+
+[node name="NachiketaPreview" type="Node"]
+script = ExtResource("1")
+preview_all = true
+gameplay_scene_path = ""
+
+[node name="Background" type="ColorRect" parent="."]
+offset_right = 1920.0
+offset_bottom = 1080.0
+mouse_filter = 2
+color = Color(0, 0, 0, 1)

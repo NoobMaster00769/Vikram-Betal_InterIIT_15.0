@@ -41,6 +41,7 @@ func build(root: Node2D, scene: Dictionary) -> void:
 			carry.next_scene_path = ""
 			root.add_child(carry)
 			carry.hud.visible = false
+			carry.set_process_input(false)
 		else:
 			push_warning("CarryLoop missing; using the Betal eye placeholder.")
 			build_glow(root, {"id":"betal_eye_left", "anchor":[0.5,0.4], "size":[30,18], "color":"#3FD0C9"})

@@ -1,0 +1,411 @@
+{
+  "id": "nachiketa_outro",
+  "pause_game": true,
+  "settings": {
+    "design_size": [
+      1920,
+      1080
+    ],
+    "overscan": 1.2,
+    "stepped_fps": 12,
+    "transition_seconds": 0.6,
+    "skip_hold": 0.6,
+    "bar_height": 90,
+    "grain_opacity": 0.06,
+    "vignette_strength": 0.65,
+    "threshold_low": 0.15,
+    "threshold_high": 0.6,
+    "tints": {
+      "far": "#1D2636",
+      "mid": "#0F1118",
+      "subject": "#000000",
+      "fg": "#000000",
+      "crowd": "#000000",
+      "firepit": "#000000"
+    },
+    "drifts": {
+      "sky": 8,
+      "far": 20,
+      "mid": 45,
+      "subject": 70,
+      "fg": 130,
+      "glow": 0,
+      "crowd": 55,
+      "firepit": 35
+    },
+    "depth_z": {
+      "sky": 0,
+      "far": 10,
+      "mid": 20,
+      "crowd": 24,
+      "firepit": 26,
+      "subject": 30,
+      "fg": 50,
+      "glow": 60
+    },
+    "subtitles": {
+      "font": "",
+      "font_size": 44,
+      "characters_per_second": 38,
+      "fade": 0.3,
+      "narrator_color": "#E8DCC3",
+      "betal_color": "#3FD0C9",
+      "speaker_colors": {
+        "nachiketa": "#E8DCC3",
+        "father": "#E8A0A0",
+        "yama": "#BFE6EA"
+      }
+    }
+  },
+  "scenes": [
+    {
+      "id": "O1",
+      "duration": 12,
+      "pan": 1,
+      "enter": {
+        "mode": "dip",
+        "duration": 0.25
+      },
+      "camera": {
+        "zoom": [
+          1,
+          1.08
+        ],
+        "pan_event": {
+          "t": 1,
+          "duration": 7,
+          "offset": [
+            -100,
+            0
+          ]
+        }
+      },
+      "grade": {
+        "to": "#B8C4DC",
+        "t": 0,
+        "duration": 1,
+        "from": "#B8C4DC"
+      },
+      "layers": [
+        {
+          "id": "o1_bg",
+          "path": "res://assets/nachiketa/o1_bg.png",
+          "type": "opaque",
+          "depth": "sky",
+          "anchor": [
+            0.5,
+            0.5
+          ]
+        },
+        {
+          "id": "m1_yama",
+          "path": "res://assets/nachiketa/m1_yama.png",
+          "type": "cutout",
+          "depth": "subject",
+          "anchor": [
+            0.77,
+            0.53
+          ],
+          "shadow": {
+            "offset_px": [
+              8,
+              10
+            ],
+            "opacity": 0.35
+          },
+          "scale": 0.68,
+          "rim": {
+            "color": "#3FD0C9",
+            "offset_px": [
+              3,
+              -3
+            ]
+          },
+          "flip_h": true
+        },
+        {
+          "id": "o1_nachiketa",
+          "path": "res://assets/nachiketa/o1_nachiketa.png",
+          "type": "cutout",
+          "depth": "subject",
+          "anchor": [
+            0.62,
+            0.5
+          ],
+          "shadow": {
+            "offset_px": [
+              8,
+              10
+            ],
+            "opacity": 0.35
+          },
+          "scale": 0.8,
+          "rim": {
+            "color": "#3FD0C9",
+            "offset_px": [
+              3,
+              -3
+            ]
+          },
+          "bob": {
+            "px": 5,
+            "hz": 2
+          },
+          "travel": {
+            "to": [
+              307.2,
+              0
+            ],
+            "duration": 8
+          }
+        }
+      ],
+      "subtitles": [
+        {
+          "t": 0.6,
+          "text": "Yama taught him two paths: preyas, the pleasant, and śreyas, the good.",
+          "speaker": "betal",
+          "hold": 2
+        },
+        {
+          "t": 3.6,
+          "text": "The pleasant tempts the senses. The good leads to truth. The wise choose the good.",
+          "speaker": "yama",
+          "hold": 2
+        },
+        {
+          "t": 7.4,
+          "text": "And Nachiketa chose śreyas.",
+          "speaker": "betal",
+          "hold": 2
+        },
+        {
+          "t": 10,
+          "text": "Now, king. I have a question for you.",
+          "speaker": "betal",
+          "hold": 2
+        }
+      ],
+      "audio": [
+        {
+          "t": 0,
+          "id": "soft_drone",
+          "action": "play",
+          "type": "bgm",
+          "path": null,
+          "bus": "Master",
+          "loop": true
+        },
+        {
+          "t": 0,
+          "id": "gold_shimmer",
+          "action": "play",
+          "type": "bgm",
+          "path": null,
+          "bus": "Master",
+          "loop": true
+        },
+        {
+          "t": 3,
+          "id": "gold_shimmer",
+          "action": "fade_out",
+          "type": "bgm",
+          "path": null,
+          "bus": "Master",
+          "loop": true,
+          "duration": 5
+        },
+        {
+          "t": 7.4,
+          "id": "choice_bell",
+          "action": "play",
+          "type": "sfx",
+          "path": null,
+          "bus": "Master",
+          "loop": false
+        }
+      ],
+      "finish_fade": 0.6,
+      "fog": [
+        {
+          "id": "fog_low",
+          "anchor": [
+            0.5,
+            0.83
+          ],
+          "size": [
+            2400,
+            400
+          ],
+          "opacity": 0.18,
+          "speed": 28,
+          "color": "#8FD8D8"
+        }
+      ],
+      "lamp_rows": [
+        {
+          "id": "pleasant_lamps",
+          "from": [
+            0.1,
+            0.8
+          ],
+          "to": [
+            0.38,
+            0.7
+          ],
+          "count": 12,
+          "color": "#FFD36B",
+          "sag": 0,
+          "size": 40,
+          "dim": {
+            "t": 0,
+            "duration": 8,
+            "to": 0.4
+          }
+        }
+      ],
+      "sparkles": [
+        {
+          "id": "road_gold_0",
+          "anchor": [
+            0.1,
+            0.8
+          ],
+          "size": 12,
+          "color": "#FFD36B",
+          "phase": 0,
+          "dim": {
+            "t": 0,
+            "duration": 8,
+            "to": 0.4
+          }
+        },
+        {
+          "id": "road_gold_1",
+          "anchor": [
+            0.14,
+            0.787
+          ],
+          "size": 12,
+          "color": "#FFD36B",
+          "phase": 1,
+          "dim": {
+            "t": 0,
+            "duration": 8,
+            "to": 0.4
+          }
+        },
+        {
+          "id": "road_gold_2",
+          "anchor": [
+            0.18,
+            0.774
+          ],
+          "size": 12,
+          "color": "#FFD36B",
+          "phase": 2,
+          "dim": {
+            "t": 0,
+            "duration": 8,
+            "to": 0.4
+          }
+        },
+        {
+          "id": "road_gold_3",
+          "anchor": [
+            0.22,
+            0.761
+          ],
+          "size": 12,
+          "color": "#FFD36B",
+          "phase": 3,
+          "dim": {
+            "t": 0,
+            "duration": 8,
+            "to": 0.4
+          }
+        },
+        {
+          "id": "road_gold_4",
+          "anchor": [
+            0.26,
+            0.748
+          ],
+          "size": 12,
+          "color": "#FFD36B",
+          "phase": 4,
+          "dim": {
+            "t": 0,
+            "duration": 8,
+            "to": 0.4
+          }
+        },
+        {
+          "id": "road_gold_5",
+          "anchor": [
+            0.30000000000000004,
+            0.7350000000000001
+          ],
+          "size": 12,
+          "color": "#FFD36B",
+          "phase": 5,
+          "dim": {
+            "t": 0,
+            "duration": 8,
+            "to": 0.4
+          }
+        },
+        {
+          "id": "road_gold_6",
+          "anchor": [
+            0.33999999999999997,
+            0.7220000000000001
+          ],
+          "size": 12,
+          "color": "#FFD36B",
+          "phase": 6,
+          "dim": {
+            "t": 0,
+            "duration": 8,
+            "to": 0.4
+          }
+        },
+        {
+          "id": "road_gold_7",
+          "anchor": [
+            0.38,
+            0.7090000000000001
+          ],
+          "size": 12,
+          "color": "#FFD36B",
+          "phase": 7,
+          "dim": {
+            "t": 0,
+            "duration": 8,
+            "to": 0.4
+          }
+        }
+      ],
+      "glows": [
+        {
+          "id": "truth_horizon",
+          "anchor": [
+            0.86,
+            0.52
+          ],
+          "size": [
+            60,
+            60
+          ],
+          "color": "#D8FFFF",
+          "grow": {
+            "t": 0,
+            "duration": 10,
+            "to": 2.8
+          }
+        }
+      ],
+      "finish_at": 11.4
+    }
+  ]
+}

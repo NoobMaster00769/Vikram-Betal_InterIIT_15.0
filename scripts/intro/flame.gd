@@ -3,6 +3,15 @@ extends Node2D
 var petals: Array[Polygon2D] = []
 var glow: Sprite2D
 var data: Dictionary = {}
+var embers: CPUParticles2D
+var base_scale: Vector2 = Vector2.ONE
+var local_time: float = 0.0
+var ignite_start: float = -1.0
+var ignite_duration: float = 1.0
+var ignited: bool = true
+var flare_start: float = -100.0
+var flare_duration: float = 1.0
+var flare_strength: float = 1.0
 
 func configure(config: Dictionary, texture: Texture2D) -> void:
 	data = config
@@ -10,6 +19,9 @@ func configure(config: Dictionary, texture: Texture2D) -> void:
 	var anchor: Array = data.get("anchor", [0.5, 0.74])
 	position = Vector2(float(anchor[0]) * 1920 - 960, float(anchor[1]) * 1080 - 540)
 	scale = Vector2.ONE * float(data.get("scale", 1.0))
+	base_scale = scale
+	ignited = not data.has("ignite_at")
+	modulate.a = 1.0 if ignited else 0.0
 	z_index = int(data.get("z", 28))
 	var colors: Array = data.get("colors", ["#FF6A2B", "#FFB43B", "#FFF0A8"])
 	var points: PackedVector2Array = PackedVector2Array([Vector2(0, -158), Vector2(25, -108), Vector2(48, -70), Vector2(43, -24), Vector2(22, -2), Vector2(-20, -2), Vector2(-44, -28), Vector2(-40, -69), Vector2(-18, -108)])
@@ -30,7 +42,7 @@ func configure(config: Dictionary, texture: Texture2D) -> void:
 	glow.material = blend
 	glow.z_index = -1
 	add_child(glow)
-	var embers: CPUParticles2D = CPUParticles2D.new()
+	embers = CPUParticles2D.new()
 	embers.name = "FireSparks"
 	embers.amount = mini(60, int(data.get("embers", 24)))
 	embers.texture = texture
@@ -49,9 +61,28 @@ func configure(config: Dictionary, texture: Texture2D) -> void:
 	embers.color = Color("ffb43b")
 	embers.z_index = 70
 	embers.z_as_relative = false
+	if not ignited:
+		embers.emitting = false
+		embers.preprocess = 0.0
 	add_child(embers)
 
+func ignite(duration: float = 0.8) -> void:
+	ignite_start = local_time
+	ignite_duration = maxf(.01, duration)
+	ignited = true
+	embers.emitting = true
+	embers.restart()
+
+func flare(strength: float = 1.8, duration: float = .7) -> void:
+	flare_start = local_time
+	flare_strength = clampf(strength, 1.0, 3.0)
+	flare_duration = maxf(.01, duration)
+
 func update_time(stepped: float) -> void:
+	local_time = stepped
+	modulate.a = clampf((local_time - ignite_start) / ignite_duration, 0, 1) if ignited and ignite_start >= 0 else (1.0 if ignited else 0.0)
+	var flare_gain: float = 1.0 + sin(clampf((local_time - flare_start) / flare_duration, 0, 1) * PI) * (flare_strength - 1.0)
+	scale = base_scale * flare_gain
 	for index: int in range(petals.size()):
 		var noise: float = fposmod(sin(stepped * 83.1 + index * 37.7) * 4375.4, 1.0)
 		var base: float = 1.0 - index * 0.24

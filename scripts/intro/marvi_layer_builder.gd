@@ -94,6 +94,8 @@ func update(time: float, fraction: float, direction: float, stepped: float) -> v
 		if data.has("jitter"):
 			var jitter: Dictionary = data.jitter
 			var gain: float = 1.0 - smoothstep(float(jitter.get("until", 2)), float(jitter.get("until", 2)) + .4, time)
+			if time < float(jitter.get("t", 0)):
+				gain = 0.0
 			node.position += Vector2(sin(stepped * 71), sin(stepped * 53)) * float(jitter.get("px", 4)) * gain
 		if data.has("turn"):
 			var turn: Dictionary = data.turn

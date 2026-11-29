@@ -23,5 +23,6 @@ func update_time(time: float, stepped: float) -> void:
 	var intensity: float = 1.0
 	if data.has("dim"):
 		intensity = lerpf(1.0, float(data.dim.get("to", .6)), clampf((time - float(data.dim.get("t", 5.2))) / float(data.dim.get("duration", .5)), 0, 1))
-	star.modulate.a = pulse * intensity
+	var visibility: float = clampf((time - float(data.get("t", 0))) / maxf(.01, float(data.get("fade_in", .2))), 0, 1)
+	star.modulate.a = pulse * intensity * visibility
 	star.scale = Vector2.ONE * lerpf(.45, 1.0, pulse)

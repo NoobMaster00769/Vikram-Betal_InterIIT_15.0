@@ -8,6 +8,8 @@ var narrator_color: Color = Color("e8dcc3")
 var betal_color: Color = Color("3fd0c9")
 var line_length: int = 0
 var speaker_colors: Dictionary = {}
+var default_font_size: int = 44
+var accessibility_size_offset: int = 0
 
 func configure(settings: Dictionary) -> void:
 	position = Vector2(240, 838)
@@ -20,7 +22,9 @@ func configure(settings: Dictionary) -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_theme_font_size_override("normal_font_size", int(settings.get("font_size", 44)))
 	add_theme_font_size_override("italics_font_size", int(settings.get("font_size", 44)))
+	default_font_size = int(settings.get("font_size", 44))
 	if has_node("/root/Preferences") and get_node("/root/Preferences").values.large_subtitles:
+		accessibility_size_offset = 10
 		add_theme_font_size_override("normal_font_size", int(settings.get("font_size", 44)) + 10)
 		add_theme_font_size_override("italics_font_size", int(settings.get("font_size", 44)) + 10)
 	add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.95))
@@ -50,7 +54,10 @@ func update_time(time: float) -> void:
 		var next_line: Dictionary = lines[cursor]
 		var content: String = str(next_line.get("text", ""))
 		var speaker: String = str(next_line.get("speaker", "narrator"))
-		var character: bool = speaker in ["character", "umar", "marvi"]
+		var character: bool = speaker in ["character", "umar", "marvi", "nachiketa", "father", "yama"]
+		var font_size: int = int(next_line.get("font_size", default_font_size)) + accessibility_size_offset
+		add_theme_font_size_override("normal_font_size", font_size)
+		add_theme_font_size_override("italics_font_size", font_size)
 		bbcode_enabled = character
 		if character:
 			content = "“" + content + "”"
