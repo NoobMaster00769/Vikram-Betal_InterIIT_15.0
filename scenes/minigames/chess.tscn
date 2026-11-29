@@ -1,0 +1,8 @@
+[gd_scene format=3 uid="uid://cijfmu4un2nbm"]
+
+[ext_resource type="Script" uid="uid://dyblexqjcalb3" path="res://scenes/minigames/chess.gd" id="1_jqu8r"]
+
+[node name="chess" type="Control" unique_id=99451192]
+layout_mode = 3
+anchors_preset = 0
+script = ExtResource("1_jqu8r")

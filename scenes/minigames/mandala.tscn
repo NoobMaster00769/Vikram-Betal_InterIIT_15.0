@@ -1,0 +1,10 @@
+[gd_scene format=3 uid="uid://cg6mf5po4alas"]
+
+[ext_resource type="Script" uid="uid://c575nilerh1tl" path="res://scenes/minigames/mandala.gd" id="1_gcf25"]
+[ext_resource type="Texture2D" uid="uid://ddfkvn2f6cws6" path="res://assets/minigames/mandala/mandala.jpg" id="2_h3ypc"]
+
+[node name="mandala" type="Control" unique_id=133114]
+layout_mode = 3
+anchors_preset = 0
+script = ExtResource("1_gcf25")
+mandala_texture = ExtResource("2_h3ypc")
