@@ -7740,14 +7740,13 @@ tile_set = SubResource("TileSet_m6f6j")
 [node name="Hell Door" parent="Main Layer" unique_id=2072159568 instance=ExtResource("6_qm3aw")]
 position = Vector2(83, -89.5)
 scale = Vector2(0.78125, 1.1041666)
-frame = 40
-frame_progress = 0.5135549
+frame = 13
+frame_progress = 0.71355623
 
 [node name="Waterfall B" parent="Main Layer" unique_id=1929758691 instance=ExtResource("7_iewm2")]
 position = Vector2(584.25, -111)
 scale = Vector2(0.8359361, 1)
-frame = 6
-frame_progress = 0.7834193
+frame_progress = 0.8904932
 
 [node name="Water2" parent="Main Layer" unique_id=159044253 instance=ExtResource("8_myp6s")]
 position = Vector2(674.00006, 477.00003)
@@ -7767,7 +7766,7 @@ frame_progress = 0.09341935
 [node name="Water4" parent="Main Layer" unique_id=136311479 instance=ExtResource("9_b7k4c")]
 position = Vector2(112.75001, 478)
 scale = Vector2(3.4921877, 0.9531248)
-frame_progress = 0.17141433
+frame_progress = 0.94925845
 
 [node name="Ship" parent="Main Layer" unique_id=1867348390 instance=ExtResource("10_n83fm")]
 position = Vector2(646, 439)

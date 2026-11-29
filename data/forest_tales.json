@@ -5,8 +5,7 @@
       "title": "Nachiketa’s Choice",
       "sequences": [
         "res://data/nachiketa_intro.json",
-        "res://data/nachiketa_mid.json",
-        "res://data/nachiketa_outro.json"
+        "res://data/nachiketa_mid.json"
       ],
       "question": "Yama offered pleasures and riches. What made Nachiketa’s choice of śreyas the wiser path?",
       "choices": [
