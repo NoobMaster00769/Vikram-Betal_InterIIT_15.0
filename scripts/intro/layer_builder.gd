@@ -60,6 +60,15 @@ func scene_layers(scene: Dictionary) -> Array:
 		layers.append_array(cut.get("layers", []))
 	return layers
 
+func release() -> void:
+	# A skip can finish before the next scene's threaded loads are consumed.
+	# Drain those requests so the loader does not retain their textures/jobs.
+	for path: String in pending:
+		if pending[path] and ResourceLoader.load_threaded_get_status(path) != ResourceLoader.THREAD_LOAD_INVALID_RESOURCE:
+			ResourceLoader.load_threaded_get(path)
+	pending.clear()
+	cache.clear()
+
 func poll() -> void:
 	# Keys are retained until the next scene boundary; no temporary keys array per frame.
 	for path: String in pending:

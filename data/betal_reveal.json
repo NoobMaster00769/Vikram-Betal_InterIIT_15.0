@@ -1,0 +1,1263 @@
+{
+  "id": "betal_reveal",
+  "renderer_type": "betal_reveal",
+  "pause_game": true,
+  "settings": {
+    "design_size": [
+      1920,
+      1080
+    ],
+    "overscan": 1.2,
+    "stepped_fps": 12,
+    "transition_seconds": 0.6,
+    "skip_hold": 0.6,
+    "bar_height": 90,
+    "grain_opacity": 0.06,
+    "vignette_strength": 0.48,
+    "threshold_low": 0.15,
+    "threshold_high": 0.6,
+    "tints": {
+      "far": "#1D2636",
+      "mid": "#0F1118",
+      "subject": "#000000",
+      "fg": "#000000",
+      "crowd": "#000000",
+      "firepit": "#000000"
+    },
+    "drifts": {
+      "sky": 8,
+      "far": 20,
+      "mid": 45,
+      "subject": 70,
+      "fg": 130,
+      "glow": 0,
+      "crowd": 55,
+      "firepit": 35
+    },
+    "depth_z": {
+      "sky": 0,
+      "far": 10,
+      "mid": 20,
+      "crowd": 24,
+      "firepit": 26,
+      "subject": 30,
+      "fg": 50,
+      "glow": 60
+    },
+    "subtitles": {
+      "font": "",
+      "font_size": 44,
+      "characters_per_second": 38,
+      "fade": 0.3,
+      "narrator_color": "#E8DCC3",
+      "betal_color": "#3FD0C9",
+      "speaker_colors": {
+        "vikram": "#E8DCC3"
+      }
+    }
+  },
+  "scenes": [
+    {
+      "id": "R0",
+      "title": "The pause on the road",
+      "duration": 6,
+      "fade_in": 0.25,
+      "enter": {
+        "mode": "dip",
+        "duration": 0.25
+      },
+      "grade": {
+        "from": "#9FB2D0",
+        "to": "#9FB2D0",
+        "duration": 0.3
+      },
+      "camera": {
+        "zoom": [
+          1,
+          1.08
+        ],
+        "pivot": [
+          0.5,
+          0.55
+        ]
+      },
+      "layers": [
+        {
+          "id": "r0_sky",
+          "path": "res://assets/finale/r0_sky.png",
+          "type": "opaque",
+          "depth": "sky",
+          "anchor": [
+            0.5,
+            0.5
+          ]
+        },
+        {
+          "id": "s03_far",
+          "path": "res://assets/intro/s03_far.png",
+          "type": "cutout",
+          "depth": "far",
+          "anchor": [
+            0.5,
+            0.5
+          ],
+          "tint": "#16222B"
+        },
+        {
+          "id": "s03_mid",
+          "path": "res://assets/intro/s03_mid.png",
+          "type": "cutout",
+          "depth": "mid",
+          "anchor": [
+            0.5,
+            0.5
+          ],
+          "shadow": {
+            "offset_px": [
+              8,
+              10
+            ],
+            "opacity": 0.35
+          }
+        },
+        {
+          "id": "s05_ground",
+          "path": "res://assets/intro/s05_ground.png",
+          "type": "cutout",
+          "depth": "mid",
+          "anchor": [
+            0.5,
+            0.5
+          ],
+          "shadow": {
+            "offset_px": [
+              8,
+              10
+            ],
+            "opacity": 0.35
+          },
+          "z": 25,
+          "drift": 0
+        },
+        {
+          "id": "r0_carry",
+          "path": "res://assets/finale/r0_carry.png",
+          "type": "cutout",
+          "depth": "subject",
+          "anchor": [
+            0.5,
+            0.555
+          ],
+          "shadow": {
+            "offset_px": [
+              8,
+              10
+            ],
+            "opacity": 0.35
+          },
+          "scale": 0.6,
+          "drift": 0,
+          "rim": {
+            "color": "#3FD0C9",
+            "offset_px": [
+              3,
+              -3
+            ]
+          },
+          "bob": {
+            "px": 2,
+            "hz": 0.6
+          },
+          "sway": {
+            "degrees": 1.5,
+            "speed": 1.0
+          }
+        },
+        {
+          "id": "s03_fg",
+          "path": "res://assets/intro/s03_fg.png",
+          "type": "cutout",
+          "depth": "fg",
+          "anchor": [
+            0.5,
+            0.5
+          ],
+          "shadow": {
+            "offset_px": [
+              8,
+              10
+            ],
+            "opacity": 0.35
+          }
+        }
+      ],
+      "fog": [
+        {
+          "id": "fog_low",
+          "anchor": [
+            0.5,
+            0.82
+          ],
+          "size": [
+            2400,
+            400
+          ],
+          "color": "#3FD0C9",
+          "opacity": 0.2,
+          "speed": 28
+        }
+      ],
+      "glows": [
+        {
+          "id": "horizon_crimson",
+          "anchor": [
+            0.85,
+            0.55
+          ],
+          "size": [
+            570,
+            240
+          ],
+          "color": "#C42B2B",
+          "opacity": 0.24,
+          "pulse_speed": 1.2
+        },
+        {
+          "id": "betal_eye_left",
+          "anchor": [
+            0.461,
+            0.312
+          ],
+          "size": [
+            16,
+            11.2
+          ],
+          "color": "#3FD0C9",
+          "follow": "r0_carry",
+          "pulse_speed": 3,
+          "opacity": 0.85,
+          "blink_at": 2.5
+        },
+        {
+          "id": "betal_eye_right",
+          "anchor": [
+            0.469,
+            0.312
+          ],
+          "size": [
+            16,
+            11.2
+          ],
+          "color": "#3FD0C9",
+          "follow": "r0_carry",
+          "pulse_speed": 3,
+          "opacity": 0.85,
+          "blink_at": 2.5
+        }
+      ],
+      "subtitles": [
+        {
+          "t": 0.5,
+          "text": "Right again, king. Three tales, three answers.",
+          "speaker": "betal",
+          "hold": 0.3
+        },
+        {
+          "t": 3.2,
+          "text": "By the old law, I should be flying home now.",
+          "speaker": "betal",
+          "hold": 0.3
+        }
+      ],
+      "audio": [
+        {
+          "t": 0,
+          "name": "wind",
+          "action": "play",
+          "type": "bgm",
+          "path": "res://assets/audio/finale/wind.wav",
+          "bus": "Master",
+          "loop": true,
+          "volume_db": -24,
+          "fade_in": 0.8
+        },
+        {
+          "t": 0,
+          "name": "drone",
+          "action": "play",
+          "type": "bgm",
+          "path": "res://assets/audio/finale/drone.wav",
+          "bus": "Master",
+          "loop": true,
+          "volume_db": -23,
+          "fade_in": 1
+        },
+        {
+          "t": 4,
+          "name": "heartbeat",
+          "action": "play",
+          "type": "sfx",
+          "path": "res://assets/audio/finale/heartbeat.wav",
+          "bus": "Master",
+          "loop": true,
+          "volume_db": -20
+        }
+      ]
+    },
+    {
+      "id": "R1",
+      "title": "The truth behind the task",
+      "duration": 7,
+      "enter": {
+        "mode": "dip",
+        "duration": 0.25
+      },
+      "grade": {
+        "from": "#8FA2C0",
+        "to": "#8FA2C0",
+        "duration": 0.3
+      },
+      "camera": {
+        "zoom": [
+          1,
+          1.15
+        ],
+        "pivot": [
+          0.33,
+          0.32
+        ]
+      },
+      "vignette": {
+        "from": 0.5,
+        "to": 0.5
+      },
+      "layers": [
+        {
+          "id": "r1_bg",
+          "path": "res://assets/finale/r1_bg.png",
+          "type": "opaque",
+          "depth": "sky",
+          "anchor": [
+            0.5,
+            0.5
+          ]
+        },
+        {
+          "id": "r1_vikram",
+          "path": "res://assets/finale/r1_vikram.png",
+          "type": "cutout",
+          "depth": "subject",
+          "anchor": [
+            0.48,
+            0.53
+          ],
+          "shadow": {
+            "offset_px": [
+              8,
+              10
+            ],
+            "opacity": 0.35
+          },
+          "scale": 0.85,
+          "drift": 20,
+          "rim": {
+            "color": "#C42B2B",
+            "offset_px": [
+              4,
+              -4
+            ]
+          }
+        },
+        {
+          "id": "r1_betal",
+          "path": "res://assets/finale/r1_betal.png",
+          "type": "cutout",
+          "depth": "subject",
+          "anchor": [
+            0.5,
+            0.5
+          ],
+          "shadow": {
+            "offset_px": [
+              8,
+              10
+            ],
+            "opacity": 0.35
+          },
+          "z": 32,
+          "drift": 15,
+          "rim": {
+            "color": "#3FD0C9",
+            "offset_px": [
+              4,
+              -4
+            ]
+          },
+          "travel": {
+            "from": [
+              0,
+              0
+            ],
+            "to": [
+              20,
+              0
+            ],
+            "duration": 5
+          },
+          "sway": {
+            "degrees": 2,
+            "speed": 0.5
+          }
+        }
+      ],
+      "glows": [
+        {
+          "id": "betal_eye_left",
+          "anchor": [
+            0.381,
+            0.17
+          ],
+          "size": [
+            30,
+            21.0
+          ],
+          "color": "#3FD0C9",
+          "follow": "r1_betal",
+          "pulse_speed": 3,
+          "opacity": 0.85,
+          "blink_at": 4.8
+        },
+        {
+          "id": "betal_eye_right",
+          "anchor": [
+            0.389,
+            0.17
+          ],
+          "size": [
+            30,
+            21.0
+          ],
+          "color": "#3FD0C9",
+          "follow": "r1_betal",
+          "pulse_speed": 3,
+          "opacity": 0.85,
+          "blink_at": 4.8
+        }
+      ],
+      "fog": [
+        {
+          "id": "fog_low",
+          "anchor": [
+            0.5,
+            0.82
+          ],
+          "size": [
+            2400,
+            400
+          ],
+          "color": "#3FD0C9",
+          "opacity": 0.08,
+          "speed": 28
+        }
+      ],
+      "subtitles": [
+        {
+          "t": 0.5,
+          "text": "Not tonight. You have earned the truth, king.",
+          "speaker": "betal",
+          "hold": 0.3
+        },
+        {
+          "t": 3.6,
+          "text": "The ascetic sent you into a trap. He wants your life.",
+          "speaker": "betal",
+          "hold": 0.3
+        }
+      ],
+      "audio": []
+    },
+    {
+      "id": "R2",
+      "title": "The ascetic's plan",
+      "duration": 12,
+      "enter": {
+        "mode": "dip",
+        "duration": 0.4
+      },
+      "grade": {
+        "from": "#C89898",
+        "to": "#C89898",
+        "duration": 0.3
+      },
+      "vignette": {
+        "from": 0.5,
+        "to": 0.65
+      },
+      "camera": {
+        "zoom": [
+          1.0,
+          1.04
+        ],
+        "pivot": [
+          0.5,
+          0.5
+        ]
+      },
+      "layers": [
+        {
+          "id": "r2_bg",
+          "path": "res://assets/finale/r2_bg.png",
+          "type": "opaque",
+          "depth": "sky",
+          "anchor": [
+            0.5,
+            0.5
+          ]
+        },
+        {
+          "id": "r2_mid",
+          "path": "res://assets/finale/r2_mid.png",
+          "type": "cutout",
+          "depth": "mid",
+          "anchor": [
+            0.5,
+            0.5
+          ],
+          "shadow": {
+            "offset_px": [
+              8,
+              10
+            ],
+            "opacity": 0.35
+          },
+          "tint": "#0A0508",
+          "drift": 20
+        },
+        {
+          "id": "g_sigil",
+          "path": "res://assets/intro/g_sigil.png",
+          "type": "glow",
+          "depth": "glow",
+          "anchor": [
+            0.5,
+            0.8
+          ],
+          "size": [
+            600,
+            150
+          ],
+          "tint": "#C42B2B",
+          "z": 26,
+          "rotation_speed": 3,
+          "fade_in": 0,
+          "fade_duration": 1,
+          "flare": {
+            "t": 5.5,
+            "duration": 1,
+            "strength": 2
+          }
+        },
+        {
+          "id": "r2_ascetic",
+          "path": "res://assets/finale/r2_ascetic.png",
+          "type": "cutout",
+          "depth": "subject",
+          "anchor": [
+            0.5,
+            0.46
+          ],
+          "shadow": {
+            "offset_px": [
+              8,
+              10
+            ],
+            "opacity": 0.35
+          },
+          "scale": 0.65,
+          "drift": 0,
+          "rim": {
+            "color": "#C42B2B",
+            "offset_px": [
+              4,
+              -4
+            ]
+          },
+          "fade_in": 2,
+          "fade_duration": 1,
+          "rise": {
+            "t": 2,
+            "duration": 1,
+            "px": 40
+          },
+          "sway": {
+            "degrees": 2,
+            "speed": 3
+          }
+        },
+        {
+          "id": "r2_bowing",
+          "path": "res://assets/finale/r2_bowing.png",
+          "type": "cutout",
+          "depth": "subject",
+          "anchor": [
+            0.45,
+            0.5
+          ],
+          "shadow": {
+            "offset_px": [
+              8,
+              10
+            ],
+            "opacity": 0.35
+          },
+          "scale": 0.75,
+          "z": 31,
+          "drift": 0,
+          "rim": {
+            "color": "#C42B2B",
+            "offset_px": [
+              3,
+              -3
+            ]
+          },
+          "fade_in": 2.8,
+          "fade_duration": 0.5,
+          "travel": {
+            "from": [
+              -120,
+              0
+            ],
+            "to": [
+              0,
+              0
+            ],
+            "t": 2.8,
+            "duration": 1.4
+          },
+          "jitter": {
+            "t": 4.2,
+            "until": 8.2,
+            "px": 1.2
+          }
+        }
+      ],
+      "fog": [
+        {
+          "id": "fog_low",
+          "anchor": [
+            0.5,
+            0.82
+          ],
+          "size": [
+            2400,
+            400
+          ],
+          "color": "#5A1A20",
+          "opacity": 0.2,
+          "speed": 28
+        }
+      ],
+      "flames": [
+        {
+          "id": "ritual_flame_1",
+          "anchor": [
+            0.092,
+            0.552
+          ],
+          "scale": 0.26,
+          "z": 28,
+          "colors": [
+            "#C42B2B",
+            "#FF6A2B",
+            "#FFF0A8"
+          ],
+          "glow_color": "#C42B2B",
+          "ember_color": "#FF6A2B",
+          "embers": 18
+        },
+        {
+          "id": "ritual_flame_2",
+          "anchor": [
+            0.296,
+            0.59
+          ],
+          "scale": 0.26,
+          "z": 28,
+          "colors": [
+            "#C42B2B",
+            "#FF6A2B",
+            "#FFF0A8"
+          ],
+          "glow_color": "#C42B2B",
+          "ember_color": "#FF6A2B",
+          "embers": 18
+        },
+        {
+          "id": "ritual_flame_3",
+          "anchor": [
+            0.608,
+            0.578
+          ],
+          "scale": 0.26,
+          "z": 28,
+          "colors": [
+            "#C42B2B",
+            "#FF6A2B",
+            "#FFF0A8"
+          ],
+          "glow_color": "#C42B2B",
+          "ember_color": "#FF6A2B",
+          "embers": 18
+        },
+        {
+          "id": "ritual_flame_4",
+          "anchor": [
+            0.956,
+            0.595
+          ],
+          "scale": 0.26,
+          "z": 28,
+          "colors": [
+            "#C42B2B",
+            "#FF6A2B",
+            "#FFF0A8"
+          ],
+          "glow_color": "#C42B2B",
+          "ember_color": "#FF6A2B",
+          "embers": 18
+        }
+      ],
+      "auras": [
+        {
+          "id": "sorcerer_aura",
+          "anchor": [
+            0.65,
+            0.46
+          ],
+          "size": [
+            700,
+            850
+          ],
+          "t": 5.5,
+          "duration": 2.5,
+          "to_scale": 1.4,
+          "color": "#C42B2B",
+          "opacity": 0.18
+        }
+      ],
+      "energy_streams": [],
+      "flashes": [],
+      "shakes": [],
+      "subtitles": [
+        {
+          "t": 0.6,
+          "text": "Watch, king. This is the ascetic's trap.",
+          "speaker": "betal",
+          "hold": 1.2
+        },
+        {
+          "t": 3.6,
+          "text": "He will tell you to kneel and bow before him.",
+          "speaker": "betal",
+          "hold": 1.2
+        },
+        {
+          "t": 6.8,
+          "text": "While your head is lowered, he will sacrifice you to steal your power.",
+          "speaker": "betal",
+          "hold": 2.5
+        }
+      ],
+      "audio": [
+        {
+          "t": 0,
+          "name": "wind",
+          "action": "fade_out",
+          "type": "sfx",
+          "path": null,
+          "bus": "Master",
+          "loop": false,
+          "duration": 0.4
+        },
+        {
+          "t": 0,
+          "name": "drone",
+          "action": "fade_out",
+          "type": "sfx",
+          "path": null,
+          "bus": "Master",
+          "loop": false,
+          "duration": 0.4
+        },
+        {
+          "t": 0,
+          "name": "heartbeat",
+          "action": "stop",
+          "type": "sfx",
+          "path": null,
+          "bus": "Master",
+          "loop": false
+        },
+        {
+          "t": 0,
+          "name": "dark_chant",
+          "action": "play",
+          "type": "bgm",
+          "path": "res://assets/audio/finale/dark_chant.wav",
+          "bus": "Master",
+          "loop": true,
+          "volume_db": -25,
+          "fade_in": 2
+        },
+        {
+          "t": 0,
+          "name": "ritual_drums",
+          "action": "play",
+          "type": "bgm",
+          "path": "res://assets/audio/finale/ritual_drums.wav",
+          "bus": "Master",
+          "loop": true,
+          "volume_db": -21,
+          "fade_in": 3
+        },
+        {
+          "t": 10.8,
+          "name": "dark_chant",
+          "action": "stop",
+          "type": "sfx",
+          "path": null,
+          "bus": "Master",
+          "loop": false
+        },
+        {
+          "t": 10.8,
+          "name": "ritual_drums",
+          "action": "stop",
+          "type": "sfx",
+          "path": null,
+          "bus": "Master",
+          "loop": false
+        },
+        {
+          "t": 10.95,
+          "name": "heartbeat",
+          "action": "play",
+          "type": "sfx",
+          "path": "res://assets/audio/finale/heartbeat.wav",
+          "bus": "Master",
+          "loop": false,
+          "volume_db": -16
+        }
+      ],
+      "text": [
+        {
+          "id": "vision_context",
+          "text": "THE ASCETIC'S PLAN",
+          "t": 0.15,
+          "anchor": [
+            0.5,
+            0.145
+          ],
+          "font_size": 28,
+          "color": "#E8DCC3",
+          "fade_in": 0.3,
+          "fade_out_at": 2.3,
+          "fade_out": 0.4
+        }
+      ]
+    },
+    {
+      "id": "R3",
+      "title": "The resolve",
+      "duration": 10.5,
+      "finish_at": 9.6,
+      "finish_fade": 0.6,
+      "enter": {
+        "mode": "dip",
+        "duration": 0.4
+      },
+      "grade": {
+        "from": "#9FB2D0",
+        "to": "#9FB2D0",
+        "duration": 0.3
+      },
+      "camera": {
+        "zoom": [
+          1,
+          1.1
+        ],
+        "pivot": [
+          0.46,
+          0.45
+        ],
+        "pullback": {
+          "t": 7.2,
+          "duration": 2.4,
+          "amount": 0.12
+        },
+        "pan_event": {
+          "t": 7.2,
+          "duration": 2.4,
+          "offset": [
+            -100,
+            0
+          ]
+        }
+      },
+      "layers": [
+        {
+          "id": "r0_sky",
+          "path": "res://assets/finale/r0_sky.png",
+          "type": "opaque",
+          "depth": "sky",
+          "anchor": [
+            0.5,
+            0.5
+          ]
+        },
+        {
+          "id": "s03_far",
+          "path": "res://assets/intro/s03_far.png",
+          "type": "cutout",
+          "depth": "far",
+          "anchor": [
+            0.5,
+            0.5
+          ],
+          "tint": "#16222B"
+        },
+        {
+          "id": "s03_mid",
+          "path": "res://assets/intro/s03_mid.png",
+          "type": "cutout",
+          "depth": "mid",
+          "anchor": [
+            0.5,
+            0.5
+          ],
+          "shadow": {
+            "offset_px": [
+              8,
+              10
+            ],
+            "opacity": 0.35
+          }
+        },
+        {
+          "id": "s05_ground",
+          "path": "res://assets/intro/s05_ground.png",
+          "type": "cutout",
+          "depth": "mid",
+          "anchor": [
+            0.5,
+            0.5
+          ],
+          "shadow": {
+            "offset_px": [
+              8,
+              10
+            ],
+            "opacity": 0.35
+          },
+          "z": 25,
+          "drift": 0,
+          "repeat_mirror": true,
+          "scroll_speed": 25
+        },
+        {
+          "id": "vikram_grip_accent",
+          "path": "res://assets/finale/r0_carry.png",
+          "type": "cutout",
+          "depth": "subject",
+          "anchor": [
+            0.5,
+            0.555
+          ],
+          "shadow": {
+            "offset_px": [
+              8,
+              10
+            ],
+            "opacity": 0.35
+          },
+          "scale": 0.6,
+          "drift": 0,
+          "rim": {
+            "color": "#FF6A2B",
+            "offset_px": [
+              5,
+              -5
+            ]
+          },
+          "bob": {
+            "px": 2,
+            "hz": 0.6
+          },
+          "sway": {
+            "degrees": 1.5,
+            "speed": 1.0
+          },
+          "fade_out": {
+            "t": 6.35,
+            "duration": 0.25
+          },
+          "z": 29,
+          "fade_in": 6.15,
+          "fade_duration": 0.05
+        },
+        {
+          "id": "r0_carry",
+          "path": "res://assets/finale/r0_carry.png",
+          "type": "cutout",
+          "depth": "subject",
+          "anchor": [
+            0.5,
+            0.555
+          ],
+          "shadow": {
+            "offset_px": [
+              8,
+              10
+            ],
+            "opacity": 0.35
+          },
+          "scale": 0.6,
+          "drift": 0,
+          "rim": {
+            "color": "#3FD0C9",
+            "offset_px": [
+              3,
+              -3
+            ]
+          },
+          "bob": {
+            "px": 2,
+            "hz": 0.6
+          },
+          "sway": {
+            "degrees": 1.5,
+            "speed": 1.0
+          },
+          "fade_out": {
+            "t": 7.2,
+            "duration": 0.3
+          },
+          "rim_pulse": {
+            "t": 6.2,
+            "duration": 0.5
+          }
+        },
+        {
+          "id": "s05_carry",
+          "path": "res://assets/intro/s05_carry.png",
+          "type": "cutout",
+          "depth": "subject",
+          "anchor": [
+            0.42,
+            0.495
+          ],
+          "shadow": {
+            "offset_px": [
+              8,
+              10
+            ],
+            "opacity": 0.35
+          },
+          "scale": 0.7,
+          "z": 31,
+          "drift": 0,
+          "rim": {
+            "color": "#3FD0C9",
+            "offset_px": [
+              3,
+              -3
+            ]
+          },
+          "fade_in": 7.2,
+          "fade_duration": 0.3,
+          "travel": {
+            "from": [
+              0,
+              0
+            ],
+            "to": [
+              384,
+              0
+            ],
+            "t": 7.2,
+            "duration": 2.4
+          },
+          "bob": {
+            "px": 5,
+            "hz": 2,
+            "lean": 0.25
+          }
+        },
+        {
+          "id": "s03_fg",
+          "path": "res://assets/intro/s03_fg.png",
+          "type": "cutout",
+          "depth": "fg",
+          "anchor": [
+            0.5,
+            0.5
+          ],
+          "shadow": {
+            "offset_px": [
+              8,
+              10
+            ],
+            "opacity": 0.35
+          }
+        }
+      ],
+      "fog": [
+        {
+          "id": "fog_low",
+          "anchor": [
+            0.5,
+            0.82
+          ],
+          "size": [
+            2400,
+            400
+          ],
+          "color": "#3FD0C9",
+          "opacity": 0.2,
+          "speed": 28
+        }
+      ],
+      "glows": [
+        {
+          "id": "horizon_crimson",
+          "anchor": [
+            0.85,
+            0.55
+          ],
+          "size": [
+            650,
+            280
+          ],
+          "color": "#C42B2B",
+          "opacity": 0.38,
+          "pulse_speed": 3
+        }
+      ],
+      "subtitles": [
+        {
+          "t": 0.4,
+          "text": "He chose you because you are a king who never breaks his word.",
+          "speaker": "betal",
+          "hold": 0.3
+        },
+        {
+          "t": 3,
+          "text": "I gave my word to bring you to him.",
+          "speaker": "vikram",
+          "hold": 0.3
+        },
+        {
+          "t": 4.8,
+          "text": "That is exactly what he is counting on.",
+          "speaker": "betal",
+          "hold": 0.3
+        },
+        {
+          "t": 6.2,
+          "text": "Then let him learn what that word is worth.",
+          "speaker": "vikram",
+          "hold": 0.3
+        },
+        {
+          "t": 7.8,
+          "text": "Then carry me, king. The night is not done.",
+          "speaker": "betal",
+          "hold": 0.3
+        }
+      ],
+      "audio": [
+        {
+          "t": 0,
+          "name": "heartbeat",
+          "action": "stop",
+          "type": "sfx",
+          "path": null,
+          "bus": "Master",
+          "loop": false
+        },
+        {
+          "t": 0,
+          "name": "wind",
+          "action": "play",
+          "type": "bgm",
+          "path": "res://assets/audio/finale/wind.wav",
+          "bus": "Master",
+          "loop": true,
+          "volume_db": -24,
+          "fade_in": 1
+        },
+        {
+          "t": 0,
+          "name": "drone",
+          "action": "play",
+          "type": "bgm",
+          "path": "res://assets/audio/finale/drone.wav",
+          "bus": "Master",
+          "loop": true,
+          "volume_db": -27,
+          "fade_in": 1
+        },
+        {
+          "t": 6.2,
+          "name": "grip",
+          "action": "play",
+          "type": "sfx",
+          "path": "res://assets/audio/finale/grip.wav",
+          "bus": "Master",
+          "loop": false,
+          "volume_db": -15
+        },
+        {
+          "t": 7.8,
+          "name": "wind",
+          "action": "stop",
+          "type": "sfx",
+          "path": null,
+          "bus": "Master",
+          "loop": false
+        },
+        {
+          "t": 7.8,
+          "name": "wind",
+          "action": "play",
+          "type": "bgm",
+          "path": "res://assets/audio/finale/wind.wav",
+          "bus": "Master",
+          "loop": true,
+          "volume_db": -18,
+          "fade_in": 0.8
+        },
+        {
+          "t": 9.4,
+          "name": "wind",
+          "action": "fade_out",
+          "type": "sfx",
+          "path": null,
+          "bus": "Master",
+          "loop": false,
+          "duration": 0.7
+        },
+        {
+          "t": 9.4,
+          "name": "drone",
+          "action": "fade_out",
+          "type": "sfx",
+          "path": null,
+          "bus": "Master",
+          "loop": false,
+          "duration": 0.7
+        }
+      ]
+    }
+  ]
+}

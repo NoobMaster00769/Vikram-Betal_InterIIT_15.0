@@ -1,4 +1,7 @@
 {
+  "id": "marvi_intro",
+  "pause_game": true,
+  "renderer_type": "marvi",
   "settings": {
     "design_size": [
       1920,

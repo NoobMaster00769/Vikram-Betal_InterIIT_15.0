@@ -1,0 +1,278 @@
+extends Control
+## Standalone scene. The host may connect completed / exit_requested when integrated.
+signal completed(accuracy: float)
+signal exit_requested
+
+enum Phase { IDLE, LISTEN, COUNT_IN, PLAY, RESULT, COMPLETE }
+const INK := Color("302735")
+const MUTED := Color("655143")
+const RED := Color("913d32")
+const GREEN := Color("385b4b")
+const NAMES := ["Sa", "Re", "Ga", "Pa", "Dhin", "Na"]
+const KEYS := [KEY_A, KEY_S, KEY_D, KEY_J, KEY_K, KEY_L]
+const KEY_NAMES := ["A", "S", "D", "J", "K", "L"]
+const COLORS := [Color("3e6261"), Color("3e6261"), Color("8c4937"), Color("8c4937"), Color("71552e"), Color("71552e")]
+# Every slot is one beat. -1 is an explicit rest, never a note to press.
+const PHRASES := [[0, 1, 0, 3], [0, 2, 4, 1, 3, 5], [0, 2, 4, -1, 1, 3, 5, 0]]
+const TEMPOS := [76.0, 84.0, 90.0]
+var phase: Phase = Phase.IDLE
+var round_index := 0
+var beat_seconds := 60.0 / 76.0
+var elapsed := 0.0
+var cue_index := 0
+var next_note := 0
+var hits := 0
+var total_hits := 0
+var total_notes := 0
+var gentle := true
+var canvas: Control
+var heading: Label
+var status: Label
+var feedback: Label
+var round_label: Label
+var progress_label: Label
+var primary: Button
+var replay: Button
+var timing: Button
+var note_buttons: Array[Button] = []
+var slots: Array[Panel] = []
+var slot_labels: Array[Label] = []
+var marks: Array[Label] = []
+var sounds: Array[AudioStreamPlayer] = []
+var click: AudioStreamPlayer
+var beat_bar: Range
+
+func _ready() -> void:
+	canvas = $BookCanvas
+	var left: Control = $BookCanvas/LeftPage
+	heading = left.get_node("Heading")
+	status = left.get_node("Status")
+	feedback = left.get_node("Feedback")
+	round_label = left.get_node("RoundLabel")
+	progress_label = $BookCanvas/RightPage/ProgressLabel
+	primary = left.get_node("ListenButton")
+	replay = left.get_node("ReplayButton")
+	timing = left.get_node("TimingButton")
+	beat_bar = left.get_node("BeatProgress")
+	for i in range(8):
+		var slot: Panel = left.get_node("Notes/Beat%d" % (i + 1))
+		slots.append(slot)
+		slot_labels.append(slot.get_node("Note"))
+		marks.append(slot.get_node("Key"))
+	for i in range(6):
+		var instrument: String = ["Bansuri", "Sitar", "Tabla"][i / 2]
+		var button: Button = $BookCanvas/RightPage.get_node(instrument + "/" + NAMES[i] + "Button")
+		note_buttons.append(button)
+		button.pressed.connect(_press_note.bind(i))
+		sounds.append($Audio.get_node(NAMES[i]))
+	click = $Audio/Tick
+	primary.pressed.connect(_primary)
+	replay.pressed.connect(_listen)
+	timing.pressed.connect(_toggle_timing)
+	left.get_node("CloseButton").pressed.connect(_leave)
+	beat_bar.value_changed.connect(_update_progress)
+	resized.connect(_fit)
+	_fit()
+	_show_phrase()
+	_update_progress(0)
+	primary.grab_focus()
+
+func _update_progress(value: float) -> void:
+	var fill: ColorRect = beat_bar.get_node("Fill")
+	var track: ColorRect = beat_bar.get_node("Track")
+	fill.scale = Vector2.ONE
+	fill.size.x = track.size.x * value / 100.0
+
+func _fit() -> void:
+	var factor := minf(size.x / 1920.0, size.y / 1080.0)
+	canvas.scale = Vector2.ONE * factor
+	canvas.position = (size - Vector2(1920, 1080) * factor) * 0.5
+
+func _show_phrase() -> void:
+	beat_seconds = 60.0 / TEMPOS[round_index]
+	round_label.text = "PHRASE %d OF 3   /   %d BPM" % [round_index + 1, TEMPOS[round_index]]
+	var phrase: Array = PHRASES[round_index]
+	for i in range(8):
+		slots[i].visible = i < phrase.size()
+		if i >= phrase.size(): continue
+		var n: int = phrase[i]
+		slot_labels[i].text = NAMES[n] if n >= 0 else "Rest"
+		slot_labels[i].add_theme_color_override("font_color", COLORS[n] if n >= 0 else MUTED)
+		marks[i].text = "[%s]" % KEY_NAMES[n] if n >= 0 else "silence"
+		_mark_slot(i, "", false)
+	beat_bar.value = 0
+
+func _listen() -> void:
+	if phase in [Phase.LISTEN, Phase.COUNT_IN, Phase.PLAY]: return
+	if phase == Phase.COMPLETE:
+		round_index = 0
+		total_hits = 0
+		total_notes = 0
+		heading.text = "Listen & echo"
+	_show_phrase()
+	hits = 0
+	next_note = 0
+	cue_index = 0
+	elapsed = -beat_seconds
+	phase = Phase.LISTEN
+	status.text = "Listen to the phrase…"
+	feedback.text = "Watch the notes and hear their order.\nYour turn follows a three-beat count-in."
+	_set_busy(true)
+
+func _process(delta: float) -> void:
+	if phase not in [Phase.LISTEN, Phase.COUNT_IN, Phase.PLAY]: return
+	elapsed += delta
+	var phrase: Array = PHRASES[round_index]
+	if phase == Phase.LISTEN:
+		if cue_index < phrase.size() and elapsed >= cue_index * beat_seconds:
+			if cue_index > 0: _mark_slot(cue_index - 1, "", false)
+			_mark_slot(cue_index, "hear", true)
+			if phrase[cue_index] >= 0: _sound(phrase[cue_index])
+			cue_index += 1
+		beat_bar.value = clampf(elapsed / (phrase.size() * beat_seconds) * 100, 0, 100)
+		if elapsed >= phrase.size() * beat_seconds:
+			_show_phrase()
+			phase = Phase.COUNT_IN
+			elapsed = 0
+			cue_index = -1
+	elif phase == Phase.COUNT_IN:
+		var beat := int(elapsed / beat_seconds)
+		if beat < 3 and beat != cue_index:
+			cue_index = beat
+			status.text = "Your turn in… %d" % (3 - beat)
+			click.play()
+		if elapsed >= 3 * beat_seconds:
+			elapsed -= 3 * beat_seconds
+			phase = Phase.PLAY
+			status.text = "Your turn — follow the notes"
+			feedback.text = "Play each note as its tile lights up.\nLeave the rest silent."
+			for b in note_buttons: b.disabled = false
+	else:
+		beat_bar.value = clampf(elapsed / (phrase.size() * beat_seconds) * 100, 0, 100)
+		# Drain misses after a stall rather than leaving the round stuck.
+		while next_note < phrase.size() and elapsed > next_note * beat_seconds + _window():
+			_mark_slot(next_note, "rest" if phrase[next_note] < 0 else "miss", false)
+			next_note += 1
+		for i in range(phrase.size()):
+			if i >= next_note:
+				var active := absf(elapsed - i * beat_seconds) <= _window()
+				_mark_slot(i, "now" if active else "", active)
+		if elapsed >= phrase.size() * beat_seconds:
+			_finish_round()
+
+func _window() -> float:
+	return 0.32 if gentle else 0.20
+
+func _press_note(index: int) -> void:
+	if phase in [Phase.LISTEN, Phase.COUNT_IN]: return
+	_sound(index)
+	if phase != Phase.PLAY: return
+	var phrase: Array = PHRASES[round_index]
+	if next_note >= phrase.size(): return
+	var error := elapsed - next_note * beat_seconds
+	if absf(error) > _window():
+		feedback.text = "A little early — wait for the lit tile."
+		return
+	var correct: bool = phrase[next_note] == index
+	if correct:
+		hits += 1
+		feedback.text = "In harmony!" if absf(error) < 0.13 else "Matched — keep the rhythm."
+	else:
+		feedback.text = "Keep this beat silent." if phrase[next_note] < 0 else "Listen for %s on this beat." % NAMES[phrase[next_note]]
+	_mark_slot(next_note, "good" if correct else "wrong", false)
+	next_note += 1
+
+func _finish_round() -> void:
+	phase = Phase.RESULT
+	_set_busy(false)
+	var count := 0
+	for n: int in PHRASES[round_index]:
+		if n >= 0: count += 1
+	var passed := hits == count and not _rest_failed()
+	status.text = "%d / %d notes matched" % [hits, count]
+	if passed:
+		total_hits += hits
+		total_notes += count
+		if round_index == PHRASES.size() - 1:
+			phase = Phase.COMPLETE
+			heading.text = "In harmony"
+			status.text = "Every phrase restored!"
+			feedback.text = "You listened, remembered, and replied.\nThe page holds your melody."
+			primary.text = "Play again"
+			progress_label.text = "All 3 phrases complete"
+			completed.emit(float(total_hits) / maxi(total_notes, 1))
+		else:
+			feedback.text = "A beautiful echo. Ready for the next phrase?"
+			primary.text = "Next phrase"
+			progress_label.text = "%d / 3 phrases restored" % (round_index + 1)
+	else:
+		feedback.text = "Listen again, then echo every note.\nThere is no limit on retries."
+		primary.text = "Try this phrase again"
+
+func _rest_failed() -> bool:
+	for i in range(PHRASES[round_index].size()):
+		if PHRASES[round_index][i] < 0 and marks[i].text == "wrong": return true
+	return false
+
+func _primary() -> void:
+	if phase == Phase.RESULT and primary.text == "Next phrase": round_index += 1
+	if phase == Phase.COMPLETE: heading.text = "Listen & echo"
+	_listen()
+
+func _toggle_timing() -> void:
+	gentle = not gentle
+	timing.text = "Gentle timing" if gentle else "Precise timing"
+
+func _set_busy(value: bool) -> void:
+	primary.disabled = value
+	replay.disabled = value
+	timing.disabled = value
+	for b in note_buttons: b.disabled = value
+
+func _mark_slot(index: int, result: String, active: bool) -> void:
+	var border := INK if active else Color("a58765")
+	if result == "good": border = GREEN
+	elif result in ["wrong", "miss"]: border = RED
+	var ink_mark := _style(Color("805b3217") if active else Color.TRANSPARENT, border, 0)
+	ink_mark.border_width_bottom = 3 if active else 1
+	slots[index].add_theme_stylebox_override("panel", ink_mark)
+	marks[index].text = result if not result.is_empty() else ("[%s]" % KEY_NAMES[PHRASES[round_index][index]] if PHRASES[round_index][index] >= 0 else "silence")
+	marks[index].add_theme_color_override("font_color", border)
+
+func _sound(index: int) -> void:
+	sounds[index].play()
+	# A short ink flash, with no movement, also supports reduced-motion preferences.
+	var button := note_buttons[index]
+	button.modulate = Color("fff0ce")
+	create_tween().tween_property(button, "modulate", Color.WHITE, 0.18)
+
+func _unhandled_key_input(event: InputEvent) -> void:
+	if not event is InputEventKey or not event.pressed or event.echo: return
+	var key: int = event.physical_keycode
+	if key == KEY_ESCAPE:
+		_leave()
+	elif key == KEY_R:
+		_listen()
+	else:
+		var index := KEYS.find(key)
+		if index < 0: return
+		_press_note(index)
+	get_viewport().set_input_as_handled()
+
+func _leave() -> void:
+	phase = Phase.IDLE
+	for player in sounds: player.stop()
+	click.stop()
+	exit_requested.emit()
+	# Standalone fallback; an integrated host handles the signal itself.
+	if exit_requested.get_connections().is_empty():
+		get_tree().change_scene_to_file("res://scenes/menu/MainMenu.tscn")
+
+func _style(fill: Color, border: Color, width: int = 1) -> StyleBoxFlat:
+	var style := StyleBoxFlat.new()
+	style.bg_color = fill
+	style.border_color = border
+	style.set_border_width_all(width)
+	style.content_margin_left = 5
+	style.content_margin_right = 5
+	return style

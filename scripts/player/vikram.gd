@@ -21,6 +21,10 @@ var hit_done: bool = false
 var invulnerability: float = 0.0
 var spawn_point: Vector2
 var control_enabled: bool = true
+var carrying_betal: bool = false
+var normal_frames: SpriteFrames
+var carry_frames: SpriteFrames
+var betal_transition: bool = false
 var dust_clock: float = 0.0
 var effects: Array[Dictionary] = []
 var struck: Array[Node] = []
@@ -76,6 +80,31 @@ func _ready() -> void:
 		else:
 			frames.add_frame(recovery, frames.get_frame_texture(&"Attack2", 5))
 		frames.add_frame(recovery, frames.get_frame_texture(&"Attack1", 0), 1.3)
+	normal_frames = frames
+	carry_frames = SpriteFrames.new()
+	carry_frames.remove_animation("default")
+	for entry: Array in [["Idle",10,9.0,true],["Run",8,13.0,true],["Jump",3,10.0,false],["Fall",3,10.0,false],["Hit",3,12.0,false],["Death",7,10.0,false]]:
+		var animation: StringName = StringName(entry[0])
+		carry_frames.add_animation(animation)
+		carry_frames.set_animation_speed(animation,float(entry[2]))
+		carry_frames.set_animation_loop(animation,bool(entry[3]))
+		var sheet_name: String = "Take hit" if animation == &"Hit" else String(animation)
+		var sheet: Texture2D = load("res://assets/vikram/carry/%s.png" % sheet_name)
+		for index: int in range(int(entry[1])):
+			var frame: AtlasTexture = AtlasTexture.new()
+			frame.atlas = sheet
+			frame.region = Rect2(index*162,0,162,162)
+			carry_frames.add_frame(animation,frame)
+	var dismount_sheet: Texture2D = load("res://assets/vikram/carry/Dismount.png")
+	for animation: StringName in [&"Dismount", &"Mount"]:
+		carry_frames.add_animation(animation)
+		carry_frames.set_animation_speed(animation,12.0)
+		carry_frames.set_animation_loop(animation,false)
+		for index: int in range(11):
+			var frame: AtlasTexture = AtlasTexture.new()
+			frame.atlas = dismount_sheet
+			frame.region = Rect2((10-index if animation == &"Mount" else index)*162,0,162,162)
+			carry_frames.add_frame(animation,frame)
 	sprite.sprite_frames = frames
 	add_child(sprite)
 	add_child(sound)
@@ -99,7 +128,7 @@ func _physics_process(delta: float) -> void:
 	var direction := Input.get_axis("vikram_left", "vikram_right")
 	if absf(direction) > 0.1 and attack_left <= 0:
 		facing = signf(direction)
-	if Input.is_action_just_pressed("vikram_attack"):
+	if not carrying_betal and Input.is_action_just_pressed("vikram_attack"):
 		if attack_left <= 0:
 			_start_attack(1)
 		elif recovering or sprite.frame >= 2:
@@ -141,6 +170,8 @@ func _physics_process(delta: float) -> void:
 		respawn()
 
 func _update_animation() -> void:
+	if betal_transition:
+		return
 	sprite.flip_h = facing < 0
 	var animation := "Idle"
 	if invulnerability > 0.72:
@@ -156,6 +187,8 @@ func _update_animation() -> void:
 	sprite.modulate.a = 0.55 if invulnerability > 0 and sin(invulnerability * 55) > 0 else 1.0
 
 func _start_attack(index: int) -> void:
+	if carrying_betal or betal_transition:
+		return
 	attack_index = index
 	attack_left = 7.0 / (16.0 if index == 1 else 17.0)
 	recovering = false
@@ -170,6 +203,8 @@ func _start_attack(index: int) -> void:
 	effects.append({"kind": "slash", "pos": global_position + Vector2(facing * 8, -18), "life": 0.20, "max": 0.20, "face": facing})
 
 func _sword_query() -> void:
+	if carrying_betal:
+		return
 	var query := PhysicsShapeQueryParameters2D.new()
 	var box := RectangleShape2D.new()
 	box.size = Vector2(32, 28)
@@ -222,6 +257,8 @@ func _align_feet() -> void:
 			_sword_query()
 
 func _on_animation_finished() -> void:
+	if carrying_betal:
+		return
 	if attack_left <= 0:
 		return
 	if not recovering:
@@ -236,6 +273,44 @@ func _on_animation_finished() -> void:
 		attack_left = 0
 		recovering = false
 		_update_animation()
+
+func set_carrying_betal(enabled: bool) -> void:
+	if carrying_betal == enabled:
+		return
+	attack_left = 0
+	attack_index = 0
+	recovering = false
+	combo_queued = false
+	hit_done = false
+	struck.clear()
+	for index: int in range(effects.size()-1,-1,-1):
+		if effects[index].kind == "slash":
+			effects.remove_at(index)
+	sprite.play("Idle")
+	carrying_betal = enabled
+	sprite.sprite_frames = carry_frames if enabled else normal_frames
+	_align_feet()
+	_update_animation()
+
+func betal_release_point() -> Vector2:
+	# Betal's torso in the last dismount cell, relative to Vikram's feet.
+	return global_position+Vector2(-20*facing,-53)
+
+func play_betal_transition(mounting: bool) -> void:
+	var restore_controls: bool = control_enabled
+	control_enabled = false
+	velocity = Vector2.ZERO
+	set_carrying_betal(true)
+	betal_transition = true
+	sprite.flip_h = facing < 0
+	sprite.speed_scale = 1.0
+	sprite.modulate.a = 1.0
+	sprite.play(&"Mount" if mounting else &"Dismount")
+	await sprite.animation_finished
+	betal_transition = false
+	set_carrying_betal(mounting)
+	sprite.play("Idle")
+	control_enabled = restore_controls
 
 func snap_visual_to_pixels(pixel_scale: float) -> void:
 	_align_feet()

@@ -14977,7 +14977,7 @@ script = ExtResource("11_controller")
 [node name="ForestBackground" parent="." unique_id=68455166 instance=ExtResource("10_background")]
 
 [node name="BetalTreeAnchor" type="Marker2D" parent="." unique_id=1478798632]
-position = Vector2(832, 16)
+position = Vector2(731, 16)
 
 [node name="HangingBetal" parent="." unique_id=1411462260 instance=ExtResource("12_betal")]
 position = Vector2(777, -90)
