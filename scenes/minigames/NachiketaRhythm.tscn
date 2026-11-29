@@ -1,8 +1,403 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/minigames/nachiketa_rhythm.gd" id="1"]
+[ext_resource type="Texture2D" path="res://addons/Super Asset Bundle #2 - Adventure Time v1.5/Updated Paper Book/Sprites/Inventory Book/Book Open and Close/Style 2/Open/4.png" id="2_ficvl"]
+[ext_resource type="FontFile" path="res://assets/menu/fonts/PixelifySans.ttf" id="3_67vah"]
+[ext_resource type="FontFile" path="res://assets/menu/fonts/GrenzeGotisch.ttf" id="4_3pndl"]
+[ext_resource type="Texture2D" path="res://assets/minigames/echoes/bansuri.png" id="5_jjufd"]
+[ext_resource type="Texture2D" path="res://assets/minigames/echoes/sitar.png" id="6_avc2w"]
+[ext_resource type="Texture2D" path="res://assets/minigames/echoes/tabla.png" id="7_xh0m6"]
+[ext_resource type="AudioStream" path="res://assets/minigames/echoes/audio/sa.wav" id="8_8capq"]
+[ext_resource type="AudioStream" path="res://assets/minigames/echoes/audio/re.wav" id="9_tojsl"]
+[ext_resource type="AudioStream" path="res://assets/minigames/echoes/audio/ga.wav" id="10_kw54d"]
+[ext_resource type="AudioStream" path="res://assets/minigames/echoes/audio/pa.wav" id="11_aupus"]
+[ext_resource type="AudioStream" path="res://assets/minigames/echoes/audio/dhin.wav" id="12_p605n"]
+[ext_resource type="AudioStream" path="res://assets/minigames/echoes/audio/na.wav" id="13_3lt4j"]
+[ext_resource type="AudioStream" path="res://assets/minigames/echoes/audio/tick.wav" id="14_k8wlt"]
 
-[node name="NachiketaRhythm" type="Control"]
+[sub_resource type="AtlasTexture" id="AtlasTexture_yotp4"]
+atlas = ExtResource("2_ficvl")
+region = Rect2(112, 172, 672, 428)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_m4131"]
+content_margin_left = 5.0
+content_margin_right = 5.0
+bg_color = Color(1, 1, 1, 0)
+border_width_bottom = 1
+border_color = Color(0.64705884, 0.5294118, 0.39607844, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_tlt6i"]
+content_margin_left = 5.0
+content_margin_right = 5.0
+bg_color = Color(1, 1, 1, 0)
+border_width_bottom = 1
+border_color = Color(0.64705884, 0.5294118, 0.39607844, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_e45d4"]
+content_margin_left = 5.0
+content_margin_right = 5.0
+bg_color = Color(1, 1, 1, 0)
+border_width_bottom = 1
+border_color = Color(0.64705884, 0.5294118, 0.39607844, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_0nk1p"]
+content_margin_left = 5.0
+content_margin_right = 5.0
+bg_color = Color(1, 1, 1, 0)
+border_width_bottom = 1
+border_color = Color(0.64705884, 0.5294118, 0.39607844, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_w22n2"]
+content_margin_left = 5.0
+content_margin_right = 5.0
+bg_color = Color(1, 1, 1, 0)
+border_width_bottom = 1
+border_color = Color(0.64705884, 0.5058824, 0.36078432, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_psqgx"]
+content_margin_left = 5.0
+content_margin_right = 5.0
+bg_color = Color(0.5019608, 0.35686275, 0.19607843, 0.09019608)
+border_width_bottom = 2
+border_color = Color(0.5686275, 0.23921569, 0.19607843, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_kcnw0"]
+content_margin_left = 5.0
+content_margin_right = 5.0
+bg_color = Color(1, 1, 1, 0)
+border_width_bottom = 2
+border_color = Color(0.5686275, 0.23921569, 0.19607843, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_u7wv6"]
+content_margin_left = 5.0
+content_margin_right = 5.0
+bg_color = Color(1, 1, 1, 0)
+border_width_bottom = 1
+border_color = Color(0.64705884, 0.5058824, 0.36078432, 0.3764706)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_jtms1"]
+content_margin_left = 5.0
+content_margin_right = 5.0
+bg_color = Color(1, 1, 1, 0)
+border_width_bottom = 2
+border_color = Color(0.5686275, 0.23921569, 0.19607843, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_l2jbq"]
+content_margin_left = 5.0
+content_margin_right = 5.0
+bg_color = Color(1, 1, 1, 0)
+border_width_bottom = 1
+border_color = Color(0.64705884, 0.5058824, 0.36078432, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_t5rvp"]
+content_margin_left = 5.0
+content_margin_right = 5.0
+bg_color = Color(0.5019608, 0.35686275, 0.19607843, 0.09019608)
+border_width_bottom = 2
+border_color = Color(0.5686275, 0.23921569, 0.19607843, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_kpvb4"]
+content_margin_left = 5.0
+content_margin_right = 5.0
+bg_color = Color(1, 1, 1, 0)
+border_width_bottom = 2
+border_color = Color(0.5686275, 0.23921569, 0.19607843, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_u0rev"]
+content_margin_left = 5.0
+content_margin_right = 5.0
+bg_color = Color(1, 1, 1, 0)
+border_width_bottom = 1
+border_color = Color(0.64705884, 0.5058824, 0.36078432, 0.3764706)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_b1e8b"]
+content_margin_left = 5.0
+content_margin_right = 5.0
+bg_color = Color(1, 1, 1, 0)
+border_width_bottom = 2
+border_color = Color(0.5686275, 0.23921569, 0.19607843, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_wbv32"]
+content_margin_left = 5.0
+content_margin_right = 5.0
+bg_color = Color(1, 1, 1, 0)
+border_width_bottom = 1
+border_color = Color(0.64705884, 0.5058824, 0.36078432, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_fx8wo"]
+content_margin_left = 5.0
+content_margin_right = 5.0
+bg_color = Color(0.5019608, 0.35686275, 0.19607843, 0.09019608)
+border_width_bottom = 2
+border_color = Color(0.5686275, 0.23921569, 0.19607843, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_lscl6"]
+content_margin_left = 5.0
+content_margin_right = 5.0
+bg_color = Color(1, 1, 1, 0)
+border_width_bottom = 2
+border_color = Color(0.5686275, 0.23921569, 0.19607843, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_ra74n"]
+content_margin_left = 5.0
+content_margin_right = 5.0
+bg_color = Color(1, 1, 1, 0)
+border_width_bottom = 1
+border_color = Color(0.64705884, 0.5058824, 0.36078432, 0.3764706)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_qejsh"]
+content_margin_left = 5.0
+content_margin_right = 5.0
+bg_color = Color(1, 1, 1, 0)
+border_width_bottom = 2
+border_color = Color(0.5686275, 0.23921569, 0.19607843, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_w6v4f"]
+content_margin_left = 5.0
+content_margin_right = 5.0
+bg_color = Color(1, 1, 1, 0)
+border_width_bottom = 1
+border_color = Color(0.64705884, 0.5058824, 0.36078432, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_k4buw"]
+content_margin_left = 5.0
+content_margin_right = 5.0
+bg_color = Color(0.5019608, 0.35686275, 0.19607843, 0.09019608)
+border_width_bottom = 2
+border_color = Color(0.5686275, 0.23921569, 0.19607843, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_ewg57"]
+content_margin_left = 5.0
+content_margin_right = 5.0
+bg_color = Color(1, 1, 1, 0)
+border_width_bottom = 2
+border_color = Color(0.5686275, 0.23921569, 0.19607843, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_ane7m"]
+content_margin_left = 5.0
+content_margin_right = 5.0
+bg_color = Color(1, 1, 1, 0)
+border_width_bottom = 1
+border_color = Color(0.64705884, 0.5058824, 0.36078432, 0.3764706)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_7vpqa"]
+content_margin_left = 5.0
+content_margin_right = 5.0
+bg_color = Color(1, 1, 1, 0)
+border_width_bottom = 2
+border_color = Color(0.5686275, 0.23921569, 0.19607843, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_e36yv"]
+content_margin_left = 5.0
+content_margin_right = 5.0
+bg_color = Color(1, 1, 1, 0)
+border_width_bottom = 1
+border_color = Color(0.64705884, 0.5058824, 0.36078432, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_uanxo"]
+content_margin_left = 5.0
+content_margin_right = 5.0
+bg_color = Color(0.5019608, 0.35686275, 0.19607843, 0.09019608)
+border_width_bottom = 2
+border_color = Color(0.5686275, 0.23921569, 0.19607843, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_cygi1"]
+content_margin_left = 5.0
+content_margin_right = 5.0
+bg_color = Color(1, 1, 1, 0)
+border_width_bottom = 2
+border_color = Color(0.5686275, 0.23921569, 0.19607843, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_dtx6s"]
+content_margin_left = 5.0
+content_margin_right = 5.0
+bg_color = Color(1, 1, 1, 0)
+border_width_bottom = 1
+border_color = Color(0.64705884, 0.5058824, 0.36078432, 0.3764706)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_54b87"]
+content_margin_left = 5.0
+content_margin_right = 5.0
+bg_color = Color(1, 1, 1, 0)
+border_width_bottom = 2
+border_color = Color(0.5686275, 0.23921569, 0.19607843, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_2g0dx"]
+content_margin_left = 5.0
+content_margin_right = 5.0
+bg_color = Color(1, 1, 1, 0)
+border_width_bottom = 1
+border_color = Color(0.64705884, 0.5058824, 0.36078432, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_004mh"]
+content_margin_left = 5.0
+content_margin_right = 5.0
+bg_color = Color(0.5019608, 0.35686275, 0.19607843, 0.09019608)
+border_width_bottom = 2
+border_color = Color(0.5686275, 0.23921569, 0.19607843, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_gihv1"]
+content_margin_left = 5.0
+content_margin_right = 5.0
+bg_color = Color(1, 1, 1, 0)
+border_width_bottom = 2
+border_color = Color(0.5686275, 0.23921569, 0.19607843, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_lmd1m"]
+content_margin_left = 5.0
+content_margin_right = 5.0
+bg_color = Color(1, 1, 1, 0)
+border_width_bottom = 1
+border_color = Color(0.64705884, 0.5058824, 0.36078432, 0.3764706)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_hkllt"]
+content_margin_left = 5.0
+content_margin_right = 5.0
+bg_color = Color(1, 1, 1, 0)
+border_width_bottom = 2
+border_color = Color(0.5686275, 0.23921569, 0.19607843, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_87303"]
+content_margin_left = 5.0
+content_margin_right = 5.0
+bg_color = Color(1, 1, 1, 0)
+border_width_bottom = 1
+border_color = Color(0.64705884, 0.5058824, 0.36078432, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_l3c36"]
+content_margin_left = 5.0
+content_margin_right = 5.0
+bg_color = Color(0.5019608, 0.35686275, 0.19607843, 0.09019608)
+border_width_bottom = 2
+border_color = Color(0.5686275, 0.23921569, 0.19607843, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_funm5"]
+content_margin_left = 5.0
+content_margin_right = 5.0
+bg_color = Color(1, 1, 1, 0)
+border_width_bottom = 2
+border_color = Color(0.5686275, 0.23921569, 0.19607843, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_nl716"]
+content_margin_left = 5.0
+content_margin_right = 5.0
+bg_color = Color(1, 1, 1, 0)
+border_width_bottom = 1
+border_color = Color(0.64705884, 0.5058824, 0.36078432, 0.3764706)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_hj7t0"]
+content_margin_left = 5.0
+content_margin_right = 5.0
+bg_color = Color(1, 1, 1, 0)
+border_width_bottom = 2
+border_color = Color(0.5686275, 0.23921569, 0.19607843, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_ns0v2"]
+content_margin_left = 5.0
+content_margin_right = 5.0
+bg_color = Color(1, 1, 1, 0)
+border_width_bottom = 1
+border_color = Color(0.64705884, 0.5058824, 0.36078432, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_licl3"]
+content_margin_left = 5.0
+content_margin_right = 5.0
+bg_color = Color(0.5019608, 0.35686275, 0.19607843, 0.09019608)
+border_width_bottom = 2
+border_color = Color(0.5686275, 0.23921569, 0.19607843, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_pnaow"]
+content_margin_left = 5.0
+content_margin_right = 5.0
+bg_color = Color(1, 1, 1, 0)
+border_width_bottom = 2
+border_color = Color(0.5686275, 0.23921569, 0.19607843, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_f14e1"]
+content_margin_left = 5.0
+content_margin_right = 5.0
+bg_color = Color(1, 1, 1, 0)
+border_width_bottom = 1
+border_color = Color(0.64705884, 0.5058824, 0.36078432, 0.3764706)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_ylb30"]
+content_margin_left = 5.0
+content_margin_right = 5.0
+bg_color = Color(1, 1, 1, 0)
+border_width_bottom = 2
+border_color = Color(0.5686275, 0.23921569, 0.19607843, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_nc253"]
+content_margin_left = 5.0
+content_margin_right = 5.0
+bg_color = Color(1, 1, 1, 0)
+border_width_bottom = 1
+border_color = Color(0.64705884, 0.5058824, 0.36078432, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_xxvjq"]
+content_margin_left = 5.0
+content_margin_right = 5.0
+bg_color = Color(0.5019608, 0.35686275, 0.19607843, 0.09019608)
+border_width_bottom = 2
+border_color = Color(0.5686275, 0.23921569, 0.19607843, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_ij24w"]
+content_margin_left = 5.0
+content_margin_right = 5.0
+bg_color = Color(1, 1, 1, 0)
+border_width_bottom = 2
+border_color = Color(0.5686275, 0.23921569, 0.19607843, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_wd6gc"]
+content_margin_left = 5.0
+content_margin_right = 5.0
+bg_color = Color(1, 1, 1, 0)
+border_width_bottom = 1
+border_color = Color(0.64705884, 0.5058824, 0.36078432, 0.3764706)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_sofwc"]
+content_margin_left = 5.0
+content_margin_right = 5.0
+bg_color = Color(1, 1, 1, 0)
+border_width_bottom = 2
+border_color = Color(0.5686275, 0.23921569, 0.19607843, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_dlyx0"]
+content_margin_left = 5.0
+content_margin_right = 5.0
+bg_color = Color(1, 1, 1, 0)
+border_width_bottom = 1
+border_color = Color(0.64705884, 0.5058824, 0.36078432, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_rin2m"]
+content_margin_left = 5.0
+content_margin_right = 5.0
+bg_color = Color(0.5019608, 0.35686275, 0.19607843, 0.09019608)
+border_width_bottom = 2
+border_color = Color(0.5686275, 0.23921569, 0.19607843, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_ieeff"]
+content_margin_left = 5.0
+content_margin_right = 5.0
+bg_color = Color(1, 1, 1, 0)
+border_width_bottom = 2
+border_color = Color(0.5686275, 0.23921569, 0.19607843, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_uf5y5"]
+content_margin_left = 5.0
+content_margin_right = 5.0
+bg_color = Color(1, 1, 1, 0)
+border_width_bottom = 1
+border_color = Color(0.64705884, 0.5058824, 0.36078432, 0.3764706)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_n2nb8"]
+content_margin_left = 5.0
+content_margin_right = 5.0
+bg_color = Color(1, 1, 1, 0)
+border_width_bottom = 2
+border_color = Color(0.5686275, 0.23921569, 0.19607843, 1)
+
+[node name="NachiketaRhythm" type="Control" unique_id=1695574219]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -10,3 +405,887 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1")
+
+[node name="BookCanvas" type="Control" parent="." unique_id=1445097750]
+texture_filter = 1
+anchors_preset = 0
+offset_right = 1920.0
+offset_bottom = 1080.0
+
+[node name="Backdrop" type="ColorRect" parent="BookCanvas" unique_id=538649100]
+layout_mode = 0
+offset_right = 1920.0
+offset_bottom = 1080.0
+mouse_filter = 2
+color = Color(0.05490196, 0.078431375, 0.13725491, 1)
+
+[node name="BookSpread" type="TextureRect" parent="BookCanvas" unique_id=1571177336]
+layout_mode = 0
+offset_left = 75.0
+offset_top = 30.0
+offset_right = 1845.0
+offset_bottom = 1050.0
+mouse_filter = 2
+texture = SubResource("AtlasTexture_yotp4")
+expand_mode = 1
+
+[node name="LeftPage" type="Control" parent="BookCanvas" unique_id=234989312]
+anchors_preset = 0
+offset_left = 185.0
+offset_top = 130.0
+offset_right = 835.0
+offset_bottom = 944.0
+mouse_filter = 2
+
+[node name="Notes" type="Control" parent="BookCanvas/LeftPage" unique_id=455900971]
+anchors_preset = 0
+mouse_filter = 2
+
+[node name="Beat1" type="Panel" parent="BookCanvas/LeftPage/Notes" unique_id=790164015]
+layout_mode = 0
+offset_left = 35.0
+offset_top = 315.0
+offset_right = 161.0
+offset_bottom = 415.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_m4131")
+
+[node name="Note" type="Label" parent="BookCanvas/LeftPage/Notes/Beat1" unique_id=664904387]
+layout_mode = 0
+offset_top = 10.0
+offset_right = 126.0
+offset_bottom = 52.0
+theme_override_colors/font_color = Color(0.24313726, 0.38431373, 0.38039216, 1)
+theme_override_fonts/font = ExtResource("3_67vah")
+theme_override_font_sizes/font_size = 37
+text = "Sa"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Key" type="Label" parent="BookCanvas/LeftPage/Notes/Beat1" unique_id=2025782990]
+layout_mode = 0
+offset_top = 62.0
+offset_right = 126.0
+offset_bottom = 92.0
+theme_override_colors/font_color = Color(0.64705884, 0.5294118, 0.39607844, 1)
+theme_override_fonts/font = ExtResource("3_67vah")
+theme_override_font_sizes/font_size = 23
+text = "[A]"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Beat2" type="Panel" parent="BookCanvas/LeftPage/Notes" unique_id=937104715]
+layout_mode = 0
+offset_left = 183.0
+offset_top = 315.0
+offset_right = 309.0
+offset_bottom = 415.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_tlt6i")
+
+[node name="Note" type="Label" parent="BookCanvas/LeftPage/Notes/Beat2" unique_id=664223739]
+layout_mode = 0
+offset_top = 10.0
+offset_right = 126.0
+offset_bottom = 52.0
+theme_override_colors/font_color = Color(0.54901963, 0.28627452, 0.21568628, 1)
+theme_override_fonts/font = ExtResource("3_67vah")
+theme_override_font_sizes/font_size = 37
+text = "Ga"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Key" type="Label" parent="BookCanvas/LeftPage/Notes/Beat2" unique_id=182378305]
+layout_mode = 0
+offset_top = 62.0
+offset_right = 126.0
+offset_bottom = 92.0
+theme_override_colors/font_color = Color(0.64705884, 0.5294118, 0.39607844, 1)
+theme_override_fonts/font = ExtResource("3_67vah")
+theme_override_font_sizes/font_size = 23
+text = "[D]"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Beat3" type="Panel" parent="BookCanvas/LeftPage/Notes" unique_id=1381605082]
+layout_mode = 0
+offset_left = 331.0
+offset_top = 315.0
+offset_right = 457.0
+offset_bottom = 415.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_e45d4")
+
+[node name="Note" type="Label" parent="BookCanvas/LeftPage/Notes/Beat3" unique_id=1759348588]
+layout_mode = 0
+offset_top = 10.0
+offset_right = 126.0
+offset_bottom = 52.0
+theme_override_colors/font_color = Color(0.44313726, 0.33333334, 0.18039216, 1)
+theme_override_fonts/font = ExtResource("3_67vah")
+theme_override_font_sizes/font_size = 37
+text = "Dhin"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Key" type="Label" parent="BookCanvas/LeftPage/Notes/Beat3" unique_id=1324992953]
+layout_mode = 0
+offset_top = 62.0
+offset_right = 126.0
+offset_bottom = 92.0
+theme_override_colors/font_color = Color(0.64705884, 0.5294118, 0.39607844, 1)
+theme_override_fonts/font = ExtResource("3_67vah")
+theme_override_font_sizes/font_size = 23
+text = "[K]"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Beat4" type="Panel" parent="BookCanvas/LeftPage/Notes" unique_id=619088521]
+layout_mode = 0
+offset_left = 479.0
+offset_top = 315.0
+offset_right = 605.0
+offset_bottom = 415.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_0nk1p")
+
+[node name="Note" type="Label" parent="BookCanvas/LeftPage/Notes/Beat4" unique_id=162481797]
+layout_mode = 0
+offset_top = 10.0
+offset_right = 126.0
+offset_bottom = 52.0
+theme_override_colors/font_color = Color(0.39607844, 0.31764707, 0.2627451, 1)
+theme_override_fonts/font = ExtResource("3_67vah")
+theme_override_font_sizes/font_size = 37
+text = "Rest"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Key" type="Label" parent="BookCanvas/LeftPage/Notes/Beat4" unique_id=1844956972]
+layout_mode = 0
+offset_top = 62.0
+offset_right = 126.0
+offset_bottom = 92.0
+theme_override_colors/font_color = Color(0.64705884, 0.5294118, 0.39607844, 1)
+theme_override_fonts/font = ExtResource("3_67vah")
+theme_override_font_sizes/font_size = 23
+text = "silence"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Beat5" type="Panel" parent="BookCanvas/LeftPage/Notes" unique_id=1958328235]
+layout_mode = 0
+offset_left = 35.0
+offset_top = 430.0
+offset_right = 161.0
+offset_bottom = 530.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_m4131")
+
+[node name="Note" type="Label" parent="BookCanvas/LeftPage/Notes/Beat5" unique_id=970185554]
+layout_mode = 0
+offset_top = 10.0
+offset_right = 126.0
+offset_bottom = 52.0
+theme_override_colors/font_color = Color(0.24313726, 0.38431373, 0.38039216, 1)
+theme_override_fonts/font = ExtResource("3_67vah")
+theme_override_font_sizes/font_size = 37
+text = "Re"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Key" type="Label" parent="BookCanvas/LeftPage/Notes/Beat5" unique_id=2142381051]
+layout_mode = 0
+offset_top = 62.0
+offset_right = 126.0
+offset_bottom = 92.0
+theme_override_colors/font_color = Color(0.39607844, 0.31764707, 0.2627451, 1)
+theme_override_fonts/font = ExtResource("3_67vah")
+theme_override_font_sizes/font_size = 23
+text = "[S]"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Beat6" type="Panel" parent="BookCanvas/LeftPage/Notes" unique_id=833522560]
+layout_mode = 0
+offset_left = 183.0
+offset_top = 430.0
+offset_right = 309.0
+offset_bottom = 530.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_m4131")
+
+[node name="Note" type="Label" parent="BookCanvas/LeftPage/Notes/Beat6" unique_id=248480947]
+layout_mode = 0
+offset_top = 10.0
+offset_right = 126.0
+offset_bottom = 52.0
+theme_override_colors/font_color = Color(0.54901963, 0.28627452, 0.21568628, 1)
+theme_override_fonts/font = ExtResource("3_67vah")
+theme_override_font_sizes/font_size = 37
+text = "Pa"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Key" type="Label" parent="BookCanvas/LeftPage/Notes/Beat6" unique_id=753940648]
+layout_mode = 0
+offset_top = 62.0
+offset_right = 126.0
+offset_bottom = 92.0
+theme_override_colors/font_color = Color(0.39607844, 0.31764707, 0.2627451, 1)
+theme_override_fonts/font = ExtResource("3_67vah")
+theme_override_font_sizes/font_size = 23
+text = "[J]"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Beat7" type="Panel" parent="BookCanvas/LeftPage/Notes" unique_id=1239310069]
+layout_mode = 0
+offset_left = 331.0
+offset_top = 430.0
+offset_right = 457.0
+offset_bottom = 530.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_m4131")
+
+[node name="Note" type="Label" parent="BookCanvas/LeftPage/Notes/Beat7" unique_id=1404063827]
+layout_mode = 0
+offset_top = 10.0
+offset_right = 126.0
+offset_bottom = 52.0
+theme_override_colors/font_color = Color(0.44313726, 0.33333334, 0.18039216, 1)
+theme_override_fonts/font = ExtResource("3_67vah")
+theme_override_font_sizes/font_size = 37
+text = "Na"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Key" type="Label" parent="BookCanvas/LeftPage/Notes/Beat7" unique_id=1165019225]
+layout_mode = 0
+offset_top = 62.0
+offset_right = 126.0
+offset_bottom = 92.0
+theme_override_colors/font_color = Color(0.39607844, 0.31764707, 0.2627451, 1)
+theme_override_fonts/font = ExtResource("3_67vah")
+theme_override_font_sizes/font_size = 23
+text = "[L]"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Beat8" type="Panel" parent="BookCanvas/LeftPage/Notes" unique_id=590799296]
+layout_mode = 0
+offset_left = 479.0
+offset_top = 430.0
+offset_right = 605.0
+offset_bottom = 530.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_m4131")
+
+[node name="Note" type="Label" parent="BookCanvas/LeftPage/Notes/Beat8" unique_id=1275844928]
+layout_mode = 0
+offset_top = 10.0
+offset_right = 126.0
+offset_bottom = 52.0
+theme_override_colors/font_color = Color(0.24313726, 0.38431373, 0.38039216, 1)
+theme_override_fonts/font = ExtResource("3_67vah")
+theme_override_font_sizes/font_size = 37
+text = "Sa"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Key" type="Label" parent="BookCanvas/LeftPage/Notes/Beat8" unique_id=1094502787]
+layout_mode = 0
+offset_top = 62.0
+offset_right = 126.0
+offset_bottom = 92.0
+theme_override_colors/font_color = Color(0.39607844, 0.31764707, 0.2627451, 1)
+theme_override_fonts/font = ExtResource("3_67vah")
+theme_override_font_sizes/font_size = 23
+text = "[A]"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Heading" type="Label" parent="BookCanvas/LeftPage" unique_id=61953822]
+layout_mode = 0
+offset_top = 39.0
+offset_right = 650.0
+offset_bottom = 135.0
+theme_override_colors/font_color = Color(0.1882353, 0.15294118, 0.20784314, 1)
+theme_override_fonts/font = ExtResource("4_3pndl")
+theme_override_font_sizes/font_size = 64
+text = "Listen & echo"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="RoundLabel" type="Label" parent="BookCanvas/LeftPage" unique_id=165912894]
+layout_mode = 0
+offset_top = 199.0
+offset_right = 650.0
+offset_bottom = 234.0
+theme_override_colors/font_color = Color(0.39607844, 0.31764707, 0.2627451, 1)
+theme_override_fonts/font = ExtResource("3_67vah")
+theme_override_font_sizes/font_size = 23
+text = "PHRASE 1 OF 3   /   76 BPM"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Status" type="Label" parent="BookCanvas/LeftPage" unique_id=1056609213]
+layout_mode = 0
+offset_top = 245.0
+offset_right = 650.0
+offset_bottom = 290.0
+theme_override_colors/font_color = Color(0.1882353, 0.15294118, 0.20784314, 1)
+theme_override_fonts/font = ExtResource("3_67vah")
+theme_override_font_sizes/font_size = 32
+text = "First, explore the sounds"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Feedback" type="Label" parent="BookCanvas/LeftPage" unique_id=1428375567]
+layout_mode = 0
+offset_top = 574.0
+offset_right = 650.0
+offset_bottom = 650.0
+theme_override_colors/font_color = Color(0.39607844, 0.31764707, 0.2627451, 1)
+theme_override_fonts/font = ExtResource("3_67vah")
+theme_override_font_sizes/font_size = 26
+text = "Try the six sounds on the facing page.
+Then listen, remember, and echo the phrase."
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="ListenButton" type="Button" parent="BookCanvas/LeftPage" unique_id=1395253546]
+layout_mode = 0
+offset_left = 100.0
+offset_top = 663.0
+offset_right = 550.0
+offset_bottom = 724.0
+mouse_default_cursor_shape = 2
+theme_override_colors/font_color = Color(0.1882353, 0.15294118, 0.20784314, 1)
+theme_override_colors/font_focus_color = Color(0.5686275, 0.23921569, 0.19607843, 1)
+theme_override_colors/font_hover_color = Color(0.5686275, 0.23921569, 0.19607843, 1)
+theme_override_colors/font_disabled_color = Color(0.39607844, 0.31764707, 0.2627451, 1)
+theme_override_fonts/font = ExtResource("4_3pndl")
+theme_override_font_sizes/font_size = 40
+theme_override_styles/normal = SubResource("StyleBoxFlat_w22n2")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_psqgx")
+theme_override_styles/hover = SubResource("StyleBoxFlat_kcnw0")
+theme_override_styles/disabled = SubResource("StyleBoxFlat_u7wv6")
+theme_override_styles/focus = SubResource("StyleBoxFlat_jtms1")
+text = "Listen to phrase"
+
+[node name="ReplayButton" type="Button" parent="BookCanvas/LeftPage" unique_id=1561365819]
+layout_mode = 0
+offset_left = 43.0
+offset_top = 728.0
+offset_right = 288.0
+offset_bottom = 766.0
+mouse_default_cursor_shape = 2
+theme_override_colors/font_color = Color(0.1882353, 0.15294118, 0.20784314, 1)
+theme_override_colors/font_focus_color = Color(0.5686275, 0.23921569, 0.19607843, 1)
+theme_override_colors/font_hover_color = Color(0.5686275, 0.23921569, 0.19607843, 1)
+theme_override_colors/font_disabled_color = Color(0.39607844, 0.31764707, 0.2627451, 1)
+theme_override_fonts/font = ExtResource("3_67vah")
+theme_override_font_sizes/font_size = 24
+theme_override_styles/normal = SubResource("StyleBoxFlat_l2jbq")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_t5rvp")
+theme_override_styles/hover = SubResource("StyleBoxFlat_kpvb4")
+theme_override_styles/disabled = SubResource("StyleBoxFlat_u0rev")
+theme_override_styles/focus = SubResource("StyleBoxFlat_b1e8b")
+text = "Replay [R]"
+
+[node name="TimingButton" type="Button" parent="BookCanvas/LeftPage" unique_id=2004983789]
+layout_mode = 0
+offset_left = 345.0
+offset_top = 728.0
+offset_right = 610.0
+offset_bottom = 766.0
+mouse_default_cursor_shape = 2
+theme_override_colors/font_color = Color(0.1882353, 0.15294118, 0.20784314, 1)
+theme_override_colors/font_focus_color = Color(0.5686275, 0.23921569, 0.19607843, 1)
+theme_override_colors/font_hover_color = Color(0.5686275, 0.23921569, 0.19607843, 1)
+theme_override_colors/font_disabled_color = Color(0.39607844, 0.31764707, 0.2627451, 1)
+theme_override_fonts/font = ExtResource("3_67vah")
+theme_override_font_sizes/font_size = 24
+theme_override_styles/normal = SubResource("StyleBoxFlat_wbv32")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_fx8wo")
+theme_override_styles/hover = SubResource("StyleBoxFlat_lscl6")
+theme_override_styles/disabled = SubResource("StyleBoxFlat_ra74n")
+theme_override_styles/focus = SubResource("StyleBoxFlat_qejsh")
+text = "Gentle timing"
+
+[node name="BeatProgress" type="Range" parent="BookCanvas/LeftPage" unique_id=1100377405]
+unique_name_in_owner = false
+process_mode = 0
+process_priority = 0
+process_physics_priority = 0
+process_thread_group = 0
+physics_interpolation_mode = 2
+auto_translate_mode = 0
+editor_description = ""
+visible = true
+modulate = Color(1, 1, 1, 1)
+self_modulate = Color(1, 1, 1, 1)
+show_behind_parent = false
+top_level = false
+clip_children = 0
+oversampling_with_scale = 0
+light_mask = 1
+visibility_layer = 1
+z_index = 0
+z_as_relative = true
+y_sort_enabled = false
+texture_filter = 0
+texture_repeat = 0
+material = null
+use_parent_material = false
+custom_minimum_size = Vector2(0, 0)
+custom_maximum_size = Vector2(-1, -1)
+propagate_maximum_size = false
+clip_contents = false
+layout_mode = 0
+anchors_preset = 0
+anchor_left = 0.0
+anchor_top = 0.0
+anchor_right = 0.0
+anchor_bottom = 0.0
+offset_left = 45.0
+offset_top = 551.0
+offset_right = 605.0
+offset_bottom = 554.0
+grow_horizontal = 1
+grow_vertical = 1
+rotation = 0.0
+scale = Vector2(1, 1)
+pivot_offset = Vector2(0, 0)
+pivot_offset_ratio = Vector2(0, 0)
+size_flags_horizontal = 1
+size_flags_vertical = 1
+size_flags_stretch_ratio = 1.0
+offset_transform_enabled = false
+offset_transform_position = Vector2(0, 0)
+offset_transform_position_ratio = Vector2(0, 0)
+offset_transform_scale = Vector2(1, 1)
+offset_transform_rotation = 0.0
+offset_transform_pivot = Vector2(0, 0)
+offset_transform_pivot_ratio = Vector2(0.5, 0.5)
+offset_transform_visual_only = true
+localize_numeral_system = true
+layout_direction = 0
+translation_context = &""
+tooltip_text = ""
+tooltip_auto_translate_mode = 0
+focus_neighbor_left = NodePath("")
+focus_neighbor_top = NodePath("")
+focus_neighbor_right = NodePath("")
+focus_neighbor_bottom = NodePath("")
+focus_next = NodePath("")
+focus_previous = NodePath("")
+focus_mode = 0
+focus_behavior_recursive = 0
+mouse_filter = 2
+mouse_behavior_recursive = 0
+mouse_force_pass_scroll_events = true
+mouse_default_cursor_shape = 0
+accessibility_name = ""
+accessibility_description = ""
+accessibility_live = 0
+accessibility_controls_nodes = Array[NodePath]([])
+accessibility_described_by_nodes = Array[NodePath]([])
+accessibility_labeled_by_nodes = Array[NodePath]([])
+accessibility_flow_to_nodes = Array[NodePath]([])
+theme = null
+theme_type_variation = &""
+min_value = 0.0
+max_value = 100.0
+step = 1.0
+page = 0.0
+value = 0.0
+exp_edit = false
+rounded = false
+allow_greater = false
+allow_lesser = false
+script = null
+
+[node name="Track" type="ColorRect" parent="BookCanvas/LeftPage/BeatProgress" unique_id=881902229]
+layout_mode = 0
+offset_right = 560.0
+offset_bottom = 2.0
+mouse_filter = 2
+color = Color(0.6431373, 0.5137255, 0.3764706, 0.33333334)
+
+[node name="Fill" type="ColorRect" parent="BookCanvas/LeftPage/BeatProgress" unique_id=307141970]
+layout_mode = 0
+offset_right = 560.0
+offset_bottom = 2.0
+scale = Vector2(1e-05, 1)
+mouse_filter = 2
+color = Color(0.1882353, 0.15294118, 0.20784314, 1)
+
+[node name="ChapterLabel" type="Label" parent="BookCanvas/LeftPage" unique_id=1912640699]
+layout_mode = 0
+offset_right = 650.0
+offset_bottom = 32.0
+theme_override_colors/font_color = Color(0.39607844, 0.31764707, 0.2627451, 1)
+theme_override_fonts/font = ExtResource("3_67vah")
+theme_override_font_sizes/font_size = 21
+text = "N A C H I K E T A   /   T H E   L I S T E N I N G   P A G E"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Instruction" type="Label" parent="BookCanvas/LeftPage" unique_id=1779032036]
+layout_mode = 0
+offset_top = 123.0
+offset_right = 650.0
+offset_bottom = 161.0
+theme_override_colors/font_color = Color(0.39607844, 0.31764707, 0.2627451, 1)
+theme_override_fonts/font = ExtResource("3_67vah")
+theme_override_font_sizes/font_size = 25
+text = "Hear the melody. Let the page guide your hands."
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="HeaderRule" type="Line2D" parent="BookCanvas/LeftPage" unique_id=1674586332]
+position = Vector2(27, 177)
+points = PackedVector2Array(0, 0, 596, 0)
+width = 1.0
+default_color = Color(0.6117647, 0.45490196, 0.32941177, 1)
+
+[node name="Diamond" type="Polygon2D" parent="BookCanvas/LeftPage/HeaderRule" unique_id=651066019]
+position = Vector2(298, 0)
+color = Color(0.6117647, 0.45490196, 0.32941177, 1)
+polygon = PackedVector2Array(-6, 0, 0, -5, 6, 0, 0, 5)
+
+[node name="CloseButton" type="Button" parent="BookCanvas/LeftPage" unique_id=838815547]
+layout_mode = 0
+offset_left = 157.0
+offset_top = 781.0
+offset_right = 492.0
+offset_bottom = 813.0
+mouse_default_cursor_shape = 2
+theme_override_colors/font_color = Color(0.1882353, 0.15294118, 0.20784314, 1)
+theme_override_colors/font_focus_color = Color(0.5686275, 0.23921569, 0.19607843, 1)
+theme_override_colors/font_hover_color = Color(0.5686275, 0.23921569, 0.19607843, 1)
+theme_override_colors/font_disabled_color = Color(0.39607844, 0.31764707, 0.2627451, 1)
+theme_override_fonts/font = ExtResource("3_67vah")
+theme_override_font_sizes/font_size = 24
+theme_override_styles/normal = SubResource("StyleBoxFlat_w6v4f")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_k4buw")
+theme_override_styles/hover = SubResource("StyleBoxFlat_ewg57")
+theme_override_styles/disabled = SubResource("StyleBoxFlat_ane7m")
+theme_override_styles/focus = SubResource("StyleBoxFlat_7vpqa")
+text = "Close the page [Esc]"
+
+[node name="RightPage" type="Control" parent="BookCanvas" unique_id=1939789696]
+anchors_preset = 0
+offset_left = 1050.0
+offset_top = 130.0
+offset_right = 1700.0
+offset_bottom = 944.0
+mouse_filter = 2
+
+[node name="Bansuri" type="Control" parent="BookCanvas/RightPage" unique_id=1279827572]
+anchors_preset = 0
+mouse_filter = 2
+
+[node name="SaButton" type="Button" parent="BookCanvas/RightPage/Bansuri" unique_id=72830543]
+layout_mode = 0
+offset_left = 400.0
+offset_top = 254.0
+offset_right = 508.0
+offset_bottom = 348.0
+tooltip_text = "Bansuri — Sa"
+mouse_default_cursor_shape = 2
+theme_override_colors/font_color = Color(0.24313726, 0.38431373, 0.38039216, 1)
+theme_override_colors/font_focus_color = Color(0.5686275, 0.23921569, 0.19607843, 1)
+theme_override_colors/font_hover_color = Color(0.5686275, 0.23921569, 0.19607843, 1)
+theme_override_colors/font_disabled_color = Color(0.39607844, 0.31764707, 0.2627451, 1)
+theme_override_fonts/font = ExtResource("3_67vah")
+theme_override_font_sizes/font_size = 30
+theme_override_styles/normal = SubResource("StyleBoxFlat_e36yv")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_uanxo")
+theme_override_styles/hover = SubResource("StyleBoxFlat_cygi1")
+theme_override_styles/disabled = SubResource("StyleBoxFlat_dtx6s")
+theme_override_styles/focus = SubResource("StyleBoxFlat_54b87")
+text = "Sa
+[A]"
+
+[node name="ReButton" type="Button" parent="BookCanvas/RightPage/Bansuri" unique_id=860562211]
+layout_mode = 0
+offset_left = 525.0
+offset_top = 254.0
+offset_right = 633.0
+offset_bottom = 348.0
+tooltip_text = "Bansuri — Re"
+mouse_default_cursor_shape = 2
+theme_override_colors/font_color = Color(0.24313726, 0.38431373, 0.38039216, 1)
+theme_override_colors/font_focus_color = Color(0.5686275, 0.23921569, 0.19607843, 1)
+theme_override_colors/font_hover_color = Color(0.5686275, 0.23921569, 0.19607843, 1)
+theme_override_colors/font_disabled_color = Color(0.39607844, 0.31764707, 0.2627451, 1)
+theme_override_fonts/font = ExtResource("3_67vah")
+theme_override_font_sizes/font_size = 30
+theme_override_styles/normal = SubResource("StyleBoxFlat_2g0dx")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_004mh")
+theme_override_styles/hover = SubResource("StyleBoxFlat_gihv1")
+theme_override_styles/disabled = SubResource("StyleBoxFlat_lmd1m")
+theme_override_styles/focus = SubResource("StyleBoxFlat_hkllt")
+text = "Re
+[S]"
+
+[node name="Title" type="Label" parent="BookCanvas/RightPage/Bansuri" unique_id=1063483093]
+layout_mode = 0
+offset_top = 179.0
+offset_right = 370.0
+offset_bottom = 230.0
+theme_override_colors/font_color = Color(0.1882353, 0.15294118, 0.20784314, 1)
+theme_override_fonts/font = ExtResource("4_3pndl")
+theme_override_font_sizes/font_size = 34
+text = "I.  Bansuri"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Artwork" type="TextureRect" parent="BookCanvas/RightPage/Bansuri" unique_id=905478452]
+texture_filter = 2
+layout_mode = 0
+offset_left = -5.0
+offset_top = 219.0
+offset_right = 380.0
+offset_bottom = 384.0
+mouse_filter = 2
+texture = ExtResource("5_jjufd")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Separator" type="Line2D" parent="BookCanvas/RightPage/Bansuri" unique_id=164676658]
+position = Vector2(40, 374)
+points = PackedVector2Array(0, 0, 545, 0)
+width = 1.0
+default_color = Color(0.6117647, 0.45490196, 0.32941177, 1)
+
+[node name="Sitar" type="Control" parent="BookCanvas/RightPage" unique_id=1892122456]
+anchors_preset = 0
+mouse_filter = 2
+
+[node name="GaButton" type="Button" parent="BookCanvas/RightPage/Sitar" unique_id=825170293]
+layout_mode = 0
+offset_left = 400.0
+offset_top = 452.0
+offset_right = 508.0
+offset_bottom = 546.0
+tooltip_text = "Sitar — Ga"
+mouse_default_cursor_shape = 2
+theme_override_colors/font_color = Color(0.54901963, 0.28627452, 0.21568628, 1)
+theme_override_colors/font_focus_color = Color(0.5686275, 0.23921569, 0.19607843, 1)
+theme_override_colors/font_hover_color = Color(0.5686275, 0.23921569, 0.19607843, 1)
+theme_override_colors/font_disabled_color = Color(0.39607844, 0.31764707, 0.2627451, 1)
+theme_override_fonts/font = ExtResource("3_67vah")
+theme_override_font_sizes/font_size = 30
+theme_override_styles/normal = SubResource("StyleBoxFlat_87303")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_l3c36")
+theme_override_styles/hover = SubResource("StyleBoxFlat_funm5")
+theme_override_styles/disabled = SubResource("StyleBoxFlat_nl716")
+theme_override_styles/focus = SubResource("StyleBoxFlat_hj7t0")
+text = "Ga
+[D]"
+
+[node name="PaButton" type="Button" parent="BookCanvas/RightPage/Sitar" unique_id=168305783]
+layout_mode = 0
+offset_left = 525.0
+offset_top = 452.0
+offset_right = 633.0
+offset_bottom = 546.0
+tooltip_text = "Sitar — Pa"
+mouse_default_cursor_shape = 2
+theme_override_colors/font_color = Color(0.54901963, 0.28627452, 0.21568628, 1)
+theme_override_colors/font_focus_color = Color(0.5686275, 0.23921569, 0.19607843, 1)
+theme_override_colors/font_hover_color = Color(0.5686275, 0.23921569, 0.19607843, 1)
+theme_override_colors/font_disabled_color = Color(0.39607844, 0.31764707, 0.2627451, 1)
+theme_override_fonts/font = ExtResource("3_67vah")
+theme_override_font_sizes/font_size = 30
+theme_override_styles/normal = SubResource("StyleBoxFlat_ns0v2")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_licl3")
+theme_override_styles/hover = SubResource("StyleBoxFlat_pnaow")
+theme_override_styles/disabled = SubResource("StyleBoxFlat_f14e1")
+theme_override_styles/focus = SubResource("StyleBoxFlat_ylb30")
+text = "Pa
+[J]"
+
+[node name="Title" type="Label" parent="BookCanvas/RightPage/Sitar" unique_id=1245677934]
+layout_mode = 0
+offset_top = 377.0
+offset_right = 370.0
+offset_bottom = 428.0
+theme_override_colors/font_color = Color(0.1882353, 0.15294118, 0.20784314, 1)
+theme_override_fonts/font = ExtResource("4_3pndl")
+theme_override_font_sizes/font_size = 34
+text = "II.  Sitar"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Artwork" type="TextureRect" parent="BookCanvas/RightPage/Sitar" unique_id=1766674428]
+texture_filter = 2
+layout_mode = 0
+offset_left = -5.0
+offset_top = 417.0
+offset_right = 380.0
+offset_bottom = 582.0
+mouse_filter = 2
+texture = ExtResource("6_avc2w")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Separator" type="Line2D" parent="BookCanvas/RightPage/Sitar" unique_id=145574629]
+position = Vector2(40, 572)
+points = PackedVector2Array(0, 0, 545, 0)
+width = 1.0
+default_color = Color(0.6117647, 0.45490196, 0.32941177, 1)
+
+[node name="Tabla" type="Control" parent="BookCanvas/RightPage" unique_id=1397473117]
+anchors_preset = 0
+mouse_filter = 2
+
+[node name="DhinButton" type="Button" parent="BookCanvas/RightPage/Tabla" unique_id=1029771750]
+layout_mode = 0
+offset_left = 400.0
+offset_top = 650.0
+offset_right = 508.0
+offset_bottom = 744.0
+tooltip_text = "Tabla — Dhin"
+mouse_default_cursor_shape = 2
+theme_override_colors/font_color = Color(0.44313726, 0.33333334, 0.18039216, 1)
+theme_override_colors/font_focus_color = Color(0.5686275, 0.23921569, 0.19607843, 1)
+theme_override_colors/font_hover_color = Color(0.5686275, 0.23921569, 0.19607843, 1)
+theme_override_colors/font_disabled_color = Color(0.39607844, 0.31764707, 0.2627451, 1)
+theme_override_fonts/font = ExtResource("3_67vah")
+theme_override_font_sizes/font_size = 30
+theme_override_styles/normal = SubResource("StyleBoxFlat_nc253")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_xxvjq")
+theme_override_styles/hover = SubResource("StyleBoxFlat_ij24w")
+theme_override_styles/disabled = SubResource("StyleBoxFlat_wd6gc")
+theme_override_styles/focus = SubResource("StyleBoxFlat_sofwc")
+text = "Dhin
+[K]"
+
+[node name="NaButton" type="Button" parent="BookCanvas/RightPage/Tabla" unique_id=1923529706]
+layout_mode = 0
+offset_left = 525.0
+offset_top = 650.0
+offset_right = 633.0
+offset_bottom = 744.0
+tooltip_text = "Tabla — Na"
+mouse_default_cursor_shape = 2
+theme_override_colors/font_color = Color(0.44313726, 0.33333334, 0.18039216, 1)
+theme_override_colors/font_focus_color = Color(0.5686275, 0.23921569, 0.19607843, 1)
+theme_override_colors/font_hover_color = Color(0.5686275, 0.23921569, 0.19607843, 1)
+theme_override_colors/font_disabled_color = Color(0.39607844, 0.31764707, 0.2627451, 1)
+theme_override_fonts/font = ExtResource("3_67vah")
+theme_override_font_sizes/font_size = 30
+theme_override_styles/normal = SubResource("StyleBoxFlat_dlyx0")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_rin2m")
+theme_override_styles/hover = SubResource("StyleBoxFlat_ieeff")
+theme_override_styles/disabled = SubResource("StyleBoxFlat_uf5y5")
+theme_override_styles/focus = SubResource("StyleBoxFlat_n2nb8")
+text = "Na
+[L]"
+
+[node name="Title" type="Label" parent="BookCanvas/RightPage/Tabla" unique_id=795013042]
+layout_mode = 0
+offset_top = 575.0
+offset_right = 370.0
+offset_bottom = 626.0
+theme_override_colors/font_color = Color(0.1882353, 0.15294118, 0.20784314, 1)
+theme_override_fonts/font = ExtResource("4_3pndl")
+theme_override_font_sizes/font_size = 34
+text = "III.  Tabla"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Artwork" type="TextureRect" parent="BookCanvas/RightPage/Tabla" unique_id=1785299827]
+texture_filter = 2
+layout_mode = 0
+offset_left = -5.0
+offset_top = 615.0
+offset_right = 380.0
+offset_bottom = 780.0
+mouse_filter = 2
+texture = ExtResource("7_xh0m6")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="ProgressLabel" type="Label" parent="BookCanvas/RightPage" unique_id=572014376]
+layout_mode = 0
+offset_left = 10.0
+offset_top = 786.0
+offset_right = 645.0
+offset_bottom = 815.0
+theme_override_colors/font_color = Color(0.39607844, 0.31764707, 0.2627451, 1)
+theme_override_fonts/font = ExtResource("3_67vah")
+theme_override_font_sizes/font_size = 23
+text = "Three phrases. Take your time."
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Heading" type="Label" parent="BookCanvas/RightPage" unique_id=2013339973]
+layout_mode = 0
+offset_top = 7.0
+offset_right = 650.0
+offset_bottom = 100.0
+theme_override_colors/font_color = Color(0.1882353, 0.15294118, 0.20784314, 1)
+theme_override_fonts/font = ExtResource("4_3pndl")
+theme_override_font_sizes/font_size = 62
+text = "The instruments"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Instruction" type="Label" parent="BookCanvas/RightPage" unique_id=191469784]
+layout_mode = 0
+offset_top = 99.0
+offset_right = 650.0
+offset_bottom = 137.0
+theme_override_colors/font_color = Color(0.39607844, 0.31764707, 0.2627451, 1)
+theme_override_fonts/font = ExtResource("3_67vah")
+theme_override_font_sizes/font_size = 25
+text = "Play the inked notes, or press their letter keys."
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="HeaderRule" type="Line2D" parent="BookCanvas/RightPage" unique_id=485001934]
+position = Vector2(25, 153)
+points = PackedVector2Array(0, 0, 600, 0)
+width = 1.0
+default_color = Color(0.6117647, 0.45490196, 0.32941177, 1)
+
+[node name="Diamond" type="Polygon2D" parent="BookCanvas/RightPage/HeaderRule" unique_id=1560070249]
+position = Vector2(300, 0)
+color = Color(0.6117647, 0.45490196, 0.32941177, 1)
+polygon = PackedVector2Array(-6, 0, 0, -5, 6, 0, 0, 5)
+
+[node name="Audio" type="Node" parent="." unique_id=396295080]
+
+[node name="Sa" type="AudioStreamPlayer" parent="Audio" unique_id=120128098]
+stream = ExtResource("8_8capq")
+volume_db = -9.0
+
+[node name="Re" type="AudioStreamPlayer" parent="Audio" unique_id=370421929]
+stream = ExtResource("9_tojsl")
+volume_db = -9.0
+
+[node name="Ga" type="AudioStreamPlayer" parent="Audio" unique_id=1268247099]
+stream = ExtResource("10_kw54d")
+volume_db = -9.0
+
+[node name="Pa" type="AudioStreamPlayer" parent="Audio" unique_id=1904892822]
+stream = ExtResource("11_aupus")
+volume_db = -9.0
+
+[node name="Dhin" type="AudioStreamPlayer" parent="Audio" unique_id=1217108742]
+stream = ExtResource("12_p605n")
+volume_db = -9.0
+
+[node name="Na" type="AudioStreamPlayer" parent="Audio" unique_id=771101792]
+stream = ExtResource("13_3lt4j")
+volume_db = -9.0
+
+[node name="Tick" type="AudioStreamPlayer" parent="Audio" unique_id=97832280]
+stream = ExtResource("14_k8wlt")
+volume_db = -16.0

@@ -8,16 +8,10 @@ const INK := Color("302735")
 const MUTED := Color("655143")
 const RED := Color("913d32")
 const GREEN := Color("385b4b")
-const PAPER := Color("dec096")
-const FONT: Font = preload("res://assets/menu/fonts/PixelifySans.ttf")
-const TITLE: Font = preload("res://assets/menu/fonts/GrenzeGotisch.ttf")
-const BOOK: Texture2D = preload("res://addons/Super Asset Bundle #2 - Adventure Time v1.5/Updated Paper Book/Sprites/Inventory Book/Book Open and Close/Style 2/Open/4.png")
 const NAMES := ["Sa", "Re", "Ga", "Pa", "Dhin", "Na"]
 const KEYS := [KEY_A, KEY_S, KEY_D, KEY_J, KEY_K, KEY_L]
 const KEY_NAMES := ["A", "S", "D", "J", "K", "L"]
 const COLORS := [Color("3e6261"), Color("3e6261"), Color("8c4937"), Color("8c4937"), Color("71552e"), Color("71552e")]
-const AUDIO := [preload("res://assets/minigames/echoes/audio/sa.wav"), preload("res://assets/minigames/echoes/audio/re.wav"), preload("res://assets/minigames/echoes/audio/ga.wav"), preload("res://assets/minigames/echoes/audio/pa.wav"), preload("res://assets/minigames/echoes/audio/dhin.wav"), preload("res://assets/minigames/echoes/audio/na.wav")]
-const TICK: AudioStream = preload("res://assets/minigames/echoes/audio/tick.wav")
 # Every slot is one beat. -1 is an explicit rest, never a note to press.
 const PHRASES := [[0, 1, 0, 3], [0, 2, 4, 1, 3, 5], [0, 2, 4, -1, 1, 3, 5, 0]]
 const TEMPOS := [76.0, 84.0, 90.0]
@@ -49,111 +43,50 @@ var click: AudioStreamPlayer
 var beat_bar: Range
 
 func _ready() -> void:
-	canvas = Control.new()
-	canvas.size = Vector2(1920, 1080)
-	canvas.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	add_child(canvas)
+	canvas = $BookCanvas
+	var left: Control = $BookCanvas/LeftPage
+	heading = left.get_node("Heading")
+	status = left.get_node("Status")
+	feedback = left.get_node("Feedback")
+	round_label = left.get_node("RoundLabel")
+	progress_label = $BookCanvas/RightPage/ProgressLabel
+	primary = left.get_node("ListenButton")
+	replay = left.get_node("ReplayButton")
+	timing = left.get_node("TimingButton")
+	beat_bar = left.get_node("BeatProgress")
+	for i in range(8):
+		var slot: Panel = left.get_node("Notes/Beat%d" % (i + 1))
+		slots.append(slot)
+		slot_labels.append(slot.get_node("Note"))
+		marks.append(slot.get_node("Key"))
+	for i in range(6):
+		var instrument: String = ["Bansuri", "Sitar", "Tabla"][i / 2]
+		var button: Button = $BookCanvas/RightPage.get_node(instrument + "/" + NAMES[i] + "Button")
+		note_buttons.append(button)
+		button.pressed.connect(_press_note.bind(i))
+		sounds.append($Audio.get_node(NAMES[i]))
+	click = $Audio/Tick
+	primary.pressed.connect(_primary)
+	replay.pressed.connect(_listen)
+	timing.pressed.connect(_toggle_timing)
+	left.get_node("CloseButton").pressed.connect(_leave)
+	beat_bar.value_changed.connect(_update_progress)
 	resized.connect(_fit)
 	_fit()
-	_build_ui()
-	for stream: AudioStream in AUDIO:
-		var player := AudioStreamPlayer.new()
-		player.stream = stream
-		player.volume_db = -9
-		add_child(player)
-		sounds.append(player)
-	click = AudioStreamPlayer.new()
-	click.stream = TICK
-	click.volume_db = -16
-	add_child(click)
 	_show_phrase()
+	_update_progress(0)
 	primary.grab_focus()
+
+func _update_progress(value: float) -> void:
+	var fill: ColorRect = beat_bar.get_node("Fill")
+	var track: ColorRect = beat_bar.get_node("Track")
+	fill.scale = Vector2.ONE
+	fill.size.x = track.size.x * value / 100.0
 
 func _fit() -> void:
 	var factor := minf(size.x / 1920.0, size.y / 1080.0)
 	canvas.scale = Vector2.ONE * factor
 	canvas.position = (size - Vector2(1920, 1080) * factor) * 0.5
-
-func _build_ui() -> void:
-	var backdrop := ColorRect.new()
-	backdrop.size = Vector2(1920, 1080)
-	backdrop.color = Color("0e1423")
-	backdrop.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	canvas.add_child(backdrop)
-	# Crop the source's transparent surround so the paper fills the viewport.
-	var spread := AtlasTexture.new()
-	spread.atlas = BOOK
-	spread.region = Rect2(112, 172, 672, 428)
-	var book := _image(canvas, spread, Rect2(75, 30, 1770, 1020))
-	book.stretch_mode = TextureRect.STRETCH_SCALE
-	_label(canvas, "N A C H I K E T A   /   T H E   L I S T E N I N G   P A G E", Rect2(185, 130, 650, 32), 21, MUTED)
-	heading = _label(canvas, "Listen & echo", Rect2(185, 169, 650, 82), 64, INK, true)
-	_label(canvas, "Hear the melody. Let the page guide your hands.", Rect2(185, 253, 650, 38), 25, MUTED)
-	_rule(Rect2(212, 307, 596, 1))
-	_label(canvas, "The instruments", Rect2(1050, 137, 650, 82), 62, INK, true)
-	_label(canvas, "Play the inked notes, or press their letter keys.", Rect2(1050, 229, 650, 38), 25, MUTED)
-	_rule(Rect2(1075, 283, 600, 1))
-	round_label = _label(canvas, "", Rect2(185, 329, 650, 35), 23, MUTED)
-	status = _label(canvas, "First, explore the sounds", Rect2(185, 375, 650, 45), 32, INK)
-	for i in range(8):
-		var x := 220 + (i % 4) * 148
-		var y := 445 + (i / 4) * 115
-		var panel := Panel.new()
-		panel.position = Vector2(x, y)
-		panel.size = Vector2(126, 100)
-		panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		canvas.add_child(panel)
-		slots.append(panel)
-		slot_labels.append(_label(panel, "", Rect2(0, 10, 126, 42), 37, INK))
-		marks.append(_label(panel, "", Rect2(0, 62, 126, 30), 23, MUTED))
-	beat_bar = Range.new()
-	beat_bar.position = Vector2(230, 681)
-	beat_bar.size = Vector2(560, 3)
-	beat_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	canvas.add_child(beat_bar)
-	beat_bar.draw.connect(func():
-		beat_bar.draw_line(Vector2.ZERO, Vector2(560, 0), Color("a4836055"), 1)
-		if beat_bar.value > 0:
-			beat_bar.draw_line(Vector2.ZERO, Vector2(560 * beat_bar.value / 100.0, 0), INK, 2)
-	)
-	beat_bar.value_changed.connect(func(_value: float): beat_bar.queue_redraw())
-	feedback = _label(canvas, "Try the six sounds on the facing page.\nThen listen, remember, and echo the phrase.", Rect2(185, 704, 650, 76), 26, MUTED)
-	primary = _button(canvas, "Listen to phrase", Rect2(285, 793, 450, 60), _primary)
-	primary.add_theme_font_override("font", TITLE)
-	primary.add_theme_font_size_override("font_size", 40)
-	replay = _button(canvas, "Replay [R]", Rect2(228, 858, 245, 38), _listen)
-	timing = _button(canvas, "Gentle timing", Rect2(530, 858, 265, 38), _toggle_timing)
-	for instrument in range(3):
-		var y := 309 + instrument * 198
-		var texture: Texture2D = load("res://assets/minigames/echoes/" + ["bansuri", "sitar", "tabla"][instrument] + ".png")
-		_label(canvas, ["I.  Bansuri", "II.  Sitar", "III.  Tabla"][instrument], Rect2(1050, y, 370, 40), 34, INK, true)
-		var art := _image(canvas, texture, Rect2(1045, y + 40, 385, 165))
-		art.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
-		for n in range(2):
-			var index := instrument * 2 + n
-			var b := _button(canvas, NAMES[index] + "\n[" + KEY_NAMES[index] + "]", Rect2(1450 + n * 125, y + 75, 108, 94), _press_note.bind(index))
-			b.add_theme_font_size_override("font_size", 30)
-			b.add_theme_color_override("font_color", COLORS[index])
-			b.tooltip_text = ["Bansuri", "Sitar", "Tabla"][instrument] + " — " + NAMES[index]
-			note_buttons.append(b)
-		if instrument < 2: _rule(Rect2(1090, y + 195, 545, 1), false)
-	progress_label = _label(canvas, "Three phrases. Take your time.", Rect2(1060, 916, 635, 28), 23, MUTED)
-	_button(canvas, "Close the page [Esc]", Rect2(342, 911, 335, 32), _leave)
-
-func _rule(bounds: Rect2, ornament: bool = true) -> void:
-	var rule := Control.new()
-	rule.position = bounds.position
-	rule.size = bounds.size
-	rule.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	canvas.add_child(rule)
-	rule.draw.connect(func():
-		var w := bounds.size.x
-		var color := Color("9c7454")
-		rule.draw_line(Vector2.ZERO, Vector2(w, 0), color, 1)
-		if ornament:
-			var center := Vector2(w * 0.5, 0)
-			rule.draw_colored_polygon(PackedVector2Array([center + Vector2(-6, 0), center + Vector2(0, -5), center + Vector2(6, 0), center + Vector2(0, 5)]), color)
-	)
 
 func _show_phrase() -> void:
 	beat_seconds = 60.0 / TEMPOS[round_index]
@@ -343,53 +276,3 @@ func _style(fill: Color, border: Color, width: int = 1) -> StyleBoxFlat:
 	style.content_margin_left = 5
 	style.content_margin_right = 5
 	return style
-
-func _label(parent: Node, text: String, bounds: Rect2, font_size: int, color: Color, title: bool = false) -> Label:
-	var label := Label.new()
-	label.text = text
-	label.position = bounds.position
-	label.size = bounds.size
-	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	label.add_theme_font_override("font", TITLE if title else FONT)
-	label.add_theme_font_size_override("font_size", font_size)
-	label.add_theme_color_override("font_color", color)
-	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	parent.add_child(label)
-	return label
-
-func _button(parent: Node, text: String, bounds: Rect2, action: Callable, _dark: bool = false) -> Button:
-	var button := Button.new()
-	button.text = text
-	button.position = bounds.position
-	button.size = bounds.size
-	button.add_theme_font_override("font", FONT)
-	button.add_theme_font_size_override("font_size", 24)
-	button.add_theme_color_override("font_color", INK)
-	button.add_theme_color_override("font_hover_color", RED)
-	button.add_theme_color_override("font_focus_color", RED)
-	button.add_theme_color_override("font_disabled_color", MUTED)
-	for state: String in ["normal", "hover", "pressed", "disabled", "focus"]:
-		var style := _style(Color.TRANSPARENT, Color("a5815c"), 0)
-		style.border_width_bottom = 1
-		if state in ["hover", "focus", "pressed"]:
-			style.border_color = RED
-			style.border_width_bottom = 2
-		if state == "pressed": style.bg_color = Color("805b3217")
-		if state == "disabled": style.border_color = Color("a5815c60")
-		button.add_theme_stylebox_override(state, style)
-	button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	button.pressed.connect(action)
-	parent.add_child(button)
-	return button
-
-func _image(parent: Node, texture: Texture2D, bounds: Rect2) -> TextureRect:
-	var image := TextureRect.new()
-	image.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	image.texture = texture
-	image.position = bounds.position
-	image.size = bounds.size
-	image.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	image.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	parent.add_child(image)
-	return image
