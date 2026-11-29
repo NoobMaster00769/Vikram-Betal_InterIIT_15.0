@@ -1,19 +1,19 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://brdel3tmn18kj"]
 
-[ext_resource type="Script" path="res://scripts/minigames/nachiketa_rhythm.gd" id="1"]
-[ext_resource type="Texture2D" path="res://addons/Super Asset Bundle #2 - Adventure Time v1.5/Updated Paper Book/Sprites/Inventory Book/Book Open and Close/Style 2/Open/4.png" id="2_ficvl"]
-[ext_resource type="FontFile" path="res://assets/menu/fonts/PixelifySans.ttf" id="3_67vah"]
-[ext_resource type="FontFile" path="res://assets/menu/fonts/GrenzeGotisch.ttf" id="4_3pndl"]
-[ext_resource type="Texture2D" path="res://assets/minigames/echoes/bansuri.png" id="5_jjufd"]
-[ext_resource type="Texture2D" path="res://assets/minigames/echoes/sitar.png" id="6_avc2w"]
-[ext_resource type="Texture2D" path="res://assets/minigames/echoes/tabla.png" id="7_xh0m6"]
-[ext_resource type="AudioStream" path="res://assets/minigames/echoes/audio/sa.wav" id="8_8capq"]
-[ext_resource type="AudioStream" path="res://assets/minigames/echoes/audio/re.wav" id="9_tojsl"]
-[ext_resource type="AudioStream" path="res://assets/minigames/echoes/audio/ga.wav" id="10_kw54d"]
-[ext_resource type="AudioStream" path="res://assets/minigames/echoes/audio/pa.wav" id="11_aupus"]
-[ext_resource type="AudioStream" path="res://assets/minigames/echoes/audio/dhin.wav" id="12_p605n"]
-[ext_resource type="AudioStream" path="res://assets/minigames/echoes/audio/na.wav" id="13_3lt4j"]
-[ext_resource type="AudioStream" path="res://assets/minigames/echoes/audio/tick.wav" id="14_k8wlt"]
+[ext_resource type="Script" uid="uid://b1nsq0v1q4vjt" path="res://scripts/minigames/nachiketa_rhythm.gd" id="1"]
+[ext_resource type="Texture2D" uid="uid://dcjwxrj8src71" path="res://addons/Super Asset Bundle #2 - Adventure Time v1.5/Updated Paper Book/Sprites/Inventory Book/Book Open and Close/Style 2/Open/4.png" id="2_ficvl"]
+[ext_resource type="FontFile" uid="uid://46wuw56adxl3" path="res://assets/menu/fonts/PixelifySans.ttf" id="3_67vah"]
+[ext_resource type="FontFile" uid="uid://d3ic5kesj5fju" path="res://assets/menu/fonts/GrenzeGotisch.ttf" id="4_3pndl"]
+[ext_resource type="Texture2D" uid="uid://dluq4qpvd82bf" path="res://assets/minigames/echoes/bansuri.png" id="5_jjufd"]
+[ext_resource type="Texture2D" uid="uid://dand1rrthwnjp" path="res://assets/minigames/echoes/sitar.png" id="6_avc2w"]
+[ext_resource type="Texture2D" uid="uid://bjslyy1bcyq6a" path="res://assets/minigames/echoes/tabla.png" id="7_xh0m6"]
+[ext_resource type="AudioStream" uid="uid://bjtt4b12a6o68" path="res://assets/minigames/echoes/audio/sa.wav" id="8_8capq"]
+[ext_resource type="AudioStream" uid="uid://dy4e0oph6gxja" path="res://assets/minigames/echoes/audio/re.wav" id="9_tojsl"]
+[ext_resource type="AudioStream" uid="uid://c0x4mbt4tddg1" path="res://assets/minigames/echoes/audio/ga.wav" id="10_kw54d"]
+[ext_resource type="AudioStream" uid="uid://db0628bx7tc5s" path="res://assets/minigames/echoes/audio/pa.wav" id="11_aupus"]
+[ext_resource type="AudioStream" uid="uid://b00ivdfdsj66i" path="res://assets/minigames/echoes/audio/dhin.wav" id="12_p605n"]
+[ext_resource type="AudioStream" uid="uid://cte6swq3afsgx" path="res://assets/minigames/echoes/audio/na.wav" id="13_3lt4j"]
+[ext_resource type="AudioStream" uid="uid://c0sa5gbef60vc" path="res://assets/minigames/echoes/audio/tick.wav" id="14_k8wlt"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_yotp4"]
 atlas = ExtResource("2_ficvl")
@@ -725,7 +725,7 @@ offset_bottom = 234.0
 theme_override_colors/font_color = Color(0.39607844, 0.31764707, 0.2627451, 1)
 theme_override_fonts/font = ExtResource("3_67vah")
 theme_override_font_sizes/font_size = 23
-text = "PHRASE 1 OF 3   /   76 BPM"
+text = "PHRASE 1 OF 3   /   64 BPM"
 horizontal_alignment = 1
 vertical_alignment = 1
 

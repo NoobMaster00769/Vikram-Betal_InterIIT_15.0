@@ -4,8 +4,6 @@
 
 [node name="NachiketaPreview" type="Node" unique_id=689967049]
 script = ExtResource("1")
-gameplay_scene_path = ""
-preview_all = true
 
 [node name="Background" type="ColorRect" parent="." unique_id=1447270819]
 offset_right = 1920.0

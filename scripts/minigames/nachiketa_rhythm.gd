@@ -14,10 +14,11 @@ const KEY_NAMES := ["A", "S", "D", "J", "K", "L"]
 const COLORS := [Color("3e6261"), Color("3e6261"), Color("8c4937"), Color("8c4937"), Color("71552e"), Color("71552e")]
 # Every slot is one beat. -1 is an explicit rest, never a note to press.
 const PHRASES := [[0, 1, 0, 3], [0, 2, 4, 1, 3, 5], [0, 2, 4, -1, 1, 3, 5, 0]]
-const TEMPOS := [76.0, 84.0, 90.0]
+const TEMPOS := [64.0, 68.0, 72.0]
+const PRECISE_TEMPOS := [76.0, 84.0, 90.0]
 var phase: Phase = Phase.IDLE
 var round_index := 0
-var beat_seconds := 60.0 / 76.0
+var beat_seconds := 60.0 / 64.0
 var elapsed := 0.0
 var cue_index := 0
 var next_note := 0
@@ -89,8 +90,9 @@ func _fit() -> void:
 	canvas.position = (size - Vector2(1920, 1080) * factor) * 0.5
 
 func _show_phrase() -> void:
-	beat_seconds = 60.0 / TEMPOS[round_index]
-	round_label.text = "PHRASE %d OF 3   /   %d BPM" % [round_index + 1, TEMPOS[round_index]]
+	var tempo: float = TEMPOS[round_index] if gentle else PRECISE_TEMPOS[round_index]
+	beat_seconds = 60.0 / tempo
+	round_label.text = "PHRASE %d OF 3   /   %d BPM" % [round_index + 1, tempo]
 	var phrase: Array = PHRASES[round_index]
 	for i in range(8):
 		slots[i].visible = i < phrase.size()
@@ -145,7 +147,7 @@ func _process(delta: float) -> void:
 			elapsed -= 3 * beat_seconds
 			phase = Phase.PLAY
 			status.text = "Your turn — follow the notes"
-			feedback.text = "Play each note as its tile lights up.\nLeave the rest silent."
+			feedback.text = "Follow the lit notes. One mistake is okay.\nLeave the rest silent." if gentle else "Play each note as its tile lights up.\nLeave the rest silent."
 			for b in note_buttons: b.disabled = false
 	else:
 		beat_bar.value = clampf(elapsed / (phrase.size() * beat_seconds) * 100, 0, 100)
@@ -161,7 +163,7 @@ func _process(delta: float) -> void:
 			_finish_round()
 
 func _window() -> float:
-	return 0.32 if gentle else 0.20
+	return 0.40 if gentle else 0.20
 
 func _press_note(index: int) -> void:
 	if phase in [Phase.LISTEN, Phase.COUNT_IN]: return
@@ -188,7 +190,9 @@ func _finish_round() -> void:
 	var count := 0
 	for n: int in PHRASES[round_index]:
 		if n >= 0: count += 1
-	var passed := hits == count and not _rest_failed()
+	# Gentle play forgives one missed/wrong note or one broken rest.
+	var mistakes := count - hits + int(_rest_failed())
+	var passed := mistakes <= (1 if gentle else 0)
 	status.text = "%d / %d notes matched" % [hits, count]
 	if passed:
 		total_hits += hits
@@ -206,7 +210,7 @@ func _finish_round() -> void:
 			primary.text = "Next phrase"
 			progress_label.text = "%d / 3 phrases restored" % (round_index + 1)
 	else:
-		feedback.text = "Listen again, then echo every note.\nThere is no limit on retries."
+		feedback.text = "Try again — one mistake is okay.\nThere is no limit on retries." if gentle else "Listen again, then echo every note.\nThere is no limit on retries."
 		primary.text = "Try this phrase again"
 
 func _rest_failed() -> bool:
@@ -222,6 +226,7 @@ func _primary() -> void:
 func _toggle_timing() -> void:
 	gentle = not gentle
 	timing.text = "Gentle timing" if gentle else "Precise timing"
+	_show_phrase()
 
 func _set_busy(value: bool) -> void:
 	primary.disabled = value

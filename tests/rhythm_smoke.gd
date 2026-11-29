@@ -64,6 +64,26 @@ func _run() -> void:
 		game._press_note(maxi(game.PHRASES[2][i], 0))
 	game._process(2)
 	check(game.phase == game.Phase.RESULT and game._rest_failed(), "Playing on a rest requires a retry")
+	# Gentle mode accepts slower reactions and one mistake without removing rhythm.
+	game._toggle_timing()
+	game.round_index = 0
+	game._listen()
+	advance_to_play()
+	check(is_equal_approx(game.beat_seconds, 60.0 / 64.0), "Gentle mode uses the slower tempo")
+	for i in range(4):
+		game.elapsed = i * game.beat_seconds + .38
+		game._process(0)
+		if i != 1: game._press_note(game.PHRASES[0][i])
+	game._process(2)
+	check(game.hits == 3 and game.primary.text == "Next phrase", "Gentle mode accepts late notes and passes with one miss")
+	game._listen()
+	advance_to_play()
+	for i in range(2):
+		game.elapsed = i * game.beat_seconds
+		game._process(0)
+		game._press_note(game.PHRASES[0][i])
+	game._process(10)
+	check(game.primary.text == "Try this phrase again", "Multiple misses still require a retry")
 	var exits: Array[bool] = []
 	game.exit_requested.connect(func(): exits.append(true))
 	game._leave()
