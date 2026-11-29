@@ -10,6 +10,7 @@ signal sword_hit(target: Node)
 @export var gravity: float = 720.0
 @export var coyote_time: float = 0.11
 @export var jump_buffer_time: float = 0.14
+@export var respawn_y: float = 350.0
 var facing: float = 1.0
 var coyote: float = 0.0
 var jump_buffer: float = 0.0
@@ -166,7 +167,7 @@ func _physics_process(delta: float) -> void:
 		dust_clock = 0.13
 		burst(2, Color("8d977f"))
 	_update_animation()
-	if global_position.y > 350:
+	if global_position.y > respawn_y:
 		respawn()
 
 func _update_animation() -> void:
