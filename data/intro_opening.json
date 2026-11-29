@@ -1,533 +1,533 @@
 {
   "settings": {
-    "design_size": [
-      1920,
-      1080
-    ],
-    "overscan": 1.2,
-    "stepped_fps": 12,
-    "transition_seconds": 0.3,
-    "skip_hold": 0.6,
-    "bar_height": 90,
-    "grain_opacity": 0.06,
-    "vignette_strength": 0.65,
-    "threshold_low": 0.15,
-    "threshold_high": 0.6,
-    "tints": {
-      "far": "#1D2636",
-      "mid": "#0F1118",
-      "subject": "#000000",
-      "fg": "#000000"
-    },
-    "drifts": {
-      "sky": 8,
-      "far": 20,
-      "mid": 45,
-      "subject": 70,
-      "fg": 130,
-      "glow": 0
-    },
-    "depth_z": {
-      "sky": 0,
-      "far": 10,
-      "mid": 20,
-      "subject": 30,
-      "fg": 50,
-      "glow": 60
-    },
-    "subtitles": {
-      "font": "",
-      "font_size": 44,
-      "characters_per_second": 38,
-      "fade": 0.3,
-      "narrator_color": "#E8DCC3",
-      "betal_color": "#3FD0C9"
-    },
-    "score": {
-      "path": "res://assets/audio/intro/cremation_opening.ogg",
-      "volume_db": -2,
-      "bus": "Master",
-      "fade_in": 0.35,
-      "title": "Indian Cinematic Trailer",
-      "artist": "India_Happy",
-      "source_url": "https://pixabay.com/music/adventure-indian-cinematic-trailer-487102/",
-      "license_url": "https://pixabay.com/service/license-summary/"
-    }
+	"design_size": [
+	  1920,
+	  1080
+	],
+	"overscan": 1.2,
+	"stepped_fps": 12,
+	"transition_seconds": 0.3,
+	"skip_hold": 0.6,
+	"bar_height": 90,
+	"grain_opacity": 0.06,
+	"vignette_strength": 0.65,
+	"threshold_low": 0.15,
+	"threshold_high": 0.6,
+	"tints": {
+	  "far": "#1D2636",
+	  "mid": "#0F1118",
+	  "subject": "#000000",
+	  "fg": "#000000"
+	},
+	"drifts": {
+	  "sky": 8,
+	  "far": 20,
+	  "mid": 45,
+	  "subject": 70,
+	  "fg": 130,
+	  "glow": 0
+	},
+	"depth_z": {
+	  "sky": 0,
+	  "far": 10,
+	  "mid": 20,
+	  "subject": 30,
+	  "fg": 50,
+	  "glow": 60
+	},
+	"subtitles": {
+	  "font": "",
+	  "font_size": 44,
+	  "characters_per_second": 38,
+	  "fade": 0.3,
+	  "narrator_color": "#E8DCC3",
+	  "betal_color": "#3FD0C9"
+	},
+	"score": {
+	  "path": "res://assets/audio/intro/cremation_opening.ogg",
+	  "volume_db": -2,
+	  "bus": "Master",
+	  "fade_in": 0.35,
+	  "title": "Indian Cinematic Trailer",
+	  "artist": "India_Happy",
+	  "source_url": "https://pixabay.com/music/adventure-indian-cinematic-trailer-487102/",
+	  "license_url": "https://pixabay.com/service/license-summary/"
+	}
   },
   "scenes": [
-    {
-      "id": "S0",
-      "title": "Flame",
-      "duration": 3.5,
-      "pan": 1,
-      "camera": {
-        "zoom": [
-          1,
-          1.025
-        ]
-      },
-      "layers": [
-        {
-          "id": "s00_flame",
-          "path": "res://assets/intro/s00_flame.png",
-          "type": "opaque",
-          "depth": "sky",
-          "anchor": [
-            0.5,
-            0.5
-          ]
-        }
-      ],
-      "fog": [],
-      "subtitles": [
-        {
-          "t": 0.8,
-          "text": "Before there were kingdoms, there were stories.",
-          "hold": 0.2
-        }
-      ],
-      "audio": [
-        {
-          "t": 0,
-          "name": "wind",
-          "type": "bgm",
-          "path": null,
-          "bus": "Master",
-          "loop": true
-        },
-        {
-          "t": 0,
-          "name": "flame_crackle",
-          "type": "sfx",
-          "path": null,
-          "bus": "Master",
-          "loop": true
-        }
-      ],
-      "fade_in": 1.0,
-      "glows": [
-        {
-          "id": "flame",
-          "anchor": [
-            0.123,
-            0.74
-          ],
-          "size": [
-            330,
-            300
-          ],
-          "color": "#FF6A2B",
-          "pulse_min": 0.7,
-          "flicker": true,
-          "fade": 0.4
-        }
-      ],
-      "particles": {
-        "amount": 16,
-        "anchor": [
-          0.123,
-          0.74
-        ],
-        "extent": [
-          90,
-          16
-        ]
-      },
-      "score_time": 0
-    },
-    {
-      "id": "S1",
-      "title": "The Realm",
-      "duration": 6,
-      "pan": 1,
-      "camera": {
-        "zoom": [
-          1,
-          1.1
-        ]
-      },
-      "layers": [
-        {
-          "id": "s01_sky",
-          "path": "res://assets/intro/s01_sky.png",
-          "type": "opaque",
-          "depth": "sky",
-          "anchor": [
-            0.5,
-            0.5
-          ]
-        },
-        {
-          "id": "s01_far",
-          "path": "res://assets/intro/s01_far.png",
-          "type": "cutout",
-          "depth": "far",
-          "anchor": [
-            0.5,
-            0.5
-          ],
-          "tint": "#2B2030"
-        },
-        {
-          "id": "s01_mid",
-          "path": "res://assets/intro/s01_mid.png",
-          "type": "cutout",
-          "depth": "mid",
-          "anchor": [
-            0.5,
-            0.5
-          ],
-          "shadow": {
-            "offset_px": [
-              8,
-              10
-            ],
-            "opacity": 0.35
-          }
-        },
-        {
-          "id": "s01_fg",
-          "path": "res://assets/intro/s01_fg.png",
-          "type": "cutout",
-          "depth": "fg",
-          "anchor": [
-            0.5,
-            0.5
-          ],
-          "shadow": {
-            "offset_px": [
-              8,
-              10
-            ],
-            "opacity": 0.35
-          }
-        }
-      ],
-      "fog": [
-        {
-          "id": "fog_low",
-          "anchor": [
-            0.5,
-            0.8
-          ],
-          "size": [
-            2400,
-            400
-          ],
-          "opacity": 0.3,
-          "speed": 30,
-          "z": 40
-        }
-      ],
-      "subtitles": [
-        {
-          "t": 0.8,
-          "text": "Long ago, in a kingdom of sand and stone, ruled a king who never broke his word.",
-          "hold": 2
-        }
-      ],
-      "audio": [
-        {
-          "t": 0,
-          "name": "wind",
-          "type": "bgm",
-          "path": null,
-          "bus": "Master",
-          "loop": true
-        }
-      ],
-      "particles": {
-        "amount": 24
-      },
-      "score_time": 3.8
-    },
-    {
-      "id": "S2",
-      "title": "The Request",
-      "duration": 8,
-      "pan": 1,
-      "camera": {
-        "zoom": [
-          1,
-          1.025
-        ]
-      },
-      "layers": [
-        {
-          "id": "s02_sky",
-          "path": "res://assets/intro/s02_sky.png",
-          "type": "opaque",
-          "depth": "sky",
-          "anchor": [
-            0.5,
-            0.5
-          ]
-        },
-        {
-          "id": "s02_far",
-          "path": "res://assets/intro/s02_far.png",
-          "type": "cutout",
-          "depth": "far",
-          "anchor": [
-            0.5,
-            0.5
-          ]
-        },
-        {
-          "id": "s02_mid",
-          "path": "res://assets/intro/s02_mid.png",
-          "type": "cutout",
-          "depth": "mid",
-          "anchor": [
-            0.5,
-            0.5
-          ]
-        },
-        {
-          "id": "s02_vikram",
-          "path": "res://assets/intro/s02_vikram.png",
-          "type": "cutout",
-          "depth": "subject",
-          "anchor": [
-            0.5,
-            0.5
-          ],
-          "shadow": {
-            "offset_px": [
-              8,
-              10
-            ],
-            "opacity": 0.35
-          },
-          "rim": {
-            "color": "#FF6A2B",
-            "offset_px": [
-              3,
-              -3
-            ]
-          }
-        },
-        {
-          "id": "s02_ascetic",
-          "path": "res://assets/intro/s02_ascetic.png",
-          "type": "cutout",
-          "depth": "subject",
-          "anchor": [
-            0.5,
-            0.5
-          ],
-          "shadow": {
-            "offset_px": [
-              8,
-              10
-            ],
-            "opacity": 0.35
-          },
-          "rim": {
-            "color": "#8E1B1B",
-            "offset_px": [
-              3,
-              -3
-            ]
-          },
-          "slide": {
-            "from": [
-              60,
-              0
-            ],
-            "duration": 1.5
-          }
-        },
-        {
-          "id": "g_sigil",
-          "path": "res://assets/intro/g_sigil.png",
-          "type": "glow",
-          "depth": "glow",
-          "anchor": [
-            0.74,
-            0.92
-          ],
-          "size": [
-            580,
-            145
-          ],
-          "tint": "#FF6A2B",
-          "rotation_speed": 3,
-          "fade_in": 2,
-          "fade_duration": 1,
-          "drift": 0,
-          "z": 60
-        }
-      ],
-      "fog": [
-        {
-          "id": "fog_low",
-          "anchor": [
-            0.5,
-            0.8
-          ],
-          "size": [
-            2400,
-            400
-          ],
-          "opacity": 0.3,
-          "speed": 30,
-          "z": 40
-        }
-      ],
-      "subtitles": [
-        {
-          "t": 0.8,
-          "text": "One night, a hollow-eyed ascetic came to him with a single request: bring me the Betal, who hangs in the cremation ground.",
-          "hold": 1.5,
-          "characters_per_second": 38
-        },
-        {
-          "t": 6,
-          "text": "And Vikram said yes.",
-          "hold": 0.8
-        }
-      ],
-      "audio": [
-        {
-          "t": 0,
-          "name": "wind",
-          "type": "bgm",
-          "path": null,
-          "bus": "Master",
-          "loop": true
-        }
-      ],
-      "score_time": 10.1
-    },
-    {
-      "id": "S3",
-      "title": "The Cremation Ground",
-      "duration": 6,
-      "pan": 1,
-      "camera": {
-        "zoom": [
-          1,
-          1.06
-        ]
-      },
-      "layers": [
-        {
-          "id": "s03_sky",
-          "path": "res://assets/intro/s03_sky.png",
-          "type": "opaque",
-          "depth": "sky",
-          "anchor": [
-            0.5,
-            0.5
-          ]
-        },
-        {
-          "id": "s03_far",
-          "path": "res://assets/intro/s03_far.png",
-          "type": "cutout",
-          "depth": "far",
-          "anchor": [
-            0.5,
-            0.5
-          ]
-        },
-        {
-          "id": "s03_mid",
-          "path": "res://assets/intro/s03_mid.png",
-          "type": "cutout",
-          "depth": "mid",
-          "anchor": [
-            0.5,
-            0.5
-          ]
-        },
-        {
-          "id": "s03_vikram",
-          "path": "res://assets/intro/s03_vikram.png",
-          "type": "cutout",
-          "depth": "subject",
-          "anchor": [
-            0.5,
-            0.52
-          ],
-          "rim": {
-            "color": "#FF6A2B",
-            "offset_px": [
-              3,
-              -3
-            ]
-          },
-          "shadow": {
-            "offset_px": [
-              8,
-              10
-            ],
-            "opacity": 0.35
-          },
-          "drift": 0,
-          "bob": {
-            "px": 6,
-            "hz": 2,
-            "lean": 0.5
-          },
-          "scale": 0.76
-        },
-        {
-          "id": "s03_fg",
-          "path": "res://assets/intro/s03_fg.png",
-          "type": "cutout",
-          "depth": "fg",
-          "anchor": [
-            0.5,
-            0.5
-          ]
-        }
-      ],
-      "fog": [
-        {
-          "id": "fog_low",
-          "anchor": [
-            0.5,
-            0.8
-          ],
-          "size": [
-            2400,
-            400
-          ],
-          "opacity": 0.3,
-          "speed": 30,
-          "z": 40
-        }
-      ],
-      "subtitles": [
-        {
-          "t": 0.8,
-          "text": "Through the cremation ground, where even the wind walks softly, Vikram went alone.",
-          "hold": 2
-        }
-      ],
-      "audio": [
-        {
-          "t": 0,
-          "name": "wind",
-          "type": "bgm",
-          "path": null,
-          "bus": "Master",
-          "loop": true
-        },
-        {
-          "t": 1.2,
-          "name": "crow",
-          "type": "sfx",
-          "path": null,
-          "bus": "Master",
-          "loop": false
-        }
-      ],
-      "score_time": 18.4,
-      "finish_fade": 0.8
-    }
+	{
+	  "id": "S0",
+	  "title": "Flame",
+	  "duration": 3.5,
+	  "pan": 1,
+	  "camera": {
+		"zoom": [
+		  1,
+		  1.025
+		]
+	  },
+	  "layers": [
+		{
+		  "id": "s00_flame",
+		  "path": "res://assets/intro/s00_flame.png",
+		  "type": "opaque",
+		  "depth": "sky",
+		  "anchor": [
+			0.5,
+			0.5
+		  ]
+		}
+	  ],
+	  "fog": [],
+	  "subtitles": [
+		{
+		  "t": 0.8,
+		  "text": "Before there were kingdoms, there were stories.",
+		  "hold": 0.2
+		}
+	  ],
+	  "audio": [
+		{
+		  "t": 0,
+		  "name": "wind",
+		  "type": "bgm",
+		  "path": null,
+		  "bus": "Master",
+		  "loop": true
+		},
+		{
+		  "t": 0,
+		  "name": "flame_crackle",
+		  "type": "sfx",
+		  "path": null,
+		  "bus": "Master",
+		  "loop": true
+		}
+	  ],
+	  "fade_in": 1.0,
+	  "glows": [
+		{
+		  "id": "flame",
+		  "anchor": [
+			0.123,
+			0.74
+		  ],
+		  "size": [
+			330,
+			300
+		  ],
+		  "color": "#FF6A2B",
+		  "pulse_min": 0.7,
+		  "flicker": true,
+		  "fade": 0.4
+		}
+	  ],
+	  "particles": {
+		"amount": 16,
+		"anchor": [
+		  0.123,
+		  0.74
+		],
+		"extent": [
+		  90,
+		  16
+		]
+	  },
+	  "score_time": 0
+	},
+	{
+	  "id": "S1",
+	  "title": "The Realm",
+	  "duration": 6,
+	  "pan": 1,
+	  "camera": {
+		"zoom": [
+		  1,
+		  1.1
+		]
+	  },
+	  "layers": [
+		{
+		  "id": "s01_sky",
+		  "path": "res://assets/intro/s01_sky.png",
+		  "type": "opaque",
+		  "depth": "sky",
+		  "anchor": [
+			0.5,
+			0.5
+		  ]
+		},
+		{
+		  "id": "s01_far",
+		  "path": "res://assets/intro/s01_far.png",
+		  "type": "cutout",
+		  "depth": "far",
+		  "anchor": [
+			0.5,
+			0.5
+		  ],
+		  "tint": "#2B2030"
+		},
+		{
+		  "id": "s01_mid",
+		  "path": "res://assets/intro/s01_mid.png",
+		  "type": "cutout",
+		  "depth": "mid",
+		  "anchor": [
+			0.5,
+			0.5
+		  ],
+		  "shadow": {
+			"offset_px": [
+			  8,
+			  10
+			],
+			"opacity": 0.35
+		  }
+		},
+		{
+		  "id": "s01_fg",
+		  "path": "res://assets/intro/s01_fg.png",
+		  "type": "cutout",
+		  "depth": "fg",
+		  "anchor": [
+			0.5,
+			0.5
+		  ],
+		  "shadow": {
+			"offset_px": [
+			  8,
+			  10
+			],
+			"opacity": 0.35
+		  }
+		}
+	  ],
+	  "fog": [
+		{
+		  "id": "fog_low",
+		  "anchor": [
+			0.5,
+			0.8
+		  ],
+		  "size": [
+			2400,
+			400
+		  ],
+		  "opacity": 0.3,
+		  "speed": 30,
+		  "z": 40
+		}
+	  ],
+	  "subtitles": [
+		{
+		  "t": 0.8,
+		  "text": "Long ago, in a kingdom of sand and stone, ruled a king who never broke his word.",
+		  "hold": 2
+		}
+	  ],
+	  "audio": [
+		{
+		  "t": 0,
+		  "name": "wind",
+		  "type": "bgm",
+		  "path": null,
+		  "bus": "Master",
+		  "loop": true
+		}
+	  ],
+	  "particles": {
+		"amount": 24
+	  },
+	  "score_time": 3.8
+	},
+	{
+	  "id": "S2",
+	  "title": "The Request",
+	  "duration": 8,
+	  "pan": 1,
+	  "camera": {
+		"zoom": [
+		  1,
+		  1.025
+		]
+	  },
+	  "layers": [
+		{
+		  "id": "s02_sky",
+		  "path": "res://assets/intro/s02_sky.png",
+		  "type": "opaque",
+		  "depth": "sky",
+		  "anchor": [
+			0.5,
+			0.5
+		  ]
+		},
+		{
+		  "id": "s02_far",
+		  "path": "res://assets/intro/s02_far.png",
+		  "type": "cutout",
+		  "depth": "far",
+		  "anchor": [
+			0.5,
+			0.5
+		  ]
+		},
+		{
+		  "id": "s02_mid",
+		  "path": "res://assets/intro/s02_mid.png",
+		  "type": "cutout",
+		  "depth": "mid",
+		  "anchor": [
+			0.5,
+			0.5
+		  ]
+		},
+		{
+		  "id": "s02_vikram",
+		  "path": "res://assets/intro/s02_vikram.png",
+		  "type": "cutout",
+		  "depth": "subject",
+		  "anchor": [
+			0.5,
+			0.5
+		  ],
+		  "shadow": {
+			"offset_px": [
+			  8,
+			  10
+			],
+			"opacity": 0.35
+		  },
+		  "rim": {
+			"color": "#FF6A2B",
+			"offset_px": [
+			  3,
+			  -3
+			]
+		  }
+		},
+		{
+		  "id": "s02_ascetic",
+		  "path": "res://assets/intro/s02_ascetic.png",
+		  "type": "cutout",
+		  "depth": "subject",
+		  "anchor": [
+			0.5,
+			0.5
+		  ],
+		  "shadow": {
+			"offset_px": [
+			  8,
+			  10
+			],
+			"opacity": 0.35
+		  },
+		  "rim": {
+			"color": "#8E1B1B",
+			"offset_px": [
+			  3,
+			  -3
+			]
+		  },
+		  "slide": {
+			"from": [
+			  60,
+			  0
+			],
+			"duration": 1.5
+		  }
+		},
+		{
+		  "id": "g_sigil",
+		  "path": "res://assets/intro/g_sigil.png",
+		  "type": "glow",
+		  "depth": "glow",
+		  "anchor": [
+			0.74,
+			0.92
+		  ],
+		  "size": [
+			580,
+			145
+		  ],
+		  "tint": "#FF6A2B",
+		  "rotation_speed": 3,
+		  "fade_in": 2,
+		  "fade_duration": 1,
+		  "drift": 0,
+		  "z": 60
+		}
+	  ],
+	  "fog": [
+		{
+		  "id": "fog_low",
+		  "anchor": [
+			0.5,
+			0.8
+		  ],
+		  "size": [
+			2400,
+			400
+		  ],
+		  "opacity": 0.3,
+		  "speed": 30,
+		  "z": 40
+		}
+	  ],
+	  "subtitles": [
+		{
+		  "t": 0.8,
+		  "text": "One night, a hollow-eyed ascetic came to him with a single request: bring me the Betal, who hangs in the cremation ground.",
+		  "hold": 1.5,
+		  "characters_per_second": 38
+		},
+		{
+		  "t": 6,
+		  "text": "And Vikram said yes.",
+		  "hold": 0.8
+		}
+	  ],
+	  "audio": [
+		{
+		  "t": 0,
+		  "name": "wind",
+		  "type": "bgm",
+		  "path": null,
+		  "bus": "Master",
+		  "loop": true
+		}
+	  ],
+	  "score_time": 10.1
+	},
+	{
+	  "id": "S3",
+	  "title": "The Cremation Ground",
+	  "duration": 6,
+	  "pan": 1,
+	  "camera": {
+		"zoom": [
+		  1,
+		  1.06
+		]
+	  },
+	  "layers": [
+		{
+		  "id": "s03_sky",
+		  "path": "res://assets/intro/s03_sky.png",
+		  "type": "opaque",
+		  "depth": "sky",
+		  "anchor": [
+			0.5,
+			0.5
+		  ]
+		},
+		{
+		  "id": "s03_far",
+		  "path": "res://assets/intro/s03_far.png",
+		  "type": "cutout",
+		  "depth": "far",
+		  "anchor": [
+			0.5,
+			0.5
+		  ]
+		},
+		{
+		  "id": "s03_mid",
+		  "path": "res://assets/intro/s03_mid.png",
+		  "type": "cutout",
+		  "depth": "mid",
+		  "anchor": [
+			0.5,
+			0.5
+		  ]
+		},
+		{
+		  "id": "s03_vikram",
+		  "path": "res://assets/intro/s03_vikram.png",
+		  "type": "cutout",
+		  "depth": "subject",
+		  "anchor": [
+			0.5,
+			0.52
+		  ],
+		  "rim": {
+			"color": "#FF6A2B",
+			"offset_px": [
+			  3,
+			  -3
+			]
+		  },
+		  "shadow": {
+			"offset_px": [
+			  8,
+			  10
+			],
+			"opacity": 0.35
+		  },
+		  "drift": 0,
+		  "bob": {
+			"px": 6,
+			"hz": 2,
+			"lean": 0.5
+		  },
+		  "scale": 0.76
+		},
+		{
+		  "id": "s03_fg",
+		  "path": "res://assets/intro/s03_fg.png",
+		  "type": "cutout",
+		  "depth": "fg",
+		  "anchor": [
+			0.5,
+			0.5
+		  ]
+		}
+	  ],
+	  "fog": [
+		{
+		  "id": "fog_low",
+		  "anchor": [
+			0.5,
+			0.8
+		  ],
+		  "size": [
+			2400,
+			400
+		  ],
+		  "opacity": 0.3,
+		  "speed": 30,
+		  "z": 40
+		}
+	  ],
+	  "subtitles": [
+		{
+		  "t": 0.8,
+		  "text": "Through the cremation ground, where even the wind walks softly, Vikram went alone.",
+		  "hold": 2
+		}
+	  ],
+	  "audio": [
+		{
+		  "t": 0,
+		  "name": "wind",
+		  "type": "bgm",
+		  "path": null,
+		  "bus": "Master",
+		  "loop": true
+		},
+		{
+		  "t": 1.2,
+		  "name": "crow",
+		  "type": "sfx",
+		  "path": null,
+		  "bus": "Master",
+		  "loop": false
+		}
+	  ],
+	  "score_time": 18.4,
+	  "finish_fade": 0.8
+	}
   ],
   "id": "cremation_opening"
 }

@@ -2,987 +2,987 @@
   "id": "nachiketa_intro",
   "pause_game": false,
   "settings": {
-    "design_size": [
-      1920,
-      1080
-    ],
-    "overscan": 1.2,
-    "stepped_fps": 12,
-    "transition_seconds": 0.6,
-    "skip_hold": 0.6,
-    "bar_height": 90,
-    "grain_opacity": 0.06,
-    "vignette_strength": 0.65,
-    "threshold_low": 0.15,
-    "threshold_high": 0.6,
-    "tints": {
-      "far": "#1D2636",
-      "mid": "#0F1118",
-      "subject": "#000000",
-      "fg": "#000000",
-      "crowd": "#000000",
-      "firepit": "#000000"
-    },
-    "drifts": {
-      "sky": 8,
-      "far": 20,
-      "mid": 45,
-      "subject": 70,
-      "fg": 130,
-      "glow": 0,
-      "crowd": 55,
-      "firepit": 35
-    },
-    "depth_z": {
-      "sky": 0,
-      "far": 10,
-      "mid": 20,
-      "crowd": 24,
-      "firepit": 26,
-      "subject": 30,
-      "fg": 50,
-      "glow": 60
-    },
-    "subtitles": {
-      "font": "",
-      "font_size": 44,
-      "characters_per_second": 38,
-      "fade": 0.3,
-      "narrator_color": "#E8DCC3",
-      "betal_color": "#3FD0C9",
-      "speaker_colors": {
-        "nachiketa": "#E8DCC3",
-        "father": "#E8A0A0",
-        "yama": "#BFE6EA"
-      }
-    }
+	"design_size": [
+	  1920,
+	  1080
+	],
+	"overscan": 1.2,
+	"stepped_fps": 12,
+	"transition_seconds": 0.6,
+	"skip_hold": 0.6,
+	"bar_height": 90,
+	"grain_opacity": 0.06,
+	"vignette_strength": 0.65,
+	"threshold_low": 0.15,
+	"threshold_high": 0.6,
+	"tints": {
+	  "far": "#1D2636",
+	  "mid": "#0F1118",
+	  "subject": "#000000",
+	  "fg": "#000000",
+	  "crowd": "#000000",
+	  "firepit": "#000000"
+	},
+	"drifts": {
+	  "sky": 8,
+	  "far": 20,
+	  "mid": 45,
+	  "subject": 70,
+	  "fg": 130,
+	  "glow": 0,
+	  "crowd": 55,
+	  "firepit": 35
+	},
+	"depth_z": {
+	  "sky": 0,
+	  "far": 10,
+	  "mid": 20,
+	  "crowd": 24,
+	  "firepit": 26,
+	  "subject": 30,
+	  "fg": 50,
+	  "glow": 60
+	},
+	"subtitles": {
+	  "font": "",
+	  "font_size": 44,
+	  "characters_per_second": 38,
+	  "fade": 0.3,
+	  "narrator_color": "#E8DCC3",
+	  "betal_color": "#3FD0C9",
+	  "speaker_colors": {
+		"nachiketa": "#E8DCC3",
+		"father": "#E8A0A0",
+		"yama": "#BFE6EA"
+	  }
+	}
   },
   "scenes": [
-    {
-      "id": "N0",
-      "duration": 4,
-      "pan": 1,
-      "enter": {
-        "mode": "dip",
-        "duration": 0.25
-      },
-      "camera": {
-        "zoom": [
-          1,
-          1.06
-        ]
-      },
-      "grade": {
-        "to": "#B8D8E1",
-        "t": 0,
-        "duration": 1,
-        "from": "#B8D8E1"
-      },
-      "layers": [],
-      "subtitles": [
-        {
-          "t": 0.5,
-          "text": "The last tale, king. Of a boy who was given to Death, and walked there on his own feet.",
-          "speaker": "betal",
-          "hold": 2
-        }
-      ],
-      "audio": [],
-      "finish_fade": 0.6,
-      "carry_scene": "res://scenes/intro/CarryLoop.tscn",
-      "advance_at": 3.2
-    },
-    {
-      "id": "N1",
-      "duration": 7,
-      "pan": 1,
-      "enter": {
-        "mode": "lamp_reveal",
-        "anchor": [
-          0.5,
-          0.62
-        ],
-        "duration": 1,
-        "edge_color": "#FFB43B"
-      },
-      "camera": {
-        "zoom": [
-          1,
-          1.08
-        ]
-      },
-      "grade": {
-        "to": "#FFE6C8",
-        "t": 0,
-        "duration": 1,
-        "from": "#FFE6C8"
-      },
-      "layers": [
-        {
-          "id": "n1_sky",
-          "path": "res://assets/nachiketa/n1_sky.png",
-          "type": "opaque",
-          "depth": "sky",
-          "anchor": [
-            0.5,
-            0.5
-          ]
-        },
-        {
-          "id": "n1_mid",
-          "path": "res://assets/nachiketa/n1_mid.png",
-          "type": "cutout",
-          "depth": "mid",
-          "anchor": [
-            0.5,
-            0.5
-          ],
-          "shadow": {
-            "offset_px": [
-              8,
-              10
-            ],
-            "opacity": 0.35
-          }
-        },
-        {
-          "id": "n1_firepit",
-          "path": "res://assets/nachiketa/n1_firepit.png",
-          "type": "cutout",
-          "depth": "firepit",
-          "anchor": [
-            0.5,
-            0.5
-          ],
-          "shadow": {
-            "offset_px": [
-              8,
-              10
-            ],
-            "opacity": 0.35
-          },
-          "scale": 0.72
-        },
-        {
-          "id": "n1_priests",
-          "path": "res://assets/nachiketa/n1_priests.png",
-          "type": "cutout",
-          "depth": "crowd",
-          "anchor": [
-            0.5,
-            0.5
-          ],
-          "shadow": {
-            "offset_px": [
-              8,
-              10
-            ],
-            "opacity": 0.35
-          },
-          "scale": 0.78,
-          "split_bob": true,
-          "bob": {
-            "px": 5,
-            "hz": 1.2,
-            "lean": 0.4
-          },
-          "rim": {
-            "color": "#FFB43B",
-            "offset_px": [
-              3,
-              -3
-            ]
-          }
-        },
-        {
-          "id": "n1_father",
-          "path": "res://assets/nachiketa/n1_father.png",
-          "type": "cutout",
-          "depth": "subject",
-          "anchor": [
-            0.5,
-            0.5
-          ],
-          "shadow": {
-            "offset_px": [
-              8,
-              10
-            ],
-            "opacity": 0.35
-          },
-          "scale": 0.8,
-          "rim": {
-            "color": "#FFB43B",
-            "offset_px": [
-              3,
-              -3
-            ]
-          },
-          "sway": {
-            "degrees": 2,
-            "speed": 1.1
-          }
-        },
-        {
-          "id": "n1_fg",
-          "path": "res://assets/nachiketa/n1_fg.png",
-          "type": "cutout",
-          "depth": "fg",
-          "anchor": [
-            0.5,
-            0.5
-          ],
-          "shadow": {
-            "offset_px": [
-              8,
-              10
-            ],
-            "opacity": 0.35
-          }
-        }
-      ],
-      "subtitles": [
-        {
-          "t": 0.8,
-          "text": "A sage named Vajashravasa vowed to give away everything he owned.",
-          "speaker": "betal",
-          "hold": 2
-        }
-      ],
-      "audio": [
-        {
-          "t": 0,
-          "id": "ritual_chant",
-          "action": "play",
-          "type": "bgm",
-          "path": null,
-          "bus": "Master",
-          "loop": true
-        },
-        {
-          "t": 0,
-          "id": "fire_crackle",
-          "action": "play",
-          "type": "bgm",
-          "path": null,
-          "bus": "Master",
-          "loop": true
-        }
-      ],
-      "finish_fade": 0.6,
-      "fog": [
-        {
-          "id": "fog_low",
-          "anchor": [
-            0.5,
-            0.83
-          ],
-          "size": [
-            2400,
-            400
-          ],
-          "opacity": 0.18,
-          "speed": 28,
-          "color": "#E8C890"
-        }
-      ],
-      "flames": [
-        {
-          "id": "ritual_fire",
-          "anchor": [
-            0.5,
-            0.72
-          ],
-          "scale": 1.15,
-          "embers": 36
-        }
-      ]
-    },
-    {
-      "id": "N2",
-      "duration": 6,
-      "pan": 1,
-      "enter": {
-        "mode": "dip",
-        "duration": 0.25
-      },
-      "camera": {
-        "zoom": [
-          1,
-          1.12
-        ],
-        "pivot": [
-          0.35,
-          0.6
-        ],
-        "pan_event": {
-          "t": 0,
-          "duration": 4,
-          "offset": [
-            -45,
-            0
-          ]
-        }
-      },
-      "grade": {
-        "to": "#FFDDB8",
-        "t": 0,
-        "duration": 1,
-        "from": "#FFDDB8"
-      },
-      "layers": [
-        {
-          "id": "n1_sky",
-          "path": "res://assets/nachiketa/n1_sky.png",
-          "type": "opaque",
-          "depth": "sky",
-          "anchor": [
-            0.5,
-            0.5
-          ]
-        },
-        {
-          "id": "n1_mid",
-          "path": "res://assets/nachiketa/n1_mid.png",
-          "type": "cutout",
-          "depth": "far",
-          "anchor": [
-            0.5,
-            0.5
-          ]
-        },
-        {
-          "id": "n2_cows",
-          "path": "res://assets/nachiketa/n2_cows.png",
-          "type": "cutout",
-          "depth": "subject",
-          "anchor": [
-            0.5,
-            0.5
-          ],
-          "shadow": {
-            "offset_px": [
-              8,
-              10
-            ],
-            "opacity": 0.35
-          },
-          "scale": 0.8,
-          "rim": {
-            "color": "#FFB43B",
-            "offset_px": [
-              3,
-              -3
-            ]
-          },
-          "bob": {
-            "px": 6,
-            "hz": 1.5
-          },
-          "travel": {
-            "to": [
-              180,
-              0
-            ],
-            "duration": 6
-          }
-        },
-        {
-          "id": "n2_nachiketa",
-          "path": "res://assets/nachiketa/n2_nachiketa.png",
-          "type": "cutout",
-          "depth": "subject",
-          "anchor": [
-            0.65,
-            0.44
-          ],
-          "shadow": {
-            "offset_px": [
-              8,
-              10
-            ],
-            "opacity": 0.35
-          },
-          "scale": 0.8,
-          "rim": {
-            "color": "#FFB43B",
-            "offset_px": [
-              3,
-              -3
-            ]
-          },
-          "bob": {
-            "px": 2,
-            "hz": 0.8
-          }
-        },
-        {
-          "id": "n1_fg",
-          "path": "res://assets/nachiketa/n1_fg.png",
-          "type": "cutout",
-          "depth": "fg",
-          "anchor": [
-            0.5,
-            0.5
-          ],
-          "shadow": {
-            "offset_px": [
-              8,
-              10
-            ],
-            "opacity": 0.35
-          },
-          "flip_h": true
-        }
-      ],
-      "subtitles": [
-        {
-          "t": 0.6,
-          "text": "But the cows he gave were old and dry, too weak to give milk.",
-          "speaker": "betal",
-          "hold": 2
-        }
-      ],
-      "audio": [
-        {
-          "t": 0,
-          "id": "cow_bells",
-          "action": "play",
-          "type": "sfx",
-          "path": null,
-          "bus": "Master",
-          "loop": false
-        }
-      ],
-      "finish_fade": 0.6
-    },
-    {
-      "id": "N3",
-      "duration": 8,
-      "pan": 1,
-      "enter": {
-        "mode": "dip",
-        "duration": 0.25
-      },
-      "camera": {
-        "zoom": [
-          1,
-          1
-        ],
-        "pivot": [
-          0.38,
-          0.55
-        ],
-        "steps": [
-          {
-            "t": 1.6,
-            "amount": 0.03,
-            "duration": 0.18
-          },
-          {
-            "t": 3,
-            "amount": 0.03,
-            "duration": 0.18
-          },
-          {
-            "t": 4.3,
-            "amount": 0.03,
-            "duration": 0.18
-          }
-        ]
-      },
-      "grade": {
-        "to": "#F0C0A8",
-        "t": 0,
-        "duration": 1,
-        "from": "#F0C0A8"
-      },
-      "layers": [
-        {
-          "id": "n3_sky",
-          "path": "res://assets/nachiketa/n3_sky.png",
-          "type": "opaque",
-          "depth": "sky",
-          "anchor": [
-            0.5,
-            0.5
-          ]
-        },
-        {
-          "id": "n1_mid",
-          "path": "res://assets/nachiketa/n1_mid.png",
-          "type": "cutout",
-          "depth": "mid",
-          "anchor": [
-            0.5,
-            0.5
-          ],
-          "shadow": {
-            "offset_px": [
-              8,
-              10
-            ],
-            "opacity": 0.35
-          },
-          "tint": "#2A1E2A"
-        },
-        {
-          "id": "n1_firepit",
-          "path": "res://assets/nachiketa/n1_firepit.png",
-          "type": "cutout",
-          "depth": "firepit",
-          "anchor": [
-            0.5,
-            0.5
-          ],
-          "shadow": {
-            "offset_px": [
-              8,
-              10
-            ],
-            "opacity": 0.35
-          },
-          "scale": 0.72
-        },
-        {
-          "id": "n1_priests",
-          "path": "res://assets/nachiketa/n1_priests.png",
-          "type": "cutout",
-          "depth": "crowd",
-          "anchor": [
-            0.5,
-            0.5
-          ],
-          "shadow": {
-            "offset_px": [
-              8,
-              10
-            ],
-            "opacity": 0.35
-          },
-          "scale": 0.78,
-          "rim": {
-            "color": "#FF6A2B",
-            "offset_px": [
-              3,
-              -3
-            ]
-          },
-          "jitter": {
-            "t": 5.8,
-            "until": 6.4,
-            "px": 3
-          }
-        },
-        {
-          "id": "n3_nachiketa",
-          "path": "res://assets/nachiketa/n3_nachiketa.png",
-          "type": "cutout",
-          "depth": "subject",
-          "anchor": [
-            0.5,
-            0.5
-          ],
-          "shadow": {
-            "offset_px": [
-              8,
-              10
-            ],
-            "opacity": 0.35
-          },
-          "scale": 0.8,
-          "rim": {
-            "color": "#FFB43B",
-            "offset_px": [
-              3,
-              -3
-            ]
-          }
-        },
-        {
-          "id": "n3_father",
-          "path": "res://assets/nachiketa/n3_father.png",
-          "type": "cutout",
-          "depth": "subject",
-          "anchor": [
-            0.5,
-            0.53
-          ],
-          "shadow": {
-            "offset_px": [
-              8,
-              10
-            ],
-            "opacity": 0.35
-          },
-          "scale": 0.72,
-          "rim": {
-            "color": "#C42B2B",
-            "offset_px": [
-              4,
-              -4
-            ]
-          },
-          "pop": {
-            "t": 5.8,
-            "duration": 0.8,
-            "amount": 0.03
-          }
-        }
-      ],
-      "subtitles": [
-        {
-          "t": 0.4,
-          "text": "His son, Nachiketa, saw it, and asked:",
-          "speaker": "betal",
-          "hold": 2
-        },
-        {
-          "t": 1.6,
-          "text": "Father, to whom will you give me?",
-          "speaker": "nachiketa",
-          "hold": 2,
-          "font_size": 44
-        },
-        {
-          "t": 3,
-          "text": "Father, to whom will you give me?",
-          "speaker": "nachiketa",
-          "hold": 2,
-          "font_size": 50
-        },
-        {
-          "t": 4.3,
-          "text": "Father, to whom will you give me?",
-          "speaker": "nachiketa",
-          "hold": 2,
-          "font_size": 56
-        },
-        {
-          "t": 5.8,
-          "text": "I give you to Death!",
-          "speaker": "father",
-          "hold": 2
-        }
-      ],
-      "audio": [
-        {
-          "t": 5.8,
-          "id": "ritual_chant",
-          "action": "stop",
-          "type": "bgm",
-          "path": null,
-          "bus": "Master",
-          "loop": true
-        },
-        {
-          "t": 5.8,
-          "id": "deep_drum",
-          "action": "play",
-          "type": "sfx",
-          "path": null,
-          "bus": "Master",
-          "loop": false
-        }
-      ],
-      "finish_fade": 0.6,
-      "vignette": {
-        "to": 0.6,
-        "duration": 8,
-        "from": 0.35
-      },
-      "fog": [
-        {
-          "id": "fog_low",
-          "anchor": [
-            0.5,
-            0.83
-          ],
-          "size": [
-            2400,
-            400
-          ],
-          "opacity": 0.18,
-          "speed": 28,
-          "color": "#E8C890"
-        }
-      ],
-      "flames": [
-        {
-          "id": "angry_fire",
-          "anchor": [
-            0.5,
-            0.72
-          ],
-          "scale": 1.15,
-          "flare_at": 5.8,
-          "flare_strength": 1.9,
-          "flare_duration": 0.8
-        }
-      ],
-      "shakes": [
-        {
-          "t": 5.8,
-          "strength": 18,
-          "duration": 0.45
-        }
-      ],
-      "flashes": [
-        {
-          "t": 5.8,
-          "color": "#FFB43B",
-          "duration": 0.12
-        }
-      ]
-    },
-    {
-      "id": "N4",
-      "duration": 8,
-      "pan": 1,
-      "enter": {
-        "mode": "dip",
-        "duration": 0.25
-      },
-      "camera": {
-        "zoom": [
-          1,
-          1.08
-        ],
-        "pan_event": {
-          "t": 0,
-          "duration": 7,
-          "offset": [
-            -130,
-            0
-          ]
-        }
-      },
-      "grade": {
-        "from": "#FFE6C8",
-        "to": "#AFC0DC",
-        "t": 0,
-        "duration": 3
-      },
-      "layers": [
-        {
-          "id": "n4_sky",
-          "path": "res://assets/nachiketa/n4_sky.png",
-          "type": "opaque",
-          "depth": "sky",
-          "anchor": [
-            0.5,
-            0.5
-          ]
-        },
-        {
-          "id": "n4_far",
-          "path": "res://assets/nachiketa/n4_far.png",
-          "type": "cutout",
-          "depth": "far",
-          "anchor": [
-            0.5,
-            0.5
-          ],
-          "tint": "#16222B"
-        },
-        {
-          "id": "n4_mid",
-          "path": "res://assets/nachiketa/n4_mid.png",
-          "type": "cutout",
-          "depth": "mid",
-          "anchor": [
-            0.5,
-            0.5
-          ],
-          "shadow": {
-            "offset_px": [
-              8,
-              10
-            ],
-            "opacity": 0.35
-          }
-        },
-        {
-          "id": "n4_father",
-          "path": "res://assets/nachiketa/n4_father.png",
-          "type": "cutout",
-          "depth": "subject",
-          "anchor": [
-            0.5,
-            0.5
-          ],
-          "shadow": {
-            "offset_px": [
-              8,
-              10
-            ],
-            "opacity": 0.35
-          },
-          "scale": 0.8,
-          "rim": {
-            "color": "#FFB43B",
-            "offset_px": [
-              3,
-              -3
-            ]
-          },
-          "sway": {
-            "degrees": 1,
-            "speed": 1
-          },
-          "hand_lower": {
-            "t": 5.5,
-            "duration": 1,
-            "region": [
-              0.02,
-              0.42,
-              0.3,
-              0.78
-            ]
-          }
-        },
-        {
-          "id": "n4_nachiketa",
-          "path": "res://assets/nachiketa/n4_nachiketa.png",
-          "type": "cutout",
-          "depth": "subject",
-          "anchor": [
-            0.51,
-            0.5
-          ],
-          "shadow": {
-            "offset_px": [
-              8,
-              10
-            ],
-            "opacity": 0.35
-          },
-          "scale": 0.8,
-          "rim": {
-            "color": "#3FD0C9",
-            "offset_px": [
-              3,
-              -3
-            ]
-          },
-          "bob": {
-            "px": 5,
-            "hz": 2
-          },
-          "travel": {
-            "to": [
-              614.4,
-              0
-            ],
-            "duration": 7
-          }
-        },
-        {
-          "id": "n4_fg",
-          "path": "res://assets/nachiketa/n4_fg.png",
-          "type": "cutout",
-          "depth": "fg",
-          "anchor": [
-            0.5,
-            0.5
-          ],
-          "shadow": {
-            "offset_px": [
-              8,
-              10
-            ],
-            "opacity": 0.35
-          }
-        }
-      ],
-      "subtitles": [
-        {
-          "t": 0.6,
-          "text": "A word once spoken must be kept. So Nachiketa went to find Death's house.",
-          "speaker": "betal",
-          "hold": 2
-        }
-      ],
-      "audio": [
-        {
-          "t": 0,
-          "id": "fire_crackle",
-          "action": "fade_out",
-          "type": "bgm",
-          "path": null,
-          "bus": "Master",
-          "loop": true,
-          "duration": 1
-        },
-        {
-          "t": 0,
-          "id": "rising_wind",
-          "action": "play",
-          "type": "bgm",
-          "path": null,
-          "bus": "Master",
-          "loop": true
-        }
-      ],
-      "finish_fade": 0.6,
-      "fog": [
-        {
-          "id": "fog_low",
-          "anchor": [
-            0.5,
-            0.83
-          ],
-          "size": [
-            2400,
-            400
-          ],
-          "opacity": 0.18,
-          "speed": 28,
-          "color": "#8FD8D8"
-        }
-      ],
-      "glows": [
-        {
-          "id": "home_warmth",
-          "anchor": [
-            0.06,
-            0.62
-          ],
-          "size": [
-            460,
-            380
-          ],
-          "color": "#FFB43B",
-          "dim": {
-            "t": 0,
-            "duration": 7,
-            "to": 0.2
-          }
-        }
-      ],
-      "particles": {
-        "amount": 28,
-        "anchor": [
-          0.2,
-          0.65
-        ],
-        "extent": [
-          850,
-          250
-        ],
-        "direction": [
-          1,
-          0
-        ],
-        "gravity": [
-          12,
-          0
-        ],
-        "color": "#8FD8D8",
-        "velocity_min": 25,
-        "velocity_max": 65
-      },
-      "finish_at": 7
-    }
+	{
+	  "id": "N0",
+	  "duration": 4,
+	  "pan": 1,
+	  "enter": {
+		"mode": "dip",
+		"duration": 0.25
+	  },
+	  "camera": {
+		"zoom": [
+		  1,
+		  1.06
+		]
+	  },
+	  "grade": {
+		"to": "#B8D8E1",
+		"t": 0,
+		"duration": 1,
+		"from": "#B8D8E1"
+	  },
+	  "layers": [],
+	  "subtitles": [
+		{
+		  "t": 0.5,
+		  "text": "The last tale, king. Of a boy who was given to Death, and walked there on his own feet.",
+		  "speaker": "betal",
+		  "hold": 2
+		}
+	  ],
+	  "audio": [],
+	  "finish_fade": 0.6,
+	  "carry_scene": "res://scenes/intro/CarryLoop.tscn",
+	  "advance_at": 3.2
+	},
+	{
+	  "id": "N1",
+	  "duration": 7,
+	  "pan": 1,
+	  "enter": {
+		"mode": "lamp_reveal",
+		"anchor": [
+		  0.5,
+		  0.62
+		],
+		"duration": 1,
+		"edge_color": "#FFB43B"
+	  },
+	  "camera": {
+		"zoom": [
+		  1,
+		  1.08
+		]
+	  },
+	  "grade": {
+		"to": "#FFE6C8",
+		"t": 0,
+		"duration": 1,
+		"from": "#FFE6C8"
+	  },
+	  "layers": [
+		{
+		  "id": "n1_sky",
+		  "path": "res://assets/nachiketa/n1_sky.png",
+		  "type": "opaque",
+		  "depth": "sky",
+		  "anchor": [
+			0.5,
+			0.5
+		  ]
+		},
+		{
+		  "id": "n1_mid",
+		  "path": "res://assets/nachiketa/n1_mid.png",
+		  "type": "cutout",
+		  "depth": "mid",
+		  "anchor": [
+			0.5,
+			0.5
+		  ],
+		  "shadow": {
+			"offset_px": [
+			  8,
+			  10
+			],
+			"opacity": 0.35
+		  }
+		},
+		{
+		  "id": "n1_firepit",
+		  "path": "res://assets/nachiketa/n1_firepit.png",
+		  "type": "cutout",
+		  "depth": "firepit",
+		  "anchor": [
+			0.5,
+			0.5
+		  ],
+		  "shadow": {
+			"offset_px": [
+			  8,
+			  10
+			],
+			"opacity": 0.35
+		  },
+		  "scale": 0.72
+		},
+		{
+		  "id": "n1_priests",
+		  "path": "res://assets/nachiketa/n1_priests.png",
+		  "type": "cutout",
+		  "depth": "crowd",
+		  "anchor": [
+			0.5,
+			0.5
+		  ],
+		  "shadow": {
+			"offset_px": [
+			  8,
+			  10
+			],
+			"opacity": 0.35
+		  },
+		  "scale": 0.78,
+		  "split_bob": true,
+		  "bob": {
+			"px": 5,
+			"hz": 1.2,
+			"lean": 0.4
+		  },
+		  "rim": {
+			"color": "#FFB43B",
+			"offset_px": [
+			  3,
+			  -3
+			]
+		  }
+		},
+		{
+		  "id": "n1_father",
+		  "path": "res://assets/nachiketa/n1_father.png",
+		  "type": "cutout",
+		  "depth": "subject",
+		  "anchor": [
+			0.5,
+			0.5
+		  ],
+		  "shadow": {
+			"offset_px": [
+			  8,
+			  10
+			],
+			"opacity": 0.35
+		  },
+		  "scale": 0.8,
+		  "rim": {
+			"color": "#FFB43B",
+			"offset_px": [
+			  3,
+			  -3
+			]
+		  },
+		  "sway": {
+			"degrees": 2,
+			"speed": 1.1
+		  }
+		},
+		{
+		  "id": "n1_fg",
+		  "path": "res://assets/nachiketa/n1_fg.png",
+		  "type": "cutout",
+		  "depth": "fg",
+		  "anchor": [
+			0.5,
+			0.5
+		  ],
+		  "shadow": {
+			"offset_px": [
+			  8,
+			  10
+			],
+			"opacity": 0.35
+		  }
+		}
+	  ],
+	  "subtitles": [
+		{
+		  "t": 0.8,
+		  "text": "A sage named Vajashravasa vowed to give away everything he owned.",
+		  "speaker": "betal",
+		  "hold": 2
+		}
+	  ],
+	  "audio": [
+		{
+		  "t": 0,
+		  "id": "ritual_chant",
+		  "action": "play",
+		  "type": "bgm",
+		  "path": null,
+		  "bus": "Master",
+		  "loop": true
+		},
+		{
+		  "t": 0,
+		  "id": "fire_crackle",
+		  "action": "play",
+		  "type": "bgm",
+		  "path": null,
+		  "bus": "Master",
+		  "loop": true
+		}
+	  ],
+	  "finish_fade": 0.6,
+	  "fog": [
+		{
+		  "id": "fog_low",
+		  "anchor": [
+			0.5,
+			0.83
+		  ],
+		  "size": [
+			2400,
+			400
+		  ],
+		  "opacity": 0.18,
+		  "speed": 28,
+		  "color": "#E8C890"
+		}
+	  ],
+	  "flames": [
+		{
+		  "id": "ritual_fire",
+		  "anchor": [
+			0.5,
+			0.72
+		  ],
+		  "scale": 1.15,
+		  "embers": 36
+		}
+	  ]
+	},
+	{
+	  "id": "N2",
+	  "duration": 6,
+	  "pan": 1,
+	  "enter": {
+		"mode": "dip",
+		"duration": 0.25
+	  },
+	  "camera": {
+		"zoom": [
+		  1,
+		  1.12
+		],
+		"pivot": [
+		  0.35,
+		  0.6
+		],
+		"pan_event": {
+		  "t": 0,
+		  "duration": 4,
+		  "offset": [
+			-45,
+			0
+		  ]
+		}
+	  },
+	  "grade": {
+		"to": "#FFDDB8",
+		"t": 0,
+		"duration": 1,
+		"from": "#FFDDB8"
+	  },
+	  "layers": [
+		{
+		  "id": "n1_sky",
+		  "path": "res://assets/nachiketa/n1_sky.png",
+		  "type": "opaque",
+		  "depth": "sky",
+		  "anchor": [
+			0.5,
+			0.5
+		  ]
+		},
+		{
+		  "id": "n1_mid",
+		  "path": "res://assets/nachiketa/n1_mid.png",
+		  "type": "cutout",
+		  "depth": "far",
+		  "anchor": [
+			0.5,
+			0.5
+		  ]
+		},
+		{
+		  "id": "n2_cows",
+		  "path": "res://assets/nachiketa/n2_cows.png",
+		  "type": "cutout",
+		  "depth": "subject",
+		  "anchor": [
+			0.5,
+			0.5
+		  ],
+		  "shadow": {
+			"offset_px": [
+			  8,
+			  10
+			],
+			"opacity": 0.35
+		  },
+		  "scale": 0.8,
+		  "rim": {
+			"color": "#FFB43B",
+			"offset_px": [
+			  3,
+			  -3
+			]
+		  },
+		  "bob": {
+			"px": 6,
+			"hz": 1.5
+		  },
+		  "travel": {
+			"to": [
+			  180,
+			  0
+			],
+			"duration": 6
+		  }
+		},
+		{
+		  "id": "n2_nachiketa",
+		  "path": "res://assets/nachiketa/n2_nachiketa.png",
+		  "type": "cutout",
+		  "depth": "subject",
+		  "anchor": [
+			0.65,
+			0.44
+		  ],
+		  "shadow": {
+			"offset_px": [
+			  8,
+			  10
+			],
+			"opacity": 0.35
+		  },
+		  "scale": 0.8,
+		  "rim": {
+			"color": "#FFB43B",
+			"offset_px": [
+			  3,
+			  -3
+			]
+		  },
+		  "bob": {
+			"px": 2,
+			"hz": 0.8
+		  }
+		},
+		{
+		  "id": "n1_fg",
+		  "path": "res://assets/nachiketa/n1_fg.png",
+		  "type": "cutout",
+		  "depth": "fg",
+		  "anchor": [
+			0.5,
+			0.5
+		  ],
+		  "shadow": {
+			"offset_px": [
+			  8,
+			  10
+			],
+			"opacity": 0.35
+		  },
+		  "flip_h": true
+		}
+	  ],
+	  "subtitles": [
+		{
+		  "t": 0.6,
+		  "text": "But the cows he gave were old and dry, too weak to give milk.",
+		  "speaker": "betal",
+		  "hold": 2
+		}
+	  ],
+	  "audio": [
+		{
+		  "t": 0,
+		  "id": "cow_bells",
+		  "action": "play",
+		  "type": "sfx",
+		  "path": null,
+		  "bus": "Master",
+		  "loop": false
+		}
+	  ],
+	  "finish_fade": 0.6
+	},
+	{
+	  "id": "N3",
+	  "duration": 8,
+	  "pan": 1,
+	  "enter": {
+		"mode": "dip",
+		"duration": 0.25
+	  },
+	  "camera": {
+		"zoom": [
+		  1,
+		  1
+		],
+		"pivot": [
+		  0.38,
+		  0.55
+		],
+		"steps": [
+		  {
+			"t": 1.6,
+			"amount": 0.03,
+			"duration": 0.18
+		  },
+		  {
+			"t": 3,
+			"amount": 0.03,
+			"duration": 0.18
+		  },
+		  {
+			"t": 4.3,
+			"amount": 0.03,
+			"duration": 0.18
+		  }
+		]
+	  },
+	  "grade": {
+		"to": "#F0C0A8",
+		"t": 0,
+		"duration": 1,
+		"from": "#F0C0A8"
+	  },
+	  "layers": [
+		{
+		  "id": "n3_sky",
+		  "path": "res://assets/nachiketa/n3_sky.png",
+		  "type": "opaque",
+		  "depth": "sky",
+		  "anchor": [
+			0.5,
+			0.5
+		  ]
+		},
+		{
+		  "id": "n1_mid",
+		  "path": "res://assets/nachiketa/n1_mid.png",
+		  "type": "cutout",
+		  "depth": "mid",
+		  "anchor": [
+			0.5,
+			0.5
+		  ],
+		  "shadow": {
+			"offset_px": [
+			  8,
+			  10
+			],
+			"opacity": 0.35
+		  },
+		  "tint": "#2A1E2A"
+		},
+		{
+		  "id": "n1_firepit",
+		  "path": "res://assets/nachiketa/n1_firepit.png",
+		  "type": "cutout",
+		  "depth": "firepit",
+		  "anchor": [
+			0.5,
+			0.5
+		  ],
+		  "shadow": {
+			"offset_px": [
+			  8,
+			  10
+			],
+			"opacity": 0.35
+		  },
+		  "scale": 0.72
+		},
+		{
+		  "id": "n1_priests",
+		  "path": "res://assets/nachiketa/n1_priests.png",
+		  "type": "cutout",
+		  "depth": "crowd",
+		  "anchor": [
+			0.5,
+			0.5
+		  ],
+		  "shadow": {
+			"offset_px": [
+			  8,
+			  10
+			],
+			"opacity": 0.35
+		  },
+		  "scale": 0.78,
+		  "rim": {
+			"color": "#FF6A2B",
+			"offset_px": [
+			  3,
+			  -3
+			]
+		  },
+		  "jitter": {
+			"t": 5.8,
+			"until": 6.4,
+			"px": 3
+		  }
+		},
+		{
+		  "id": "n3_nachiketa",
+		  "path": "res://assets/nachiketa/n3_nachiketa.png",
+		  "type": "cutout",
+		  "depth": "subject",
+		  "anchor": [
+			0.5,
+			0.5
+		  ],
+		  "shadow": {
+			"offset_px": [
+			  8,
+			  10
+			],
+			"opacity": 0.35
+		  },
+		  "scale": 0.8,
+		  "rim": {
+			"color": "#FFB43B",
+			"offset_px": [
+			  3,
+			  -3
+			]
+		  }
+		},
+		{
+		  "id": "n3_father",
+		  "path": "res://assets/nachiketa/n3_father.png",
+		  "type": "cutout",
+		  "depth": "subject",
+		  "anchor": [
+			0.5,
+			0.53
+		  ],
+		  "shadow": {
+			"offset_px": [
+			  8,
+			  10
+			],
+			"opacity": 0.35
+		  },
+		  "scale": 0.72,
+		  "rim": {
+			"color": "#C42B2B",
+			"offset_px": [
+			  4,
+			  -4
+			]
+		  },
+		  "pop": {
+			"t": 5.8,
+			"duration": 0.8,
+			"amount": 0.03
+		  }
+		}
+	  ],
+	  "subtitles": [
+		{
+		  "t": 0.4,
+		  "text": "His son, Nachiketa, saw it, and asked:",
+		  "speaker": "betal",
+		  "hold": 2
+		},
+		{
+		  "t": 1.6,
+		  "text": "Father, to whom will you give me?",
+		  "speaker": "nachiketa",
+		  "hold": 2,
+		  "font_size": 44
+		},
+		{
+		  "t": 3,
+		  "text": "Father, to whom will you give me?",
+		  "speaker": "nachiketa",
+		  "hold": 2,
+		  "font_size": 50
+		},
+		{
+		  "t": 4.3,
+		  "text": "Father, to whom will you give me?",
+		  "speaker": "nachiketa",
+		  "hold": 2,
+		  "font_size": 56
+		},
+		{
+		  "t": 5.8,
+		  "text": "I give you to Death!",
+		  "speaker": "father",
+		  "hold": 2
+		}
+	  ],
+	  "audio": [
+		{
+		  "t": 5.8,
+		  "id": "ritual_chant",
+		  "action": "stop",
+		  "type": "bgm",
+		  "path": null,
+		  "bus": "Master",
+		  "loop": true
+		},
+		{
+		  "t": 5.8,
+		  "id": "deep_drum",
+		  "action": "play",
+		  "type": "sfx",
+		  "path": null,
+		  "bus": "Master",
+		  "loop": false
+		}
+	  ],
+	  "finish_fade": 0.6,
+	  "vignette": {
+		"to": 0.6,
+		"duration": 8,
+		"from": 0.35
+	  },
+	  "fog": [
+		{
+		  "id": "fog_low",
+		  "anchor": [
+			0.5,
+			0.83
+		  ],
+		  "size": [
+			2400,
+			400
+		  ],
+		  "opacity": 0.18,
+		  "speed": 28,
+		  "color": "#E8C890"
+		}
+	  ],
+	  "flames": [
+		{
+		  "id": "angry_fire",
+		  "anchor": [
+			0.5,
+			0.72
+		  ],
+		  "scale": 1.15,
+		  "flare_at": 5.8,
+		  "flare_strength": 1.9,
+		  "flare_duration": 0.8
+		}
+	  ],
+	  "shakes": [
+		{
+		  "t": 5.8,
+		  "strength": 18,
+		  "duration": 0.45
+		}
+	  ],
+	  "flashes": [
+		{
+		  "t": 5.8,
+		  "color": "#FFB43B",
+		  "duration": 0.12
+		}
+	  ]
+	},
+	{
+	  "id": "N4",
+	  "duration": 8,
+	  "pan": 1,
+	  "enter": {
+		"mode": "dip",
+		"duration": 0.25
+	  },
+	  "camera": {
+		"zoom": [
+		  1,
+		  1.08
+		],
+		"pan_event": {
+		  "t": 0,
+		  "duration": 7,
+		  "offset": [
+			-130,
+			0
+		  ]
+		}
+	  },
+	  "grade": {
+		"from": "#FFE6C8",
+		"to": "#AFC0DC",
+		"t": 0,
+		"duration": 3
+	  },
+	  "layers": [
+		{
+		  "id": "n4_sky",
+		  "path": "res://assets/nachiketa/n4_sky.png",
+		  "type": "opaque",
+		  "depth": "sky",
+		  "anchor": [
+			0.5,
+			0.5
+		  ]
+		},
+		{
+		  "id": "n4_far",
+		  "path": "res://assets/nachiketa/n4_far.png",
+		  "type": "cutout",
+		  "depth": "far",
+		  "anchor": [
+			0.5,
+			0.5
+		  ],
+		  "tint": "#16222B"
+		},
+		{
+		  "id": "n4_mid",
+		  "path": "res://assets/nachiketa/n4_mid.png",
+		  "type": "cutout",
+		  "depth": "mid",
+		  "anchor": [
+			0.5,
+			0.5
+		  ],
+		  "shadow": {
+			"offset_px": [
+			  8,
+			  10
+			],
+			"opacity": 0.35
+		  }
+		},
+		{
+		  "id": "n4_father",
+		  "path": "res://assets/nachiketa/n4_father.png",
+		  "type": "cutout",
+		  "depth": "subject",
+		  "anchor": [
+			0.5,
+			0.5
+		  ],
+		  "shadow": {
+			"offset_px": [
+			  8,
+			  10
+			],
+			"opacity": 0.35
+		  },
+		  "scale": 0.8,
+		  "rim": {
+			"color": "#FFB43B",
+			"offset_px": [
+			  3,
+			  -3
+			]
+		  },
+		  "sway": {
+			"degrees": 1,
+			"speed": 1
+		  },
+		  "hand_lower": {
+			"t": 5.5,
+			"duration": 1,
+			"region": [
+			  0.02,
+			  0.42,
+			  0.3,
+			  0.78
+			]
+		  }
+		},
+		{
+		  "id": "n4_nachiketa",
+		  "path": "res://assets/nachiketa/n4_nachiketa.png",
+		  "type": "cutout",
+		  "depth": "subject",
+		  "anchor": [
+			0.51,
+			0.5
+		  ],
+		  "shadow": {
+			"offset_px": [
+			  8,
+			  10
+			],
+			"opacity": 0.35
+		  },
+		  "scale": 0.8,
+		  "rim": {
+			"color": "#3FD0C9",
+			"offset_px": [
+			  3,
+			  -3
+			]
+		  },
+		  "bob": {
+			"px": 5,
+			"hz": 2
+		  },
+		  "travel": {
+			"to": [
+			  614.4,
+			  0
+			],
+			"duration": 7
+		  }
+		},
+		{
+		  "id": "n4_fg",
+		  "path": "res://assets/nachiketa/n4_fg.png",
+		  "type": "cutout",
+		  "depth": "fg",
+		  "anchor": [
+			0.5,
+			0.5
+		  ],
+		  "shadow": {
+			"offset_px": [
+			  8,
+			  10
+			],
+			"opacity": 0.35
+		  }
+		}
+	  ],
+	  "subtitles": [
+		{
+		  "t": 0.6,
+		  "text": "A word once spoken must be kept. So Nachiketa went to find Death's house.",
+		  "speaker": "betal",
+		  "hold": 2
+		}
+	  ],
+	  "audio": [
+		{
+		  "t": 0,
+		  "id": "fire_crackle",
+		  "action": "fade_out",
+		  "type": "bgm",
+		  "path": null,
+		  "bus": "Master",
+		  "loop": true,
+		  "duration": 1
+		},
+		{
+		  "t": 0,
+		  "id": "rising_wind",
+		  "action": "play",
+		  "type": "bgm",
+		  "path": null,
+		  "bus": "Master",
+		  "loop": true
+		}
+	  ],
+	  "finish_fade": 0.6,
+	  "fog": [
+		{
+		  "id": "fog_low",
+		  "anchor": [
+			0.5,
+			0.83
+		  ],
+		  "size": [
+			2400,
+			400
+		  ],
+		  "opacity": 0.18,
+		  "speed": 28,
+		  "color": "#8FD8D8"
+		}
+	  ],
+	  "glows": [
+		{
+		  "id": "home_warmth",
+		  "anchor": [
+			0.06,
+			0.62
+		  ],
+		  "size": [
+			460,
+			380
+		  ],
+		  "color": "#FFB43B",
+		  "dim": {
+			"t": 0,
+			"duration": 7,
+			"to": 0.2
+		  }
+		}
+	  ],
+	  "particles": {
+		"amount": 28,
+		"anchor": [
+		  0.2,
+		  0.65
+		],
+		"extent": [
+		  850,
+		  250
+		],
+		"direction": [
+		  1,
+		  0
+		],
+		"gravity": [
+		  12,
+		  0
+		],
+		"color": "#8FD8D8",
+		"velocity_min": 25,
+		"velocity_max": 65
+	  },
+	  "finish_at": 7
+	}
   ]
 }

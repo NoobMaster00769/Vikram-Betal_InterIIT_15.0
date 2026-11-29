@@ -2,1129 +2,1129 @@
   "id": "nachiketa_mid",
   "pause_game": true,
   "settings": {
-    "design_size": [
-      1920,
-      1080
-    ],
-    "overscan": 1.2,
-    "stepped_fps": 12,
-    "transition_seconds": 0.6,
-    "skip_hold": 0.6,
-    "bar_height": 90,
-    "grain_opacity": 0.06,
-    "vignette_strength": 0.65,
-    "threshold_low": 0.15,
-    "threshold_high": 0.6,
-    "tints": {
-      "far": "#1D2636",
-      "mid": "#0F1118",
-      "subject": "#000000",
-      "fg": "#000000",
-      "crowd": "#000000",
-      "firepit": "#000000"
-    },
-    "drifts": {
-      "sky": 8,
-      "far": 20,
-      "mid": 45,
-      "subject": 70,
-      "fg": 130,
-      "glow": 0,
-      "crowd": 55,
-      "firepit": 35
-    },
-    "depth_z": {
-      "sky": 0,
-      "far": 10,
-      "mid": 20,
-      "crowd": 24,
-      "firepit": 26,
-      "subject": 30,
-      "fg": 50,
-      "glow": 60
-    },
-    "subtitles": {
-      "font": "",
-      "font_size": 44,
-      "characters_per_second": 38,
-      "fade": 0.3,
-      "narrator_color": "#E8DCC3",
-      "betal_color": "#3FD0C9",
-      "speaker_colors": {
-        "nachiketa": "#E8DCC3",
-        "father": "#E8A0A0",
-        "yama": "#BFE6EA"
-      }
-    }
+	"design_size": [
+	  1920,
+	  1080
+	],
+	"overscan": 1.2,
+	"stepped_fps": 12,
+	"transition_seconds": 0.6,
+	"skip_hold": 0.6,
+	"bar_height": 90,
+	"grain_opacity": 0.06,
+	"vignette_strength": 0.65,
+	"threshold_low": 0.15,
+	"threshold_high": 0.6,
+	"tints": {
+	  "far": "#1D2636",
+	  "mid": "#0F1118",
+	  "subject": "#000000",
+	  "fg": "#000000",
+	  "crowd": "#000000",
+	  "firepit": "#000000"
+	},
+	"drifts": {
+	  "sky": 8,
+	  "far": 20,
+	  "mid": 45,
+	  "subject": 70,
+	  "fg": 130,
+	  "glow": 0,
+	  "crowd": 55,
+	  "firepit": 35
+	},
+	"depth_z": {
+	  "sky": 0,
+	  "far": 10,
+	  "mid": 20,
+	  "crowd": 24,
+	  "firepit": 26,
+	  "subject": 30,
+	  "fg": 50,
+	  "glow": 60
+	},
+	"subtitles": {
+	  "font": "",
+	  "font_size": 44,
+	  "characters_per_second": 38,
+	  "fade": 0.3,
+	  "narrator_color": "#E8DCC3",
+	  "betal_color": "#3FD0C9",
+	  "speaker_colors": {
+		"nachiketa": "#E8DCC3",
+		"father": "#E8A0A0",
+		"yama": "#BFE6EA"
+	  }
+	}
   },
   "scenes": [
-    {
-      "id": "M0",
-      "duration": 6,
-      "pan": 1,
-      "enter": {
-        "mode": "dip",
-        "duration": 0.25
-      },
-      "camera": {
-        "zoom": [
-          1,
-          1.12
-        ],
-        "pivot": [
-          0.4,
-          0.8
-        ]
-      },
-      "grade": {
-        "to": "#9FB2D0",
-        "t": 0,
-        "duration": 1,
-        "from": "#9FB2D0"
-      },
-      "layers": [
-        {
-          "id": "m_sky",
-          "path": "res://assets/nachiketa/m_sky.png",
-          "type": "opaque",
-          "depth": "sky",
-          "anchor": [
-            0.5,
-            0.5
-          ]
-        },
-        {
-          "id": "m0_gate",
-          "path": "res://assets/nachiketa/m0_gate.png",
-          "type": "cutout",
-          "depth": "mid",
-          "anchor": [
-            0.5,
-            0.5
-          ],
-          "shadow": {
-            "offset_px": [
-              8,
-              10
-            ],
-            "opacity": 0.35
-          }
-        },
-        {
-          "id": "m0_nachiketa",
-          "path": "res://assets/nachiketa/m0_nachiketa.png",
-          "type": "cutout",
-          "depth": "subject",
-          "anchor": [
-            0.61,
-            0.43
-          ],
-          "shadow": {
-            "offset_px": [
-              8,
-              10
-            ],
-            "opacity": 0.35
-          },
-          "scale": 0.8,
-          "rim": {
-            "color": "#3FD0C9",
-            "offset_px": [
-              3,
-              -3
-            ]
-          },
-          "bob": {
-            "px": 2,
-            "hz": 0.8
-          }
-        }
-      ],
-      "subtitles": [
-        {
-          "t": 0.5,
-          "text": "Death was away. For three nights the boy waited at his door, hungry, and did not leave.",
-          "speaker": "betal",
-          "hold": 2
-        }
-      ],
-      "audio": [
-        {
-          "t": 0,
-          "id": "realm_drone",
-          "action": "play",
-          "type": "bgm",
-          "path": null,
-          "bus": "Master",
-          "loop": true
-        },
-        {
-          "t": 1,
-          "id": "night_chime_0",
-          "action": "play",
-          "type": "sfx",
-          "path": null,
-          "bus": "Master",
-          "loop": false
-        },
-        {
-          "t": 2.4,
-          "id": "night_chime_1",
-          "action": "play",
-          "type": "sfx",
-          "path": null,
-          "bus": "Master",
-          "loop": false
-        },
-        {
-          "t": 3.8,
-          "id": "night_chime_2",
-          "action": "play",
-          "type": "sfx",
-          "path": null,
-          "bus": "Master",
-          "loop": false
-        },
-        {
-          "t": 5.4,
-          "id": "door_thud",
-          "action": "play",
-          "type": "sfx",
-          "path": null,
-          "bus": "Master",
-          "loop": false
-        },
-        {
-          "t": 5.4,
-          "id": "door_rumble",
-          "action": "play",
-          "type": "sfx",
-          "path": null,
-          "bus": "Master",
-          "loop": false
-        }
-      ],
-      "finish_fade": 0.6,
-      "fog": [
-        {
-          "id": "fog_low",
-          "anchor": [
-            0.5,
-            0.83
-          ],
-          "size": [
-            2400,
-            400
-          ],
-          "opacity": 0.18,
-          "speed": 28,
-          "color": "#8FD8D8"
-        }
-      ],
-      "three_nights": {
-        "anchors": [
-          [
-            0.44,
-            0.2
-          ],
-          [
-            0.5,
-            0.2
-          ],
-          [
-            0.56,
-            0.2
-          ]
-        ],
-        "times": [
-          1,
-          2.4,
-          3.8
-        ]
-      },
-      "flashes": [
-        {
-          "t": 1,
-          "color": "#E8C89055",
-          "duration": 0.2
-        },
-        {
-          "t": 2.4,
-          "color": "#E8C89055",
-          "duration": 0.2
-        },
-        {
-          "t": 3.8,
-          "color": "#E8C89055",
-          "duration": 0.2
-        }
-      ],
-      "glows": [
-        {
-          "id": "waiting_rim_light",
-          "anchor": [
-            0.4,
-            0.68
-          ],
-          "size": [
-            400,
-            500
-          ],
-          "color": "#3FD0C9",
-          "opacity": 0.22,
-          "z": 25
-        }
-      ]
-    },
-    {
-      "id": "M1",
-      "duration": 6,
-      "pan": 1,
-      "enter": {
-        "mode": "cut",
-        "flash_color": "#C8E8F0",
-        "flash_duration": 0.1,
-        "shake_strength": 8,
-        "shake_duration": 0.3
-      },
-      "camera": {
-        "zoom": [
-          1,
-          1.08
-        ],
-        "pivot": [
-          0.5,
-          0.55
-        ]
-      },
-      "grade": {
-        "to": "#9FB2D0",
-        "t": 0,
-        "duration": 1,
-        "from": "#9FB2D0"
-      },
-      "layers": [
-        {
-          "id": "m_sky",
-          "path": "res://assets/nachiketa/m_sky.png",
-          "type": "opaque",
-          "depth": "sky",
-          "anchor": [
-            0.5,
-            0.5
-          ]
-        },
-        {
-          "id": "m1_gate_open",
-          "path": "res://assets/nachiketa/m1_gate_open.png",
-          "type": "cutout",
-          "depth": "mid",
-          "anchor": [
-            0.5,
-            0.5
-          ],
-          "shadow": {
-            "offset_px": [
-              8,
-              10
-            ],
-            "opacity": 0.35
-          }
-        },
-        {
-          "id": "m1_yama",
-          "path": "res://assets/nachiketa/m1_yama.png",
-          "type": "cutout",
-          "depth": "subject",
-          "anchor": [
-            0.66,
-            0.53
-          ],
-          "shadow": {
-            "offset_px": [
-              8,
-              10
-            ],
-            "opacity": 0.35
-          },
-          "scale": 0.68,
-          "rim": {
-            "color": "#3FD0C9",
-            "offset_px": [
-              3,
-              -3
-            ]
-          },
-          "sway": {
-            "degrees": 1,
-            "speed": 1
-          }
-        },
-        {
-          "id": "m1_nachiketa",
-          "path": "res://assets/nachiketa/m1_nachiketa.png",
-          "type": "cutout",
-          "depth": "subject",
-          "anchor": [
-            0.5,
-            0.5
-          ],
-          "shadow": {
-            "offset_px": [
-              8,
-              10
-            ],
-            "opacity": 0.35
-          },
-          "scale": 0.8,
-          "rim": {
-            "color": "#3FD0C9",
-            "offset_px": [
-              3,
-              -3
-            ]
-          },
-          "turn": {
-            "t": 3.4,
-            "duration": 1,
-            "degrees": -3
-          },
-          "pivot": [0.34, 0.98],
-          "drift": 0
-        }
-      ],
-      "subtitles": [
-        {
-          "t": 0.5,
-          "text": "When Yama returned, he found a guest unfed for three nights. In amends, he offered three boons.",
-          "speaker": "betal",
-          "hold": 2
-        },
-        {
-          "t": 3.6,
-          "text": "Ask, boy. One boon for each night you waited.",
-          "speaker": "yama",
-          "hold": 2
-        }
-      ],
-      "audio": [
-        {
-          "t": 0,
-          "id": "door_rumble",
-          "action": "play",
-          "type": "sfx",
-          "path": null,
-          "bus": "Master",
-          "loop": false
-        }
-      ],
-      "finish_fade": 0.6,
-      "fog": [
-        {
-          "id": "fog_low",
-          "anchor": [
-            0.5,
-            0.83
-          ],
-          "size": [
-            2400,
-            400
-          ],
-          "opacity": 0.18,
-          "speed": 28,
-          "color": "#8FD8D8"
-        }
-      ],
-      "glows": [
-        {
-          "id": "doorway_teal",
-          "anchor": [
-            0.5,
-            0.62
-          ],
-          "size": [
-            650,
-            760
-          ],
-          "color": "#3FD0C9",
-          "opacity": 0.5,
-          "pulse_speed": 3,
-          "z": 22
-        }
-      ]
-    },
-    {
-      "id": "M2",
-      "duration": 10,
-      "pan": 1,
-      "enter": {
-        "mode": "dip",
-        "duration": 0.25
-      },
-      "camera": {
-        "zoom": [
-          1,
-          1.06
-        ]
-      },
-      "grade": {
-        "to": "#9FB2D0",
-        "t": 0,
-        "duration": 1,
-        "from": "#9FB2D0"
-      },
-      "layers": [
-        {
-          "id": "m2_bg",
-          "path": "res://assets/nachiketa/m2_bg.png",
-          "type": "opaque",
-          "depth": "sky",
-          "anchor": [
-            0.5,
-            0.5
-          ]
-        },
-        {
-          "id": "m2_mid",
-          "path": "res://assets/nachiketa/m2_mid.png",
-          "type": "cutout",
-          "depth": "mid",
-          "anchor": [
-            0.5,
-            0.5
-          ],
-          "shadow": {
-            "offset_px": [
-              8,
-              10
-            ],
-            "opacity": 0.35
-          }
-        },
-        {
-          "id": "m1_nachiketa",
-          "path": "res://assets/nachiketa/m1_nachiketa.png",
-          "type": "cutout",
-          "depth": "subject",
-          "anchor": [
-            0.35,
-            0.5
-          ],
-          "shadow": {
-            "offset_px": [
-              8,
-              10
-            ],
-            "opacity": 0.35
-          },
-          "scale": 0.8,
-          "rim": {
-            "color": "#3FD0C9",
-            "offset_px": [
-              3,
-              -3
-            ]
-          },
-          "travel": {
-            "t": 5,
-            "duration": 0.8,
-            "to": [
-              288,
-              0
-            ]
-          }
-        },
-        {
-          "id": "m1_yama",
-          "path": "res://assets/nachiketa/m1_yama.png",
-          "type": "cutout",
-          "depth": "subject",
-          "anchor": [
-            0.78,
-            0.53
-          ],
-          "shadow": {
-            "offset_px": [
-              8,
-              10
-            ],
-            "opacity": 0.35
-          },
-          "scale": 0.68,
-          "rim": {
-            "color": "#3FD0C9",
-            "offset_px": [
-              3,
-              -3
-            ]
-          },
-          "repose": {
-            "t": 5,
-            "duration": 0.8,
-            "anchor": [
-              0.5,
-              0.53
-            ],
-            "flip_h": true
-          }
-        },
-        {
-          "id": "n1_firepit",
-          "path": "res://assets/nachiketa/n1_firepit.png",
-          "type": "cutout",
-          "depth": "firepit",
-          "anchor": [
-            0.75,
-            0.5
-          ],
-          "shadow": {
-            "offset_px": [
-              8,
-              10
-            ],
-            "opacity": 0.35
-          },
-          "scale": 0.72,
-          "rim": {
-            "color": "#FF6A2B",
-            "offset_px": [
-              3,
-              -3
-            ]
-          },
-          "fade_in": 5,
-          "fade_duration": 0.5
-        }
-      ],
-      "subtitles": [
-        {
-          "t": 0.4,
-          "text": "First, Nachiketa asked that his father's anger be calmed, and that he welcome his son home.",
-          "speaker": "betal",
-          "hold": 2
-        },
-        {
-          "t": 5.2,
-          "text": "Second, he asked for the sacred fire. Yama taught it, and named it the Nachiketa fire.",
-          "speaker": "betal",
-          "hold": 2
-        }
-      ],
-      "audio": [
-        {
-          "t": 5.4,
-          "id": "ember_whoosh",
-          "action": "play",
-          "type": "sfx",
-          "path": null,
-          "bus": "Master",
-          "loop": false
-        }
-      ],
-      "finish_fade": 0.6,
-      "fog": [
-        {
-          "id": "fog_low",
-          "anchor": [
-            0.5,
-            0.83
-          ],
-          "size": [
-            2400,
-            400
-          ],
-          "opacity": 0.18,
-          "speed": 28,
-          "color": "#8FD8D8"
-        }
-      ],
-      "visions": [
-        {
-          "id": "father_vision",
-          "anchor": [
-            0.5,
-            0.46
-          ],
-          "radius_px": 300,
-          "open_time": 0,
-          "open_duration": 0.8,
-          "close_time": 4.6,
-          "close_duration": 0.5,
-          "grade": "#FFE6C8",
-          "zoom": [
-            1,
-            1.1
-          ],
-          "push_duration": 5,
-          "scene": {
-            "layers": [
-              {
-                "id": "m2a_home",
-                "path": "res://assets/nachiketa/m2a_home.png",
-                "type": "opaque",
-                "depth": "sky",
-                "anchor": [
-                  0.5,
-                  0.5
-                ]
-              }
-            ],
-            "glows": [
-              {
-                "id": "hut_light",
-                "anchor": [
-                  0.66,
-                  0.62
-                ],
-                "size": [
-                  160,
-                  200
-                ],
-                "color": "#FFB43B",
-                "flicker": true
-              }
-            ]
-          }
-        }
-      ],
-      "flames": [
-        {
-          "id": "taught_fire",
-          "anchor": [
-            0.75,
-            0.72
-          ],
-          "scale": 1.1,
-          "ignite_at": 5.4,
-          "ignite_duration": 0.8
-        }
-      ],
-      "glows": [
-        {
-          "id": "embers",
-          "anchor": [
-            0.75,
-            0.66
-          ],
-          "size": [
-            560,
-            500
-          ],
-          "color": "#FF6A2B",
-          "opacity": 0.35,
-          "t": 5.4,
-          "fade": 0.8
-        }
-      ],
-      "sparkles": [
-        {
-          "id": "fire_spark_0",
-          "anchor": [
-            0.68,
-            0.57
-          ],
-          "color": "#FFD36B",
-          "size": 9,
-          "t": 5.4,
-          "phase": 0
-        },
-        {
-          "id": "fire_spark_1",
-          "anchor": [
-            0.7050000000000001,
-            0.62
-          ],
-          "color": "#FFD36B",
-          "size": 9,
-          "t": 5.4,
-          "phase": 1
-        },
-        {
-          "id": "fire_spark_2",
-          "anchor": [
-            0.7300000000000001,
-            0.57
-          ],
-          "color": "#FFD36B",
-          "size": 9,
-          "t": 5.4,
-          "phase": 2
-        },
-        {
-          "id": "fire_spark_3",
-          "anchor": [
-            0.7550000000000001,
-            0.62
-          ],
-          "color": "#FFD36B",
-          "size": 9,
-          "t": 5.4,
-          "phase": 3
-        },
-        {
-          "id": "fire_spark_4",
-          "anchor": [
-            0.78,
-            0.57
-          ],
-          "color": "#FFD36B",
-          "size": 9,
-          "t": 5.4,
-          "phase": 4
-        },
-        {
-          "id": "fire_spark_5",
-          "anchor": [
-            0.805,
-            0.62
-          ],
-          "color": "#FFD36B",
-          "size": 9,
-          "t": 5.4,
-          "phase": 5
-        },
-        {
-          "id": "fire_spark_6",
-          "anchor": [
-            0.8300000000000001,
-            0.57
-          ],
-          "color": "#FFD36B",
-          "size": 9,
-          "t": 5.4,
-          "phase": 6
-        }
-      ]
-    },
-    {
-      "id": "M3",
-      "duration": 8,
-      "pan": 1,
-      "enter": {
-        "mode": "dip",
-        "duration": 0.25
-      },
-      "camera": {
-        "zoom": [
-          1,
-          1.08
-        ]
-      },
-      "grade": {
-        "to": "#A8B8D8",
-        "t": 0,
-        "duration": 1,
-        "from": "#A8B8D8"
-      },
-      "layers": [
-        {
-          "id": "m2_bg",
-          "path": "res://assets/nachiketa/m2_bg.png",
-          "type": "opaque",
-          "depth": "sky",
-          "anchor": [
-            0.5,
-            0.5
-          ],
-          "brightness": 0.8
-        },
-        {
-          "id": "m2_mid",
-          "path": "res://assets/nachiketa/m2_mid.png",
-          "type": "cutout",
-          "depth": "mid",
-          "anchor": [
-            0.5,
-            0.5
-          ],
-          "shadow": {
-            "offset_px": [
-              8,
-              10
-            ],
-            "opacity": 0.35
-          }
-        },
-        {
-          "id": "m3_temptations",
-          "path": "res://assets/nachiketa/m3_temptations.png",
-          "type": "cutout",
-          "depth": "firepit",
-          "anchor": [
-            0.5,
-            0.5
-          ],
-          "rim": {
-            "color": "#FFB43B",
-            "offset_px": [
-              3,
-              -3
-            ]
-          },
-          "sway": {
-            "degrees": 0.7,
-            "speed": 1.1
-          },
-          "scale_pulse": {
-            "amount": 0.03,
-            "hz": 0.8
-          }
-        },
-        {
-          "id": "m3_yama",
-          "path": "res://assets/nachiketa/m3_yama.png",
-          "type": "cutout",
-          "depth": "subject",
-          "anchor": [
-            0.5,
-            0.53
-          ],
-          "shadow": {
-            "offset_px": [
-              8,
-              10
-            ],
-            "opacity": 0.35
-          },
-          "scale": 0.68,
-          "rim": {
-            "color": "#FFB43B",
-            "offset_px": [
-              3,
-              -3
-            ]
-          },
-          "sway": {
-            "degrees": 1,
-            "speed": 1.2
-          }
-        },
-        {
-          "id": "m3_nachiketa",
-          "path": "res://assets/nachiketa/m3_nachiketa.png",
-          "type": "cutout",
-          "depth": "subject",
-          "anchor": [
-            0.5,
-            0.5
-          ],
-          "shadow": {
-            "offset_px": [
-              8,
-              10
-            ],
-            "opacity": 0.35
-          },
-          "scale": 0.8,
-          "rim": {
-            "color": "#3FD0C9",
-            "offset_px": [
-              3,
-              -3
-            ]
-          },
-          "drift": 0
-        }
-      ],
-      "subtitles": [
-        {
-          "t": 0.4,
-          "text": "For the third boon, Nachiketa asked a question no one could answer.",
-          "speaker": "betal",
-          "hold": 2
-        },
-        {
-          "t": 2.6,
-          "text": "What becomes of us after death?",
-          "speaker": "nachiketa",
-          "hold": 2
-        },
-        {
-          "t": 4.2,
-          "text": "Even the gods doubted this. Ask for wealth, long life, sons. Anything but this.",
-          "speaker": "yama",
-          "hold": 2,
-          "characters_per_second": 60
-        },
-        {
-          "t": 6.6,
-          "text": "Watch closely, king. Death is about to make him an offer.",
-          "speaker": "betal",
-          "hold": 2,
-          "characters_per_second": 85
-        }
-      ],
-      "audio": [
-        {
-          "t": 0,
-          "id": "gold_shimmer",
-          "action": "play",
-          "type": "bgm",
-          "path": null,
-          "bus": "Master",
-          "loop": true
-        }
-      ],
-      "finish_fade": 0.6,
-      "fog": [
-        {
-          "id": "fog_low",
-          "anchor": [
-            0.5,
-            0.83
-          ],
-          "size": [
-            2400,
-            400
-          ],
-          "opacity": 0.18,
-          "speed": 28,
-          "color": "#8FD8D8"
-        }
-      ],
-      "sparkles": [
-        {
-          "id": "gold_00",
-          "anchor": [
-            0.13,
-            0.32
-          ],
-          "size": 9,
-          "color": "#FFD36B",
-          "phase": 0.0
-        },
-        {
-          "id": "gold_01",
-          "anchor": [
-            0.25,
-            0.32
-          ],
-          "size": 12,
-          "color": "#FFD36B",
-          "phase": 1.83
-        },
-        {
-          "id": "gold_02",
-          "anchor": [
-            0.37,
-            0.32
-          ],
-          "size": 15,
-          "color": "#FFD36B",
-          "phase": 3.66
-        },
-        {
-          "id": "gold_03",
-          "anchor": [
-            0.49,
-            0.32
-          ],
-          "size": 9,
-          "color": "#FFD36B",
-          "phase": 5.49
-        },
-        {
-          "id": "gold_04",
-          "anchor": [
-            0.61,
-            0.32
-          ],
-          "size": 12,
-          "color": "#FFD36B",
-          "phase": 7.32
-        },
-        {
-          "id": "gold_05",
-          "anchor": [
-            0.73,
-            0.32
-          ],
-          "size": 15,
-          "color": "#FFD36B",
-          "phase": 9.15
-        },
-        {
-          "id": "gold_06",
-          "anchor": [
-            0.85,
-            0.32
-          ],
-          "size": 9,
-          "color": "#FFD36B",
-          "phase": 10.98
-        },
-        {
-          "id": "gold_07",
-          "anchor": [
-            0.13,
-            0.54
-          ],
-          "size": 12,
-          "color": "#FFD36B",
-          "phase": 12.81
-        },
-        {
-          "id": "gold_08",
-          "anchor": [
-            0.25,
-            0.54
-          ],
-          "size": 15,
-          "color": "#FFD36B",
-          "phase": 14.64
-        },
-        {
-          "id": "gold_09",
-          "anchor": [
-            0.37,
-            0.54
-          ],
-          "size": 9,
-          "color": "#FFD36B",
-          "phase": 16.47
-        },
-        {
-          "id": "gold_10",
-          "anchor": [
-            0.49,
-            0.54
-          ],
-          "size": 12,
-          "color": "#FFD36B",
-          "phase": 18.3
-        },
-        {
-          "id": "gold_11",
-          "anchor": [
-            0.61,
-            0.54
-          ],
-          "size": 15,
-          "color": "#FFD36B",
-          "phase": 20.130000000000003
-        },
-        {
-          "id": "gold_12",
-          "anchor": [
-            0.73,
-            0.54
-          ],
-          "size": 9,
-          "color": "#FFD36B",
-          "phase": 21.96
-        },
-        {
-          "id": "gold_13",
-          "anchor": [
-            0.85,
-            0.54
-          ],
-          "size": 12,
-          "color": "#FFD36B",
-          "phase": 23.79
-        }
-      ],
-      "finish_at": 7.4
-    }
+	{
+	  "id": "M0",
+	  "duration": 6,
+	  "pan": 1,
+	  "enter": {
+		"mode": "dip",
+		"duration": 0.25
+	  },
+	  "camera": {
+		"zoom": [
+		  1,
+		  1.12
+		],
+		"pivot": [
+		  0.4,
+		  0.8
+		]
+	  },
+	  "grade": {
+		"to": "#9FB2D0",
+		"t": 0,
+		"duration": 1,
+		"from": "#9FB2D0"
+	  },
+	  "layers": [
+		{
+		  "id": "m_sky",
+		  "path": "res://assets/nachiketa/m_sky.png",
+		  "type": "opaque",
+		  "depth": "sky",
+		  "anchor": [
+			0.5,
+			0.5
+		  ]
+		},
+		{
+		  "id": "m0_gate",
+		  "path": "res://assets/nachiketa/m0_gate.png",
+		  "type": "cutout",
+		  "depth": "mid",
+		  "anchor": [
+			0.5,
+			0.5
+		  ],
+		  "shadow": {
+			"offset_px": [
+			  8,
+			  10
+			],
+			"opacity": 0.35
+		  }
+		},
+		{
+		  "id": "m0_nachiketa",
+		  "path": "res://assets/nachiketa/m0_nachiketa.png",
+		  "type": "cutout",
+		  "depth": "subject",
+		  "anchor": [
+			0.61,
+			0.43
+		  ],
+		  "shadow": {
+			"offset_px": [
+			  8,
+			  10
+			],
+			"opacity": 0.35
+		  },
+		  "scale": 0.8,
+		  "rim": {
+			"color": "#3FD0C9",
+			"offset_px": [
+			  3,
+			  -3
+			]
+		  },
+		  "bob": {
+			"px": 2,
+			"hz": 0.8
+		  }
+		}
+	  ],
+	  "subtitles": [
+		{
+		  "t": 0.5,
+		  "text": "Death was away. For three nights the boy waited at his door, hungry, and did not leave.",
+		  "speaker": "betal",
+		  "hold": 2
+		}
+	  ],
+	  "audio": [
+		{
+		  "t": 0,
+		  "id": "realm_drone",
+		  "action": "play",
+		  "type": "bgm",
+		  "path": null,
+		  "bus": "Master",
+		  "loop": true
+		},
+		{
+		  "t": 1,
+		  "id": "night_chime_0",
+		  "action": "play",
+		  "type": "sfx",
+		  "path": null,
+		  "bus": "Master",
+		  "loop": false
+		},
+		{
+		  "t": 2.4,
+		  "id": "night_chime_1",
+		  "action": "play",
+		  "type": "sfx",
+		  "path": null,
+		  "bus": "Master",
+		  "loop": false
+		},
+		{
+		  "t": 3.8,
+		  "id": "night_chime_2",
+		  "action": "play",
+		  "type": "sfx",
+		  "path": null,
+		  "bus": "Master",
+		  "loop": false
+		},
+		{
+		  "t": 5.4,
+		  "id": "door_thud",
+		  "action": "play",
+		  "type": "sfx",
+		  "path": null,
+		  "bus": "Master",
+		  "loop": false
+		},
+		{
+		  "t": 5.4,
+		  "id": "door_rumble",
+		  "action": "play",
+		  "type": "sfx",
+		  "path": null,
+		  "bus": "Master",
+		  "loop": false
+		}
+	  ],
+	  "finish_fade": 0.6,
+	  "fog": [
+		{
+		  "id": "fog_low",
+		  "anchor": [
+			0.5,
+			0.83
+		  ],
+		  "size": [
+			2400,
+			400
+		  ],
+		  "opacity": 0.18,
+		  "speed": 28,
+		  "color": "#8FD8D8"
+		}
+	  ],
+	  "three_nights": {
+		"anchors": [
+		  [
+			0.44,
+			0.2
+		  ],
+		  [
+			0.5,
+			0.2
+		  ],
+		  [
+			0.56,
+			0.2
+		  ]
+		],
+		"times": [
+		  1,
+		  2.4,
+		  3.8
+		]
+	  },
+	  "flashes": [
+		{
+		  "t": 1,
+		  "color": "#E8C89055",
+		  "duration": 0.2
+		},
+		{
+		  "t": 2.4,
+		  "color": "#E8C89055",
+		  "duration": 0.2
+		},
+		{
+		  "t": 3.8,
+		  "color": "#E8C89055",
+		  "duration": 0.2
+		}
+	  ],
+	  "glows": [
+		{
+		  "id": "waiting_rim_light",
+		  "anchor": [
+			0.4,
+			0.68
+		  ],
+		  "size": [
+			400,
+			500
+		  ],
+		  "color": "#3FD0C9",
+		  "opacity": 0.22,
+		  "z": 25
+		}
+	  ]
+	},
+	{
+	  "id": "M1",
+	  "duration": 6,
+	  "pan": 1,
+	  "enter": {
+		"mode": "cut",
+		"flash_color": "#C8E8F0",
+		"flash_duration": 0.1,
+		"shake_strength": 8,
+		"shake_duration": 0.3
+	  },
+	  "camera": {
+		"zoom": [
+		  1,
+		  1.08
+		],
+		"pivot": [
+		  0.5,
+		  0.55
+		]
+	  },
+	  "grade": {
+		"to": "#9FB2D0",
+		"t": 0,
+		"duration": 1,
+		"from": "#9FB2D0"
+	  },
+	  "layers": [
+		{
+		  "id": "m_sky",
+		  "path": "res://assets/nachiketa/m_sky.png",
+		  "type": "opaque",
+		  "depth": "sky",
+		  "anchor": [
+			0.5,
+			0.5
+		  ]
+		},
+		{
+		  "id": "m1_gate_open",
+		  "path": "res://assets/nachiketa/m1_gate_open.png",
+		  "type": "cutout",
+		  "depth": "mid",
+		  "anchor": [
+			0.5,
+			0.5
+		  ],
+		  "shadow": {
+			"offset_px": [
+			  8,
+			  10
+			],
+			"opacity": 0.35
+		  }
+		},
+		{
+		  "id": "m1_yama",
+		  "path": "res://assets/nachiketa/m1_yama.png",
+		  "type": "cutout",
+		  "depth": "subject",
+		  "anchor": [
+			0.66,
+			0.53
+		  ],
+		  "shadow": {
+			"offset_px": [
+			  8,
+			  10
+			],
+			"opacity": 0.35
+		  },
+		  "scale": 0.68,
+		  "rim": {
+			"color": "#3FD0C9",
+			"offset_px": [
+			  3,
+			  -3
+			]
+		  },
+		  "sway": {
+			"degrees": 1,
+			"speed": 1
+		  }
+		},
+		{
+		  "id": "m1_nachiketa",
+		  "path": "res://assets/nachiketa/m1_nachiketa.png",
+		  "type": "cutout",
+		  "depth": "subject",
+		  "anchor": [
+			0.5,
+			0.5
+		  ],
+		  "shadow": {
+			"offset_px": [
+			  8,
+			  10
+			],
+			"opacity": 0.35
+		  },
+		  "scale": 0.8,
+		  "rim": {
+			"color": "#3FD0C9",
+			"offset_px": [
+			  3,
+			  -3
+			]
+		  },
+		  "turn": {
+			"t": 3.4,
+			"duration": 1,
+			"degrees": -3
+		  },
+		  "pivot": [0.34, 0.98],
+		  "drift": 0
+		}
+	  ],
+	  "subtitles": [
+		{
+		  "t": 0.5,
+		  "text": "When Yama returned, he found a guest unfed for three nights. In amends, he offered three boons.",
+		  "speaker": "betal",
+		  "hold": 2
+		},
+		{
+		  "t": 3.6,
+		  "text": "Ask, boy. One boon for each night you waited.",
+		  "speaker": "yama",
+		  "hold": 2
+		}
+	  ],
+	  "audio": [
+		{
+		  "t": 0,
+		  "id": "door_rumble",
+		  "action": "play",
+		  "type": "sfx",
+		  "path": null,
+		  "bus": "Master",
+		  "loop": false
+		}
+	  ],
+	  "finish_fade": 0.6,
+	  "fog": [
+		{
+		  "id": "fog_low",
+		  "anchor": [
+			0.5,
+			0.83
+		  ],
+		  "size": [
+			2400,
+			400
+		  ],
+		  "opacity": 0.18,
+		  "speed": 28,
+		  "color": "#8FD8D8"
+		}
+	  ],
+	  "glows": [
+		{
+		  "id": "doorway_teal",
+		  "anchor": [
+			0.5,
+			0.62
+		  ],
+		  "size": [
+			650,
+			760
+		  ],
+		  "color": "#3FD0C9",
+		  "opacity": 0.5,
+		  "pulse_speed": 3,
+		  "z": 22
+		}
+	  ]
+	},
+	{
+	  "id": "M2",
+	  "duration": 10,
+	  "pan": 1,
+	  "enter": {
+		"mode": "dip",
+		"duration": 0.25
+	  },
+	  "camera": {
+		"zoom": [
+		  1,
+		  1.06
+		]
+	  },
+	  "grade": {
+		"to": "#9FB2D0",
+		"t": 0,
+		"duration": 1,
+		"from": "#9FB2D0"
+	  },
+	  "layers": [
+		{
+		  "id": "m2_bg",
+		  "path": "res://assets/nachiketa/m2_bg.png",
+		  "type": "opaque",
+		  "depth": "sky",
+		  "anchor": [
+			0.5,
+			0.5
+		  ]
+		},
+		{
+		  "id": "m2_mid",
+		  "path": "res://assets/nachiketa/m2_mid.png",
+		  "type": "cutout",
+		  "depth": "mid",
+		  "anchor": [
+			0.5,
+			0.5
+		  ],
+		  "shadow": {
+			"offset_px": [
+			  8,
+			  10
+			],
+			"opacity": 0.35
+		  }
+		},
+		{
+		  "id": "m1_nachiketa",
+		  "path": "res://assets/nachiketa/m1_nachiketa.png",
+		  "type": "cutout",
+		  "depth": "subject",
+		  "anchor": [
+			0.35,
+			0.5
+		  ],
+		  "shadow": {
+			"offset_px": [
+			  8,
+			  10
+			],
+			"opacity": 0.35
+		  },
+		  "scale": 0.8,
+		  "rim": {
+			"color": "#3FD0C9",
+			"offset_px": [
+			  3,
+			  -3
+			]
+		  },
+		  "travel": {
+			"t": 5,
+			"duration": 0.8,
+			"to": [
+			  288,
+			  0
+			]
+		  }
+		},
+		{
+		  "id": "m1_yama",
+		  "path": "res://assets/nachiketa/m1_yama.png",
+		  "type": "cutout",
+		  "depth": "subject",
+		  "anchor": [
+			0.78,
+			0.53
+		  ],
+		  "shadow": {
+			"offset_px": [
+			  8,
+			  10
+			],
+			"opacity": 0.35
+		  },
+		  "scale": 0.68,
+		  "rim": {
+			"color": "#3FD0C9",
+			"offset_px": [
+			  3,
+			  -3
+			]
+		  },
+		  "repose": {
+			"t": 5,
+			"duration": 0.8,
+			"anchor": [
+			  0.5,
+			  0.53
+			],
+			"flip_h": true
+		  }
+		},
+		{
+		  "id": "n1_firepit",
+		  "path": "res://assets/nachiketa/n1_firepit.png",
+		  "type": "cutout",
+		  "depth": "firepit",
+		  "anchor": [
+			0.75,
+			0.5
+		  ],
+		  "shadow": {
+			"offset_px": [
+			  8,
+			  10
+			],
+			"opacity": 0.35
+		  },
+		  "scale": 0.72,
+		  "rim": {
+			"color": "#FF6A2B",
+			"offset_px": [
+			  3,
+			  -3
+			]
+		  },
+		  "fade_in": 5,
+		  "fade_duration": 0.5
+		}
+	  ],
+	  "subtitles": [
+		{
+		  "t": 0.4,
+		  "text": "First, Nachiketa asked that his father's anger be calmed, and that he welcome his son home.",
+		  "speaker": "betal",
+		  "hold": 2
+		},
+		{
+		  "t": 5.2,
+		  "text": "Second, he asked for the sacred fire. Yama taught it, and named it the Nachiketa fire.",
+		  "speaker": "betal",
+		  "hold": 2
+		}
+	  ],
+	  "audio": [
+		{
+		  "t": 5.4,
+		  "id": "ember_whoosh",
+		  "action": "play",
+		  "type": "sfx",
+		  "path": null,
+		  "bus": "Master",
+		  "loop": false
+		}
+	  ],
+	  "finish_fade": 0.6,
+	  "fog": [
+		{
+		  "id": "fog_low",
+		  "anchor": [
+			0.5,
+			0.83
+		  ],
+		  "size": [
+			2400,
+			400
+		  ],
+		  "opacity": 0.18,
+		  "speed": 28,
+		  "color": "#8FD8D8"
+		}
+	  ],
+	  "visions": [
+		{
+		  "id": "father_vision",
+		  "anchor": [
+			0.5,
+			0.46
+		  ],
+		  "radius_px": 300,
+		  "open_time": 0,
+		  "open_duration": 0.8,
+		  "close_time": 4.6,
+		  "close_duration": 0.5,
+		  "grade": "#FFE6C8",
+		  "zoom": [
+			1,
+			1.1
+		  ],
+		  "push_duration": 5,
+		  "scene": {
+			"layers": [
+			  {
+				"id": "m2a_home",
+				"path": "res://assets/nachiketa/m2a_home.png",
+				"type": "opaque",
+				"depth": "sky",
+				"anchor": [
+				  0.5,
+				  0.5
+				]
+			  }
+			],
+			"glows": [
+			  {
+				"id": "hut_light",
+				"anchor": [
+				  0.66,
+				  0.62
+				],
+				"size": [
+				  160,
+				  200
+				],
+				"color": "#FFB43B",
+				"flicker": true
+			  }
+			]
+		  }
+		}
+	  ],
+	  "flames": [
+		{
+		  "id": "taught_fire",
+		  "anchor": [
+			0.75,
+			0.72
+		  ],
+		  "scale": 1.1,
+		  "ignite_at": 5.4,
+		  "ignite_duration": 0.8
+		}
+	  ],
+	  "glows": [
+		{
+		  "id": "embers",
+		  "anchor": [
+			0.75,
+			0.66
+		  ],
+		  "size": [
+			560,
+			500
+		  ],
+		  "color": "#FF6A2B",
+		  "opacity": 0.35,
+		  "t": 5.4,
+		  "fade": 0.8
+		}
+	  ],
+	  "sparkles": [
+		{
+		  "id": "fire_spark_0",
+		  "anchor": [
+			0.68,
+			0.57
+		  ],
+		  "color": "#FFD36B",
+		  "size": 9,
+		  "t": 5.4,
+		  "phase": 0
+		},
+		{
+		  "id": "fire_spark_1",
+		  "anchor": [
+			0.7050000000000001,
+			0.62
+		  ],
+		  "color": "#FFD36B",
+		  "size": 9,
+		  "t": 5.4,
+		  "phase": 1
+		},
+		{
+		  "id": "fire_spark_2",
+		  "anchor": [
+			0.7300000000000001,
+			0.57
+		  ],
+		  "color": "#FFD36B",
+		  "size": 9,
+		  "t": 5.4,
+		  "phase": 2
+		},
+		{
+		  "id": "fire_spark_3",
+		  "anchor": [
+			0.7550000000000001,
+			0.62
+		  ],
+		  "color": "#FFD36B",
+		  "size": 9,
+		  "t": 5.4,
+		  "phase": 3
+		},
+		{
+		  "id": "fire_spark_4",
+		  "anchor": [
+			0.78,
+			0.57
+		  ],
+		  "color": "#FFD36B",
+		  "size": 9,
+		  "t": 5.4,
+		  "phase": 4
+		},
+		{
+		  "id": "fire_spark_5",
+		  "anchor": [
+			0.805,
+			0.62
+		  ],
+		  "color": "#FFD36B",
+		  "size": 9,
+		  "t": 5.4,
+		  "phase": 5
+		},
+		{
+		  "id": "fire_spark_6",
+		  "anchor": [
+			0.8300000000000001,
+			0.57
+		  ],
+		  "color": "#FFD36B",
+		  "size": 9,
+		  "t": 5.4,
+		  "phase": 6
+		}
+	  ]
+	},
+	{
+	  "id": "M3",
+	  "duration": 8,
+	  "pan": 1,
+	  "enter": {
+		"mode": "dip",
+		"duration": 0.25
+	  },
+	  "camera": {
+		"zoom": [
+		  1,
+		  1.08
+		]
+	  },
+	  "grade": {
+		"to": "#A8B8D8",
+		"t": 0,
+		"duration": 1,
+		"from": "#A8B8D8"
+	  },
+	  "layers": [
+		{
+		  "id": "m2_bg",
+		  "path": "res://assets/nachiketa/m2_bg.png",
+		  "type": "opaque",
+		  "depth": "sky",
+		  "anchor": [
+			0.5,
+			0.5
+		  ],
+		  "brightness": 0.8
+		},
+		{
+		  "id": "m2_mid",
+		  "path": "res://assets/nachiketa/m2_mid.png",
+		  "type": "cutout",
+		  "depth": "mid",
+		  "anchor": [
+			0.5,
+			0.5
+		  ],
+		  "shadow": {
+			"offset_px": [
+			  8,
+			  10
+			],
+			"opacity": 0.35
+		  }
+		},
+		{
+		  "id": "m3_temptations",
+		  "path": "res://assets/nachiketa/m3_temptations.png",
+		  "type": "cutout",
+		  "depth": "firepit",
+		  "anchor": [
+			0.5,
+			0.5
+		  ],
+		  "rim": {
+			"color": "#FFB43B",
+			"offset_px": [
+			  3,
+			  -3
+			]
+		  },
+		  "sway": {
+			"degrees": 0.7,
+			"speed": 1.1
+		  },
+		  "scale_pulse": {
+			"amount": 0.03,
+			"hz": 0.8
+		  }
+		},
+		{
+		  "id": "m3_yama",
+		  "path": "res://assets/nachiketa/m3_yama.png",
+		  "type": "cutout",
+		  "depth": "subject",
+		  "anchor": [
+			0.5,
+			0.53
+		  ],
+		  "shadow": {
+			"offset_px": [
+			  8,
+			  10
+			],
+			"opacity": 0.35
+		  },
+		  "scale": 0.68,
+		  "rim": {
+			"color": "#FFB43B",
+			"offset_px": [
+			  3,
+			  -3
+			]
+		  },
+		  "sway": {
+			"degrees": 1,
+			"speed": 1.2
+		  }
+		},
+		{
+		  "id": "m3_nachiketa",
+		  "path": "res://assets/nachiketa/m3_nachiketa.png",
+		  "type": "cutout",
+		  "depth": "subject",
+		  "anchor": [
+			0.5,
+			0.5
+		  ],
+		  "shadow": {
+			"offset_px": [
+			  8,
+			  10
+			],
+			"opacity": 0.35
+		  },
+		  "scale": 0.8,
+		  "rim": {
+			"color": "#3FD0C9",
+			"offset_px": [
+			  3,
+			  -3
+			]
+		  },
+		  "drift": 0
+		}
+	  ],
+	  "subtitles": [
+		{
+		  "t": 0.4,
+		  "text": "For the third boon, Nachiketa asked a question no one could answer.",
+		  "speaker": "betal",
+		  "hold": 2
+		},
+		{
+		  "t": 2.6,
+		  "text": "What becomes of us after death?",
+		  "speaker": "nachiketa",
+		  "hold": 2
+		},
+		{
+		  "t": 4.2,
+		  "text": "Even the gods doubted this. Ask for wealth, long life, sons. Anything but this.",
+		  "speaker": "yama",
+		  "hold": 2,
+		  "characters_per_second": 60
+		},
+		{
+		  "t": 6.6,
+		  "text": "Watch closely, king. Death is about to make him an offer.",
+		  "speaker": "betal",
+		  "hold": 2,
+		  "characters_per_second": 85
+		}
+	  ],
+	  "audio": [
+		{
+		  "t": 0,
+		  "id": "gold_shimmer",
+		  "action": "play",
+		  "type": "bgm",
+		  "path": null,
+		  "bus": "Master",
+		  "loop": true
+		}
+	  ],
+	  "finish_fade": 0.6,
+	  "fog": [
+		{
+		  "id": "fog_low",
+		  "anchor": [
+			0.5,
+			0.83
+		  ],
+		  "size": [
+			2400,
+			400
+		  ],
+		  "opacity": 0.18,
+		  "speed": 28,
+		  "color": "#8FD8D8"
+		}
+	  ],
+	  "sparkles": [
+		{
+		  "id": "gold_00",
+		  "anchor": [
+			0.13,
+			0.32
+		  ],
+		  "size": 9,
+		  "color": "#FFD36B",
+		  "phase": 0.0
+		},
+		{
+		  "id": "gold_01",
+		  "anchor": [
+			0.25,
+			0.32
+		  ],
+		  "size": 12,
+		  "color": "#FFD36B",
+		  "phase": 1.83
+		},
+		{
+		  "id": "gold_02",
+		  "anchor": [
+			0.37,
+			0.32
+		  ],
+		  "size": 15,
+		  "color": "#FFD36B",
+		  "phase": 3.66
+		},
+		{
+		  "id": "gold_03",
+		  "anchor": [
+			0.49,
+			0.32
+		  ],
+		  "size": 9,
+		  "color": "#FFD36B",
+		  "phase": 5.49
+		},
+		{
+		  "id": "gold_04",
+		  "anchor": [
+			0.61,
+			0.32
+		  ],
+		  "size": 12,
+		  "color": "#FFD36B",
+		  "phase": 7.32
+		},
+		{
+		  "id": "gold_05",
+		  "anchor": [
+			0.73,
+			0.32
+		  ],
+		  "size": 15,
+		  "color": "#FFD36B",
+		  "phase": 9.15
+		},
+		{
+		  "id": "gold_06",
+		  "anchor": [
+			0.85,
+			0.32
+		  ],
+		  "size": 9,
+		  "color": "#FFD36B",
+		  "phase": 10.98
+		},
+		{
+		  "id": "gold_07",
+		  "anchor": [
+			0.13,
+			0.54
+		  ],
+		  "size": 12,
+		  "color": "#FFD36B",
+		  "phase": 12.81
+		},
+		{
+		  "id": "gold_08",
+		  "anchor": [
+			0.25,
+			0.54
+		  ],
+		  "size": 15,
+		  "color": "#FFD36B",
+		  "phase": 14.64
+		},
+		{
+		  "id": "gold_09",
+		  "anchor": [
+			0.37,
+			0.54
+		  ],
+		  "size": 9,
+		  "color": "#FFD36B",
+		  "phase": 16.47
+		},
+		{
+		  "id": "gold_10",
+		  "anchor": [
+			0.49,
+			0.54
+		  ],
+		  "size": 12,
+		  "color": "#FFD36B",
+		  "phase": 18.3
+		},
+		{
+		  "id": "gold_11",
+		  "anchor": [
+			0.61,
+			0.54
+		  ],
+		  "size": 15,
+		  "color": "#FFD36B",
+		  "phase": 20.130000000000003
+		},
+		{
+		  "id": "gold_12",
+		  "anchor": [
+			0.73,
+			0.54
+		  ],
+		  "size": 9,
+		  "color": "#FFD36B",
+		  "phase": 21.96
+		},
+		{
+		  "id": "gold_13",
+		  "anchor": [
+			0.85,
+			0.54
+		  ],
+		  "size": 12,
+		  "color": "#FFD36B",
+		  "phase": 23.79
+		}
+	  ],
+	  "finish_at": 7.4
+	}
   ]
 }
