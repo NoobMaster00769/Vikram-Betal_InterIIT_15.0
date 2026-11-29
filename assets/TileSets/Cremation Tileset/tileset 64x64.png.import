@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cjjdx4k7bctoh"
-path="res://.godot/imported/Deco Sheet.png-375d9ba66831cd30c903aaea6609b7c4.ctex"
+uid="uid://brqnht44h5ek3"
+path="res://.godot/imported/tileset 64x64.png-86200987697f30b9c7d0c759f35ef955.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://TileSets/Jungle Tileset/Deco Sheet.png"
-dest_files=["res://.godot/imported/Deco Sheet.png-375d9ba66831cd30c903aaea6609b7c4.ctex"]
+source_file="res://assets/TileSets/Cremation Tileset/tileset 64x64.png"
+dest_files=["res://.godot/imported/tileset 64x64.png-86200987697f30b9c7d0c759f35ef955.ctex"]
 
 [params]
 

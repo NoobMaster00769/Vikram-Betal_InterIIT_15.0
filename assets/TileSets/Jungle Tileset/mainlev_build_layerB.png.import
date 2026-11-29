@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://56rw218jn3dt"
-path="res://.godot/imported/Tileset(1x).png-bcd6b16a60a89bdf7afe74ff3ff3fdc0.ctex"
+uid="uid://d2q5dnqf5tao4"
+path="res://.godot/imported/mainlev_build_layerB.png-dae11e15905c4372ccef9850cf507762.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://TileSets/Desert Tileset/Tileset(1x).png"
-dest_files=["res://.godot/imported/Tileset(1x).png-bcd6b16a60a89bdf7afe74ff3ff3fdc0.ctex"]
+source_file="res://assets/TileSets/Jungle Tileset/mainlev_build_layerB.png"
+dest_files=["res://.godot/imported/mainlev_build_layerB.png-dae11e15905c4372ccef9850cf507762.ctex"]
 
 [params]
 

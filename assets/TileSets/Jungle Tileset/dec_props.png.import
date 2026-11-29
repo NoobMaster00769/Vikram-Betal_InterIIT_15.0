@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cip0ry2040byg"
-path="res://.godot/imported/Dungeon Tile Set.png-814eba63366172cc130f3bdf24abe960.ctex"
+uid="uid://o6tsvb2ure7n"
+path="res://.godot/imported/dec_props.png-4d9234b069da9952ab0b9ea054a7bd73.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://TileSets/Castle Tileset/Dungeon Tile Set.png"
-dest_files=["res://.godot/imported/Dungeon Tile Set.png-814eba63366172cc130f3bdf24abe960.ctex"]
+source_file="res://assets/TileSets/Jungle Tileset/dec_props.png"
+dest_files=["res://.godot/imported/dec_props.png-4d9234b069da9952ab0b9ea054a7bd73.ctex"]
 
 [params]
 
