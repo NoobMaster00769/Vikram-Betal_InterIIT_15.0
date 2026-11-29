@@ -1,0 +1,87 @@
+[gd_scene format=3 uid="uid://cysumoe6nylcx"]
+
+[ext_resource type="Texture2D" uid="uid://bhw2bkahfrwwo" path="res://assets/TileSets/Hell Tileset/Torch 1.png" id="1_ynxkf"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_r1aig"]
+atlas = ExtResource("1_ynxkf")
+region = Rect2(0, 0, 64, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_43vt1"]
+atlas = ExtResource("1_ynxkf")
+region = Rect2(64, 0, 64, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_r5v0f"]
+atlas = ExtResource("1_ynxkf")
+region = Rect2(128, 0, 64, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_dhisp"]
+atlas = ExtResource("1_ynxkf")
+region = Rect2(192, 0, 64, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ulkuv"]
+atlas = ExtResource("1_ynxkf")
+region = Rect2(256, 0, 64, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_d1s2u"]
+atlas = ExtResource("1_ynxkf")
+region = Rect2(320, 0, 64, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_bqfew"]
+atlas = ExtResource("1_ynxkf")
+region = Rect2(384, 0, 64, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_01x2l"]
+atlas = ExtResource("1_ynxkf")
+region = Rect2(448, 0, 64, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_q7fth"]
+atlas = ExtResource("1_ynxkf")
+region = Rect2(512, 0, 64, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_rm1m3"]
+atlas = ExtResource("1_ynxkf")
+region = Rect2(576, 0, 64, 64)
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_nbig2"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_r1aig")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_43vt1")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_r5v0f")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_dhisp")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ulkuv")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_d1s2u")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_bqfew")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_01x2l")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_q7fth")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_rm1m3")
+}],
+"loop": 1,
+"name": &"Torch",
+"speed": 8.0
+}]
+
+[node name="Torch" type="AnimatedSprite2D" unique_id=1388914421]
+scale = Vector2(0.59375, 0.640625)
+sprite_frames = SubResource("SpriteFrames_nbig2")
+animation = &"Torch"
+frame_progress = 0.8373953
