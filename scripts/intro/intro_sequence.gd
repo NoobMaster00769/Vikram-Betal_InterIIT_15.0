@@ -13,6 +13,7 @@ const AudioCuePlayer = preload("res://scripts/intro/audio_cue_player.gd")
 const SkipRing = preload("res://scripts/intro/skip_ring.gd")
 const CinematicText = preload("res://scripts/intro/cinematic_text.gd")
 var builder: RefCounted = LayerBuilder.new()
+var prepared_next_scene: PackedScene
 var subtitle: RichTextLabel
 var cinematic_text: Control
 var audio: Node
@@ -58,6 +59,9 @@ var cut_index: int = -1
 var cut_start: float = 0.0
 
 func _ready() -> void:
+	# Prepare the playable scene during the cinematic, before the final cut.
+	if not loop_capture and not next_scene_path.is_empty() and ResourceLoader.exists(next_scene_path):
+		prepared_next_scene = load(next_scene_path)
 	var file: FileAccess = FileAccess.open(sequence_path, FileAccess.READ)
 	if file == null:
 		push_warning("Intro data missing: " + sequence_path)
@@ -360,7 +364,10 @@ func finish() -> void:
 		audio.stop()
 		intro_finished.emit()
 		if not next_scene_path.is_empty() and ResourceLoader.exists(next_scene_path):
-			get_tree().change_scene_to_file(next_scene_path)
+			if prepared_next_scene != null:
+				get_tree().change_scene_to_packed(prepared_next_scene)
+			else:
+				get_tree().change_scene_to_file(next_scene_path)
 	)
 
 func _input(event: InputEvent) -> void:

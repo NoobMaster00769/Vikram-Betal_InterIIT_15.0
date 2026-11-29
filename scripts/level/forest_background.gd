@@ -1,33 +1,54 @@
 @tool
 extends Node2D
-## Fit the supplied forest layers to the camera and repeat them horizontally.
-
-var _last_viewport_size := Vector2.ZERO
-var _last_zoom := Vector2.ZERO
+## Preloaded layers tiled around the current camera with a full viewport overscan.
+const SCROLL := [0.08, 0.2, 0.4, 0.65]
+var sway_materials: Array[ShaderMaterial] = []
 
 func _ready() -> void:
-	get_viewport().size_changed.connect(_fit_layers)
-	_fit_layers()
+	for layer: Node2D in get_children():
+		var original: Sprite2D = layer.get_node("Forest")
+		for i: int in range(4):
+			var copy := Sprite2D.new()
+			copy.name = "Repeat%d" % i
+			copy.texture = original.texture
+			copy.centered = false
+			layer.add_child(copy)
+		var sway := ShaderMaterial.new()
+		sway.shader = preload("res://shaders/forest_sway.gdshader")
+		var index := layer.get_index()
+		sway.set_shader_parameter("strength", [0.0, 0.0010, 0.0018, 0.0025][index])
+		sway.set_shader_parameter("phase", float(index) * 0.7)
+		sway.set_shader_parameter("motion_scale", 0.0 if Engine.is_editor_hint() else 1.0)
+		for sprite: Sprite2D in layer.get_children():
+			sprite.material = sway
+		sway_materials.append(sway)
+	var camera := get_viewport().get_camera_2d()
+	if camera != null:
+		align_to_camera(camera)
 
 func _process(_delta: float) -> void:
-	# Camera zoom can change without a viewport resize.
-	_fit_layers()
-
-func _fit_layers() -> void:
+	var preferences := get_node_or_null("/root/Preferences")
+	var reduced: bool = Engine.is_editor_hint() or (preferences != null and bool(preferences.values.get("reduced_motion", false)))
+	for sway: ShaderMaterial in sway_materials:
+		sway.set_shader_parameter("motion_scale", 0.0 if reduced else 1.0)
 	var camera := get_viewport().get_camera_2d()
-	var camera_zoom := camera.zoom if camera != null else Vector2(4, 4)
-	var viewport_size := get_viewport_rect().size
-	if viewport_size == _last_viewport_size and camera_zoom == _last_zoom:
-		return
-	_last_viewport_size = viewport_size
-	_last_zoom = camera_zoom
-	var height := viewport_size.y / camera_zoom.y
-	# Parallax2D's screen offset uses the unzoomed viewport half-size.
-	# Compensate so the forest stays flush with the zoomed camera's edges.
-	var zoom_offset := viewport_size * 0.5 * (Vector2.ONE - Vector2.ONE / camera_zoom)
-	for layer: Parallax2D in get_children():
-		var sprite := layer.get_node("Forest") as Sprite2D
-		var factor := height / sprite.texture.get_height()
-		sprite.scale = Vector2.ONE * factor
-		layer.repeat_size = Vector2(sprite.texture.get_width() * factor, 0)
-		layer.scroll_offset = zoom_offset
+	if camera != null:
+		align_to_camera(camera)
+
+func align_to_camera(camera: Camera2D) -> void:
+	var extent := get_viewport_rect().size / camera.zoom
+	var center := camera.get_screen_center_position()
+	var left := center.x - extent.x * 0.5
+	var top := center.y - extent.y * 0.5
+	for i: int in range(get_child_count()):
+		var layer: Node2D = get_child(i)
+		var original: Sprite2D = layer.get_node("Forest")
+		# Overscan prevents rounding, camera motion and resizing from exposing a gap.
+		var factor := (extent.y + 16.0) / original.texture.get_height()
+		var width := original.texture.get_width() * factor
+		var anchor: float = center.x * (1.0 - SCROLL[i])
+		var start := floorf((left - anchor) / width) * width + anchor
+		for j: int in range(layer.get_child_count()):
+			var sprite: Sprite2D = layer.get_child(j)
+			sprite.scale = Vector2.ONE * factor
+			sprite.position = Vector2(start + (j - 1) * width, top - 8)
