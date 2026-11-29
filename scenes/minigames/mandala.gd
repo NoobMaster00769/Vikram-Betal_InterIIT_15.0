@@ -12,7 +12,7 @@ signal exit_requested
 @export var scramble_on_start := true
 @export var allow_counter_clockwise := true
 @export var show_reference_art := true
-@export_range(0.05, 0.5, 0.01) var rotation_duration := 0.16
+@export_range(0.05, 0.5, 0.01) var rotation_duration := 0.30
 
 @export_group("Level Integration")
 @export var pause_level_while_open := true
@@ -31,6 +31,8 @@ const FONT: Font = preload("res://assets/menu/fonts/PixelifySans.ttf")
 const TITLE: Font = preload("res://assets/menu/fonts/GrenzeGotisch.ttf")
 const BOOK: Texture2D = preload("res://addons/Super Asset Bundle #2 - Adventure Time v1.5/Updated Paper Book/Sprites/Inventory Book/Book Open and Close/Style 2/Open/4.png")
 const BOOK_REGION := Rect2(112, 172, 672, 428)
+const LEFT_CENTER := 525.0
+const RIGHT_CENTER := 1395.0
 
 var canvas: Control
 var board_area: Control
@@ -38,7 +40,7 @@ var tile_nodes: Array[TextureRect] = []
 var tile_steps: Array[int] = []
 var tile_tweens: Array[Tween] = []
 var cell_size := 0.0
-var board_rect := Rect2(220, 320, 540, 540)
+var board_rect := Rect2(LEFT_CENTER - 270, 320, 540, 540)
 var source_square := Rect2()
 var moves := 0
 var correctly_oriented := 0
@@ -50,12 +52,18 @@ var _hover_cell := Vector2i(-1, -1)
 var _rng := RandomNumberGenerator.new()
 
 var heading: Label
-var status: Label
 var progress_label: Label
-var move_label: Label
 var feedback: Label
-var primary_button: Button
-var shuffle_button: Button
+var puzzle_page: Control
+var tile_overlay: Control
+var book_image: TextureRect
+var result_shade: ColorRect
+var continue_button: Button
+var progress_fill: ColorRect
+var _selected_cell := Vector2i.ZERO
+var _keyboard_selection := false
+var _target_angles: Array[float] = []
+var _glow: Array[float] = []
 var reference_image: TextureRect
 var result_panel: PanelContainer
 var result_title: Label
@@ -94,7 +102,16 @@ func _ready() -> void:
 		_scramble()
 	else:
 		_update_progress()
-	primary_button.grab_focus()
+	board_area.grab_focus()
+
+
+func _process(delta: float) -> void:
+	var redraw := false
+	for i in _glow.size():
+		if _glow[i] <= 0: continue
+		_glow[i] = maxf(0, _glow[i] - delta * 3.5)
+		redraw = true
+	if redraw and is_instance_valid(tile_overlay): tile_overlay.queue_redraw()
 
 
 func _fit_canvas() -> void:
@@ -111,69 +128,61 @@ func _build_book_ui() -> void:
 	backdrop.color = NAVY
 	backdrop.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	canvas.add_child(backdrop)
-
 	var spread := AtlasTexture.new()
 	spread.atlas = BOOK
 	spread.region = BOOK_REGION
-	var book := _image(canvas, spread, Rect2(75, 30, 1770, 1020))
-	book.stretch_mode = TextureRect.STRETCH_SCALE
-
-	_label(canvas, "N A C H I K E T A   /   THE PATTERN PAGE",
-			Rect2(175, 126, 660, 32), 21, MUTED)
-	heading = _label(canvas, "The Mandala",
-			Rect2(175, 163, 660, 78), 64, INK, true)
-	_label(canvas, "Restore the sacred pattern, one turn at a time.",
-			Rect2(175, 245, 660, 38), 25, MUTED)
-	_rule(Rect2(210, 300, 590, 1))
-
+	book_image = _image(canvas, spread, Rect2(75, 30, 1770, 1020))
+	book_image.stretch_mode = TextureRect.STRETCH_SCALE
+	puzzle_page = Control.new()
+	puzzle_page.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	canvas.add_child(puzzle_page)
+	_label(puzzle_page, "NACHIKETA / THE PATTERN PAGE", Rect2(195, 126, 660, 32), 21, MUTED)
+	heading = _label(puzzle_page, "The Mandala", Rect2(195, 163, 660, 78), 64, INK, true)
+	_label(puzzle_page, "Restore the sacred pattern, one turn at a time.", Rect2(195, 245, 660, 38), 25, MUTED)
+	_rule(Rect2(230, 300, 590, 1))
 	board_area = Control.new()
 	board_area.position = board_rect.position
 	board_area.size = board_rect.size
 	board_area.mouse_filter = Control.MOUSE_FILTER_STOP
+	board_area.focus_mode = Control.FOCUS_ALL
 	board_area.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	board_area.draw.connect(_draw_board_overlay)
 	board_area.gui_input.connect(_on_board_input)
-	canvas.add_child(board_area)
-
-	progress_label = _label(canvas, "0 / 25 tiles aligned",
-			Rect2(185, 878, 360, 34), 24, INK)
-	move_label = _label(canvas, "TURNS  0",
-			Rect2(555, 878, 250, 34), 24, MUTED)
-	feedback = _label(canvas, "Turn each tile until its pattern joins the surrounding art.",
-			Rect2(175, 918, 665, 42), 22, MUTED)
-
-	_label(canvas, "The art remembers its shape",
-			Rect2(1045, 137, 650, 76), 60, INK, true)
-	_label(canvas, "Reassemble the image hidden in these fragments.",
-			Rect2(1050, 220, 650, 38), 25, MUTED)
-	_rule(Rect2(1080, 275, 590, 1))
-
-	_label(canvas, "I.  THE PATTERN",
-			Rect2(1070, 305, 600, 40), 30, INK, true)
+	board_area.mouse_exited.connect(func():
+		_hover_cell = Vector2i(-1, -1)
+		if is_instance_valid(tile_overlay): tile_overlay.queue_redraw())
+	puzzle_page.add_child(board_area)
+	progress_label = _label(puzzle_page, "", Rect2(255, 878, 540, 32), 25, INK)
+	feedback = _label(puzzle_page, "Turn the fragments to restore the pattern.", Rect2(205, 920, 640, 30), 22, MUTED)
+	var track := ColorRect.new()
+	track.position = Vector2(255, 868)
+	track.size = Vector2(540, 4)
+	track.color = Color(GOLD, 0.35)
+	track.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	puzzle_page.add_child(track)
+	progress_fill = ColorRect.new()
+	progress_fill.size = Vector2(0, 4)
+	progress_fill.color = GREEN
+	progress_fill.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	track.add_child(progress_fill)
+	_label(puzzle_page, "The art remembers its shape", Rect2(1070, 137, 650, 76), 54, INK, true)
+	_label(puzzle_page, "Every fragment already has its place.", Rect2(1070, 220, 650, 38), 25, MUTED)
+	_rule(Rect2(1100, 275, 590, 1))
 	if show_reference_art and mandala_texture:
-		reference_image = _image(canvas, mandala_texture, Rect2(1205, 360, 300, 300))
+		reference_image = _image(puzzle_page, mandala_texture, Rect2(RIGHT_CENTER - 180, 320, 360, 360))
 		reference_image.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
-		reference_image.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		_label(canvas, "A glimpse of the whole mandala",
-				Rect2(1110, 667, 490, 30), 20, MUTED)
+		_label(puzzle_page, "THE COMPLETE PATTERN", Rect2(1095, 699, 600, 32), 22, MUTED)
 	else:
-		_label(canvas, "Trust the lines. Match each edge to its neighbours.",
-				Rect2(1110, 410, 490, 70), 24, MUTED)
-
-	_rule(Rect2(1080, 720, 590, 1))
-	_label(canvas, "II.  HOW TO RESTORE IT",
-			Rect2(1070, 742, 600, 42), 31, INK, true)
-	_label(canvas, "LEFT CLICK     Turn a tile clockwise",
-			Rect2(1090, 795, 560, 34), 23, GREEN)
-	_label(canvas, "RIGHT CLICK   Turn it counter-clockwise",
-			Rect2(1090, 835, 560, 34), 23, GREEN)
-	_label(canvas, "Every tile turns in quarter-turns. Align all 25.",
-			Rect2(1090, 875, 560, 34), 21, MUTED)
-
-	primary_button = _button(canvas, "Shuffle again", Rect2(1170, 925, 210, 42), _on_shuffle)
-	shuffle_button = _button(canvas, "Close the page [Esc]", Rect2(1400, 925, 250, 42), close_book)
-
+		_label(puzzle_page, "Follow each line into the next tile.", Rect2(1095, 440, 600, 70), 27, MUTED)
+	_rule(Rect2(1150, 758, 490, 1))
+	_label(puzzle_page, "Click to turn / right-click to turn back" if allow_counter_clockwise else "Click to turn a tile clockwise", Rect2(1080, 780, 630, 36), 24, GREEN)
+	_label(puzzle_page, "Green corners mark aligned tiles.", Rect2(1080, 820, 630, 32), 24, GREEN)
+	_label(puzzle_page, "Arrows select / E turns / Q turns back" if allow_counter_clockwise else "Arrows select / E turns clockwise", Rect2(1080, 860, 630, 30), 22, MUTED)
 	_build_result_ui()
+
+
+func _reduced_motion() -> bool:
+	var prefs := get_node_or_null("/root/Preferences")
+	return prefs != null and bool(prefs.get("values").get("reduced_motion", false))
 
 
 func _prepare_source_region() -> void:
@@ -184,8 +193,6 @@ func _prepare_source_region() -> void:
 	var left := (w - side) * 0.5
 	var top := (h - side) * 0.5
 	source_square = Rect2(left, top, side, side)
-	if w % grid_size != 0 or h % grid_size != 0:
-		push_warning("MandalaTrial: texture dimensions are not evenly divisible by grid size; tiles will use a centred square crop.")
 	cell_size = board_rect.size.x / float(grid_size)
 
 
@@ -195,6 +202,8 @@ func _build_tiles() -> void:
 	tile_nodes.clear()
 	tile_steps.clear()
 	tile_tweens.clear()
+	_target_angles.clear()
+	_glow.clear()
 
 	var source_cell := source_square.size.x / float(grid_size)
 	for y in range(grid_size):
@@ -208,20 +217,35 @@ func _build_tiles() -> void:
 				source_cell
 			)
 
+			# Keep the rotating artwork inside its own fixed-size square.
+			var tile_cell := Control.new()
+			tile_cell.position = Vector2(x, y) * cell_size
+			tile_cell.size = Vector2.ONE * cell_size
+			tile_cell.clip_contents = true
+			tile_cell.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			board_area.add_child(tile_cell)
 			var tile := TextureRect.new()
 			tile.texture = atlas
 			tile.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 			tile.stretch_mode = TextureRect.STRETCH_SCALE
 			tile.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-			tile.position = Vector2(x, y) * cell_size
+			tile.position = Vector2.ZERO
 			tile.size = Vector2.ONE * cell_size
 			tile.pivot_offset = Vector2.ONE * cell_size * 0.5
 			tile.mouse_filter = Control.MOUSE_FILTER_IGNORE
-			board_area.add_child(tile)
+			tile_cell.add_child(tile)
 			tile_nodes.append(tile)
 			tile_steps.append(0)
 			tile_tweens.append(null)
-	board_area.queue_redraw()
+			_target_angles.append(0.0)
+			_glow.append(0.0)
+	tile_overlay = Control.new()
+	tile_overlay.size = board_area.size
+	tile_overlay.z_index = 2
+	tile_overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	tile_overlay.draw.connect(_draw_board_overlay)
+	board_area.add_child(tile_overlay)
+	tile_overlay.queue_redraw()
 
 
 func _scramble() -> void:
@@ -231,33 +255,29 @@ func _scramble() -> void:
 	for i in tile_nodes.size():
 		var steps := _rng.randi_range(1, 3)
 		tile_steps[i] = steps
+		_target_angles[i] = deg_to_rad(steps * 90.0)
 		tile_nodes[i].rotation = deg_to_rad(steps * 90.0)
 	_update_progress()
-	_set_feedback("The pattern is scattered. Turn the fragments to restore it.", MUTED)
+	_set_feedback("Turn the fragments. Let the lines guide you.", MUTED)
 	heading.text = "The Mandala"
-	primary_button.text = "Shuffle again"
 	if is_instance_valid(result_panel):
 		result_panel.hide()
 
 
-func _on_shuffle() -> void:
-	if busy:
-		return
-	_scramble()
-
-
 func _on_board_input(event: InputEvent) -> void:
-	if solved or busy:
-		return
-	if event is InputEventMouseMotion:
-		var cell := _cell_from_position(event.position)
-		if cell != _hover_cell:
-			_hover_cell = cell
-			board_area.queue_redraw()
+	if solved or busy: return
+	if event is InputEventKey:
+		if _handle_board_key(event): board_area.accept_event()
+	elif event is InputEventMouseMotion:
+		_hover_cell = _cell_from_position(event.position)
+		_keyboard_selection = false
+		tile_overlay.queue_redraw()
 	elif event is InputEventMouseButton and event.pressed:
 		var cell := _cell_from_position(event.position)
-		if cell.x < 0:
-			return
+		if cell.x < 0: return
+		_selected_cell = cell
+		_keyboard_selection = false
+		board_area.grab_focus()
 		var index := cell.y * grid_size + cell.x
 		if event.button_index == MOUSE_BUTTON_LEFT:
 			_rotate_tile(index, 1)
@@ -267,6 +287,24 @@ func _on_board_input(event: InputEvent) -> void:
 			board_area.accept_event()
 
 
+func _handle_board_key(event: InputEventKey) -> bool:
+	if not event.pressed or event.echo or solved: return false
+	var step := Vector2i.ZERO
+	match event.keycode:
+		KEY_LEFT: step = Vector2i.LEFT
+		KEY_RIGHT: step = Vector2i.RIGHT
+		KEY_UP: step = Vector2i.UP
+		KEY_DOWN: step = Vector2i.DOWN
+		KEY_E, KEY_SPACE: _rotate_tile(_selected_cell.y * grid_size + _selected_cell.x, 1)
+		KEY_Q:
+			if allow_counter_clockwise: _rotate_tile(_selected_cell.y * grid_size + _selected_cell.x, -1)
+		_: return false
+	_selected_cell = Vector2i(clampi(_selected_cell.x + step.x, 0, grid_size - 1), clampi(_selected_cell.y + step.y, 0, grid_size - 1))
+	_keyboard_selection = true
+	tile_overlay.queue_redraw()
+	return true
+
+
 func _cell_from_position(pos: Vector2) -> Vector2i:
 	if pos.x < 0 or pos.y < 0 or pos.x >= board_area.size.x or pos.y >= board_area.size.y:
 		return Vector2i(-1, -1)
@@ -274,37 +312,52 @@ func _cell_from_position(pos: Vector2) -> Vector2i:
 
 
 func _rotate_tile(index: int, direction: int) -> void:
-	if index < 0 or index >= tile_nodes.size() or busy:
-		return
+	if index < 0 or index >= tile_nodes.size() or busy or solved: return
 	moves += 1
 	tile_steps[index] = posmod(tile_steps[index] + direction, 4)
-
+	_set_feedback("Tile aligned. The pattern is taking shape." if tile_steps[index] == 0 else "Follow the lines into the next tile.", GREEN if tile_steps[index] == 0 else MUTED)
+	_target_angles[index] += direction * PI * 0.5
 	var tile := tile_nodes[index]
-	if tile_tweens[index] and tile_tweens[index].is_running():
-		tile_tweens[index].kill()
-	var target_angle := deg_to_rad(float(tile_steps[index]) * 90.0)
-	# Animate the shortest visible quarter-turn, while storing the true orientation.
-	var current_angle := tile.rotation
-	var delta_angle := target_angle - fposmod(current_angle, TAU)
-	if direction > 0:
-		delta_angle = PI * 0.5
-	else:
-		delta_angle = -PI * 0.5
+	if tile_tweens[index] and tile_tweens[index].is_running(): tile_tweens[index].kill()
+	if _reduced_motion():
+		tile.rotation = _target_angles[index]
+		tile.scale = Vector2.ONE
+		_update_progress()
+		_after_tile_turn(index)
+		return
 	var tween := create_tween()
 	tile_tweens[index] = tween
-	tile.modulate = Color("fff0ce")
-	tween.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	tween.tween_property(tile, "rotation", current_angle + delta_angle, rotation_duration)
-	tween.parallel().tween_property(tile, "modulate", Color.WHITE, rotation_duration * 1.25)
-	tween.parallel().tween_property(tile, "scale", Vector2(1.045, 1.045), rotation_duration * 0.45)
-	tween.tween_property(tile, "scale", Vector2.ONE, rotation_duration * 0.55)
-	tween.finished.connect(_after_tile_turn)
+	tile.z_index = 1
+	_glow[index] = 1.0
+	var turn_time := maxf(rotation_duration, 0.20)
+	# Resist the initial push, accelerate through the turn, then seat with recoil.
+	# Only the angle and ink change; the fixed cell clips the rotating artwork.
+	var wind_up := tile.rotation - direction * deg_to_rad(3.0)
+	var landing := _target_angles[index] + direction * deg_to_rad(3.0)
+	var recoil := _target_angles[index] - direction * deg_to_rad(1.0)
+	tween.tween_property(tile, "rotation", wind_up, 0.06).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	tween.tween_property(tile, "rotation", landing, turn_time).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	tween.parallel().tween_property(tile, "modulate", Color("ffe4b6"), turn_time)
+	tween.tween_callback(func():
+		_glow[index] = 1.0
+		tile_overlay.queue_redraw())
+	tween.tween_property(tile, "rotation", recoil, 0.055).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	tween.tween_property(tile, "rotation", _target_angles[index], 0.075).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	tween.parallel().tween_property(tile, "modulate", Color.WHITE, 0.075)
+	tween.finished.connect(_after_tile_turn.bind(index))
 	_update_progress()
 
 
-func _after_tile_turn() -> void:
-	if solved:
-		return
+func _after_tile_turn(index: int) -> void:
+	tile_nodes[index].rotation = _target_angles[index]
+	tile_nodes[index].z_index = 0
+	tile_nodes[index].scale = Vector2.ONE
+	tile_nodes[index].modulate = Color.WHITE
+	_glow[index] = 0.0 if _reduced_motion() else 0.8
+	_update_progress()
+	if solved: return
+	for tween in tile_tweens:
+		if tween and tween.is_running(): return
 	_check_win()
 
 
@@ -313,43 +366,49 @@ func _update_progress() -> void:
 	for step in tile_steps:
 		if step == 0:
 			correctly_oriented += 1
-	for i in tile_nodes.size():
-		if tile_steps[i] == 0:
-			tile_nodes[i].modulate = Color("f3e2c5")
-		elif not (tile_tweens.size() > i and tile_tweens[i] and tile_tweens[i].is_running()):
-			tile_nodes[i].modulate = Color.WHITE
 	if is_instance_valid(progress_label):
-		progress_label.text = "%d / %d tiles aligned" % [correctly_oriented, tile_steps.size()]
-	if is_instance_valid(move_label):
-		move_label.text = "TURNS  %d" % moves
+		progress_label.text = "%d / %d tiles aligned   /   %d turns" % [correctly_oriented, tile_steps.size(), moves]
+	if is_instance_valid(progress_fill): progress_fill.size.x = 540.0 * correctly_oriented / maxi(1, tile_steps.size())
+	if is_instance_valid(tile_overlay): tile_overlay.queue_redraw()
 
 
 func _check_win() -> void:
+	if solved or tile_steps.is_empty(): return
+	for tween in tile_tweens:
+		if tween and tween.is_running(): return
 	for step in tile_steps:
 		if step != 0:
 			return
 	solved = true
 	heading.text = "A pattern restored"
 	_set_feedback("Every fragment has found its place.", GREEN)
-	primary_button.text = "Play again"
 	completed.emit()
 	_show_result()
 
 
 func _show_result() -> void:
 	result_title.text = "The Mandala Is Whole"
-	result_body.text = "The scattered pattern returns to harmony.\\nThe way onward is revealed."
+	result_body.text = "The scattered pattern returns to harmony.\nThe way onward is revealed."
+	result_shade.show()
 	result_panel.show()
+	continue_button.grab_focus()
 	result_panel.modulate.a = 0.0
 	create_tween().tween_property(result_panel, "modulate:a", 1.0, 0.28)
 
 
 func _build_result_ui() -> void:
+	result_shade = ColorRect.new()
+	result_shade.size = Vector2(1920, 1080)
+	result_shade.color = Color(0.055, 0.07, 0.10, 0.62)
+	result_shade.hide()
+	result_shade.z_index = 20
+	canvas.add_child(result_shade)
 	result_panel = PanelContainer.new()
 	result_panel.position = Vector2(620, 370)
 	result_panel.size = Vector2(680, 300)
 	result_panel.add_theme_stylebox_override("panel", _panel_style(Color("f0c99b"), BRONZE, 3, 10, 22))
 	result_panel.hide()
+	result_panel.z_index = 21
 	canvas.add_child(result_panel)
 
 	var box := VBoxContainer.new()
@@ -359,22 +418,38 @@ func _build_result_ui() -> void:
 
 	result_title = _label(box, "", Rect2(0, 0, 630, 65), 48, INK, true)
 	result_body = _label(box, "", Rect2(0, 0, 630, 90), 25, MUTED)
-	var done := _button(box, "Continue", Rect2(0, 0, 220, 48), close_book)
-	done.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	continue_button = _button(box, "Continue", Rect2(0, 0, 220, 48), close_book)
+	continue_button.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 
 
 func _draw_board_overlay() -> void:
 	var full := Rect2(Vector2.ZERO, board_area.size)
-	board_area.draw_rect(full.grow(9.0), Color("8f6242"))
-	board_area.draw_rect(full.grow(6.0), Color("d2ad82"), false, 3.0)
+	tile_overlay.draw_rect(full.grow(5.0), Color("8f6242"), false, 9.0)
+	tile_overlay.draw_rect(full.grow(6.0), Color("d2ad82"), false, 3.0)
 	for y in range(grid_size):
 		for x in range(grid_size):
 			var r := Rect2(Vector2(x, y) * cell_size, Vector2.ONE * cell_size)
-			board_area.draw_rect(r, Color(0.95, 0.82, 0.62, 0.08), false, 1.0)
-	if _hover_cell.x >= 0 and not solved:
-		var r := Rect2(Vector2(_hover_cell) * cell_size, Vector2.ONE * cell_size)
-		board_area.draw_rect(r.grow(-3.0), Color("fff0ce"), false, 3.0)
-	board_area.draw_rect(full, Color("6d4930"), false, 3.0)
+			tile_overlay.draw_rect(r, Color(0.95, 0.82, 0.62, 0.18), false, 1.0)
+			var index := y * grid_size + x
+			if not solved and _glow[index] > 0:
+				var pulse := GREEN if tile_steps[index] == 0 else Color("fff0ce")
+				tile_overlay.draw_rect(r.grow(-3), Color(pulse, _glow[index]), false, 3)
+				if tile_steps[index] == 0:
+					var center := r.get_center()
+					var radius := cell_size * (0.28 + (1.0 - _glow[index]) * 0.18)
+					for direction in [Vector2.UP, Vector2.DOWN, Vector2.LEFT, Vector2.RIGHT]:
+						tile_overlay.draw_line(center + direction * radius, center + direction * (radius + 6), Color(pulse, _glow[index]), 2)
+	if not solved:
+		for i in tile_steps.size():
+			if tile_steps[i] != 0: continue
+			var at := Vector2(i % grid_size, floori(float(i) / grid_size)) * cell_size + Vector2(5, 5)
+			tile_overlay.draw_line(at, at + Vector2(14, 0), GREEN, 3)
+			tile_overlay.draw_line(at, at + Vector2(0, 14), GREEN, 3)
+		var selected := _selected_cell if _keyboard_selection else _hover_cell
+		if selected.x >= 0:
+			var r := Rect2(Vector2(selected) * cell_size, Vector2.ONE * cell_size)
+			tile_overlay.draw_rect(r.grow(-3.0), Color("fff0ce"), false, 3.0)
+	tile_overlay.draw_rect(full, Color("6d4930"), false, 3.0)
 
 
 func _set_feedback(message: String, color: Color) -> void:
@@ -383,12 +458,12 @@ func _set_feedback(message: String, color: Color) -> void:
 		feedback.add_theme_color_override("font_color", color)
 
 
-func _rule(bounds: Rect2, ornament: bool = true) -> void:
+func _rule(bounds: Rect2, ornament: bool = true, parent: Control = null) -> void:
 	var rule := Control.new()
 	rule.position = bounds.position
 	rule.size = bounds.size
 	rule.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	canvas.add_child(rule)
+	(puzzle_page if parent == null else parent).add_child(rule)
 	rule.draw.connect(func():
 		var w := bounds.size.x
 		rule.draw_line(Vector2.ZERO, Vector2(w, 0), GOLD, 1.0)
@@ -407,6 +482,7 @@ func _label(parent: Node, text: String, bounds: Rect2, font_size: int,
 	label.text = text
 	label.position = bounds.position
 	label.size = bounds.size
+	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	label.add_theme_font_override("font", TITLE if title else FONT)
@@ -469,8 +545,7 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		if event.keycode == KEY_ESCAPE:
 			close_book()
 			get_viewport().set_input_as_handled()
-		elif event.keycode == KEY_R and not busy and not solved:
-			_scramble()
+		elif _handle_board_key(event):
 			get_viewport().set_input_as_handled()
 
 

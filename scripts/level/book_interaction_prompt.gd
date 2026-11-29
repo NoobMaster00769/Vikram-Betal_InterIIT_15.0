@@ -43,8 +43,8 @@ func _ready() -> void:
 		var paper: TextureRect = TextureRect.new()
 		paper.texture = load(PAPER+str(19+index)+".png")
 		paper.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		paper.position = Vector2(0 if index == 0 else (24 if index == 1 else size.x-24),0)
-		paper.size = Vector2(size.x-48 if index == 1 else 24,size.y)
+		paper.position = Vector2(0.0 if index == 0 else (24.0 if index == 1 else size.x-24.0),0)
+		paper.size = Vector2(size.x-48.0 if index == 1 else 24.0,size.y)
 		paper.modulate = Color(.79,.75,.7)
 		paper.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		add_child(paper)
@@ -65,8 +65,8 @@ func _fit_content() -> void:
 	size = content.get_combined_minimum_size().ceil()
 	content.size = size
 	for index: int in range(paper_pieces.size()):
-		paper_pieces[index].position = Vector2(0 if index == 0 else (24 if index == 1 else size.x-24),0)
-		paper_pieces[index].size = Vector2(size.x-48 if index == 1 else 24,size.y)
+		paper_pieces[index].position = Vector2(0.0 if index == 0 else (24.0 if index == 1 else size.x-24.0),0)
+		paper_pieces[index].size = Vector2(size.x-48.0 if index == 1 else 24.0,size.y)
 
 func follow_world(target: Node2D) -> void:
 	var screen_position: Vector2 = target.get_global_transform_with_canvas() * Vector2(45,-46)

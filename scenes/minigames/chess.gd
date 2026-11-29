@@ -4,12 +4,12 @@ extends Control
 ##
 ## Self-contained: no autoloads, no other scenes. Add the scene to any CanvasLayer,
 ## listen to `trial_completed`, then free it. Everything is drawn in code, so
-## art can be swapped in later by replacing _draw_piece().
+## pieces use the same ink-and-parchment palette as the music trial.
 ##
 ## Coordinates are Vector2i(column, row). Row 0 is the TOP row (the exit).
 
 signal trial_completed ## Player reached the exit row and pressed "Continue".
-signal attempt_failed  ## Player stepped on a threatened square.
+signal attempt_failed  ## No safe moves remain.
 signal close_requested ## The host level can resume when the book closes.
 
 enum CloseBehavior { RESUME_LEVEL, KEEP_LEVEL_PAUSED, RETURN_TO_MENU }
@@ -28,6 +28,11 @@ enum Piece { RAJA, RATHA, ASHVA, GAJA, PADATI }
 enum State { PLAYING, WON, LOST }
 
 const GRID := 5
+# Centers of the usable paper inside the book atlas borders (1920 x 1080).
+const LEFT_PAGE_CENTER := 525.0
+const RIGHT_PAGE_CENTER := 1395.0
+const BOARD_LEFT := LEFT_PAGE_CENTER - 265.0
+const BOOKMARK: Texture2D = preload("res://addons/Super Asset Bundle #2 - Adventure Time v1.5/Paper Pack/Sprites/Content/Bookmarks/1.png")
 
 # Typography and ink palette copied from the supplied NachiketaRhythm reference.
 const FONT: Font = preload("res://assets/menu/fonts/PixelifySans.ttf")
@@ -143,16 +148,30 @@ var _threats := {}
 var _raja := Vector2i.ZERO
 var _hover := Vector2i(-1, -1)
 var _time := 0.0
-var _shake := 0.0
-var _embers: Array = []
 var _sprites := {}
 
+var _rules_open := false
+var _turning := false
+var _turn_texture: Texture2D
+var _flip_frames := {}
+var _enemy_pending := false
+var _moves := 0
+var _notice := "Choose a green marker to begin."
+var _last_from := Vector2i(-1, -1)
+var _last_to := Vector2i(-1, -1)
+var _navigation: Control
+var _rules_button: Button
+var _board_button: Button
+var _attempt_serial := 0
+var _result_shade: ColorRect
+var _completion_emitted := false
 var _panel: PanelContainer
 var _result_title: Label
 var _result_body: Label
 var _result_button: Button
 var _was_tree_paused := false
 var _closed := false
+var _position_counts: Dictionary = {}
 
 
 func _ready() -> void:
@@ -169,13 +188,13 @@ func _ready() -> void:
 		var path: String = SPRITE_DIR + SPRITE_FILES[type]
 		if ResourceLoader.exists(path):
 			_sprites[type] = load(path)
+	_build_navigation()
 	_build_result_ui()
-	for i in 28:
-		_embers.append(Vector3(randf(), randf(), randf_range(0.02, 0.07)))
 	for i in LAYOUTS.size():
 		if not _is_solvable(LAYOUTS[i]):
 			push_error("ChaturangaTrial: layout %d has no safe route!" % i)
-	resized.connect(queue_redraw)
+	resized.connect(_fit_controls)
+	_fit_controls()
 	start(layout_index)
 
 
@@ -188,6 +207,7 @@ func start(index: int = -1) -> void:
 
 
 func _load_layout(index: int) -> void:
+	_attempt_serial += 1
 	var layout: Dictionary = LAYOUTS[index]
 	_enemies = layout["enemies"].duplicate(true)
 	_raja = layout["start"]
@@ -196,7 +216,18 @@ func _load_layout(index: int) -> void:
 		_occupied[e["pos"]] = true
 	_threats = _compute_threats(_enemies)
 	_state = State.PLAYING
+	_completion_emitted = false
+	_enemy_pending = false
+	_moves = 0
+	_position_counts.clear()
+	_record_position()
+	_last_from = Vector2i(-1, -1)
+	_last_to = Vector2i(-1, -1)
+	_notice = "Choose a green marker to begin."
 	_panel.hide()
+	_result_shade.hide()
+	_navigation.show()
+	_update_tabs()
 	queue_redraw()
 
 
@@ -285,11 +316,12 @@ func _gui_input(event: InputEvent) -> void:
 
 
 func _try_move(target: Vector2i) -> void:
-	if _state != State.PLAYING or not _in_bounds(target):
+	if _state != State.PLAYING or _rules_open or _turning or _enemy_pending or not _in_bounds(target):
 		return
 
 	var step := target - _raja
 	if maxi(absi(step.x), absi(step.y)) != 1:
+		_notice = "The Raja moves just one square at a time."
 		return
 
 	# A guardian can be captured if Nachiketa moves onto it and no OTHER
@@ -305,14 +337,18 @@ func _try_move(target: Vector2i) -> void:
 		remaining_enemies.remove_at(captured_index)
 		var remaining_threats := _compute_threats(remaining_enemies)
 		if remaining_threats.has(target):
-			return # The guardian is defended; do not allow an impossible trade.
+			_notice = "That guardian is protected. Try a green marker."
+			return
 	else:
 		# Red squares are warnings / forbidden destinations, not instant death.
 		# The player can always see danger before committing to a move.
 		if _threats.has(target):
+			_notice = "Watched square. Your move has not been used."
 			return
 
 	_raja = target
+	_moves += 1
+	_notice = "Guardian captured." if captured_index >= 0 else "A guardian is considering its move..."
 	if captured_index >= 0:
 		_enemies = remaining_enemies
 		_rebuild_board_state()
@@ -323,7 +359,19 @@ func _try_move(target: Vector2i) -> void:
 
 	# Exactly one guardian takes a turn. The AI is not allowed to make a
 	# move that immediately places Nachiketa in check.
+	_enemy_pending = true
+	var move_attempt: int = _attempt_serial
+	await get_tree().create_timer(0.45).timeout
+	if _closed or not is_inside_tree() or move_attempt != _attempt_serial or _state != State.PLAYING:
+		return
 	_enemy_take_turn()
+	_enemy_pending = false
+	if not _has_player_reply(_enemies):
+		_lose()
+	elif _record_position():
+		return
+	else:
+		_notice = "Your turn. Follow the green markers."
 	queue_redraw()
 
 
@@ -347,13 +395,9 @@ func _enemy_take_turn() -> void:
 			simulated[enemy_index]["pos"] = target
 			var simulated_threats := _compute_threats(simulated)
 
-			# Never select a move that leaves the Raja under attack.
-			# Threats are still meaningful: they restrict the player's next move.
+			# Guardians restrict the next move rather than attacking the Raja.
+			# If every legal reply is sealed, the trapped-state result explains it.
 			if simulated_threats.has(_raja):
-				continue
-			# Do not let the moving guardian create a forced dead end.
-			# At least one legal Raja move (including a safe capture) must remain.
-			if not _has_player_reply(simulated):
 				continue
 
 			var score := _position_pressure_score(simulated)
@@ -368,6 +412,8 @@ func _enemy_take_turn() -> void:
 				best_target = target
 
 	if best_enemy >= 0:
+		_last_from = _enemies[best_enemy]["pos"]
+		_last_to = best_target
 		_enemies[best_enemy]["pos"] = best_target
 		_rebuild_board_state()
 		queue_redraw()
@@ -470,8 +516,7 @@ func _position_pressure_score(enemies: Array) -> float:
 					forward_routes += 1
 			else:
 				safe_options += 1
-	# Gentle pressure: guardians prefer to narrow routes, but should not
-	# instantly seal every neighbouring square.
+	# Prefer pressure near the exit; a sealed position ends the attempt.
 	return float(threatened_options * 2 + forward_routes - safe_options * 4)
 
 
@@ -488,13 +533,38 @@ func _win() -> void:
 			"Nachiketa crosses the board unseen.\nThe way onward opens.", "Continue")
 
 
-func _lose() -> void:
+func _position_key() -> String:
+	# Compare complete boards on the player's turn. Identical guardians can
+	# exchange array order without creating a different position.
+	var pieces: Array[String] = []
+	for enemy: Dictionary in _enemies:
+		var at: Vector2i = enemy["pos"]
+		pieces.append("%d:%d:%d" % [enemy["type"], at.x, at.y])
+	pieces.sort()
+	return "%d:%d|%s" % [_raja.x, _raja.y, ";".join(pieces)]
+
+
+func _record_position() -> bool:
+	var key: String = _position_key()
+	var visits: int = int(_position_counts.get(key, 0)) + 1
+	_position_counts[key] = visits
+	if visits >= 3:
+		_lose("Position Repeated Three Times",
+			"The same board position has returned three times.\nThis attempt is lost. Try a different route.")
+		return true
+	return false
+
+
+func _lose(title: String = "No Safe Moves Remain", reason: String = "The guardians have closed every route.\nThe board is restarting...") -> void:
+	if _state != State.PLAYING:
+		return
 	_state = State.LOST
 	attempt_failed.emit()
-	_shake = 10.0
-	create_tween().tween_property(self, "_shake", 0.0, 0.45)
-	_show_result("Nachiketa Has Fallen",
-			"A guardian's gaze found him.\nSeek another path.", "Try Again")
+	var failed_attempt := _attempt_serial
+	_show_result(title, reason, "")
+	await get_tree().create_timer(1.8).timeout
+	if not _closed and _state == State.LOST and _attempt_serial == failed_attempt:
+		_load_layout(_current_index)
 
 
 # --------------------------------------------------------------------------
@@ -502,8 +572,13 @@ func _lose() -> void:
 # --------------------------------------------------------------------------
 
 func _build_result_ui() -> void:
+	_result_shade = ColorRect.new()
+	_result_shade.color = Color(0.055, 0.07, 0.10, 0.62)
+	_result_shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_result_shade.hide()
+	add_child(_result_shade)
 	_panel = PanelContainer.new()
-	_panel.add_theme_stylebox_override("panel", _box(Color(0.04, 0.025, 0.02, 0.95), COL_GOLD, 2, 10, 26))
+	_panel.add_theme_stylebox_override("panel", _box(PAPER, COL_GOLD, 3, 0, 32))
 	_panel.set_anchors_preset(Control.PRESET_CENTER)
 	_panel.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	_panel.grow_vertical = Control.GROW_DIRECTION_BOTH
@@ -516,14 +591,14 @@ func _build_result_ui() -> void:
 
 	_result_title = Label.new()
 	_result_title.add_theme_font_override("font", TITLE)
-	_result_title.add_theme_font_size_override("font_size", 34)
+	_result_title.add_theme_font_size_override("font_size", 44)
 	_result_title.add_theme_color_override("font_color", INK)
 	_result_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	box.add_child(_result_title)
 
 	_result_body = Label.new()
 	_result_body.add_theme_font_override("font", FONT)
-	_result_body.add_theme_font_size_override("font_size", 22)
+	_result_body.add_theme_font_size_override("font_size", 27)
 	_result_body.add_theme_color_override("font_color", MUTED)
 	_result_body.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	box.add_child(_result_body)
@@ -532,10 +607,11 @@ func _build_result_ui() -> void:
 	_result_button.custom_minimum_size = Vector2(160, 42)
 	_result_button.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	_result_button.add_theme_font_override("font", FONT)
+	_result_button.add_theme_font_size_override("font_size", 27)
 	_result_button.add_theme_color_override("font_color", INK)
-	_result_button.add_theme_stylebox_override("normal", _box(Color("2a1608"), COL_BRONZE, 2, 6, 8))
-	_result_button.add_theme_stylebox_override("hover", _box(Color("4a2608"), COL_SAFFRON, 2, 6, 8))
-	_result_button.add_theme_stylebox_override("pressed", _box(Color("1a0d05"), COL_GOLD, 2, 6, 8))
+	_result_button.add_theme_stylebox_override("normal", _box(Color("d2ad82"), COL_BRONZE, 2, 6, 8))
+	_result_button.add_theme_stylebox_override("hover", _box(Color("ecd1a7"), COL_SAFFRON, 2, 6, 8))
+	_result_button.add_theme_stylebox_override("pressed", _box(Color("b7956f"), COL_GOLD, 2, 6, 8))
 	_result_button.add_theme_stylebox_override("focus", _box(Color(0, 0, 0, 0), COL_GOLD_LIGHT, 2, 6, 8))
 	_result_button.pressed.connect(_on_result_pressed)
 	box.add_child(_result_button)
@@ -545,25 +621,40 @@ func _show_result(title: String, body: String, button_text: String) -> void:
 	_result_title.text = title
 	_result_body.text = body
 	_result_button.text = button_text
+	_result_button.visible = not button_text.is_empty()
+	_result_shade.show()
+	_panel.reset_size()
 	_panel.modulate.a = 0.0
 	_panel.show()
 	create_tween().tween_property(_panel, "modulate:a", 1.0, 0.35).set_delay(0.25)
-	_result_button.grab_focus()
+	_navigation.hide()
+	_fit_controls()
+	_fit_controls.call_deferred()
+	if _result_button.visible:
+		_result_button.grab_focus()
 
 
 func _on_result_pressed() -> void:
 	if _state == State.WON:
+		if _completion_emitted:
+			return
+		_completion_emitted = true
 		trial_completed.emit()
 		if close_on_victory:
 			close_book()
-	else:
-		_load_layout(_current_index)
 
 
 func _input(event: InputEvent) -> void:
-	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_ESCAPE:
-		close_book()
-		get_viewport().set_input_as_handled()
+	if event is InputEventKey and event.pressed and not event.echo:
+		if event.keycode == KEY_ESCAPE:
+			if _rules_open:
+				_turn_page()
+			else:
+				close_book()
+			get_viewport().set_input_as_handled()
+		elif event.keycode == KEY_F1 and _state == State.PLAYING:
+			_turn_page()
+			get_viewport().set_input_as_handled()
 
 
 func close_book() -> void:
@@ -607,22 +698,21 @@ static func _box(bg: Color, border: Color, border_w: int, radius: int, margin: i
 
 func _process(delta: float) -> void:
 	_time += delta
-	for i in _embers.size():
-		var e: Vector3 = _embers[i]
-		e.y -= e.z * delta
-		e.x += sin(_time * 1.5 + i) * 0.0004
-		if e.y < 0.0:
-			e = Vector3(randf(), 1.0, e.z)
-		_embers[i] = e
+	_board_button.disabled = _enemy_pending
+	_rules_button.disabled = _enemy_pending
 	queue_redraw()
 
 
+func _scale_factor() -> float:
+	return minf(size.x / 1920.0, size.y / 1080.0)
+
+
+func _origin() -> Vector2:
+	return (size - Vector2(1920, 1080) * _scale_factor()) * 0.5
+
+
 func _board_rect() -> Rect2:
-	# Keep the board within the usable area of the left page.
-	var side := minf(size.x * 0.30, size.y * 0.445)
-	var left := size.x * 0.155
-	var top := size.y * 0.305
-	return Rect2(Vector2(left, top), Vector2(side, side))
+	return Rect2(_origin() + Vector2(BOARD_LEFT, 315) * _scale_factor(), Vector2(530, 530) * _scale_factor())
 
 
 func _cell_at(pos: Vector2) -> Vector2i:
@@ -633,128 +723,232 @@ func _cell_at(pos: Vector2) -> Vector2i:
 	return Vector2i(int(c.x), int(c.y))
 
 
+func _legal_target(target: Vector2i) -> bool:
+	var step := target - _raja
+	if not _in_bounds(target) or maxi(absi(step.x), absi(step.y)) != 1:
+		return false
+	var remaining: Array = _enemies.filter(func(e): return e["pos"] != target)
+	return not _compute_threats(remaining).has(target)
+
+
+func _build_navigation() -> void:
+	_navigation = Control.new()
+	_navigation.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_navigation)
+	_board_button = _paper_tab("Board", Vector2(1788, 350), false)
+	_rules_button = _paper_tab("How to play", Vector2(1788, 450), true)
+	_update_tabs()
+
+
+func _paper_tab(text: String, at: Vector2, rules: bool) -> Button:
+	var button := Button.new()
+	button.name = "RulesBookmark" if rules else "BoardBookmark"
+	button.tooltip_text = text
+	button.text = "?" if rules else ""
+	button.position = at
+	button.size = Vector2(120, 80)
+	button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	button.add_theme_font_override("font", TITLE)
+	button.add_theme_font_size_override("font_size", 48)
+	for state in ["hover", "focus", "pressed"]:
+		button.add_theme_color_override("font_" + state + "_color", RED)
+	for state in ["normal", "hover", "pressed", "focus", "disabled"]:
+		button.add_theme_stylebox_override(state, StyleBoxEmpty.new())
+	var paper := TextureRect.new()
+	paper.name = "Paper"
+	paper.texture = BOOKMARK
+	paper.position = Vector2(-8, 0)
+	paper.size = Vector2(136, 80)
+	paper.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	paper.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	paper.show_behind_parent = true
+	button.add_child(paper)
+	if not rules:
+		button.draw.connect(func():
+			var ink := RED if not _rules_open or button.is_hovered() or button.has_focus() else INK
+			var points := PackedVector2Array()
+			for point in CROWN: points.append(Vector2(60, 36) + point * 17)
+			button.draw_colored_polygon(points, ink)
+			button.draw_rect(Rect2(43, 52, 34, 5), ink))
+	button.pressed.connect(func():
+		if _rules_open != rules: _turn_page())
+	button.mouse_entered.connect(button.queue_redraw)
+	button.mouse_exited.connect(button.queue_redraw)
+	button.focus_entered.connect(button.queue_redraw)
+	button.focus_exited.connect(button.queue_redraw)
+	_navigation.add_child(button)
+	return button
+
+
+func _update_tabs() -> void:
+	for tab in [_board_button, _rules_button]:
+		var active: bool = (tab == _rules_button) == _rules_open
+		tab.add_theme_color_override("font_color", RED if active else INK)
+		tab.get_node("Paper").modulate = Color.WHITE if active else Color(0.80, 0.75, 0.68)
+		tab.position.x = 1788 if active else 1778
+		tab.queue_redraw()
+
+
+func _fit_controls() -> void:
+	_navigation.scale = Vector2.ONE * _scale_factor()
+	_navigation.position = _origin()
+	_panel.scale = Vector2.ONE * _scale_factor()
+	_panel.position = size * 0.5 - _panel.size * _scale_factor() * 0.5
+
+
+func _turn_page() -> void:
+	if _turning or _enemy_pending or _state != State.PLAYING:
+		return
+	_turning = true
+	_navigation.hide()
+	var preferences := get_node_or_null("/root/Preferences")
+	var reduced := preferences != null and bool(preferences.get("values").get("reduced_motion", false))
+	if not reduced:
+		var direction := "Flip Left" if _rules_open else "Flip Right"
+		if not _flip_frames.has(direction):
+			var frames: Array[Texture2D] = []
+			for i in range(1, 10):
+				frames.append(load("res://addons/Super Asset Bundle #2 - Adventure Time v1.5/Updated Paper Book/Sprites/Inventory Book/Book Page Flip/Style 1/" + direction + "/%d.png" % i))
+			_flip_frames[direction] = frames
+		for frame in _flip_frames[direction]:
+			_turn_texture = frame
+			queue_redraw()
+			await get_tree().create_timer(0.055).timeout
+	_turn_texture = null
+	_rules_open = not _rules_open
+	_update_tabs()
+	_turning = false
+	_navigation.show()
+	(_rules_button if _rules_open else _board_button).grab_focus()
+	queue_redraw()
+
+
+func _line(text: String, x: float, y: float, width: float, fs: int = 28, color: Color = MUTED, heading: bool = false) -> void:
+	var center := LEFT_PAGE_CENTER if x < 960 else RIGHT_PAGE_CENTER
+	draw_string(TITLE if heading else FONT, Vector2(center - width * 0.5, y), text, HORIZONTAL_ALIGNMENT_CENTER, width, fs, color)
+
+
+func _ornament(x: float, y: float, width: float) -> void:
+	var mid := LEFT_PAGE_CENTER if x < 960 else RIGHT_PAGE_CENTER
+	x = mid - width * 0.5
+	draw_line(Vector2(x, y), Vector2(mid - 16, y), COL_BRONZE, 2)
+	draw_line(Vector2(mid + 16, y), Vector2(x + width, y), COL_BRONZE, 2)
+	_poly([Vector2(-7, 0), Vector2(0, -6), Vector2(7, 0), Vector2(0, 6)], Vector2(mid, y), 1, COL_BRONZE)
+
+
 func _draw() -> void:
-	# Match the reference: navy surround and a cropped region of the book atlas.
-	draw_rect(Rect2(Vector2.ZERO, size), Color("0e1423"))
+	draw_rect(Rect2(Vector2.ZERO, size), COL_BG)
+	draw_set_transform(_origin(), 0, Vector2.ONE * _scale_factor())
 	if use_book_background and book_texture:
-		var book_rect := Rect2(
-			Vector2(size.x * 75.0 / 1920.0, size.y * 30.0 / 1080.0),
-			Vector2(size.x * 1770.0 / 1920.0, size.y * 1020.0 / 1080.0)
-		)
-		draw_texture_rect_region(book_texture, book_rect, BOOK_REGION, Color.WHITE, false)
-
-	for i in _embers.size():
-		var e: Vector3 = _embers[i]
-		var a := 0.035 + 0.07 * absf(sin(_time * 2.0 + i))
-		draw_circle(Vector2(e.x * size.x, e.y * size.y), 1.0 + e.z * 18.0, Color(1.0, 0.5, 0.12, a))
-
-	var rect := _board_rect()
-	var cell := rect.size.x / GRID
-	var font: Font = FONT
-	_draw_text_blocks(rect)
-
-	if _shake > 0.01:
-		draw_set_transform(Vector2(randf_range(-1.0, 1.0), randf_range(-1.0, 1.0)) * _shake)
-
-	draw_rect(rect.grow(10.0), COL_FRAME)
-	draw_rect(rect.grow(10.0), COL_BRONZE, false, 3.0)
-
-	for y in GRID:
-		for x in GRID:
-			var c := Vector2i(x, y)
-			var r := Rect2(rect.position + Vector2(x, y) * cell, Vector2(cell, cell))
-			draw_rect(r, COL_STONE_A if (x + y) % 2 == 0 else COL_STONE_B)
-			if y == 0:
-				draw_rect(r, Color(COL_SAFFRON, 0.16))
-			if _threats.has(c) and not _occupied.has(c):
-				var pulse := 0.34 + 0.08 * sin(_time * 3.0 + x + y)
-				draw_rect(r, Color(COL_EMBER, pulse))
-				var m := cell * 0.28
-				draw_line(r.position + Vector2(m, m), r.end - Vector2(m, m), Color(COL_EMBER, 0.5), 2.0)
-				draw_line(r.position + Vector2(r.size.x - m, m), r.position + Vector2(m, r.size.y - m), Color(COL_EMBER, 0.5), 2.0)
-			draw_rect(r, COL_GRID, false, 2.0)
-			if y == 0 and not _occupied.has(c):
-				_draw_exit_chevron(r)
-
-	# Exit row border
-	var pulse_a := 0.7 + 0.3 * sin(_time * 2.5)
-	draw_rect(Rect2(rect.position, Vector2(rect.size.x, cell)), Color(COL_GOLD, pulse_a), false, 3.0)
-
-	# Hover + reachable squares
-	if _state == State.PLAYING:
-		for dy in range(-1, 2):
-			for dx in range(-1, 2):
-				var n := _raja + Vector2i(dx, dy)
-				if (dx == 0 and dy == 0) or not _in_bounds(n) or _occupied.has(n):
-					continue
-				var nr := Rect2(rect.position + Vector2(n) * cell, Vector2(cell, cell))
-				if n == _hover:
-					draw_rect(nr.grow(-3.0), COL_GOLD_LIGHT, false, 3.0)
-				else:
-					draw_circle(nr.get_center() + Vector2(0, cell * 0.32), cell * 0.04, Color(COL_GOLD, 0.6))
-
-	for e in _enemies:
-		var p: Vector2i = e["pos"]
-		_draw_piece(font, e["type"], rect.position + (Vector2(p) + Vector2(0.5, 0.5)) * cell, cell, false)
-
-	var raja_center := rect.position + (Vector2(_raja) + Vector2(0.5, 0.5)) * cell
-	var ring_col := COL_EMBER if _state == State.LOST else Color(COL_GOLD_LIGHT, 0.9)
-	if _state != State.WON:
-		draw_arc(raja_center + Vector2(0, -cell * 0.06), cell * (0.44 if _sprites.has(Piece.RAJA) else 0.34) + 6.0 + 2.0 * sin(_time * 4.0), 0.0, TAU, 48, ring_col, 3.0, true)
-	_draw_piece(font, Piece.RAJA, raja_center, cell, true)
+		draw_texture_rect_region(book_texture, Rect2(75, 30, 1770, 1020), BOOK_REGION)
+	if _turning:
+		if _turn_texture:
+			draw_texture_rect_region(_turn_texture, Rect2(75, 30 - 32.0 * 1020.0 / 428.0, 1770, 460.0 * 1020.0 / 428.0), Rect2(112, 140, 672, 460))
+		draw_set_transform(Vector2.ZERO)
+		return
+	if _rules_open:
+		_draw_rules()
+	else:
+		_draw_board_page()
 	draw_set_transform(Vector2.ZERO)
 
 
-func _draw_text_blocks(rect: Rect2) -> void:
-	# Match the Pixelify body text, Grenze Gotisch headings and muted ink palette.
-	var fs := clampi(int(size.y * 0.027), 15, 29)
-	var title_fs := int(fs * 1.75)
-	var left_x := size.x * 0.105
-	var left_w := size.x * 0.36
-	var right_x := size.x * 0.565
-	var right_w := size.x * 0.34
+func _draw_board_page() -> void:
+	_line("THE SECOND TRIAL", 250, 170, 600, 23, MUTED)
+	_line("The Guardian's Board", 230, 240, 640, 48, INK, true)
+	_ornament(300, 263, 500)
+	_line("REACH ANY SAFE SQUARE ON THE FAR EDGE", 255, 295, 590, 20, GREEN)
+	var rect := Rect2(BOARD_LEFT, 315, 530, 530)
+	var cell := 106.0
+	draw_rect(rect.grow(9), COL_FRAME)
+	draw_rect(rect.grow(5), COL_BRONZE, false, 2)
+	for y in GRID:
+		for x in GRID:
+			var c := Vector2i(x, y)
+			var r := Rect2(rect.position + Vector2(c) * cell, Vector2.ONE * cell)
+			draw_rect(r, COL_STONE_A if (x + y) % 2 == 0 else COL_STONE_B)
+			if _threats.has(c):
+				draw_rect(r.grow(-2), Color(RED, 0.17))
+				# Small corner hatching marks watched terrain, never a move marker.
+				for i in 3:
+					var offset := float(i * 7)
+					draw_line(r.position + Vector2(5 + offset, 5), r.position + Vector2(5, 5 + offset), Color(RED, 0.6), 2)
+			if c == _last_from or c == _last_to:
+				draw_rect(r.grow(-5), Color(COL_GOLD, 0.7), false, 3)
+			draw_rect(r, COL_GRID, false, 1)
+			if y == 0: _draw_exit_chevron(r)
+			if _state == State.PLAYING and _legal_target(c):
+				draw_rect(r.grow(-5), Color(GREEN, 0.16 if c != _hover else 0.30))
+				draw_rect(r.grow(-5), GREEN, false, 3)
+				if not _occupied.has(c):
+					draw_circle(r.get_center(), 9, GREEN)
+	for e in _enemies:
+		var pos: Vector2i = e["pos"]
+		_draw_piece(FONT, e["type"], rect.position + (Vector2(pos) + Vector2.ONE * 0.5) * cell, cell, false)
+		if _legal_target(pos):
+			draw_arc(rect.position + (Vector2(pos) + Vector2.ONE * 0.5) * cell + Vector2(0, -cell * 0.06), cell * 0.40, 0, TAU, 48, GREEN, 4, true)
+	_draw_piece(FONT, Piece.RAJA, rect.position + (Vector2(_raja) + Vector2.ONE * 0.5) * cell, cell, true)
+	_line("YOU / RAJA    ·    ONE SQUARE, ANY DIRECTION", 245, 895, 610, 23, INK)
+	_line("—  I  —", 250, 967, 600, 23, MUTED)
+	_line("The path of wisdom", 1060, 215, 550, 47, INK, true)
+	_ornament(1100, 250, 470)
+	_line("TURN %02d   /   %s" % [_moves + 1, "GUARDIANS" if _enemy_pending else "YOUR MOVE"], 1070, 385, 530, 24, GREEN)
+	_draw_piece(FONT, Piece.RAJA, Vector2(RIGHT_PAGE_CENTER, 470), 145, true)
+	_line("Guide Nachiketa to the far edge.", 1050, 580, 570, 29, INK)
+	_line("One guardian moves after each step.", 1050, 620, 570, 25)
+	_ornament(1120, 655, 430)
+	_line("Green dot  ·  safe step", 1080, 700, 510, 27, GREEN)
+	_line("Green ring  ·  safe capture", 1080, 740, 510, 27, GREEN)
+	_line("Red hatch  ·  watched, cannot enter", 1050, 780, 570, 24, RED)
+	_line("Same position three times = loss.", 1050, 815, 570, 22, RED)
+	_line(_notice, 1000, 850, 670, 23, INK)
 
-	draw_string(TITLE, Vector2(left_x, size.y * 0.265), "The Guardian's Board",
-			HORIZONTAL_ALIGNMENT_CENTER, left_w, title_fs, INK)
-	draw_string(FONT, Vector2(left_x, rect.position.y - 10.0), "EXIT",
-			HORIZONTAL_ALIGNMENT_CENTER, rect.size.x, int(fs * 0.58), RED)
-	draw_string(FONT, Vector2(left_x, rect.end.y + size.y * 0.045),
-			"Guide Nachiketa to the other side.",
-			HORIZONTAL_ALIGNMENT_CENTER, left_w, int(fs * 0.82), MUTED)
-	draw_string(FONT, Vector2(left_x, rect.end.y + size.y * 0.078),
-			"Red squares are watched by the guardians.",
-			HORIZONTAL_ALIGNMENT_CENTER, left_w, int(fs * 0.72), RED)
 
-	draw_string(TITLE, Vector2(right_x, size.y * 0.285), "The Guardians",
-			HORIZONTAL_ALIGNMENT_CENTER, right_w, title_fs, INK)
-	draw_string(FONT, Vector2(right_x, size.y * 0.335), "Ratha  ·  Ashva  ·  Gaja  ·  Padati",
-			HORIZONTAL_ALIGNMENT_CENTER, right_w, int(fs * 0.78), MUTED)
+func _draw_rules() -> void:
+	_line("THE GUARDIAN'S BOARD", 250, 175, 600, 23)
+	_line("How to play", 250, 250, 600, 54, INK, true)
+	_ornament(300, 280, 500)
+	var steps := [
+		["I. Find the far edge", "You are the ivory Raja, marked YOU.", "Reach any safe square in the top row."],
+		["II. Follow the green", "Click a green dot to move one square.", "A green ring lets you capture a guardian."],
+		["III. Watch the reply", "One guardian moves after your step.", "Bronze outlines show where it moved."],
+		["IV. Keep a route open", "Red hatching marks watched squares.", "Blocked clicks never cost you a turn."],
+	]
+	for i in steps.size():
+		var y := 350.0 + i * 132
+		_line(steps[i][0], 250, y, 600, 35, INK, true)
+		_line(steps[i][1], 250, y + 39, 600, 25)
+		_line(steps[i][2], 250, y + 71, 600, 25)
+	_ornament(300, 865, 500)
+	_line("No safe moves left? The board resets.", 245, 908, 610, 26, RED)
+	_line("Three repeats of a position also lose.", 245, 944, 610, 24, RED)
+	_line("Know the guardians", 1060, 220, 550, 49, INK, true)
+	_ornament(1100, 250, 470)
+	var types := [Piece.RATHA, Piece.ASHVA, Piece.GAJA, Piece.PADATI]
+	var descriptions := [["Ratha / Chariot", "Straight lines; pieces block its path."], ["Ashva / Horse", "An L-shaped leap: two, then one."], ["Gaja / Elephant", "Leaps exactly two squares diagonally."], ["Padati / Foot soldier", "Steps down; watches diagonally down."]]
+	for i in types.size():
+		var y := 390.0 + i * 120
+		_draw_piece(FONT, types[i], Vector2(RIGHT_PAGE_CENTER - 260, y + 8), 90, false)
+		_line(descriptions[i][0], 1190, y, 400, 33, INK, true)
+		_line(descriptions[i][1], 1160, y + 38, 470, 22)
+		_draw_movement(types[i], Vector2(RIGHT_PAGE_CENTER + 290, y + 5))
+	_line("Capture only when no other guardian", 1050, 865, 570, 25, GREEN)
+	_line("protects the destination square.", 1050, 896, 570, 25, GREEN)
 
-	draw_string(TITLE, Vector2(right_x, size.y * 0.425), "Your move",
-			HORIZONTAL_ALIGNMENT_CENTER, right_w, int(fs * 1.15), INK)
-	draw_string(FONT, Vector2(right_x, size.y * 0.465), "Move one square in any direction.",
-			HORIZONTAL_ALIGNMENT_CENTER, right_w, int(fs * 0.78), MUTED)
-	draw_string(FONT, Vector2(right_x, size.y * 0.495), "Capture an unguarded guardian by landing on it.",
-			HORIZONTAL_ALIGNMENT_CENTER, right_w, int(fs * 0.70), GREEN)
 
-	draw_string(TITLE, Vector2(right_x, size.y * 0.535), "The guardians' turn",
-			HORIZONTAL_ALIGNMENT_CENTER, right_w, int(fs * 1.15), INK)
-	draw_string(FONT, Vector2(right_x, size.y * 0.575), "Only the most useful guardian moves.",
-			HORIZONTAL_ALIGNMENT_CENTER, right_w, int(fs * 0.78), MUTED)
-	draw_string(FONT, Vector2(right_x, size.y * 0.61), "The others hold their positions.",
-			HORIZONTAL_ALIGNMENT_CENTER, right_w, int(fs * 0.78), MUTED)
-	draw_string(FONT, Vector2(right_x, size.y * 0.645), "Red squares are unsafe; they do not end your turn.",
-			HORIZONTAL_ALIGNMENT_CENTER, right_w, int(fs * 0.66), RED)
-
-	var status_text := "Find a safe route to the exit."
-	if _state == State.WON:
-		status_text = "The way onward is open."
-	elif _state == State.LOST:
-		status_text = "A guardian has found you."
-	draw_string(FONT, Vector2(right_x, size.y * 0.705), status_text,
-			HORIZONTAL_ALIGNMENT_CENTER, right_w, int(fs * 0.92), INK)
-	draw_string(FONT, Vector2(right_x, size.y * 0.765), "ESC  ·  CLOSE BOOK",
-			HORIZONTAL_ALIGNMENT_CENTER, right_w, int(fs * 0.78), MUTED)
+func _draw_movement(type: int, center: Vector2) -> void:
+	for y in range(-2, 3):
+		for x in range(-2, 3):
+			var r := Rect2(center + Vector2(x, y) * 13 - Vector2.ONE * 6, Vector2.ONE * 12)
+			draw_rect(r, Color(COL_GRID, 0.35), false, 1)
+			var watched := false
+			match type:
+				Piece.RATHA: watched = (x == 0 or y == 0) and Vector2i(x, y) != Vector2i.ZERO
+				Piece.ASHVA: watched = KNIGHT_OFFSETS.has(Vector2i(x, y))
+				Piece.GAJA: watched = GAJA_OFFSETS.has(Vector2i(x, y))
+				Piece.PADATI: watched = absi(x) == 1 and y == 1
+			if watched: draw_circle(r.get_center(), 3, RED)
+			if x == 0 and y == 0: draw_rect(r.grow(-2), INK)
 
 
 func _draw_exit_chevron(r: Rect2) -> void:
@@ -770,8 +964,8 @@ func _draw_piece(_font: Font, type: int, at: Vector2, cell: float, is_player: bo
 	var c := at + Vector2(0, -cell * 0.06)
 	var rad := cell * 0.34
 	var ring := COL_GOLD if is_player else COL_EMBER
-	var fill := Color("3b2a10") if is_player else Color("2d1210")
-	var glyph := COL_GOLD_LIGHT if is_player else Color("eca27c")
+	var fill := Color("f5dfb2") if is_player else Color("53372f")
+	var glyph := INK if is_player else Color("edc49a")
 	var s := rad * 0.62
 
 	if _sprites.has(type):
@@ -782,7 +976,10 @@ func _draw_piece(_font: Font, type: int, at: Vector2, cell: float, is_player: bo
 				HORIZONTAL_ALIGNMENT_CENTER, cell, maxi(int(cell * 0.12), 9), Color(ring, 0.95))
 		return
 
+	draw_circle(c + Vector2(2, 4), rad + 2, Color(COL_FRAME, 0.4))
 	draw_circle(c, rad, fill)
+	if is_player:
+		draw_arc(c, rad + 5, 0, TAU, 48, GREEN, 3, true)
 	draw_arc(c, rad, 0.0, TAU, 40, ring, 2.5, true)
 
 	match type:
@@ -809,8 +1006,8 @@ func _draw_piece(_font: Font, type: int, at: Vector2, cell: float, is_player: bo
 			draw_circle(c + Vector2(0, -s * 0.45), s * 0.35, glyph)
 			_poly(PAWN_BODY, c, s, glyph)
 
-	draw_string(font, at + Vector2(-cell * 0.5, cell * 0.44), PIECE_NAMES[type],
-			HORIZONTAL_ALIGNMENT_CENTER, cell, maxi(int(cell * 0.12), 9), Color(ring, 0.95))
+	draw_string(font, at + Vector2(-cell * 0.5, cell * 0.44), "YOU" if is_player else PIECE_NAMES[type],
+			HORIZONTAL_ALIGNMENT_CENTER, cell, maxi(int(cell * 0.15), 11), INK)
 
 
 func _poly(pts: Array[Vector2], center: Vector2, s: float, col: Color) -> void:

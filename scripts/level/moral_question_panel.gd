@@ -19,6 +19,7 @@ var dialogue_box: Control
 var response: Label
 var continue_button: Button
 var verdict_mode: bool = false
+var speaker: Label
 
 func _ready() -> void:
 	name = "BetalQuestion"
@@ -96,27 +97,50 @@ func _ready() -> void:
 func _build_dialogue_box() -> void:
 	dialogue_box = Control.new()
 	dialogue_box.name = "BetalDialogueBox"
-	dialogue_box.position = Vector2(430,792)
-	dialogue_box.size = Vector2(1060,204)
+	dialogue_box.position = Vector2(430,756)
+	dialogue_box.size = Vector2(1060,240)
 	add_child(dialogue_box)
 	var paper: String = PACK+"Updated Paper Book/Sprites/Content/5 Holders/"
 	for index: int in range(3):
-		var bounds: Rect2 = [Rect2(0,0,36,204),Rect2(36,0,988,204),Rect2(1024,0,36,204)][index]
+		var bounds: Rect2 = [Rect2(0,0,36,240),Rect2(36,0,988,240),Rect2(1024,0,36,240)][index]
 		var piece: TextureRect = _image(dialogue_box,paper+str(19+index)+".png",bounds)
 		var cropped: AtlasTexture = AtlasTexture.new()
 		cropped.atlas = piece.texture
 		cropped.region = Rect2(0,4,32,23)
 		piece.texture = cropped
-	var nameplate: Label = _label("Betal",Rect2(30,12,200,38),30,true)
-	nameplate.reparent(dialogue_box,false)
-	nameplate.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
-	response = _label("",Rect2(32,57,996,76),30)
-	response.reparent(dialogue_box,false)
+	var padding: MarginContainer = MarginContainer.new()
+	padding.name = "DialoguePadding"
+	padding.size = dialogue_box.size
+	padding.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	for side: String in ["left", "right"]:
+		padding.add_theme_constant_override("margin_" + side, 36)
+	padding.add_theme_constant_override("margin_top", 28)
+	padding.add_theme_constant_override("margin_bottom", 40)
+	dialogue_box.add_child(padding)
+	var column: VBoxContainer = VBoxContainer.new()
+	column.name = "DialogueContent"
+	column.add_theme_constant_override("separation", 8)
+	column.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	padding.add_child(column)
+	speaker = _label("Betal", Rect2(), 32, true)
+	speaker.reparent(column, false)
+	speaker.custom_minimum_size.y = 40
+	speaker.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	speaker.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	response = _label("", Rect2(), 28)
+	response.reparent(column, false)
+	response.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	response.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	response.vertical_alignment = VERTICAL_ALIGNMENT_TOP
 	response.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	var footer: HBoxContainer = HBoxContainer.new()
+	footer.name = "DialogueFooter"
+	footer.alignment = BoxContainer.ALIGNMENT_END
+	footer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	column.add_child(footer)
 	continue_button = Button.new()
-	continue_button.position = Vector2(815,146)
-	continue_button.size = Vector2(215,36)
+	continue_button.custom_minimum_size = Vector2(160,34)
+	continue_button.alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	continue_button.text = "Continue >"
 	continue_button.add_theme_font_override("font",FONT)
 	continue_button.add_theme_font_size_override("font_size",23)
@@ -126,7 +150,7 @@ func _build_dialogue_box() -> void:
 	for state: String in ["normal","hover","pressed","focus","disabled"]:
 		continue_button.add_theme_stylebox_override(state,StyleBoxEmpty.new())
 	continue_button.pressed.connect(finish_verdict)
-	dialogue_box.add_child(continue_button)
+	footer.add_child(continue_button)
 	dialogue_box.hide()
 
 func _label(value: String, bounds: Rect2, font_size: int, heading: bool = false) -> Label:
@@ -195,12 +219,20 @@ func choose(index: int) -> void:
 	answered.emit(index)
 
 func present_verdict(story: Dictionary, correct: bool) -> void:
+	present_dialogue("Betal", str(story.correct_response if correct else story.wrong_response))
+
+func present_dialogue(speaker_name: String, message: String) -> void:
+	if entrance != null: entrance.kill()
+	modulate.a = 1
+	show()
+	speaker.text = speaker_name
+	paper_sound.play()
 	verdict_mode = true
 	question_page.hide()
 	dialogue_box.show()
 	for button: Button in buttons:
 		button.hide()
-	response.text = str(story.correct_response if correct else story.wrong_response)
+	response.text = message
 	response.show()
 	continue_button.show()
 	continue_button.text = "..."

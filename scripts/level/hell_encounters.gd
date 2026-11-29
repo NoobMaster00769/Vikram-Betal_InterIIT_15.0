@@ -1,0 +1,474 @@
+extends Node2D
+signal boat_departed
+## Owns the modal pause and the three ordered passage checks.
+const PROMPT = preload("res://scripts/level/book_interaction_prompt.gd")
+const DIALOGUE = preload("res://scripts/level/moral_question_panel.gd")
+const JUICE = preload("res://scripts/level/hell_juice.gd")
+const ATMOSPHERE = preload("res://scripts/level/hell_atmosphere.gd")
+const JOURNEY = preload("res://scripts/level/nachiketa_journey.gd")
+const TRIALS: Array[PackedScene] = [
+	preload("res://scenes/minigames/mandala.tscn"),
+	preload("res://scenes/minigames/NachiketaRhythm.tscn"),
+	preload("res://scenes/minigames/chess.tscn")
+]
+const CHALLENGES: Array[String] = ["Restore the mandala", "Echo the rhythm", "Cross the guardian's chessboard"]
+var guardians: Array[Node2D] = []
+var active_index: int = 0
+var busy: bool = false
+var in_range: bool = false
+var trial_won: bool = false
+var trial_guardian_index: int = -1
+var phase: String = "exploring"
+var previous_pause: bool = false
+var previous_controls: bool = true
+var pause_owned: bool = false
+var safe_position: Vector2
+const STUN_DURATION: float = 0.24
+const ATTACK_WINDUP: float = 0.16
+const GUARD_DISTANCE: float = 50.0
+var attack_windup_left: float = 0.0
+var attacking_guardian: Node2D
+var stun_left: float = 0.0
+var stun_start: Vector2
+var stun_target: Vector2
+var prompt_anchor: Node2D
+var ui: CanvasLayer
+var prompt: Control
+var dialogue: Control
+var minigame: Control
+var juice: Node2D
+var atmosphere: Node2D
+var death_cover: ColorRect
+var checkpoint_position: Vector2
+var death_count: int = 0
+var boat: AnimatedSprite2D
+var boat_prompt: Control
+var boat_anchor: Node2D
+var boat_available: bool = false
+var boarding_from: Vector2
+var voyage_from: Vector2
+var dock_position: Vector2
+var shore_position: Vector2
+var voyage_duration: float = 0.0
+var exit_door: AnimatedSprite2D
+var door_opened: bool = false
+var boat_rest_position: Vector2
+var boat_clock: float = 0.0
+@onready var player: CharacterBody2D = $Vikram
+
+func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	for index: int in range(3):
+		guardians.append(get_node("Demon %d" % (index + 1)))
+		guardians[-1].process_mode = Node.PROCESS_MODE_PAUSABLE
+		guardians[-1].face_toward(player.global_position.x)
+	player.process_mode = Node.PROCESS_MODE_PAUSABLE
+	get_node("Main Layer").process_mode = Node.PROCESS_MODE_PAUSABLE
+	safe_position = player.global_position
+	checkpoint_position = player.spawn_point
+	ui = CanvasLayer.new()
+	ui.name = "GuardianInteractionUI"
+	ui.layer = 80
+	add_child(ui)
+	prompt = PROMPT.new()
+	ui.add_child(prompt)
+	dialogue = DIALOGUE.new()
+	ui.add_child(dialogue)
+	dialogue.verdict_finished.connect(_on_dialogue_finished)
+	prompt_anchor = Node2D.new()
+	add_child(prompt_anchor)
+	juice = JUICE.new()
+	juice.name = "HellJuice"
+	add_child(juice)
+	atmosphere = ATMOSPHERE.new()
+	atmosphere.name = "HellAtmosphere"
+	add_child(atmosphere)
+	death_cover = ColorRect.new()
+	death_cover.name = "RespawnFade"
+	death_cover.size = Vector2(1920, 1080)
+	death_cover.color = Color(0, 0, 0, 0)
+	death_cover.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	ui.add_child(death_cover)
+	_setup_boat()
+	_setup_exit_door()
+
+func _setup_boat() -> void:
+	for node: Node in find_children("*", "AnimatedSprite2D", true, false):
+		var sprite: AnimatedSprite2D = node as AnimatedSprite2D
+		if sprite.sprite_frames == null or sprite.sprite_frames.get_frame_count(sprite.animation) == 0:
+			continue
+		var texture: Texture2D = sprite.sprite_frames.get_frame_texture(sprite.animation, 0)
+		var source: Texture2D = (texture as AtlasTexture).atlas if texture is AtlasTexture else texture
+		if source != null and source.resource_path.get_file() == "ships_col1.png":
+			boat = sprite
+			break
+	if boat == null:
+		return
+	boat_anchor = Node2D.new()
+	add_child(boat_anchor)
+	boat_prompt = PROMPT.new()
+	ui.add_child(boat_prompt)
+	boat_prompt.set_caption("Board boat")
+	boat_rest_position = boat.global_position
+
+func _setup_exit_door() -> void:
+	for node: Node in find_children("*", "AnimatedSprite2D", true, false):
+		var sprite: AnimatedSprite2D = node as AnimatedSprite2D
+		if sprite.sprite_frames == null or sprite.sprite_frames.get_frame_count(sprite.animation) == 0:
+			continue
+		var texture: Texture2D = sprite.sprite_frames.get_frame_texture(sprite.animation, 0)
+		var source: Texture2D = (texture as AtlasTexture).atlas if texture is AtlasTexture else texture
+		if source != null and source.resource_path.get_file() == "Ancient Door.png":
+			exit_door = sprite
+			break
+	if exit_door == null:
+		return
+	exit_door.sprite_frames = exit_door.sprite_frames.duplicate()
+	exit_door.sprite_frames.set_animation_loop("Open", false)
+	exit_door.stop()
+	exit_door.animation = "Open"
+	exit_door.frame = 0
+	atmosphere.add_door_glow(exit_door)
+
+func _process(delta: float) -> void:
+	if boat == null or get_tree().paused:
+		return
+	boat_clock += delta
+	if phase in ["exploring", "boarding", "disembarking", "door_opening", "door_entering"]:
+		var gentle: bool = juice.reduced_motion()
+		boat.global_position = boat_rest_position + Vector2(0, 0 if gentle else sin(boat_clock * 1.8) * 1.0)
+		boat.rotation = 0 if gentle else sin(boat_clock * 1.5) * 0.015
+
+func _update_boat_prompt() -> void:
+	if boat == null or boat_prompt == null:
+		return
+	boat_available = active_index >= guardians.size() and not busy and player.control_enabled and player.is_on_floor() and absf(player.global_position.x - boat.global_position.x) <= 95 and absf(player.global_position.y - _boat_deck_position().y) <= 38
+	boat_prompt.set_available(boat_available)
+	boat_anchor.global_position = boat.global_position + Vector2(-45, 5)
+	boat_prompt.follow_world(boat_anchor)
+
+func _boat_deck_position() -> Vector2:
+	return boat.global_position + Vector2(-3, 18).rotated(boat.global_rotation)
+
+func _physics_process(delta: float) -> void:
+	if get_tree().paused or busy:
+		return
+	if _in_water(player.global_position) or _unfinished_drop_at(player.global_position) >= 0:
+		_die_and_respawn()
+		return
+	if attack_windup_left > 0:
+		attack_windup_left = maxf(0, attack_windup_left - delta)
+		if attack_windup_left == 0:
+			_apply_guardian_hit()
+		return
+	if stun_left > 0:
+		if juice.freeze_owned:
+			return
+		stun_left = maxf(0, stun_left - delta)
+		var progress: float = 1.0 - stun_left / STUN_DURATION
+		player.global_position = stun_start.lerp(stun_target, 1.0 - pow(1.0 - progress, 3))
+		player.velocity = Vector2.ZERO
+		if stun_left == 0:
+			player.global_position = stun_target
+			player.control_enabled = previous_controls
+			juice.finish_guardian_block()
+			player.end_guardian_block()
+		return
+	if active_index >= guardians.size():
+		prompt.set_available(false)
+		_update_boat_prompt()
+		return
+	var guardian: Node2D = guardians[active_index]
+	guardian.face_toward(player.global_position.x)
+	if _crossed_locked_passage(player.global_position):
+		_repel(guardian)
+		return
+	if player.is_on_floor():
+		safe_position = player.global_position
+	in_range = player.control_enabled and player.is_on_floor() and player.attack_left <= 0 and absf(player.global_position.x - guardian.global_position.x) <= 85 and absf(player.global_position.y - guardian.global_position.y) <= 38
+	prompt.set_caption("Speak to guardian")
+	prompt.set_available(in_range)
+	prompt_anchor.global_position = guardian.global_position + Vector2(-45, -12)
+	prompt.follow_world(prompt_anchor)
+
+func _crossed_locked_passage(at: Vector2) -> bool:
+	# Face-to-face bypass attempts are deflected. Dropping past a tier is
+	# handled separately as death, rather than pulling the player through walls.
+	match active_index:
+		0: return at.x > guardians[0].position.x - GUARD_DISTANCE and at.y <= 0
+		1: return at.x < guardians[1].position.x + GUARD_DISTANCE and at.y > 30 and at.y <= 112
+		2: return at.x > guardians[2].position.x - GUARD_DISTANCE and at.y > 200 and at.y <= 320
+	return false
+
+func _unfinished_drop_at(at: Vector2) -> int:
+	# The two red gap pairs in the reference lie below the middle and lower
+	# platforms. Include the top tier so no unfinished guardian can be skipped.
+	var drop_lines: Array[float] = [0.0, 164.0 if at.x > 560 else 184.0, 432.0 if at.x > 352 else 416.0]
+	for index: int in range(guardians.size()):
+		if not guardians[index].cleared and at.y > drop_lines[index]:
+			return index
+	return -1
+
+func _in_water(at: Vector2) -> bool:
+	# Feet reaching the visible water surface count as entering it. The banks
+	# and the ship remain safe; no invisible collision floor is added.
+	return atmosphere.is_in_water(at)
+
+func _die_and_respawn() -> void:
+	if busy:
+		return
+	busy = true
+	phase = "death"
+	death_count += 1
+	in_range = false
+	prompt.set_available(false)
+	attack_windup_left = 0
+	stun_left = 0
+	juice._release_freeze()
+	juice.clear_impact_effects()
+	previous_controls = player.control_enabled
+	player.control_enabled = false
+	player.velocity = Vector2.ZERO
+	player.attack_left = 0
+	player.recovering = false
+	player.combo_queued = false
+	player.sprite.speed_scale = 1
+	player.sprite.modulate = Color.WHITE
+	# Remove the avatar immediately: a horizontal death pose looks suspended
+	# in mid-air on these drops. Reset behind a short cover instead.
+	player.sprite.hide()
+	player.effects.clear()
+	await create_tween().tween_property(death_cover, "color:a", 1.0, 0.14).finished
+	player.spawn_point = checkpoint_position
+	player.respawn()
+	safe_position = checkpoint_position
+	player.invulnerability = 0
+	player.sprite.play("Idle")
+	player.sprite.show()
+	var camera: Camera2D = player.get_node("Camera2D")
+	camera.reset_smoothing()
+	camera.force_update_scroll()
+	await create_tween().tween_property(death_cover, "color:a", 0.0, 0.18).finished
+	player.control_enabled = true
+	busy = false
+	phase = "exploring"
+
+func _repel(guardian: Node2D) -> void:
+	in_range = false
+	prompt.set_available(false)
+	attacking_guardian = guardian
+	guardian.face_toward(player.global_position.x)
+	guardian.attack()
+	attack_windup_left = ATTACK_WINDUP
+	previous_controls = player.control_enabled
+	player.control_enabled = false
+	player.attack_left = 0
+	player.recovering = false
+	player.combo_queued = false
+	player.jump_buffer = 0
+	player.velocity = Vector2.ZERO
+	player.facing = signf(guardian.global_position.x - player.global_position.x)
+	player.sprite.flip_h = player.facing < 0
+	player.sprite.play("Idle")
+
+func _apply_guardian_hit() -> void:
+	player.begin_guardian_block(attacking_guardian.global_position)
+	stun_start = player.global_position
+	var away: float = 1.0 if active_index == 1 else -1.0
+	# A short grounded slide reads as a deflection; avoid the old floating arc.
+	# Recover the last safe platform only when someone bypasses the tier in air.
+	stun_target = stun_start + Vector2(away * 24, 0)
+	var approach_edge: float = attacking_guardian.position.x + away * (GUARD_DISTANCE + 24)
+	stun_target.x = maxf(stun_target.x, approach_edge) if away > 0 else minf(stun_target.x, approach_edge)
+	if absf(stun_start.y - safe_position.y) > 24:
+		stun_target = safe_position
+	stun_left = STUN_DURATION
+	juice.guardian_block(attacking_guardian)
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed("vikram_interact") and not event.is_echo() and try_interact():
+		get_viewport().set_input_as_handled()
+
+func try_interact() -> bool:
+	if active_index >= guardians.size():
+		return try_board_boat()
+	if busy or not in_range or attack_windup_left > 0 or stun_left > 0 or get_tree().paused:
+		return false
+	busy = true
+	in_range = false
+	juice.clear_impact_effects()
+	prompt.set_available(false)
+	previous_controls = player.control_enabled
+	previous_pause = get_tree().paused
+	pause_owned = true
+	player.control_enabled = false
+	player.velocity = Vector2.ZERO
+	player.sprite.play("Idle")
+	get_tree().paused = true
+	phase = "invitation"
+	dialogue.present_dialogue(guardians[active_index].guardian_name, "To pass me, first complete my challenge.\n%s, and I will let you through." % CHALLENGES[active_index])
+	return true
+
+func try_board_boat() -> bool:
+	if busy or get_tree().paused or not boat_available or active_index < guardians.size():
+		return false
+	busy = true
+	boat_available = false
+	phase = "boarding"
+	boat_prompt.set_available(false)
+	prompt.set_available(false)
+	juice._release_freeze()
+	juice.clear_impact_effects()
+	player.control_enabled = false
+	player.velocity = Vector2.ZERO
+	player.attack_left = 0
+	player.recovering = false
+	player.combo_queued = false
+	player.jump_buffer = 0
+	boarding_from = player.global_position
+	player.facing = -1
+	player.sprite.flip_h = true
+	player.sprite.play("Jump")
+	boat.z_index = player.z_index + 1
+	_board_and_depart()
+	return true
+
+func _board_and_depart() -> void:
+	await create_tween().tween_method(_boarding_step, 0.0, 1.0, 0.65).finished
+	player.sprite.play("Idle")
+	phase = "sailing"
+	voyage_from = boat.global_position
+	var bank: CollisionPolygon2D = get_node("TerrainCollision/BottomLeftBank")
+	var bank_right: float = -INF
+	var bank_y: float = INF
+	for point: Vector2 in bank.polygon:
+		var world_point: Vector2 = bank.to_global(point)
+		bank_right = maxf(bank_right, world_point.x)
+		bank_y = minf(bank_y, world_point.y)
+	var door_x: float = exit_door.global_position.x if exit_door != null else 71.0
+	shore_position = Vector2(clampf(door_x + 62, 20, bank_right - 16), bank_y)
+	dock_position = Vector2(bank_right + 37, voyage_from.y)
+	voyage_duration = clampf(voyage_from.distance_to(dock_position) / 92.0, 3.2, 7.0)
+	await create_tween().tween_method(_voyage_step, 0.0, 1.0, voyage_duration).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT).finished
+	boat_rest_position = dock_position
+	boat.rotation = 0
+	phase = "disembarking"
+	boarding_from = player.global_position
+	player.sprite.play("Jump")
+	boat.z_index = 0
+	await create_tween().tween_method(_disembarking_step, 0.0, 1.0, 0.65).finished
+	player.global_position = shore_position
+	player.sprite.play("Idle")
+	await _open_exit_door()
+	phase = "departure_fade"
+	var departure: Tween = create_tween().set_parallel(true)
+	departure.tween_property(death_cover, "color:a", 1.0, 0.65)
+	departure.tween_property(player.sprite, "modulate:a", 0.0, 0.4)
+	await departure.finished
+	phase = "departed"
+	if boat_departed.get_connections().is_empty():
+		var journey: Node = JOURNEY.new()
+		get_tree().root.add_child(journey)
+		journey.return_from_standalone(self)
+	else:
+		boat_departed.emit()
+
+func _boarding_step(progress: float) -> void:
+	player.global_position = boarding_from.lerp(_boat_deck_position(), progress) + Vector2(0, -sin(progress * PI) * 30)
+	if progress > 0.55 and player.sprite.animation != "Fall":
+		player.sprite.play("Fall")
+
+func _voyage_step(progress: float) -> void:
+	var bob: float = 0.0 if juice.reduced_motion() else sin(progress * TAU * 4) * 1.2
+	boat.rotation = 0.0 if juice.reduced_motion() else sin(progress * TAU * 3) * 0.02
+	boat.global_position = voyage_from.lerp(dock_position, progress) + Vector2(0, bob)
+	player.global_position = _boat_deck_position()
+
+func _disembarking_step(progress: float) -> void:
+	player.global_position = boarding_from.lerp(shore_position, progress) + Vector2(0, -sin(progress * PI) * 28)
+	if progress > 0.55 and player.sprite.animation != "Fall":
+		player.sprite.play("Fall")
+
+func _open_exit_door() -> void:
+	if exit_door == null:
+		return
+	phase = "door_opening"
+	atmosphere.brighten_door()
+	exit_door.speed_scale = 1
+	exit_door.play("Open")
+	player.sprite.play("Run")
+	var walking: Tween = create_tween()
+	walking.tween_property(player, "global_position", Vector2(exit_door.global_position.x, shore_position.y), 0.75)
+	walking.tween_callback(func() -> void: player.sprite.play("Idle"))
+	await exit_door.animation_finished
+	if walking.is_running():
+		await walking.finished
+	door_opened = true
+	phase = "door_entering"
+	await get_tree().create_timer(0.18).timeout
+
+func _on_dialogue_finished() -> void:
+	if phase == "invitation":
+		_open_trial()
+	else:
+		_resume_level()
+
+func _open_trial() -> void:
+	phase = "trial"
+	trial_won = false
+	trial_guardian_index = active_index
+	minigame = TRIALS[active_index].instantiate()
+	if active_index != 1:
+		minigame.pause_level_while_open = false
+		minigame.close_behavior = 0
+	if active_index == 2:
+		minigame.trial_completed.connect(_mark_trial_won)
+		minigame.close_requested.connect(_on_trial_closed)
+	else:
+		minigame.completed.connect(_rhythm_won if active_index == 1 else _mark_trial_won)
+		minigame.exit_requested.connect(_on_trial_closed)
+	ui.add_child(minigame)
+
+func _mark_trial_won() -> void:
+	trial_won = true
+
+func _rhythm_won(_accuracy: float) -> void:
+	trial_won = true
+	minigame.primary.text = "Return to guardian"
+	minigame.primary.pressed.disconnect(minigame._primary)
+	minigame.primary.pressed.connect(minigame._leave)
+
+func _on_trial_closed() -> void:
+	if phase != "trial":
+		return
+	if is_instance_valid(minigame):
+		minigame.queue_free()
+	minigame = null
+	phase = "verdict"
+	var index: int = trial_guardian_index if trial_guardian_index >= 0 else active_index
+	if index < 0 or index >= guardians.size():
+		_resume_level()
+		return
+	var guardian: Node2D = guardians[index]
+	if trial_won:
+		guardian.allow_passage()
+		active_index = index + 1
+		# This location was grounded when the interaction began. Only the
+		# character respawns; guardian progress remains on the current level.
+		checkpoint_position = player.global_position
+		player.spawn_point = checkpoint_position
+		dialogue.present_dialogue(guardian.guardian_name, "You have completed my challenge. You may pass.\n" + ("All three trials are complete. The path is yours." if active_index == 3 else "Continue onward. The next guardian awaits."))
+	else:
+		dialogue.present_dialogue(guardian.guardian_name, "My challenge remains unfinished. The passage stays closed.\nSpeak to me when you are ready to try again.")
+
+func _resume_level() -> void:
+	phase = "exploring"
+	busy = false
+	player.control_enabled = previous_controls
+	if pause_owned:
+		get_tree().paused = previous_pause
+	pause_owned = false
+
+func _exit_tree() -> void:
+	if pause_owned:
+		get_tree().paused = previous_pause

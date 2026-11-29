@@ -61,7 +61,7 @@ func _ready() -> void:
 		slot_labels.append(slot.get_node("Note"))
 		marks.append(slot.get_node("Key"))
 	for i in range(6):
-		var instrument: String = ["Bansuri", "Sitar", "Tabla"][i / 2]
+		var instrument: String = ["Bansuri", "Sitar", "Tabla"][i >> 1]
 		var button: Button = $BookCanvas/RightPage.get_node(instrument + "/" + NAMES[i] + "Button")
 		note_buttons.append(button)
 		button.pressed.connect(_press_note.bind(i))

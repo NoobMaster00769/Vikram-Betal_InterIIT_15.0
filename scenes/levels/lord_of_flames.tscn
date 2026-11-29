@@ -1,0 +1,145 @@
+[gd_scene load_steps=36 format=3]
+
+[ext_resource type="Script" path="res://scripts/level/hell_guardian.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/demons/lord_of_flames/idle.png" id="idle"]
+[ext_resource type="Texture2D" path="res://assets/demons/lord_of_flames/attack.png" id="attack"]
+
+[sub_resource type="AtlasTexture" id="idle_0"]
+atlas = ExtResource("idle")
+region = Rect2(0, 0, 145, 47)
+
+[sub_resource type="AtlasTexture" id="idle_1"]
+atlas = ExtResource("idle")
+region = Rect2(145, 0, 145, 47)
+
+[sub_resource type="AtlasTexture" id="idle_2"]
+atlas = ExtResource("idle")
+region = Rect2(290, 0, 145, 47)
+
+[sub_resource type="AtlasTexture" id="idle_3"]
+atlas = ExtResource("idle")
+region = Rect2(435, 0, 145, 47)
+
+[sub_resource type="AtlasTexture" id="idle_4"]
+atlas = ExtResource("idle")
+region = Rect2(580, 0, 145, 47)
+
+[sub_resource type="AtlasTexture" id="idle_5"]
+atlas = ExtResource("idle")
+region = Rect2(725, 0, 145, 47)
+
+[sub_resource type="AtlasTexture" id="idle_6"]
+atlas = ExtResource("idle")
+region = Rect2(870, 0, 145, 47)
+
+[sub_resource type="AtlasTexture" id="idle_7"]
+atlas = ExtResource("idle")
+region = Rect2(1015, 0, 145, 47)
+
+[sub_resource type="AtlasTexture" id="idle_8"]
+atlas = ExtResource("idle")
+region = Rect2(1160, 0, 145, 47)
+
+[sub_resource type="AtlasTexture" id="idle_9"]
+atlas = ExtResource("idle")
+region = Rect2(1305, 0, 145, 47)
+
+[sub_resource type="AtlasTexture" id="idle_10"]
+atlas = ExtResource("idle")
+region = Rect2(1450, 0, 145, 47)
+
+[sub_resource type="AtlasTexture" id="idle_11"]
+atlas = ExtResource("idle")
+region = Rect2(1595, 0, 145, 47)
+
+[sub_resource type="AtlasTexture" id="attack_0"]
+atlas = ExtResource("attack")
+region = Rect2(0, 0, 145, 47)
+
+[sub_resource type="AtlasTexture" id="attack_1"]
+atlas = ExtResource("attack")
+region = Rect2(145, 0, 145, 47)
+
+[sub_resource type="AtlasTexture" id="attack_2"]
+atlas = ExtResource("attack")
+region = Rect2(290, 0, 145, 47)
+
+[sub_resource type="AtlasTexture" id="attack_3"]
+atlas = ExtResource("attack")
+region = Rect2(435, 0, 145, 47)
+
+[sub_resource type="AtlasTexture" id="attack_4"]
+atlas = ExtResource("attack")
+region = Rect2(580, 0, 145, 47)
+
+[sub_resource type="AtlasTexture" id="attack_5"]
+atlas = ExtResource("attack")
+region = Rect2(725, 0, 145, 47)
+
+[sub_resource type="AtlasTexture" id="attack_6"]
+atlas = ExtResource("attack")
+region = Rect2(870, 0, 145, 47)
+
+[sub_resource type="AtlasTexture" id="attack_7"]
+atlas = ExtResource("attack")
+region = Rect2(1015, 0, 145, 47)
+
+[sub_resource type="AtlasTexture" id="attack_8"]
+atlas = ExtResource("attack")
+region = Rect2(1160, 0, 145, 47)
+
+[sub_resource type="AtlasTexture" id="attack_9"]
+atlas = ExtResource("attack")
+region = Rect2(1305, 0, 145, 47)
+
+[sub_resource type="AtlasTexture" id="attack_10"]
+atlas = ExtResource("attack")
+region = Rect2(1450, 0, 145, 47)
+
+[sub_resource type="AtlasTexture" id="attack_11"]
+atlas = ExtResource("attack")
+region = Rect2(1595, 0, 145, 47)
+
+[sub_resource type="AtlasTexture" id="attack_12"]
+atlas = ExtResource("attack")
+region = Rect2(1740, 0, 145, 47)
+
+[sub_resource type="AtlasTexture" id="attack_13"]
+atlas = ExtResource("attack")
+region = Rect2(1885, 0, 145, 47)
+
+[sub_resource type="AtlasTexture" id="attack_14"]
+atlas = ExtResource("attack")
+region = Rect2(2030, 0, 145, 47)
+
+[sub_resource type="AtlasTexture" id="attack_15"]
+atlas = ExtResource("attack")
+region = Rect2(2175, 0, 145, 47)
+
+[sub_resource type="AtlasTexture" id="attack_16"]
+atlas = ExtResource("attack")
+region = Rect2(2320, 0, 145, 47)
+
+[sub_resource type="AtlasTexture" id="attack_17"]
+atlas = ExtResource("attack")
+region = Rect2(2465, 0, 145, 47)
+
+[sub_resource type="AtlasTexture" id="attack_18"]
+atlas = ExtResource("attack")
+region = Rect2(2610, 0, 145, 47)
+
+[sub_resource type="SpriteFrames" id="Frames"]
+animations = [{"frames": [{"duration": 1.0, "texture": SubResource("idle_0")}, {"duration": 1.0, "texture": SubResource("idle_1")}, {"duration": 1.0, "texture": SubResource("idle_2")}, {"duration": 1.0, "texture": SubResource("idle_3")}, {"duration": 1.0, "texture": SubResource("idle_4")}, {"duration": 1.0, "texture": SubResource("idle_5")}, {"duration": 1.0, "texture": SubResource("idle_6")}, {"duration": 1.0, "texture": SubResource("idle_7")}, {"duration": 1.0, "texture": SubResource("idle_8")}, {"duration": 1.0, "texture": SubResource("idle_9")}, {"duration": 1.0, "texture": SubResource("idle_10")}, {"duration": 1.0, "texture": SubResource("idle_11")}], "loop": true, "name": &"idle", "speed": 9.0}, {"frames": [{"duration": 1.0, "texture": SubResource("attack_0")}, {"duration": 1.0, "texture": SubResource("attack_1")}, {"duration": 1.0, "texture": SubResource("attack_2")}, {"duration": 1.0, "texture": SubResource("attack_3")}, {"duration": 1.0, "texture": SubResource("attack_4")}, {"duration": 1.0, "texture": SubResource("attack_5")}, {"duration": 1.0, "texture": SubResource("attack_6")}, {"duration": 1.0, "texture": SubResource("attack_7")}, {"duration": 1.0, "texture": SubResource("attack_8")}, {"duration": 1.0, "texture": SubResource("attack_9")}, {"duration": 1.0, "texture": SubResource("attack_10")}, {"duration": 1.0, "texture": SubResource("attack_11")}, {"duration": 1.0, "texture": SubResource("attack_12")}, {"duration": 1.0, "texture": SubResource("attack_13")}, {"duration": 1.0, "texture": SubResource("attack_14")}, {"duration": 1.0, "texture": SubResource("attack_15")}, {"duration": 1.0, "texture": SubResource("attack_16")}, {"duration": 1.0, "texture": SubResource("attack_17")}, {"duration": 1.0, "texture": SubResource("attack_18")}], "loop": false, "name": &"attack", "speed": 18.0}]
+
+[node name="Guardian" type="Node2D"]
+scale = Vector2(-1, 1)
+script = ExtResource("1")
+
+[node name="Sprite" type="AnimatedSprite2D" parent="."]
+texture_filter = 1
+position = Vector2(-48.0, -54.0)
+scale = Vector2(1.2, 1.2)
+sprite_frames = SubResource("Frames")
+animation = &"idle"
+autoplay = "idle"
+centered = false

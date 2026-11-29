@@ -7,6 +7,7 @@ const QUESTION = preload("res://scripts/level/moral_question_panel.gd")
 const FLIGHT = preload("res://scripts/level/betal_flight.gd")
 const FINALE = preload("res://scripts/finale/finale_flow.gd")
 const FOREST_BED = preload("res://assets/audio/intro/forest_story_bed.ogg")
+const JOURNEY = preload("res://scripts/level/nachiketa_journey.gd")
 @export var interaction_radius: float = 80
 @export_file("*.tscn") var next_level_scene: String = ""
 var player: CharacterBody2D
@@ -36,6 +37,7 @@ var question_checkpoint: Vector2
 var question_pause_owned: bool = false
 var previous_pause: bool = false
 var finale_flow: Node
+var nachiketa_hell_completed: bool = false
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -137,12 +139,32 @@ func _on_sequence_finished(_sequence_id: String) -> void:
 		_resume_exploring()
 		encounter_finished.emit()
 	elif phase == "story":
+		if str(stories[story_index].id) == "nachiketa" and sequence_index == 0 and not nachiketa_hell_completed:
+			phase = "hell_transition"
+			cover.color.a = 1
+			cover.hide()
+			var journey: Node = JOURNEY.new()
+			journey.name = "NachiketaJourney"
+			get_tree().root.add_child(journey)
+			journey.enter_hell.call_deferred(get_parent(), self)
+			return
 		sequence_index += 1
 		if sequence_index < stories[story_index].sequences.size():
 			cutscene.play(stories[story_index].sequences[sequence_index])
 		else:
 			pabuji_completed = pabuji_completed or str(stories[story_index].id) == "pabuji"
 			_present_question()
+
+func resume_nachiketa_from_hell() -> void:
+	nachiketa_hell_completed = true
+	busy = true
+	previous_controls = true
+	_stop_player()
+	cover.color.a = 1
+	cover.show()
+	sequence_index = 1
+	phase = "story"
+	cutscene.play(stories[story_index].sequences[sequence_index])
 
 func _start_story() -> void:
 	if story_index >= stories.size():
