@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://drhf7cii2uhpg"
-path="res://.godot/imported/Tileset.png-5eba38156608ff4256a692e14846935a.ctex"
+uid="uid://b4vqhw6douev5"
+path="res://.godot/imported/mainlev_build_c1.png-de5fbba04309039b9233f43f665d4a4d.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://TileSets/Cremation Tileset/Tileset.png"
-dest_files=["res://.godot/imported/Tileset.png-5eba38156608ff4256a692e14846935a.ctex"]
+source_file="res://assets/TileSets/Jungle Tileset/mainlev_build_c1.png"
+dest_files=["res://.godot/imported/mainlev_build_c1.png-de5fbba04309039b9233f43f665d4a4d.ctex"]
 
 [params]
 

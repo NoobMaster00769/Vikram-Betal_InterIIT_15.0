@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cjf014xj6dbvp"
-path="res://.godot/imported/Tileset(changed_interIIT).png-801bfef3f4e658b6a021f6cce7ce2ade.ctex"
+uid="uid://drhf7cii2uhpg"
+path="res://.godot/imported/Tileset.png-4761bfd81112f76e805f351a65c52e9d.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://TileSets/Jungle Tileset/Tileset(changed_interIIT).png"
-dest_files=["res://.godot/imported/Tileset(changed_interIIT).png-801bfef3f4e658b6a021f6cce7ce2ade.ctex"]
+source_file="res://assets/TileSets/Cremation Tileset/Tileset.png"
+dest_files=["res://.godot/imported/Tileset.png-4761bfd81112f76e805f351a65c52e9d.ctex"]
 
 [params]
 

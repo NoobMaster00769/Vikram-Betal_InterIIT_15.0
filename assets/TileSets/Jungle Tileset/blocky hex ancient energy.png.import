@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://b5757selb7soy"
-path="res://.godot/imported/mainlev_build_c2.png-08be17e9796bfedd7f681b5db3c24744.ctex"
+uid="uid://dpgq50gjvnpc4"
+path="res://.godot/imported/blocky hex ancient energy.png-6d02b910568b4ffe5a333ac418c9c9f9.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://TileSets/Jungle Tileset/mainlev_build_c2.png"
-dest_files=["res://.godot/imported/mainlev_build_c2.png-08be17e9796bfedd7f681b5db3c24744.ctex"]
+source_file="res://assets/TileSets/Jungle Tileset/blocky hex ancient energy.png"
+dest_files=["res://.godot/imported/blocky hex ancient energy.png-6d02b910568b4ffe5a333ac418c9c9f9.ctex"]
 
 [params]
 

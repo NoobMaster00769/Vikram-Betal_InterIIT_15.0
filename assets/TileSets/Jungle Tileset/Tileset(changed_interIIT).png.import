@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://o6tsvb2ure7n"
-path="res://.godot/imported/dec_props.png-c58170d02f66860d9192bd61f81d533b.ctex"
+uid="uid://cjf014xj6dbvp"
+path="res://.godot/imported/Tileset(changed_interIIT).png-8e89291ff4aa1d22cac0dfb8e9b0dccd.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://TileSets/Jungle Tileset/dec_props.png"
-dest_files=["res://.godot/imported/dec_props.png-c58170d02f66860d9192bd61f81d533b.ctex"]
+source_file="res://assets/TileSets/Jungle Tileset/Tileset(changed_interIIT).png"
+dest_files=["res://.godot/imported/Tileset(changed_interIIT).png-8e89291ff4aa1d22cac0dfb8e9b0dccd.ctex"]
 
 [params]
 
