@@ -1,0 +1,944 @@
+{
+  "settings": {
+    "design_size": [
+      1920,
+      1080
+    ],
+    "overscan": 1.2,
+    "stepped_fps": 12,
+    "transition_seconds": 0.3,
+    "skip_hold": 0.6,
+    "bar_height": 90,
+    "grain_opacity": 0.06,
+    "vignette_strength": 0.65,
+    "threshold_low": 0.15,
+    "threshold_high": 0.6,
+    "tints": {
+      "far": "#1D2636",
+      "mid": "#0F1118",
+      "subject": "#000000",
+      "fg": "#000000"
+    },
+    "drifts": {
+      "sky": 8,
+      "far": 20,
+      "mid": 45,
+      "subject": 70,
+      "fg": 130,
+      "glow": 0
+    },
+    "depth_z": {
+      "sky": 0,
+      "far": 10,
+      "mid": 20,
+      "subject": 30,
+      "fg": 50,
+      "glow": 60
+    },
+    "subtitles": {
+      "font": "",
+      "font_size": 44,
+      "characters_per_second": 38,
+      "fade": 0.3,
+      "narrator_color": "#E8DCC3",
+      "betal_color": "#3FD0C9"
+    },
+    "score": {
+      "path": "res://assets/audio/intro/betal_tree_reveal.ogg",
+      "volume_db": -2,
+      "bus": "Master",
+      "fade_in": 0.35,
+      "title": "Indian Cinematic Trailer",
+      "artist": "India_Happy",
+      "source_url": "https://pixabay.com/music/adventure-indian-cinematic-trailer-487102/",
+      "license_url": "https://pixabay.com/service/license-summary/"
+    }
+  },
+  "scenes": [
+    {
+      "id": "S4",
+      "title": "The Tree",
+      "duration": 7,
+      "pan": 1,
+      "camera": {
+        "zoom": [
+          1,
+          1.06
+        ],
+        "tilt": [
+          0,
+          120
+        ]
+      },
+      "layers": [
+        {
+          "id": "s04_sky",
+          "path": "res://assets/intro/s04_sky.png",
+          "type": "opaque",
+          "depth": "sky",
+          "anchor": [
+            0.5,
+            0.5
+          ]
+        },
+        {
+          "id": "s03_far",
+          "path": "res://assets/intro/s03_far.png",
+          "type": "cutout",
+          "depth": "far",
+          "anchor": [
+            0.5,
+            0.5
+          ]
+        },
+        {
+          "id": "s04_tree",
+          "path": "res://assets/intro/s04_tree.png",
+          "type": "cutout",
+          "depth": "mid",
+          "anchor": [
+            0.5,
+            0.5
+          ]
+        },
+        {
+          "id": "s04_betal",
+          "path": "res://assets/intro/s04_betal.png",
+          "type": "cutout",
+          "depth": "subject",
+          "anchor": [
+            0.5,
+            0.5
+          ],
+          "rim": {
+            "color": "#3FD0C9",
+            "offset_px": [
+              3,
+              -3
+            ]
+          },
+          "pivot": [
+            0.619,
+            0.218
+          ],
+          "sway": {
+            "degrees": 3,
+            "speed": 1.5
+          },
+          "drift": 0
+        },
+        {
+          "id": "s04_vikram",
+          "path": "res://assets/intro/s04_vikram.png",
+          "type": "cutout",
+          "depth": "subject",
+          "anchor": [
+            0.5,
+            0.5
+          ],
+          "rim": {
+            "color": "#FF6A2B",
+            "offset_px": [
+              3,
+              -3
+            ]
+          },
+          "drift": 0
+        },
+        {
+          "id": "s04_fg",
+          "path": "res://assets/intro/s04_fg.png",
+          "type": "cutout",
+          "depth": "fg",
+          "anchor": [
+            0.5,
+            0.5
+          ]
+        }
+      ],
+      "fog": [
+        {
+          "id": "fog_low",
+          "anchor": [
+            0.5,
+            0.8
+          ],
+          "size": [
+            2400,
+            400
+          ],
+          "opacity": 0.3,
+          "speed": 30,
+          "z": 40
+        }
+      ],
+      "subtitles": [
+        {
+          "t": 0.8,
+          "text": "From a twisted tree hung the Betal, a spirit between the living and the dead.",
+          "hold": 2
+        }
+      ],
+      "audio": [
+        {
+          "t": 0,
+          "name": "wind",
+          "type": "bgm",
+          "path": null,
+          "bus": "Master",
+          "loop": true
+        },
+        {
+          "t": 4.5,
+          "name": "low_rumble",
+          "type": "sfx",
+          "path": null,
+          "bus": "Master",
+          "loop": false
+        }
+      ],
+      "glows": [
+        {
+          "id": "betal_eye_left",
+          "anchor": [
+            0.6404,
+            0.608
+          ],
+          "size": [
+            19,
+            13
+          ],
+          "color": "#3FD0C9",
+          "t": 4.5,
+          "fade": 0.5,
+          "pulse_min": 0.7,
+          "follow": "s04_betal"
+        },
+        {
+          "id": "betal_eye_right",
+          "anchor": [
+            0.656,
+            0.608
+          ],
+          "size": [
+            19,
+            13
+          ],
+          "color": "#3FD0C9",
+          "t": 4.5,
+          "fade": 0.5,
+          "pulse_min": 0.7,
+          "follow": "s04_betal"
+        }
+      ],
+      "shakes": [
+        {
+          "t": 4.5,
+          "strength": 7,
+          "duration": 0.6
+        }
+      ],
+      "score_time": 0.0,
+      "grade": {
+        "from": "#FFFFFF",
+        "to": "#FFFFFF",
+        "t": 0,
+        "duration": 1
+      },
+      "enter": {
+        "mode": "dip",
+        "duration": 0.3
+      }
+    },
+    {
+      "id": "S5",
+      "title": "The Capture",
+      "duration": 8,
+      "pan": 1,
+      "camera": {
+        "zoom": [
+          1,
+          1.06
+        ],
+        "continuous_shake": 1.8
+      },
+      "layers": [
+        {
+          "id": "s03_sky",
+          "path": "res://assets/intro/s03_sky.png",
+          "type": "opaque",
+          "depth": "sky",
+          "anchor": [
+            0.5,
+            0.5
+          ]
+        },
+        {
+          "id": "s03_far",
+          "path": "res://assets/intro/s03_far.png",
+          "type": "cutout",
+          "depth": "far",
+          "anchor": [
+            0.5,
+            0.5
+          ]
+        },
+        {
+          "id": "s04_tree",
+          "path": "res://assets/intro/s04_tree.png",
+          "type": "cutout",
+          "depth": "far",
+          "anchor": [
+            0.06,
+            0.78
+          ],
+          "scale": 0.4,
+          "drift": 90,
+          "edge_fade": 0.16
+        },
+        {
+          "id": "s05_ground",
+          "path": "res://assets/intro/s05_ground.png",
+          "type": "cutout",
+          "depth": "mid",
+          "anchor": [
+            0.5,
+            0.5
+          ],
+          "repeat_mirror": true,
+          "drift": 180,
+          "scroll_speed": 28
+        },
+        {
+          "id": "s05_carry",
+          "path": "res://assets/intro/s05_carry.png",
+          "type": "cutout",
+          "depth": "subject",
+          "anchor": [
+            0.5,
+            0.5
+          ],
+          "rim": {
+            "color": "#FF6A2B",
+            "offset_px": [
+              3,
+              -3
+            ]
+          },
+          "shadow": {
+            "offset_px": [
+              8,
+              10
+            ],
+            "opacity": 0.35
+          },
+          "drift": 0,
+          "bob": {
+            "px": 6,
+            "hz": 2,
+            "lean": 0.5
+          }
+        },
+        {
+          "id": "s03_fg",
+          "path": "res://assets/intro/s03_fg.png",
+          "type": "cutout",
+          "depth": "fg",
+          "anchor": [
+            0.5,
+            0.5
+          ]
+        }
+      ],
+      "fog": [
+        {
+          "id": "fog_low",
+          "anchor": [
+            0.5,
+            0.8
+          ],
+          "size": [
+            2400,
+            400
+          ],
+          "opacity": 0.3,
+          "speed": 30,
+          "z": 40
+        }
+      ],
+      "subtitles": [
+        {
+          "t": 0.8,
+          "text": "Vikram cut him down and shouldered him. Betal only laughed.",
+          "hold": 0.8
+        },
+        {
+          "t": 4.2,
+          "text": "Walk, king. I will tell you a story. Answer wrongly and you die. Answer rightly, and I fly home.",
+          "hold": 1.1,
+          "speaker": "betal",
+          "characters_per_second": 38
+        }
+      ],
+      "audio": [
+        {
+          "t": 0,
+          "name": "wind",
+          "type": "bgm",
+          "path": null,
+          "bus": "Master",
+          "loop": true
+        },
+        {
+          "t": 3,
+          "name": "betal_laugh",
+          "type": "sfx",
+          "path": null,
+          "bus": "Master",
+          "loop": false
+        }
+      ],
+      "glows": [
+        {
+          "id": "carry_eyes",
+          "anchor": [
+            0.4124,
+            0.3164
+          ],
+          "size": [
+            22,
+            14
+          ],
+          "color": "#3FD0C9",
+          "pulse_min": 0.65,
+          "follow": "s05_carry"
+        }
+      ],
+      "score_time": 7.3,
+      "grade": {
+        "from": "#FFFFFF",
+        "to": "#FFFFFF",
+        "t": 0,
+        "duration": 1
+      },
+      "enter": {
+        "mode": "dip",
+        "duration": 0.3
+      }
+    },
+    {
+      "id": "S6",
+      "title": "Three Tales",
+      "duration": 7,
+      "transition": "hard",
+      "stop_bgm": true,
+      "subtitles": [],
+      "audio": [],
+      "cuts": [
+        {
+          "id": "S6A",
+          "duration": 2.2,
+          "pan": 1,
+          "camera": {
+            "zoom": [
+              1,
+              1.025
+            ],
+            "tilt": [
+              0,
+              0
+            ]
+          },
+          "layers": [
+            {
+              "id": "s06a_bg",
+              "path": "res://assets/intro/s06a_bg.png",
+              "type": "opaque",
+              "depth": "sky",
+              "anchor": [
+                0.5,
+                0.5
+              ],
+              "drift": 95
+            },
+            {
+              "id": "s06a_subject",
+              "path": "res://assets/intro/s06a_subject.png",
+              "type": "cutout",
+              "depth": "subject",
+              "anchor": [
+                0.5,
+                0.64
+              ],
+              "rim": {
+                "color": "#FF6A2B",
+                "offset_px": [
+                  3,
+                  -3
+                ]
+              },
+              "shadow": {
+                "offset_px": [
+                  8,
+                  10
+                ],
+                "opacity": 0.35
+              },
+              "scale": 0.66,
+              "drift": 190
+            }
+          ],
+          "retain_paths": [
+            "res://assets/intro/s06a_bg.png",
+            "res://assets/intro/s06a_subject.png",
+            "res://assets/intro/s06b_bg.png",
+            "res://assets/intro/s06b_subject.png",
+            "res://assets/intro/s06c_bg.png",
+            "res://assets/intro/s06c_subject.png",
+            "res://assets/intro/s07_sky.png",
+            "res://assets/intro/s07_ridge.png"
+          ],
+          "fog": [],
+          "text": [
+            {
+              "id": "montage_caption",
+              "text": "A promise.",
+              "anchor": [
+                0.5,
+                0.36
+              ],
+              "font_size": 66,
+              "color": "#E8DCC3",
+              "t": 0.1,
+              "fade_in": 0.13,
+              "spacing_from": 4,
+              "spacing_to": 1,
+              "spacing_duration": 0.7
+            }
+          ],
+          "on_enter": {
+            "flash": {
+              "color": "#FF6A2B",
+              "duration": 0.1
+            },
+            "shake": {
+              "strength": 12,
+              "duration": 0.28
+            },
+            "audio": {
+              "t": 0,
+              "name": "drum_hit",
+              "type": "sfx",
+              "path": null,
+              "bus": "Master",
+              "loop": false
+            }
+          },
+          "particles": {
+            "amount": 40,
+            "anchor": [
+              0.5,
+              0.85
+            ],
+            "extent": [
+              920,
+              70
+            ],
+            "color": "#BA916A",
+            "direction": [
+              1,
+              -0.2
+            ],
+            "gravity": [
+              9,
+              -3
+            ],
+            "velocity_min": 40,
+            "velocity_max": 100
+          }
+        },
+        {
+          "id": "S6B",
+          "duration": 2.2,
+          "pan": 1,
+          "camera": {
+            "zoom": [
+              1,
+              1.08
+            ],
+            "tilt": [
+              0,
+              0
+            ]
+          },
+          "layers": [
+            {
+              "id": "s06b_bg",
+              "path": "res://assets/intro/s06b_bg.png",
+              "type": "opaque",
+              "depth": "sky",
+              "anchor": [
+                0.5,
+                0.5
+              ],
+              "drift": 8
+            },
+            {
+              "id": "s06b_subject",
+              "path": "res://assets/intro/s06b_subject.png",
+              "type": "cutout",
+              "depth": "subject",
+              "anchor": [
+                0.5,
+                0.5
+              ],
+              "rim": {
+                "color": "#E8DCC3",
+                "offset_px": [
+                  3,
+                  -3
+                ]
+              },
+              "shadow": {
+                "offset_px": [
+                  8,
+                  10
+                ],
+                "opacity": 0.35
+              },
+              "scale": 0.83,
+              "drift": 12
+            }
+          ],
+          "retain_paths": [
+            "res://assets/intro/s06a_bg.png",
+            "res://assets/intro/s06a_subject.png",
+            "res://assets/intro/s06b_bg.png",
+            "res://assets/intro/s06b_subject.png",
+            "res://assets/intro/s06c_bg.png",
+            "res://assets/intro/s06c_subject.png",
+            "res://assets/intro/s07_sky.png",
+            "res://assets/intro/s07_ridge.png"
+          ],
+          "fog": [],
+          "text": [
+            {
+              "id": "montage_caption",
+              "text": "A homeland.",
+              "anchor": [
+                0.5,
+                0.36
+              ],
+              "font_size": 66,
+              "color": "#E8DCC3",
+              "t": 0.1,
+              "fade_in": 0.13,
+              "spacing_from": 4,
+              "spacing_to": 1,
+              "spacing_duration": 0.7
+            }
+          ],
+          "on_enter": {
+            "flash": {
+              "color": "#FF6A2B",
+              "duration": 0.1
+            },
+            "shake": {
+              "strength": 12,
+              "duration": 0.28
+            },
+            "audio": {
+              "t": 0,
+              "name": "drum_hit",
+              "type": "sfx",
+              "path": null,
+              "bus": "Master",
+              "loop": false
+            }
+          }
+        },
+        {
+          "id": "S6C",
+          "duration": 2.6,
+          "pan": 1,
+          "camera": {
+            "zoom": [
+              1,
+              1.035
+            ],
+            "tilt": [
+              0,
+              90
+            ]
+          },
+          "layers": [
+            {
+              "id": "s06c_bg",
+              "path": "res://assets/intro/s06c_bg.png",
+              "type": "opaque",
+              "depth": "sky",
+              "anchor": [
+                0.5,
+                0.5
+              ],
+              "drift": 8
+            },
+            {
+              "id": "s06c_subject",
+              "path": "res://assets/intro/s06c_subject.png",
+              "type": "cutout",
+              "depth": "subject",
+              "anchor": [
+                0.5,
+                0.56
+              ],
+              "rim": {
+                "color": "#3FD0C9",
+                "offset_px": [
+                  3,
+                  -3
+                ]
+              },
+              "shadow": {
+                "offset_px": [
+                  8,
+                  10
+                ],
+                "opacity": 0.35
+              },
+              "scale": 0.78,
+              "drift": 20
+            }
+          ],
+          "retain_paths": [
+            "res://assets/intro/s06a_bg.png",
+            "res://assets/intro/s06a_subject.png",
+            "res://assets/intro/s06b_bg.png",
+            "res://assets/intro/s06b_subject.png",
+            "res://assets/intro/s06c_bg.png",
+            "res://assets/intro/s06c_subject.png",
+            "res://assets/intro/s07_sky.png",
+            "res://assets/intro/s07_ridge.png"
+          ],
+          "fog": [
+            {
+              "id": "gate_mist",
+              "anchor": [
+                0.5,
+                0.88
+              ],
+              "size": [
+                2400,
+                320
+              ],
+              "opacity": 0.3,
+              "speed": 22,
+              "z": 40
+            }
+          ],
+          "text": [
+            {
+              "id": "montage_caption",
+              "text": "A choice.",
+              "anchor": [
+                0.5,
+                0.36
+              ],
+              "font_size": 66,
+              "color": "#E8DCC3",
+              "t": 0.1,
+              "fade_in": 0.13,
+              "spacing_from": 4,
+              "spacing_to": 1,
+              "spacing_duration": 0.7
+            }
+          ],
+          "on_enter": {
+            "flash": {
+              "color": "#FF6A2B",
+              "duration": 0.1
+            },
+            "shake": {
+              "strength": 12,
+              "duration": 0.28
+            },
+            "audio": {
+              "t": 0,
+              "name": "drum_hit",
+              "type": "sfx",
+              "path": null,
+              "bus": "Master",
+              "loop": false
+            }
+          }
+        }
+      ],
+      "score_time": 15.3,
+      "grade": {
+        "from": "#FFFFFF",
+        "to": "#FFFFFF",
+        "t": 0,
+        "duration": 1
+      },
+      "enter": {
+        "mode": "hard"
+      }
+    },
+    {
+      "id": "S7",
+      "title": "Title",
+      "duration": 5,
+      "pan": -1,
+      "camera": {
+        "zoom": [
+          1.06,
+          1
+        ]
+      },
+      "layers": [
+        {
+          "id": "s07_sky",
+          "path": "res://assets/intro/s07_sky.png",
+          "type": "opaque",
+          "depth": "sky",
+          "anchor": [
+            0.5,
+            0.5
+          ]
+        },
+        {
+          "id": "s04_tree",
+          "path": "res://assets/intro/s04_tree.png",
+          "type": "cutout",
+          "depth": "far",
+          "anchor": [
+            0.055,
+            0.79
+          ],
+          "scale": 0.4,
+          "drift": 16,
+          "edge_fade": 0.16
+        },
+        {
+          "id": "s07_ridge",
+          "path": "res://assets/intro/s07_ridge.png",
+          "type": "cutout",
+          "depth": "fg",
+          "anchor": [
+            0.5,
+            0.5
+          ],
+          "drift": 35
+        }
+      ],
+      "fog": [
+        {
+          "id": "fog_low",
+          "anchor": [
+            0.5,
+            0.82
+          ],
+          "size": [
+            2400,
+            400
+          ],
+          "opacity": 0.28,
+          "speed": 25,
+          "z": 40
+        },
+        {
+          "id": "fog_high",
+          "anchor": [
+            0.5,
+            0.17
+          ],
+          "size": [
+            2400,
+            160
+          ],
+          "opacity": 0.16,
+          "speed": -20,
+          "z": 40
+        }
+      ],
+      "glows": [
+        {
+          "id": "title_ember",
+          "anchor": [
+            0.5,
+            0.22
+          ],
+          "size": [
+            1200,
+            170
+          ],
+          "color": "#FF6A2B",
+          "t": 1,
+          "fade": 1,
+          "pulse_min": 0.85,
+          "pulse_speed": 1.5,
+          "opacity": 0.13
+        }
+      ],
+      "text": [
+        {
+          "id": "title",
+          "text": "KATHĀ REBORN",
+          "anchor": [
+            0.5,
+            0.22
+          ],
+          "font_size": 100,
+          "color": "#E8DCC3",
+          "t": 1,
+          "fade_in": 1.1,
+          "spacing_from": 18,
+          "spacing_to": 3,
+          "spacing_duration": 1.8,
+          "glow_color": "#FF6A2B",
+          "glow_size": 7
+        },
+        {
+          "id": "tagline",
+          "text": "Every answer has a price.",
+          "anchor": [
+            0.5,
+            0.35
+          ],
+          "font_size": 32,
+          "color": "#151321",
+          "t": 2.8,
+          "fade_in": 0.75,
+          "spacing_from": 2,
+          "spacing_to": 2,
+          "shadow": false
+        }
+      ],
+      "subtitles": [],
+      "audio": [
+        {
+          "t": 1,
+          "name": "drum_hit",
+          "type": "sfx",
+          "path": null,
+          "bus": "Master",
+          "loop": false
+        }
+      ],
+      "score_time": 22.6,
+      "finish_fade": 0.65,
+      "grade": {
+        "from": "#FFFFFF",
+        "to": "#FFFFFF",
+        "t": 0,
+        "duration": 1
+      },
+      "enter": {
+        "mode": "dip",
+        "duration": 0.3
+      }
+    }
+  ],
+  "id": "betal_tree_encounter",
+  "pause_game": true
+}

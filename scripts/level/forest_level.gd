@@ -41,6 +41,9 @@ func _ready() -> void:
 	for action: StringName in InputMap.get_actions():
 		if String(action).begins_with("vikram_"):
 			Input.action_release(action)
+	var encounter: Node = preload("res://scripts/level/betal_tree_encounter.gd").new()
+	encounter.name = "BetalTreeEncounter"
+	add_child(encounter)
 
 func _build_terrain() -> void:
 	var terrain: TileMapLayer = get_node("Main Layer")

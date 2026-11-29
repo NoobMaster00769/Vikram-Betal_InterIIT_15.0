@@ -1,0 +1,65 @@
+[gd_scene load_steps=12 format=3]
+
+[ext_resource type="Script" path="res://scripts/level/hanging_betal.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/betal/Betaal-Hanging.png" id="2"]
+
+[sub_resource type="AtlasTexture" id="Atlas_0"]
+atlas = ExtResource("2")
+region = Rect2(0, 0, 162, 162)
+
+[sub_resource type="AtlasTexture" id="Atlas_1"]
+atlas = ExtResource("2")
+region = Rect2(162, 0, 162, 162)
+
+[sub_resource type="AtlasTexture" id="Atlas_2"]
+atlas = ExtResource("2")
+region = Rect2(324, 0, 162, 162)
+
+[sub_resource type="AtlasTexture" id="Atlas_3"]
+atlas = ExtResource("2")
+region = Rect2(486, 0, 162, 162)
+
+[sub_resource type="AtlasTexture" id="Atlas_4"]
+atlas = ExtResource("2")
+region = Rect2(648, 0, 162, 162)
+
+[sub_resource type="AtlasTexture" id="Atlas_5"]
+atlas = ExtResource("2")
+region = Rect2(810, 0, 162, 162)
+
+[sub_resource type="AtlasTexture" id="Atlas_6"]
+atlas = ExtResource("2")
+region = Rect2(972, 0, 162, 162)
+
+[sub_resource type="AtlasTexture" id="Atlas_7"]
+atlas = ExtResource("2")
+region = Rect2(1134, 0, 162, 162)
+
+[sub_resource type="SpriteFrames" id="Frames"]
+animations = [{
+"frames": [
+{"duration": 1.0, "texture": SubResource("Atlas_0")},
+{"duration": 1.0, "texture": SubResource("Atlas_1")},
+{"duration": 1.0, "texture": SubResource("Atlas_2")},
+{"duration": 1.0, "texture": SubResource("Atlas_3")},
+{"duration": 1.0, "texture": SubResource("Atlas_4")},
+{"duration": 1.0, "texture": SubResource("Atlas_5")},
+{"duration": 1.0, "texture": SubResource("Atlas_6")},
+{"duration": 1.0, "texture": SubResource("Atlas_7")}
+],
+"loop": true,
+"name": &"hanging",
+"speed": 5.0
+}]
+
+[node name="HangingBetal" type="Node2D"]
+texture_filter = 1
+z_index = 6
+script = ExtResource("1")
+
+[node name="Animation" type="AnimatedSprite2D" parent="."]
+position = Vector2(-81, -27)
+sprite_frames = SubResource("Frames")
+animation = &"hanging"
+autoplay = "hanging"
+centered = false

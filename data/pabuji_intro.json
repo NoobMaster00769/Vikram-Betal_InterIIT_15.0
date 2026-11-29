@@ -48,6 +48,16 @@
       "fade": 0.3,
       "narrator_color": "#E8DCC3",
       "betal_color": "#3FD0C9"
+    },
+    "score": {
+      "path": "res://assets/audio/pabuji/pabuji_wedding_and_duty.ogg",
+      "volume_db": -2,
+      "bus": "Master",
+      "fade_in": 0.35,
+      "title": "Traditional wedding_ceremonial vibe with shehna",
+      "artist": "DesiFreeMusic",
+      "source_url": "https://pixabay.com/music/wedding-traditional-wedding-ceremonial-vibe-with-shehna-376293/",
+      "license_url": "https://pixabay.com/service/license-summary/"
     }
   },
   "scenes": [
@@ -85,7 +95,8 @@
       },
       "carry_scene": "res://scenes/intro/CarryLoop.tscn",
       "advance_at": 3.2,
-      "fade_in": 0.25
+      "fade_in": 0.25,
+      "score_time": 0
     },
     {
       "id": "P1",
@@ -307,7 +318,8 @@
       "particles": {
         "amount": 24,
         "color": "#FFB43B"
-      }
+      },
+      "score_time": 3.2
     },
     {
       "id": "P2",
@@ -507,7 +519,8 @@
           "embers": 28,
           "z": 28
         }
-      ]
+      ],
+      "score_time": 9.45
     },
     {
       "id": "P3",
@@ -797,7 +810,8 @@
           -3
         ],
         "follow": "p3_messenger"
-      }
+      },
+      "score_time": 15.95
     },
     {
       "id": "P4",
@@ -1002,7 +1016,8 @@
           "embers": 14,
           "z": 28
         }
-      ]
+      ],
+      "score_time": 23.2
     },
     {
       "id": "P5",
@@ -1319,7 +1334,8 @@
           "bus": "Master",
           "loop": false
         }
-      }
+      },
+      "score_time": 28.95
     }
   ]
 }

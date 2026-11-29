@@ -118,6 +118,10 @@ func transition_to(index: int) -> void:
 		fade_tween = create_tween()
 		fade_tween.tween_method(set_reveal_radius, 0.0, 2.3, float(enter.get("duration", 1.0)))
 		fade_tween.tween_callback(func() -> void: reveal.visible = false)
+	elif mode == "hard":
+		load_scene(index)
+		black.color.a = 0.0
+		transitioning = false
 	elif mode == "cut":
 		load_scene(index)
 		black.color.a = 0.0

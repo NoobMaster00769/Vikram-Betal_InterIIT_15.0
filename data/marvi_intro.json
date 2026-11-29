@@ -93,6 +93,16 @@
           }
         ]
       }
+    },
+    "score": {
+      "path": "res://assets/audio/marvi/marvi_captivity_and_resolve.ogg",
+      "volume_db": -2,
+      "bus": "Master",
+      "fade_in": 0.35,
+      "title": "Cinematic Indian",
+      "artist": "India_Happy",
+      "source_url": "https://pixabay.com/music/adventure-cinematic-indian-487099/",
+      "license_url": "https://pixabay.com/service/license-summary/"
     }
   },
   "scenes": [
@@ -130,7 +140,8 @@
       "audio": [],
       "carry_scene": "res://scenes/intro/CarryLoop.tscn",
       "advance_at": 3.2,
-      "fade_in": 0.25
+      "fade_in": 0.25,
+      "score_time": 0
     },
     {
       "id": "Q1",
@@ -332,7 +343,8 @@
         ],
         "velocity_min": 12,
         "velocity_max": 26
-      }
+      },
+      "score_time": 3.2
     },
     {
       "id": "Q2",
@@ -516,7 +528,8 @@
           "fade": 3,
           "z": 5
         }
-      ]
+      ],
+      "score_time": 11.45
     },
     {
       "id": "Q3",
@@ -870,7 +883,8 @@
         ],
         "speed": 65,
         "spin": 4.2
-      }
+      },
+      "score_time": 17.45
     },
     {
       "id": "Q4",
@@ -1050,7 +1064,8 @@
           "pulse_min": 0.65,
           "opacity": 0.5
         }
-      ]
+      ],
+      "score_time": 23.7
     },
     {
       "id": "Q5",
@@ -1445,7 +1460,8 @@
           "strength": 4,
           "duration": 0.25
         }
-      ]
+      ],
+      "score_time": 29.95
     },
     {
       "id": "Q6",
@@ -1712,7 +1728,8 @@
         "velocity_max": 14
       },
       "finish_at": 6.3,
-      "finish_fade": 0.7
+      "finish_fade": 0.7,
+      "score_time": 37.2
     }
   ]
 }
