@@ -45,10 +45,13 @@ func _ready() -> void:
 	stories = JSON.parse_string(FileAccess.get_file_as_string("res://data/forest_tales.json")).stories
 	player = get_parent().player
 	anchor = get_parent().get_node("BetalTreeAnchor")
-	var shrine: TileMapLayer = get_parent().get_node("Shrine")
-	var cells: Rect2i = shrine.get_used_rect()
-	var center_cell: Vector2i = Vector2i(cells.position.x+floori(cells.size.x*.5),cells.end.y-1)
-	shrine_point = shrine.to_global(shrine.map_to_local(center_cell))
+	var shrine: Node2D = get_parent().get_node("Shrine")
+	# The story destination can be an invisible marker, independent of its art.
+	shrine_point = shrine.global_position
+	if shrine is TileMapLayer and shrine.tile_set != null and not shrine.get_used_cells().is_empty():
+		var cells: Rect2i = shrine.get_used_rect()
+		var center_cell: Vector2i = Vector2i(cells.position.x+floori(cells.size.x*.5),cells.end.y-1)
+		shrine_point = shrine.to_global(shrine.map_to_local(center_cell))
 	ui = CanvasLayer.new()
 	ui.name = "StoryInteractionUI"
 	ui.layer = 80

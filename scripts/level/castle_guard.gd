@@ -16,6 +16,11 @@ var sprite: AnimatedSprite2D
 var level: Node2D
 var rest_time: float = 0.0
 var blocked_time: float = 0.0
+const ALERT_MEMORY: float = 1.1
+const CLOSE_CATCH_DISTANCE: float = 32.0
+const CONTACT_DISTANCE: float = 10.0
+var alert_left: float = 0.0
+var last_seen_x: float = 0.0
 
 func _ready() -> void:
 	level = get_parent().get_parent()
@@ -31,8 +36,17 @@ func _physics_process(delta: float) -> void:
 		rest_time += delta
 		queue_redraw()
 		return
+	_update_detection(delta)
+	if level.retrying:
+		velocity.x = 0
+		sprite.play("idle")
+		queue_redraw()
+		return
 	turn_wait = maxf(0,turn_wait-delta)
-	if not stationary and turn_wait <= 0:
+	if alert_left > 0:
+		if absf(last_seen_x-global_position.x) > 1:
+			facing = signf(last_seen_x-global_position.x)
+	elif not stationary and turn_wait <= 0:
 		var destination := point_b if target_b else point_a
 		if absf(position.x-destination.x) < 3:
 			target_b = not target_b
@@ -43,7 +57,7 @@ func _physics_process(delta: float) -> void:
 				target_b = not target_b
 				facing = -facing
 				turn_wait = 0.5
-	velocity.x = facing*patrol_speed if not stationary and turn_wait <= 0 else 0.0
+	velocity.x = facing*patrol_speed if not stationary and turn_wait <= 0 and alert_left <= 0 else 0.0
 	velocity.y = minf(velocity.y+720*delta,470)
 	var previous_x := position.x
 	var walking := absf(velocity.x) > 1
@@ -63,11 +77,32 @@ func _physics_process(delta: float) -> void:
 		blocked_time = 0
 	sprite.flip_h = facing > 0
 	sprite.play("walk" if absf(velocity.x)>1 else "idle")
-	var visible_player := can_see_player()
-	suspicion = clampf(suspicion + delta*(1.15 if visible_player else -0.75),0,1)
+	queue_redraw()
+
+func _update_detection(delta: float) -> void:
+	alert_left = maxf(0,alert_left-delta)
+	var player: CharacterBody2D = level.player
+	if player.hidden_in_cover:
+		suspicion = maxf(0,suspicion-delta*0.5)
+		return
+	var offset := player.global_position-global_position
+	var close_in_front := offset.x*facing >= 0 and absf(offset.x) <= CLOSE_CATCH_DISTANCE
+	# Rear approaches still allow takedowns, but walking through a guard does not.
+	var contact := absf(offset.x) <= CONTACT_DISTANCE
+	var takedown_in_progress: bool = player.takedown_target == self and player.action_left > 0
+	if absf(offset.y) < 20 and (close_in_front or contact) and not takedown_in_progress and _clear_sight_to_player():
+		suspicion = 1
+		level.caught()
+		return
+	if can_see_player():
+		var closeness := 1.0-clampf(offset.length()/view_range,0,1)
+		suspicion = minf(1,suspicion+delta*lerpf(1.2,5.5,closeness))
+		alert_left = ALERT_MEMORY
+		last_seen_x = player.global_position.x
+	elif alert_left <= 0:
+		suspicion = maxf(0,suspicion-delta*0.5)
 	if suspicion >= 1:
 		level.caught()
-	queue_redraw()
 
 func _floor_ahead(direction: float) -> bool:
 	var at := global_position+Vector2(direction*14,0)
@@ -76,13 +111,20 @@ func _floor_ahead(direction: float) -> bool:
 
 func can_see_player() -> bool:
 	var player: CharacterBody2D = level.player
-	if player.hidden_in_cover or level.retrying:
+	if resting or player.hidden_in_cover or level.retrying:
 		return false
 	var eye := to_global(Vector2(facing*5,-42))
 	var offset: Vector2 = player.to_global(Vector2(0,-25))-eye
-	if offset.x*facing <= 0 or offset.length()>view_range or absf(offset.y)>absf(offset.x)*0.42+15:
+	# An alerted guard follows a crossing player instead of immediately forgetting
+	# her when she steps past the original facing direction.
+	if (offset.x*facing <= 0 and alert_left <= 0) or offset.length()>view_range or absf(offset.y)>absf(offset.x)*0.42+15:
 		return false
-	var ray := PhysicsRayQueryParameters2D.create(eye,eye+offset,1)
+	return _clear_sight_to_player()
+
+func _clear_sight_to_player() -> bool:
+	var eye := to_global(Vector2(facing*5,-42))
+	var target: Vector2 = level.player.to_global(Vector2(0,-25))
+	var ray := PhysicsRayQueryParameters2D.create(eye,target,1)
 	return get_world_2d().direct_space_state.intersect_ray(ray).is_empty()
 
 func can_takedown(player: CharacterBody2D) -> bool:
@@ -94,6 +136,7 @@ func knock_down() -> void:
 		return
 	resting = true
 	suspicion = 0
+	alert_left = 0
 	velocity = Vector2.ZERO
 	sprite.rotation = 0
 	sprite.position = Vector2.ZERO
@@ -113,6 +156,8 @@ func reset_guard() -> void:
 	target_b = true
 	turn_wait = 0
 	blocked_time = 0
+	alert_left = 0
+	last_seen_x = global_position.x
 	sprite.rotation = 0
 	sprite.position = Vector2.ZERO
 

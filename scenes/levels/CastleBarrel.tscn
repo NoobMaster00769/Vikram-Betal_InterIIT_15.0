@@ -4,6 +4,7 @@
 [ext_resource type="Texture2D" path="res://assets/TileSets/Hell Tileset/dec_props.png" id="2_vdlna"]
 
 [ext_resource type="Shader" path="res://shaders/castle_lever_glow.gdshader" id="3_halo"]
+[ext_resource type="Shader" path="res://shaders/castle_interactable_outline.gdshader" id="4_outline"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_o6bai"]
 size = Vector2(28, 30)
@@ -32,7 +33,11 @@ height = 56
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_halo"]
 shader = ExtResource("3_halo")
-shader_parameter/strength = 0.18
+shader_parameter/strength = 0.14
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_outline"]
+shader = ExtResource("4_outline")
+shader_parameter/atlas_rect = Vector4(512, 192, 32, 32)
 
 [node name="CastleBarrel" type="CharacterBody2D" unique_id=726198709]
 z_index = 4
@@ -49,3 +54,9 @@ sprite_frames = SubResource("SpriteFrames_cxyel")
 z_index = -1
 material = SubResource("ShaderMaterial_halo")
 texture = SubResource("GradientTexture2D_halo")
+
+[node name="Outline" type="Sprite2D" parent="BarrelGlow"]
+z_index = 1
+texture_filter = 1
+material = SubResource("ShaderMaterial_outline")
+texture = SubResource("AtlasTexture_qt1m6")

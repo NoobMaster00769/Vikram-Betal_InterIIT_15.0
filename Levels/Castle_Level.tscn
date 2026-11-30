@@ -25983,6 +25983,10 @@ tile_set = SubResource("TileSet_8qte2")
 
 [node name="CastleCollision" parent="." unique_id=129066148 instance=ExtResource("11_collision")]
 
+[node name="Surface001" parent="CastleCollision" index="0" unique_id=1923886641]
+position = Vector2(324, -736)
+scale = Vector2(1.8750005, 1.0000005)
+
 [node name="Surface149" parent="CastleCollision" index="148" unique_id=17416212]
 position = Vector2(222.8, -286.1)
 
@@ -26093,8 +26097,8 @@ stationary = true
 initial_facing = -1.0
 
 [node name="StairPatrol" parent="Guards" unique_id=671424554 instance=ExtResource("10_helmet")]
-position = Vector2(630, -210)
-point_a = Vector2(630, -210)
+position = Vector2(531, -209.99998)
+point_a = Vector2(531, -210)
 point_b = Vector2(805, -210)
 
 [node name="StairPatrol2" parent="Guards" unique_id=26648391 instance=ExtResource("10_helmet")]

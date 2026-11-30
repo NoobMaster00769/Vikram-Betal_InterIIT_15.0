@@ -2,6 +2,8 @@
 
 [ext_resource type="Texture2D" path="res://assets/TileSets/Hell Tileset/Lever.png" id="1_1kla1"]
 [ext_resource type="Shader" path="res://shaders/castle_lever_glow.gdshader" id="2_2wnk5"]
+[ext_resource type="Shader" path="res://shaders/castle_interactable_outline.gdshader" id="3_outline"]
+[ext_resource type="Shader" path="res://shaders/castle_lever_readability.gdshader" id="4_art"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_nmkdg"]
 resource_local_to_scene = true
@@ -10,6 +12,14 @@ region = Rect2(96, 0, 32, 32)
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_6lsmv"]
 shader = ExtResource("2_2wnk5")
+shader_parameter/strength = 0.14
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_art"]
+shader = ExtResource("4_art")
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_outline"]
+shader = ExtResource("3_outline")
+shader_parameter/atlas_rect = Vector4(96, 0, 32, 32)
 
 [sub_resource type="Gradient" id="Gradient_halo"]
 
@@ -20,6 +30,7 @@ height = 44
 
 [node name="CastleLever" type="Sprite2D" unique_id=1555077299]
 z_index = 7
+material = SubResource("ShaderMaterial_art")
 texture = SubResource("AtlasTexture_nmkdg")
 
 [node name="LeverGlow" type="Sprite2D" parent="." unique_id=1784908598]
@@ -27,3 +38,10 @@ z_index = -1
 position = Vector2(0, -3)
 material = SubResource("ShaderMaterial_6lsmv")
 texture = SubResource("GradientTexture2D_halo")
+
+[node name="Outline" type="Sprite2D" parent="LeverGlow"]
+z_index = 1
+position = Vector2(0, 3)
+texture_filter = 1
+material = SubResource("ShaderMaterial_outline")
+texture = SubResource("AtlasTexture_nmkdg")
