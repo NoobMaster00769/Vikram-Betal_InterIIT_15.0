@@ -38,6 +38,7 @@ var question_pause_owned: bool = false
 var previous_pause: bool = false
 var finale_flow: Node
 var nachiketa_hell_completed: bool = false
+var marvi_castle_completed: bool = false
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -148,12 +149,54 @@ func _on_sequence_finished(_sequence_id: String) -> void:
 			get_tree().root.add_child(journey)
 			journey.enter_hell.call_deferred(get_parent(), self)
 			return
+		if str(stories[story_index].id) == "marvi" and not marvi_castle_completed:
+			phase = "castle_transition"
+			var journey: Node = preload("res://scripts/level/marvi_journey.gd").new()
+			journey.name = "MarviJourney"
+			get_tree().root.add_child(journey)
+			journey.enter_castle.call_deferred(get_parent(),self)
+			return
 		sequence_index += 1
 		if sequence_index < stories[story_index].sequences.size():
 			cutscene.play(stories[story_index].sequences[sequence_index])
 		else:
 			pabuji_completed = pabuji_completed or str(stories[story_index].id) == "pabuji"
-			_present_question()
+			if str(stories[story_index].id) == "nachiketa":
+				_invite_question()
+			else:
+				_present_question()
+
+func resume_marvi_from_castle() -> void:
+	marvi_castle_completed = true
+	completed = true
+	story_index = 1
+	sequence_index = stories[story_index].sequences.size()
+	_invite_question()
+
+func _invite_question() -> void:
+	if phase == "question_invitation":
+		return
+	busy = true
+	previous_controls = true
+	_stop_player()
+	cover.show()
+	phase = "question_invitation"
+	if question_panel == null:
+		question_panel = QUESTION.new()
+		ui.add_child(question_panel)
+		question_panel.answered.connect(_on_answer)
+	previous_pause = get_tree().paused
+	question_pause_owned = true
+	get_tree().paused = true
+	cover.color.a = 1
+	_fade_cover(0.0,.4)
+	_start_atmosphere()
+	question_panel.present_dialogue("Betal","Now answer the question, king.")
+	await question_panel.verdict_finished
+	if not is_inside_tree() or phase != "question_invitation":
+		return
+	_release_question_pause()
+	_present_question()
 
 func resume_nachiketa_from_hell() -> void:
 	nachiketa_hell_completed = true

@@ -1,46 +1,27 @@
 extends CharacterBody2D
+signal knocked_down
 @export_enum("pagri", "helmet") var kind: String = "pagri"
 @export var point_a: Vector2
 @export var point_b: Vector2
 @export var patrol_speed: float = 25.0
 @export var view_range: float = 145.0
+@export var stationary: bool = false
+@export var initial_facing: float = 1.0
 var facing: float = 1.0
 var suspicion: float = 0.0
 var resting: bool = false
 var turn_wait: float = 0.0
 var target_b: bool = true
-var sprite := AnimatedSprite2D.new()
+var sprite: AnimatedSprite2D
 var level: Node2D
 var rest_time: float = 0.0
 
 func _ready() -> void:
-	collision_layer = 4
-	collision_mask = 1
-	floor_snap_length = 6
-	floor_max_angle = deg_to_rad(55)
-	var capsule := CapsuleShape2D.new()
-	capsule.radius = 7
-	capsule.height = 49
-	var shape := CollisionShape2D.new()
-	shape.shape = capsule
-	shape.position.y = -24.5
-	add_child(shape)
-	var frames := SpriteFrames.new()
-	frames.remove_animation("default")
-	var sheet: Texture2D = load("res://assets/marvi/guard_%s.png" % kind)
-	for clip: String in ["idle", "walk"]:
-		frames.add_animation(clip)
-		frames.set_animation_speed(clip,9)
-		for i: int in range(1 if clip == "idle" else 7):
-			var atlas := AtlasTexture.new()
-			atlas.atlas = sheet
-			atlas.region = Rect2(20 if clip == "idle" else i*128+48,0 if clip == "idle" else 240,80,80)
-			frames.add_frame(clip,atlas)
-	sprite.sprite_frames = frames
-	sprite.centered = false
-	sprite.offset = Vector2(-40,-64)
-	add_child(sprite)
-	sprite.play("walk")
+	level = get_parent().get_parent()
+	sprite = $Animation
+	facing = initial_facing
+	sprite.flip_h = facing > 0
+	sprite.play("idle" if stationary else "walk")
 
 func _physics_process(delta: float) -> void:
 	if level.retrying:
@@ -50,15 +31,22 @@ func _physics_process(delta: float) -> void:
 		queue_redraw()
 		return
 	turn_wait = maxf(0,turn_wait-delta)
-	var destination := point_b if target_b else point_a
-	if absf(position.x-destination.x) < 3:
-		target_b = not target_b
-		turn_wait = 0.8
-	if turn_wait <= 0:
-		facing = signf((point_b if target_b else point_a).x-position.x)
-	velocity.x = facing*patrol_speed if turn_wait <= 0 else 0.0
+	if not stationary:
+		var destination := point_b if target_b else point_a
+		if absf(position.x-destination.x) < 3:
+			target_b = not target_b
+			turn_wait = 0.8
+		if turn_wait <= 0:
+			facing = signf((point_b if target_b else point_a).x-position.x)
+			if is_on_floor() and not _floor_ahead(facing):
+				target_b = not target_b
+				facing = -facing
+				turn_wait = 0.5
+	velocity.x = facing*patrol_speed if not stationary and turn_wait <= 0 else 0.0
 	velocity.y = minf(velocity.y+720*delta,470)
 	move_and_slide()
+	if not is_on_floor() and velocity.y >= 0:
+		apply_floor_snap()
 	sprite.flip_h = facing > 0
 	sprite.play("walk" if absf(velocity.x)>1 else "idle")
 	var visible_player := can_see_player()
@@ -67,12 +55,17 @@ func _physics_process(delta: float) -> void:
 		level.caught()
 	queue_redraw()
 
+func _floor_ahead(direction: float) -> bool:
+	var at := global_position+Vector2(direction*14,0)
+	var ray := PhysicsRayQueryParameters2D.create(at+Vector2(0,-18),at+Vector2(0,22),1)
+	return not get_world_2d().direct_space_state.intersect_ray(ray).is_empty()
+
 func can_see_player() -> bool:
 	var player: CharacterBody2D = level.player
 	if player.hidden_in_cover or level.retrying:
 		return false
-	var eye := global_position+Vector2(facing*5,-42)
-	var offset: Vector2 = player.global_position+Vector2(0,-25)-eye
+	var eye := to_global(Vector2(facing*5,-42))
+	var offset: Vector2 = player.to_global(Vector2(0,-25))-eye
 	if offset.x*facing <= 0 or offset.length()>view_range or absf(offset.y)>absf(offset.x)*0.42+15:
 		return false
 	var ray := PhysicsRayQueryParameters2D.create(eye,eye+offset,1)
@@ -88,22 +81,32 @@ func knock_down() -> void:
 	resting = true
 	suspicion = 0
 	velocity = Vector2.ZERO
-	sprite.play("idle")
-	var tween := create_tween().set_parallel(true)
-	tween.tween_property(sprite,"rotation",-facing*PI*0.5,0.25).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
-	tween.tween_property(sprite,"position:y",-4.0,0.25)
+	sprite.rotation = 0
+	sprite.position = Vector2.ZERO
+	sprite.play("rest")
 	level.burst(global_position+Vector2(0,-12),18,Color("c5ae7c"))
+	knocked_down.emit()
 
 func reset_guard() -> void:
 	resting = false
 	suspicion = 0
 	position = point_a
 	velocity = Vector2.ZERO
-	facing = 1
+	facing = initial_facing
+	sprite.flip_h = facing > 0
+	sprite.play("idle" if stationary else "walk")
+	rest_time = 0
 	target_b = true
 	turn_wait = 0
 	sprite.rotation = 0
 	sprite.position = Vector2.ZERO
+
+func detection_stage() -> int:
+	if resting or suspicion <= 0.02:
+		return 0
+	if suspicion >= 1.0:
+		return 3
+	return 2 if suspicion >= 0.5 else 1
 
 func _draw() -> void:
 	draw_set_transform(Vector2(0,-1),0,Vector2(1,0.24))
@@ -118,5 +121,13 @@ func _draw() -> void:
 	if suspicion>0.4:
 		tint = Color(0.94,0.39,0.19,0.10+suspicion*0.1)
 	draw_colored_polygon(PackedVector2Array([Vector2(facing*7,-38),Vector2(facing*view_range,-63),Vector2(facing*view_range,0)]),tint)
-	if suspicion>0.02:
-		draw_arc(Vector2(0,-66),6,-PI*0.5,-PI*0.5+TAU*suspicion,20,Color("e7b65e"),1.5,true)
+	var marks := detection_stage()
+	if marks > 0:
+		var ink := Color("f1d363") if marks == 1 else (Color("ef9845") if marks == 2 else Color("f3514e"))
+		# Pixel-built punctuation stays legible at gameplay zoom without a font.
+		for i: int in range(marks):
+			var at := Vector2((i-(marks-1)*0.5)*6,-76)
+			draw_rect(Rect2(at-Vector2.ONE,Vector2(4,9)),Color("251b22"))
+			draw_rect(Rect2(at+Vector2(-1,9),Vector2(4,4)),Color("251b22"))
+			draw_rect(Rect2(at,Vector2(2,7)),ink)
+			draw_rect(Rect2(at+Vector2(0,10),Vector2(2,2)),ink)

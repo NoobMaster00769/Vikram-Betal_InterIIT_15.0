@@ -107,6 +107,12 @@ func _run() -> void:
 	game._rebuild_board_state()
 	await game._try_move(Vector2i(2, 0))
 	check(game._state == game.State.WON and not game._enemy_pending, "Far edge wins before the guardians reply")
+	check(game._navigation.visible and not game._rules_button.disabled, "Info bookmark stays available on the victory screen")
+	await game._turn_page()
+	check(game._rules_open and not game._panel.visible and not game._result_shade.visible, "Victory info opens a readable rules spread")
+	check(game._state == game.State.WON, "Reading victory info keeps the completed board")
+	await game._turn_page()
+	check(not game._rules_open and game._panel.visible and game._result_shade.visible, "Returning from info restores victory and Continue")
 	var wins: Array = []
 	game.trial_completed.connect(func(): wins.append(true))
 	game._on_result_pressed()

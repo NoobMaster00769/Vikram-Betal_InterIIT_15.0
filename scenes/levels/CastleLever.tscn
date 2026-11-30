@@ -1,0 +1,29 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/TileSets/Hell Tileset/Lever.png" id="1_1kla1"]
+[ext_resource type="Shader" path="res://shaders/castle_lever_glow.gdshader" id="2_2wnk5"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_nmkdg"]
+resource_local_to_scene = true
+atlas = ExtResource("1_1kla1")
+region = Rect2(96, 0, 32, 32)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_6lsmv"]
+shader = ExtResource("2_2wnk5")
+
+[sub_resource type="Gradient" id="Gradient_halo"]
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_halo"]
+gradient = SubResource("Gradient_halo")
+width = 44
+height = 44
+
+[node name="CastleLever" type="Sprite2D" unique_id=1555077299]
+z_index = 7
+texture = SubResource("AtlasTexture_nmkdg")
+
+[node name="LeverGlow" type="Sprite2D" parent="." unique_id=1784908598]
+z_index = -1
+position = Vector2(0, -3)
+material = SubResource("ShaderMaterial_6lsmv")
+texture = SubResource("GradientTexture2D_halo")

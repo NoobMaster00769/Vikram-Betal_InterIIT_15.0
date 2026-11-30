@@ -4,29 +4,19 @@ signal retry_requested
 var hidden_in_cover: bool = false
 var sneaking: bool = false
 var action_left: float = 0.0
+var caught_animation: bool = false
+var action_clip: StringName = &"push_start"
+var takedown_target: CharacterBody2D
+var takedown_contact: bool = false
 
 func _ready() -> void:
 	spawn_point = global_position
 	add_to_group("player")
-	collision_layer = 2
-	collision_mask = 1
-	floor_snap_length = 8.0
-	safe_margin = 0.02
-	floor_constant_speed = true
-	floor_max_angle = deg_to_rad(55)
-	var shape := CollisionShape2D.new()
-	var capsule := CapsuleShape2D.new()
-	capsule.radius = 6
-	capsule.height = 47
-	shape.shape = capsule
-	shape.position.y = -23.5
-	add_child(shape)
-	sprite.name = "Animation"
-	sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	sprite.sprite_frames = preload("res://assets/marvi/Marvi-SpriteFrames.tres")
-	sprite.offset = Vector2(0,-28)
-	add_child(sprite)
-	add_child(sound)
+	# Visuals, collision and animation resources are authored in Marvi.tscn.
+	sprite.free()
+	sound.free()
+	sprite = $Animation
+	sound = $Sound
 	sprite.play("idle")
 	facing = 1
 	rng.seed = 93
@@ -35,15 +25,21 @@ func _physics_process(delta: float) -> void:
 	sneaking = Input.is_physical_key_pressed(KEY_SHIFT)
 	if hidden_in_cover and (Input.get_axis("vikram_left","vikram_right") != 0 or Input.is_action_just_pressed("vikram_jump")):
 		set_hidden(false)
-	action_left = maxf(0,action_left-delta)
+	action_left = maxf(0,action_left-delta) if not caught_animation else 10.0
+	if is_instance_valid(takedown_target) and not takedown_contact and action_left <= 0.30:
+		takedown_contact = true
+		takedown_target.knock_down()
+		_play_sound("land",-25)
+	if action_left <= 0:
+		takedown_target = null
 	control_enabled = not hidden_in_cover and action_left <= 0
 	var saved_speed := run_speed
 	if sneaking:
 		run_speed = 46.0
 	super._physics_process(delta)
 	run_speed = saved_speed
-	if action_left > 0:
-		sprite.play("push_start")
+	if action_left > 0 and sprite.animation != action_clip:
+		sprite.play(action_clip)
 
 func _update_animation() -> void:
 	sprite.flip_h = facing < 0
@@ -64,6 +60,7 @@ func _align_feet() -> void:
 
 func set_hidden(value: bool) -> void:
 	hidden_in_cover = value
+	z_index = 5 if value else 7
 	velocity = Vector2.ZERO
 	control_enabled = not value
 	_update_animation()
@@ -71,11 +68,31 @@ func set_hidden(value: bool) -> void:
 func perform_interaction(direction: float) -> void:
 	set_hidden(false)
 	facing = direction
+	action_clip = &"push_start"
 	action_left = 0.38
 	velocity = Vector2.ZERO
 	sprite.speed_scale = 1.0
 	sprite.flip_h = facing < 0
-	sprite.play("push_start")
+	sprite.play(action_clip)
+
+func play_caught() -> void:
+	set_hidden(false)
+	caught_animation = true
+	takedown_target = null
+	action_clip = &"caught"
+	action_left = 10.0
+	velocity = Vector2.ZERO
+	sprite.speed_scale = 1
+	sprite.play(action_clip)
+
+func perform_takedown(guard: CharacterBody2D) -> void:
+	perform_interaction(signf(guard.global_position.x-global_position.x))
+	action_clip = &"back_attack"
+	action_left = 8.0/14.0
+	takedown_target = guard
+	takedown_contact = false
+	guard.turn_wait = action_left+0.1
+	sprite.play(action_clip)
 
 func respawn() -> void:
 	retry_requested.emit()

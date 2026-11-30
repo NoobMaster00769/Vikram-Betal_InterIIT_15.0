@@ -1,0 +1,920 @@
+[gd_scene format=3]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_ktv2u"]
+size = Vector2(832, 14)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_85pfn"]
+size = Vector2(16, 80)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_n45cd"]
+size = Vector2(16, 64)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_gypko"]
+size = Vector2(16, 64)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_kgwfk"]
+size = Vector2(12, 192)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_vm8iq"]
+size = Vector2(8, 880)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_0ufyc"]
+size = Vector2(8, 880)
+
+[node name="CastleCollision" type="StaticBody2D" unique_id=472489811]
+collision_mask = 14
+
+[node name="Surface001" type="CollisionPolygon2D" parent="." unique_id=1923886641]
+position = Vector2(336, -736)
+polygon = PackedVector2Array(0, 16, 16, 16, 16, 14, 0, 14)
+
+[node name="Surface002" type="CollisionPolygon2D" parent="." unique_id=207797524]
+position = Vector2(352, -736)
+polygon = PackedVector2Array(0, 16, 16, 16, 16, 13, 0, 13)
+
+[node name="Surface003" type="CollisionPolygon2D" parent="." unique_id=581735051]
+position = Vector2(368, -736)
+polygon = PackedVector2Array(0, 16, 16, 16, 16, 13, 0, 13)
+
+[node name="Surface004" type="CollisionPolygon2D" parent="." unique_id=1335882354]
+position = Vector2(384, -736)
+polygon = PackedVector2Array(7, 15, 0, 15, 0, 16, 16, 16, 16, 14, 7, 14)
+
+[node name="Surface005" type="CollisionPolygon2D" parent="." unique_id=1441973512]
+position = Vector2(400, -736)
+polygon = PackedVector2Array(2, 14, 0, 14, 0, 16, 16, 16, 16, 13, 2, 13)
+
+[node name="Surface006" type="CollisionPolygon2D" parent="." unique_id=664154729]
+position = Vector2(416, -736)
+polygon = PackedVector2Array(0, 16, 16, 16, 16, 13, 0, 13)
+
+[node name="Surface007" type="CollisionPolygon2D" parent="." unique_id=121065897]
+position = Vector2(432, -736)
+polygon = PackedVector2Array(0, 16, 16, 16, 16, 14, 0, 14)
+
+[node name="Surface008" type="CollisionPolygon2D" parent="." unique_id=154741292]
+position = Vector2(448, -736)
+polygon = PackedVector2Array(0, 16, 16, 16, 16, 13, 0, 13)
+
+[node name="Surface009" type="CollisionPolygon2D" parent="." unique_id=400918652]
+position = Vector2(464, -736)
+polygon = PackedVector2Array(0, 16, 16, 16, 16, 13, 0, 13)
+
+[node name="Surface010" type="CollisionPolygon2D" parent="." unique_id=1303245588]
+position = Vector2(480, -736)
+polygon = PackedVector2Array(7, 15, 0, 15, 0, 16, 16, 16, 16, 14, 7, 14)
+
+[node name="Surface011" type="CollisionPolygon2D" parent="." unique_id=1402040265]
+position = Vector2(496, -736)
+polygon = PackedVector2Array(2, 14, 0, 14, 0, 16, 16, 16, 16, 13, 2, 13)
+
+[node name="Surface012" type="CollisionPolygon2D" parent="." unique_id=340835566]
+position = Vector2(512, -736)
+polygon = PackedVector2Array(0, 16, 16, 16, 16, 13, 0, 13)
+
+[node name="Surface013" type="CollisionPolygon2D" parent="." unique_id=1510238525]
+position = Vector2(528, -736)
+polygon = PackedVector2Array(0, 16, 16, 16, 16, 14, 0, 14)
+
+[node name="Surface014" type="CollisionPolygon2D" parent="." unique_id=34667126]
+position = Vector2(544, -736)
+polygon = PackedVector2Array(0, 16, 16, 16, 16, 13, 0, 13)
+
+[node name="Surface015" type="CollisionPolygon2D" parent="." unique_id=869645100]
+position = Vector2(560, -736)
+polygon = PackedVector2Array(0, 16, 16, 16, 16, 13, 0, 13)
+
+[node name="Surface016" type="CollisionPolygon2D" parent="." unique_id=2064344340]
+position = Vector2(576, -736)
+polygon = PackedVector2Array(7, 15, 0, 15, 0, 16, 16, 16, 16, 14, 7, 14)
+
+[node name="Surface017" type="CollisionPolygon2D" parent="." unique_id=301036111]
+position = Vector2(592, -736)
+polygon = PackedVector2Array(2, 14, 0, 14, 0, 16, 16, 16, 16, 13, 2, 13)
+
+[node name="Surface018" type="CollisionPolygon2D" parent="." unique_id=465248266]
+position = Vector2(608, -736)
+polygon = PackedVector2Array(0, 16, 16, 16, 16, 13, 0, 13)
+
+[node name="Surface019" type="CollisionPolygon2D" parent="." unique_id=1445215947]
+position = Vector2(624, -736)
+polygon = PackedVector2Array(0, 16, 16, 16, 16, 14, 0, 14)
+
+[node name="Surface020" type="CollisionPolygon2D" parent="." unique_id=212424151]
+position = Vector2(640, -736)
+polygon = PackedVector2Array(0, 16, 16, 16, 16, 13, 0, 13)
+
+[node name="Surface021" type="CollisionPolygon2D" parent="." unique_id=1302185219]
+position = Vector2(656, -736)
+polygon = PackedVector2Array(0, 16, 16, 16, 16, 13, 0, 13)
+
+[node name="Surface022" type="CollisionPolygon2D" parent="." unique_id=7281238]
+position = Vector2(672, -736)
+polygon = PackedVector2Array(7, 15, 0, 15, 0, 16, 16, 16, 16, 14, 7, 14)
+
+[node name="Surface023" type="CollisionPolygon2D" parent="." unique_id=2112709339]
+position = Vector2(688, -736)
+polygon = PackedVector2Array(0, 16, 16, 16, 16, 14, 15, 14, 15, 13, 0, 13)
+
+[node name="Surface024" type="CollisionPolygon2D" parent="." unique_id=697740256]
+position = Vector2(704, -736)
+polygon = PackedVector2Array(0, 16, 16, 16, 16, 15, 15, 15, 15, 14, 0, 14)
+
+[node name="Surface025" type="CollisionPolygon2D" parent="." unique_id=418086414]
+position = Vector2(608, -576)
+polygon = PackedVector2Array(0, 16, 16, 16, 16, 13, 0, 13)
+
+[node name="Surface026" type="CollisionPolygon2D" parent="." unique_id=1447071143]
+position = Vector2(624, -576)
+polygon = PackedVector2Array(0, 16, 16, 16, 16, 13, 0, 13)
+
+[node name="Surface027" type="CollisionPolygon2D" parent="." unique_id=1029519758]
+position = Vector2(640, -576)
+polygon = PackedVector2Array(0, 16, 16, 16, 16, 13, 0, 13)
+
+[node name="Surface028" type="CollisionPolygon2D" parent="." unique_id=1496407532]
+position = Vector2(656, -576)
+polygon = PackedVector2Array(0, 16, 16, 16, 16, 13, 0, 13)
+
+[node name="Surface029" type="CollisionPolygon2D" parent="." unique_id=1139262253]
+position = Vector2(672, -576)
+polygon = PackedVector2Array(0, 16, 16, 16, 16, 15, 15, 15, 15, 14, 6, 14, 6, 13, 0, 13)
+
+[node name="Surface030" type="CollisionPolygon2D" parent="." unique_id=262199944]
+position = Vector2(528, -576)
+polygon = PackedVector2Array(0, 16, 16, 16, 16, 13, 0, 13)
+
+[node name="Surface031" type="CollisionPolygon2D" parent="." unique_id=1821834149]
+position = Vector2(544, -576)
+polygon = PackedVector2Array(0, 16, 16, 16, 16, 13, 0, 13)
+
+[node name="Surface032" type="CollisionPolygon2D" parent="." unique_id=752803312]
+position = Vector2(560, -576)
+polygon = PackedVector2Array(0, 16, 16, 16, 16, 13, 0, 13)
+
+[node name="Surface033" type="CollisionPolygon2D" parent="." unique_id=276132495]
+position = Vector2(576, -576)
+polygon = PackedVector2Array(0, 16, 16, 16, 16, 13, 0, 13)
+
+[node name="Surface034" type="CollisionPolygon2D" parent="." unique_id=1970682686]
+position = Vector2(592, -576)
+polygon = PackedVector2Array(0, 16, 16, 16, 16, 13, 0, 13)
+
+[node name="Surface035" type="CollisionPolygon2D" parent="." unique_id=796151165]
+position = Vector2(480, -576)
+polygon = PackedVector2Array(0, 16, 16, 16, 16, 13, 0, 13)
+
+[node name="Surface036" type="CollisionPolygon2D" parent="." unique_id=1390549305]
+position = Vector2(496, -576)
+polygon = PackedVector2Array(0, 16, 16, 16, 16, 13, 0, 13)
+
+[node name="Surface037" type="CollisionPolygon2D" parent="." unique_id=2023580043]
+position = Vector2(512, -576)
+polygon = PackedVector2Array(0, 16, 16, 16, 16, 13, 0, 13)
+
+[node name="Surface038" type="CollisionPolygon2D" parent="." unique_id=90374335]
+position = Vector2(400, -576)
+polygon = PackedVector2Array(0, 16, 16, 16, 16, 13, 0, 13)
+
+[node name="Surface039" type="CollisionPolygon2D" parent="." unique_id=1940575744]
+position = Vector2(416, -576)
+polygon = PackedVector2Array(0, 16, 16, 16, 16, 13, 0, 13)
+
+[node name="Surface040" type="CollisionPolygon2D" parent="." unique_id=224350797]
+position = Vector2(432, -576)
+polygon = PackedVector2Array(0, 16, 16, 16, 16, 13, 0, 13)
+
+[node name="Surface041" type="CollisionPolygon2D" parent="." unique_id=376937897]
+position = Vector2(448, -576)
+polygon = PackedVector2Array(0, 16, 16, 16, 16, 13, 0, 13)
+
+[node name="Surface042" type="CollisionPolygon2D" parent="." unique_id=1657893842]
+position = Vector2(464, -576)
+polygon = PackedVector2Array(0, 16, 16, 16, 16, 13, 0, 13)
+
+[node name="Surface043" type="CollisionPolygon2D" parent="." unique_id=572478333]
+position = Vector2(336, -576)
+polygon = PackedVector2Array(2, 14, 0, 14, 0, 16, 16, 16, 16, 13, 2, 13)
+
+[node name="Surface044" type="CollisionPolygon2D" parent="." unique_id=262451030]
+position = Vector2(352, -576)
+polygon = PackedVector2Array(0, 16, 16, 16, 16, 13, 0, 13)
+
+[node name="Surface045" type="CollisionPolygon2D" parent="." unique_id=969423670]
+position = Vector2(368, -576)
+polygon = PackedVector2Array(0, 16, 16, 16, 16, 13, 0, 13)
+
+[node name="Surface046" type="CollisionPolygon2D" parent="." unique_id=87377044]
+position = Vector2(384, -576)
+polygon = PackedVector2Array(0, 16, 16, 16, 16, 13, 0, 13)
+
+[node name="Surface047" type="CollisionPolygon2D" parent="." unique_id=924985981]
+position = Vector2(288, -576)
+polygon = PackedVector2Array(0, 16, 16, 16, 16, 13, 0, 13)
+
+[node name="Surface048" type="CollisionPolygon2D" parent="." unique_id=972643041]
+position = Vector2(304, -576)
+polygon = PackedVector2Array(0, 16, 16, 16, 16, 13, 0, 13)
+
+[node name="Surface049" type="CollisionPolygon2D" parent="." unique_id=2093687566]
+position = Vector2(320, -576)
+polygon = PackedVector2Array(7, 15, 0, 15, 0, 16, 16, 16, 16, 14, 7, 14)
+
+[node name="Surface050" type="CollisionPolygon2D" parent="." unique_id=345372438]
+position = Vector2(176, -624)
+polygon = PackedVector2Array(0, 16, 16, 16, 16, 13, 0, 13)
+
+[node name="Surface051" type="CollisionPolygon2D" parent="." unique_id=1056767983]
+position = Vector2(192, -624)
+polygon = PackedVector2Array(0, 16, 16, 16, 16, 13, 0, 13)
+
+[node name="Surface052" type="CollisionPolygon2D" parent="." unique_id=1666209227]
+position = Vector2(176, -800)
+polygon = PackedVector2Array(10, 14, 1, 14, 1, 15, 0, 15, 0, 16, 16, 16, 16, 13, 10, 13)
+
+[node name="Surface053" type="CollisionPolygon2D" parent="." unique_id=549828427]
+position = Vector2(192, -800)
+polygon = PackedVector2Array(0, 16, 16, 16, 16, 15, 15, 15, 15, 14, 6, 14, 6, 13, 0, 13)
+
+[node name="Surface054" type="CollisionPolygon2D" parent="." unique_id=197946038]
+position = Vector2(144, -624)
+polygon = PackedVector2Array(0, 16, 16, 16, 16, 13, 0, 13)
+
+[node name="Surface055" type="CollisionPolygon2D" parent="." unique_id=100162531]
+position = Vector2(96, -768)
+polygon = PackedVector2Array(0, 16, 16, 16, 16, 13, 0, 13)
+
+[node name="Surface056" type="CollisionPolygon2D" parent="." unique_id=1217078471]
+position = Vector2(112, -768)
+polygon = PackedVector2Array(0, 16, 16, 16, 16, 15, 15, 15, 15, 14, 6, 14, 6, 13, 0, 13)
+
+[node name="Surface057" type="CollisionPolygon2D" parent="." unique_id=159165487]
+position = Vector2(64, -768)
+polygon = PackedVector2Array(10, 14, 1, 14, 1, 15, 0, 15, 0, 16, 16, 16, 16, 13, 10, 13)
+
+[node name="Surface058" type="CollisionPolygon2D" parent="." unique_id=51204724]
+position = Vector2(80, -768)
+polygon = PackedVector2Array(0, 16, 16, 16, 16, 13, 0, 13)
+
+[node name="Surface059" type="CollisionPolygon2D" parent="." unique_id=492026857]
+position = Vector2(160, -400)
+polygon = PackedVector2Array(10, 14, 1, 14, 1, 15, 0, 15, 0, 16, 16, 16, 16, 13, 10, 13)
+
+[node name="Surface060" type="CollisionPolygon2D" parent="." unique_id=2334195]
+position = Vector2(176, -400)
+polygon = PackedVector2Array(0, 16, 16, 16, 16, 13, 0, 13)
+
+[node name="Surface061" type="CollisionPolygon2D" parent="." unique_id=316616722]
+position = Vector2(192, -400)
+polygon = PackedVector2Array(0, 16, 16, 16, 16, 13, 0, 13)
+
+[node name="Surface062" type="CollisionPolygon2D" parent="." unique_id=1932864210]
+position = Vector2(208, -400)
+polygon = PackedVector2Array(0, 16, 16, 16, 16, 13, 0, 13)
+
+[node name="Surface063" type="CollisionPolygon2D" parent="." unique_id=668849525]
+position = Vector2(288, -400)
+polygon = PackedVector2Array(1, 15, 0, 15, 0, 16, 16, 16, 16, 14, 1, 14)
+
+[node name="Surface064" type="CollisionPolygon2D" parent="." unique_id=1381841925]
+position = Vector2(304, -400)
+polygon = PackedVector2Array(1, 14, 0, 14, 0, 16, 16, 16, 16, 13, 1, 13)
+
+[node name="Surface065" type="CollisionPolygon2D" parent="." unique_id=1773789343]
+position = Vector2(320, -400)
+polygon = PackedVector2Array(0, 16, 16, 16, 16, 14, 13, 14, 13, 13, 0, 13)
+
+[node name="Surface066" type="CollisionPolygon2D" parent="." unique_id=194966911]
+position = Vector2(336, -400)
+polygon = PackedVector2Array(0, 16, 16, 16, 16, 14, 0, 14)
+
+[node name="Surface067" type="CollisionPolygon2D" parent="." unique_id=750040975]
+position = Vector2(352, -400)
+polygon = PackedVector2Array(0, 16, 16, 16, 16, 13, 0, 13)
+
+[node name="Surface068" type="CollisionPolygon2D" parent="." unique_id=946861876]
+position = Vector2(368, -400)
+polygon = PackedVector2Array(0, 16, 16, 16, 16, 13, 0, 13)
+
+[node name="Surface069" type="CollisionPolygon2D" parent="." unique_id=1078432476]
+position = Vector2(384, -400)
+polygon = PackedVector2Array(7, 15, 0, 15, 0, 16, 16, 16, 16, 14, 7, 14)
+
+[node name="Surface070" type="CollisionPolygon2D" parent="." unique_id=2059556]
+position = Vector2(400, -400)
+polygon = PackedVector2Array(2, 14, 0, 14, 0, 16, 16, 16, 16, 13, 2, 13)
+
+[node name="Surface071" type="CollisionPolygon2D" parent="." unique_id=145065023]
+position = Vector2(416, -400)
+polygon = PackedVector2Array(0, 16, 16, 16, 16, 13, 0, 13)
+
+[node name="Surface072" type="CollisionPolygon2D" parent="." unique_id=644520135]
+position = Vector2(432, -400)
+polygon = PackedVector2Array(0, 16, 16, 16, 16, 13, 0, 13)
+
+[node name="Surface073" type="CollisionPolygon2D" parent="." unique_id=1336281062]
+position = Vector2(448, -400)
+polygon = PackedVector2Array(0, 16, 16, 16, 16, 14, 15, 14, 15, 13, 0, 13)
+
+[node name="Surface074" type="CollisionPolygon2D" parent="." unique_id=211984333]
+position = Vector2(464, -400)
+polygon = PackedVector2Array(0, 16, 16, 16, 16, 15, 15, 15, 15, 14, 0, 14)
+
+[node name="Surface075" type="CollisionPolygon2D" parent="." unique_id=28830252]
+position = Vector2(480, -400)
+polygon = PackedVector2Array(1, 15, 0, 15, 0, 16, 16, 16, 16, 14, 1, 14)
+
+[node name="Surface076" type="CollisionPolygon2D" parent="." unique_id=1633194710]
+position = Vector2(496, -400)
+polygon = PackedVector2Array(1, 14, 0, 14, 0, 16, 16, 16, 16, 13, 1, 13)
+
+[node name="Surface077" type="CollisionPolygon2D" parent="." unique_id=1573894707]
+position = Vector2(512, -400)
+polygon = PackedVector2Array(0, 16, 16, 16, 16, 14, 13, 14, 13, 13, 0, 13)
+
+[node name="Surface078" type="CollisionPolygon2D" parent="." unique_id=125616894]
+position = Vector2(528, -400)
+polygon = PackedVector2Array(0, 16, 16, 16, 16, 14, 0, 14)
+
+[node name="Surface079" type="CollisionPolygon2D" parent="." unique_id=802755001]
+position = Vector2(544, -400)
+polygon = PackedVector2Array(0, 16, 16, 16, 16, 13, 0, 13)
+
+[node name="Surface080" type="CollisionPolygon2D" parent="." unique_id=667307647]
+position = Vector2(560, -400)
+polygon = PackedVector2Array(0, 16, 16, 16, 16, 13, 0, 13)
+
+[node name="Surface081" type="CollisionPolygon2D" parent="." unique_id=818559303]
+position = Vector2(576, -400)
+polygon = PackedVector2Array(7, 15, 0, 15, 0, 16, 16, 16, 16, 14, 7, 14)
+
+[node name="Surface082" type="CollisionPolygon2D" parent="." unique_id=254759900]
+position = Vector2(592, -400)
+polygon = PackedVector2Array(2, 14, 0, 14, 0, 16, 16, 16, 16, 13, 2, 13)
+
+[node name="Surface083" type="CollisionPolygon2D" parent="." unique_id=179563706]
+position = Vector2(608, -400)
+polygon = PackedVector2Array(0, 16, 16, 16, 16, 13, 0, 13)
+
+[node name="Surface084" type="CollisionPolygon2D" parent="." unique_id=1021365878]
+position = Vector2(624, -400)
+polygon = PackedVector2Array(0, 16, 16, 16, 16, 13, 0, 13)
+
+[node name="Surface085" type="CollisionPolygon2D" parent="." unique_id=1622378547]
+position = Vector2(640, -400)
+polygon = PackedVector2Array(0, 16, 16, 16, 16, 14, 15, 14, 15, 13, 0, 13)
+
+[node name="Surface086" type="CollisionPolygon2D" parent="." unique_id=1202897585]
+position = Vector2(656, -400)
+polygon = PackedVector2Array(0, 16, 16, 16, 16, 15, 15, 15, 15, 14, 0, 14)
+
+[node name="Surface087" type="CollisionPolygon2D" parent="." unique_id=602073860]
+position = Vector2(672, -400)
+polygon = PackedVector2Array(1, 15, 0, 15, 0, 16, 16, 16, 16, 14, 1, 14)
+
+[node name="Surface088" type="CollisionPolygon2D" parent="." unique_id=1787845465]
+position = Vector2(688, -400)
+polygon = PackedVector2Array(1, 14, 0, 14, 0, 16, 16, 16, 16, 13, 1, 13)
+
+[node name="Surface089" type="CollisionPolygon2D" parent="." unique_id=533356430]
+position = Vector2(704, -400)
+polygon = PackedVector2Array(0, 16, 16, 16, 16, 14, 13, 14, 13, 13, 0, 13)
+
+[node name="Surface090" type="CollisionPolygon2D" parent="." unique_id=193887138]
+position = Vector2(720, -400)
+polygon = PackedVector2Array(0, 16, 16, 16, 16, 14, 0, 14)
+
+[node name="Surface091" type="CollisionPolygon2D" parent="." unique_id=408385047]
+position = Vector2(736, -400)
+polygon = PackedVector2Array(0, 16, 16, 16, 16, 13, 0, 13)
+
+[node name="Surface092" type="CollisionPolygon2D" parent="." unique_id=1240723292]
+position = Vector2(752, -400)
+polygon = PackedVector2Array(0, 16, 16, 16, 16, 13, 0, 13)
+
+[node name="Surface093" type="CollisionPolygon2D" parent="." unique_id=2009346021]
+position = Vector2(768, -400)
+polygon = PackedVector2Array(0, 16, 16, 16, 16, 15, 15, 15, 15, 14, 6, 14, 6, 13, 0, 13)
+
+[node name="Surface094" type="CollisionPolygon2D" parent="." unique_id=966747378]
+position = Vector2(816, -400)
+polygon = PackedVector2Array(1, 15, 0, 15, 0, 16, 16, 16, 16, 14, 1, 14)
+
+[node name="Surface095" type="CollisionPolygon2D" parent="." unique_id=630734809]
+position = Vector2(832, -400)
+polygon = PackedVector2Array(0, 16, 16, 16, 16, 14, 15, 14, 15, 13, 0, 13)
+
+[node name="Surface096" type="CollisionPolygon2D" parent="." unique_id=615807318]
+position = Vector2(848, -400)
+polygon = PackedVector2Array(0, 16, 16, 16, 16, 15, 15, 15, 15, 14, 0, 14)
+
+[node name="Surface097" type="CollisionPolygon2D" parent="." unique_id=888529691]
+position = Vector2(256, -400)
+polygon = PackedVector2Array(0, 16, 16, 16, 16, 13, 0, 13)
+
+[node name="Surface098" type="CollisionPolygon2D" parent="." unique_id=31784369]
+position = Vector2(272, -400)
+polygon = PackedVector2Array(0, 16, 16, 16, 16, 13, 0, 13)
+
+[node name="Surface099" type="CollisionPolygon2D" parent="." unique_id=1564015206]
+position = Vector2(784, -304)
+polygon = PackedVector2Array(0, 16, 16, 16, 16, 15, 15, 15, 15, 14, 0, 14)
+
+[node name="Surface100" type="CollisionPolygon2D" parent="." unique_id=1688356578]
+position = Vector2(800, -304)
+polygon = PackedVector2Array(1, 15, 0, 15, 0, 16, 16, 16, 16, 14, 1, 14)
+
+[node name="Surface101" type="CollisionPolygon2D" parent="." unique_id=1375489394]
+position = Vector2(816, -304)
+polygon = PackedVector2Array(0, 16, 16, 16, 16, 15, 15, 15, 15, 14, 0, 14)
+
+[node name="Surface102" type="CollisionPolygon2D" parent="." unique_id=17773344]
+position = Vector2(832, -304)
+polygon = PackedVector2Array(1, 15, 0, 15, 0, 16, 16, 16, 16, 14, 1, 14)
+
+[node name="Surface103" type="CollisionPolygon2D" parent="." unique_id=1496850870]
+position = Vector2(848, -304)
+polygon = PackedVector2Array(0, 16, 16, 16, 16, 15, 15, 15, 15, 14, 0, 14)
+
+[node name="Surface104" type="CollisionPolygon2D" parent="." unique_id=1421697809]
+position = Vector2(768, -304)
+polygon = PackedVector2Array(1, 15, 0, 15, 0, 16, 16, 16, 16, 14, 1, 14)
+
+[node name="Surface105" type="CollisionPolygon2D" parent="." unique_id=1869695773]
+position = Vector2(624, -224)
+polygon = PackedVector2Array(0, 16, 16, 16, 16, 13, 0, 13)
+
+[node name="Surface106" type="CollisionPolygon2D" parent="." unique_id=1515300518]
+position = Vector2(640, -224)
+polygon = PackedVector2Array(0, 16, 16, 16, 16, 13, 0, 13)
+
+[node name="Surface107" type="CollisionPolygon2D" parent="." unique_id=1702873744]
+position = Vector2(656, -224)
+polygon = PackedVector2Array(0, 16, 16, 16, 16, 14, 15, 14, 15, 13, 0, 13)
+
+[node name="Surface108" type="CollisionPolygon2D" parent="." unique_id=498566069]
+position = Vector2(672, -224)
+polygon = PackedVector2Array(0, 16, 16, 16, 16, 15, 15, 15, 15, 14, 0, 14)
+
+[node name="Surface109" type="CollisionPolygon2D" parent="." unique_id=2113013929]
+position = Vector2(496, -224)
+polygon = PackedVector2Array(1, 15, 0, 15, 0, 16, 16, 16, 16, 14, 1, 14)
+
+[node name="Surface110" type="CollisionPolygon2D" parent="." unique_id=129299069]
+position = Vector2(512, -224)
+polygon = PackedVector2Array(1, 14, 0, 14, 0, 16, 16, 16, 16, 13, 1, 13)
+
+[node name="Surface111" type="CollisionPolygon2D" parent="." unique_id=1269080393]
+position = Vector2(528, -224)
+polygon = PackedVector2Array(0, 16, 16, 16, 16, 14, 13, 14, 13, 13, 0, 13)
+
+[node name="Surface112" type="CollisionPolygon2D" parent="." unique_id=622566432]
+position = Vector2(544, -224)
+polygon = PackedVector2Array(0, 16, 16, 16, 16, 14, 0, 14)
+
+[node name="Surface113" type="CollisionPolygon2D" parent="." unique_id=1310339860]
+position = Vector2(560, -224)
+polygon = PackedVector2Array(0, 16, 16, 16, 16, 13, 0, 13)
+
+[node name="Surface114" type="CollisionPolygon2D" parent="." unique_id=1439944997]
+position = Vector2(576, -224)
+polygon = PackedVector2Array(0, 16, 16, 16, 16, 13, 0, 13)
+
+[node name="Surface115" type="CollisionPolygon2D" parent="." unique_id=108925988]
+position = Vector2(592, -224)
+polygon = PackedVector2Array(7, 15, 0, 15, 0, 16, 16, 16, 16, 14, 7, 14)
+
+[node name="Surface116" type="CollisionPolygon2D" parent="." unique_id=1368592382]
+position = Vector2(608, -224)
+polygon = PackedVector2Array(2, 14, 0, 14, 0, 16, 16, 16, 16, 13, 2, 13)
+
+[node name="Surface117" type="CollisionPolygon2D" parent="." unique_id=2130072616]
+position = Vector2(384, -224)
+polygon = PackedVector2Array(0, 16, 16, 16, 16, 13, 0, 13)
+
+[node name="Surface118" type="CollisionPolygon2D" parent="." unique_id=1326825422]
+position = Vector2(400, -224)
+polygon = PackedVector2Array(0, 16, 16, 16, 16, 13, 0, 13)
+
+[node name="Surface119" type="CollisionPolygon2D" parent="." unique_id=1145102281]
+position = Vector2(416, -224)
+polygon = PackedVector2Array(0, 16, 16, 16, 16, 15, 15, 15, 15, 14, 0, 14)
+
+[node name="Surface120" type="CollisionPolygon2D" parent="." unique_id=249473997]
+position = Vector2(32, -32)
+polygon = PackedVector2Array(0, 16, 16, 16, 16, 14, 11, 14, 11, 15, 6, 15, 6, 14, 0, 14)
+
+[node name="Surface121" type="CollisionPolygon2D" parent="." unique_id=834600223]
+position = Vector2(48, -32)
+polygon = PackedVector2Array(4, 14, 0, 14, 0, 16, 16, 16, 16, 14, 13, 14, 13, 13, 4, 13)
+
+[node name="Surface122" type="CollisionPolygon2D" parent="." unique_id=104239609]
+position = Vector2(64, -32)
+polygon = PackedVector2Array(0, 16, 16, 16, 16, 14, 11, 14, 11, 15, 6, 15, 6, 14, 0, 14)
+
+[node name="Surface123" type="CollisionPolygon2D" parent="." unique_id=2034966649]
+position = Vector2(80, -32)
+polygon = PackedVector2Array(4, 14, 0, 14, 0, 16, 16, 16, 16, 14, 13, 14, 13, 13, 4, 13)
+
+[node name="Surface124" type="CollisionPolygon2D" parent="." unique_id=1083879337]
+position = Vector2(96, -32)
+polygon = PackedVector2Array(0, 16, 16, 16, 16, 13, 15, 13, 15, 14, 10, 14, 10, 13, 0, 13)
+
+[node name="Surface125" type="CollisionPolygon2D" parent="." unique_id=854541775]
+position = Vector2(112, -32)
+polygon = PackedVector2Array(0, 16, 16, 16, 16, 14, 13, 14, 13, 13, 0, 13)
+
+[node name="Surface126" type="CollisionPolygon2D" parent="." unique_id=491746801]
+position = Vector2(192, -32)
+polygon = PackedVector2Array(0, 16, 16, 16, 16, 14, 13, 14, 13, 13, 0, 13)
+
+[node name="Surface127" type="CollisionPolygon2D" parent="." unique_id=613248816]
+position = Vector2(208, -32)
+polygon = PackedVector2Array(0, 16, 16, 16, 16, 14, 11, 14, 11, 15, 6, 15, 6, 14, 0, 14)
+
+[node name="Surface128" type="CollisionPolygon2D" parent="." unique_id=539004299]
+position = Vector2(336, -32)
+polygon = PackedVector2Array(0, 16, 16, 16, 16, 14, 11, 14, 11, 15, 6, 15, 6, 14, 0, 14)
+
+[node name="Surface129" type="CollisionPolygon2D" parent="." unique_id=810983136]
+position = Vector2(352, -32)
+polygon = PackedVector2Array(4, 14, 0, 14, 0, 16, 16, 16, 16, 14, 13, 14, 13, 13, 4, 13)
+
+[node name="Surface130" type="CollisionPolygon2D" parent="." unique_id=1551945207]
+position = Vector2(368, -32)
+polygon = PackedVector2Array(0, 16, 16, 16, 16, 13, 15, 13, 15, 14, 10, 14, 10, 13, 0, 13)
+
+[node name="Surface131" type="CollisionPolygon2D" parent="." unique_id=783180748]
+position = Vector2(384, -32)
+polygon = PackedVector2Array(0, 16, 16, 16, 16, 14, 13, 14, 13, 13, 0, 13)
+
+[node name="Surface132" type="CollisionPolygon2D" parent="." unique_id=386419679]
+position = Vector2(464, -32)
+polygon = PackedVector2Array(0, 16, 16, 16, 16, 14, 11, 14, 11, 15, 6, 15, 6, 14, 0, 14)
+
+[node name="Surface133" type="CollisionPolygon2D" parent="." unique_id=1023981909]
+position = Vector2(480, -32)
+polygon = PackedVector2Array(4, 14, 0, 14, 0, 16, 16, 16, 16, 14, 13, 14, 13, 13, 4, 13)
+
+[node name="Surface134" type="CollisionPolygon2D" parent="." unique_id=1855705862]
+position = Vector2(496, -32)
+polygon = PackedVector2Array(0, 16, 16, 16, 16, 13, 15, 13, 15, 14, 10, 14, 10, 13, 0, 13)
+
+[node name="Surface135" type="CollisionPolygon2D" parent="." unique_id=304791218]
+position = Vector2(512, -32)
+polygon = PackedVector2Array(0, 16, 16, 16, 16, 14, 13, 14, 13, 13, 0, 13)
+
+[node name="Surface136" type="CollisionPolygon2D" parent="." unique_id=473305740]
+position = Vector2(656, -32)
+polygon = PackedVector2Array(0, 16, 16, 16, 16, 14, 11, 14, 11, 15, 6, 15, 6, 14, 0, 14)
+
+[node name="Surface137" type="CollisionPolygon2D" parent="." unique_id=1566443493]
+position = Vector2(672, -32)
+polygon = PackedVector2Array(4, 14, 0, 14, 0, 16, 16, 16, 16, 14, 13, 14, 13, 13, 4, 13)
+
+[node name="Surface138" type="CollisionPolygon2D" parent="." unique_id=2089821800]
+position = Vector2(688, -32)
+polygon = PackedVector2Array(0, 16, 16, 16, 16, 13, 15, 13, 15, 14, 10, 14, 10, 13, 0, 13)
+
+[node name="Surface139" type="CollisionPolygon2D" parent="." unique_id=1343492052]
+position = Vector2(704, -32)
+polygon = PackedVector2Array(0, 16, 16, 16, 16, 14, 13, 14, 13, 13, 0, 13)
+
+[node name="Surface140" type="CollisionPolygon2D" parent="." unique_id=1127548528]
+position = Vector2(720, -32)
+polygon = PackedVector2Array(0, 16, 16, 16, 16, 14, 11, 14, 11, 15, 6, 15, 6, 14, 0, 14)
+
+[node name="Surface141" type="CollisionPolygon2D" parent="." unique_id=705152328]
+position = Vector2(736, -32)
+polygon = PackedVector2Array(4, 14, 0, 14, 0, 16, 16, 16, 16, 14, 13, 14, 13, 13, 4, 13)
+
+[node name="Surface142" type="CollisionPolygon2D" parent="." unique_id=1042428241]
+position = Vector2(752, -32)
+polygon = PackedVector2Array(0, 16, 16, 16, 16, 13, 15, 13, 15, 14, 10, 14, 10, 13, 0, 13)
+
+[node name="Surface143" type="CollisionPolygon2D" parent="." unique_id=1267680909]
+position = Vector2(768, -32)
+polygon = PackedVector2Array(0, 16, 16, 16, 16, 14, 13, 14, 13, 13, 0, 13)
+
+[node name="Surface144" type="CollisionPolygon2D" parent="." unique_id=1491024696]
+position = Vector2(816, -32)
+polygon = PackedVector2Array(0, 16, 16, 16, 16, 14, 13, 14, 13, 13, 0, 13)
+
+[node name="Surface145" type="CollisionPolygon2D" parent="." unique_id=1278279363]
+position = Vector2(832, -32)
+polygon = PackedVector2Array(3, 14, 0, 14, 0, 16, 16, 16, 16, 14, 12, 14, 12, 13, 3, 13)
+
+[node name="Surface146" type="CollisionPolygon2D" parent="." unique_id=1327227738]
+position = Vector2(848, -32)
+polygon = PackedVector2Array(0, 16, 16, 16, 16, 14, 10, 14, 10, 15, 5, 15, 5, 14, 0, 14)
+
+[node name="Surface147" type="CollisionPolygon2D" parent="." unique_id=804341235]
+position = Vector2(784, -32)
+polygon = PackedVector2Array(4, 14, 0, 14, 0, 16, 16, 16, 16, 14, 13, 14, 13, 13, 4, 13)
+
+[node name="Surface148" type="CollisionPolygon2D" parent="." unique_id=1971892956]
+position = Vector2(800, -32)
+polygon = PackedVector2Array(0, 16, 16, 16, 16, 13, 15, 13, 15, 14, 10, 14, 10, 13, 0, 13)
+
+[node name="Surface149" type="CollisionPolygon2D" parent="." unique_id=17416212]
+position = Vector2(224, -304)
+polygon = PackedVector2Array(10, 14, 1, 14, 1, 15, 0, 15, 0, 16, 16, 16, 16, 13, 10, 13)
+
+[node name="Surface150" type="CollisionPolygon2D" parent="." unique_id=1296535417]
+position = Vector2(240, -304)
+polygon = PackedVector2Array(0, 16, 16, 16, 16, 13, 0, 13)
+
+[node name="Surface151" type="CollisionPolygon2D" parent="." unique_id=2013604298]
+position = Vector2(256, -304)
+polygon = PackedVector2Array(0, 16, 16, 16, 16, 13, 0, 13)
+
+[node name="Surface152" type="CollisionPolygon2D" parent="." unique_id=54625011]
+position = Vector2(272, -304)
+polygon = PackedVector2Array(0, 16, 16, 16, 16, 13, 0, 13)
+
+[node name="Surface153" type="CollisionPolygon2D" parent="." unique_id=613333703]
+position = Vector2(288, -304)
+polygon = PackedVector2Array(0, 16, 16, 16, 16, 13, 0, 13)
+
+[node name="Surface154" type="CollisionPolygon2D" parent="." unique_id=283261490]
+position = Vector2(304, -304)
+polygon = PackedVector2Array(0, 16, 16, 16, 16, 13, 0, 13)
+
+[node name="Surface155" type="CollisionPolygon2D" parent="." unique_id=208849417]
+position = Vector2(320, -304)
+polygon = PackedVector2Array(0, 16, 16, 16, 16, 13, 0, 13)
+
+[node name="Surface156" type="CollisionPolygon2D" parent="." unique_id=1887030499]
+position = Vector2(336, -304)
+polygon = PackedVector2Array(0, 16, 16, 16, 16, 13, 0, 13)
+
+[node name="Surface157" type="CollisionPolygon2D" parent="." unique_id=597685685]
+position = Vector2(352, -304)
+polygon = PackedVector2Array(0, 16, 16, 16, 16, 13, 0, 13)
+
+[node name="Surface158" type="CollisionPolygon2D" parent="." unique_id=1971662036]
+position = Vector2(368, -304)
+polygon = PackedVector2Array(0, 16, 16, 16, 16, 13, 0, 13)
+
+[node name="Surface159" type="CollisionPolygon2D" parent="." unique_id=696250129]
+position = Vector2(384, -304)
+polygon = PackedVector2Array(0, 16, 16, 16, 16, 13, 0, 13)
+
+[node name="Surface160" type="CollisionPolygon2D" parent="." unique_id=978601965]
+position = Vector2(352, -224)
+polygon = PackedVector2Array(0, 16, 16, 16, 16, 13, 0, 13)
+
+[node name="Surface161" type="CollisionPolygon2D" parent="." unique_id=742998027]
+position = Vector2(368, -224)
+polygon = PackedVector2Array(0, 16, 16, 16, 16, 13, 0, 13)
+
+[node name="Surface162" type="CollisionPolygon2D" parent="." unique_id=1567856349]
+position = Vector2(400, -304)
+polygon = PackedVector2Array(0, 16, 16, 16, 16, 15, 15, 15, 15, 14, 6, 14, 6, 13, 0, 13)
+
+[node name="Surface163" type="CollisionPolygon2D" parent="." unique_id=2139193795]
+position = Vector2(128, -624)
+polygon = PackedVector2Array(0, 16, 16, 16, 16, 13, 0, 13)
+
+[node name="Surface164" type="CollisionPolygon2D" parent="." unique_id=229490729]
+position = Vector2(160, -624)
+polygon = PackedVector2Array(0, 16, 16, 16, 16, 13, 0, 13)
+
+[node name="Surface165" type="CollisionPolygon2D" parent="." unique_id=345228363]
+position = Vector2(208, -624)
+polygon = PackedVector2Array(0, 16, 16, 16, 16, 13, 0, 13)
+
+[node name="Surface166" type="CollisionPolygon2D" parent="." unique_id=834539657]
+position = Vector2(80, -688)
+polygon = PackedVector2Array(1, 14, 0, 14, 0, 16, 16, 16, 16, 13, 1, 13)
+
+[node name="Surface167" type="CollisionPolygon2D" parent="." unique_id=2074707300]
+position = Vector2(96, -688)
+polygon = PackedVector2Array(0, 16, 16, 16, 16, 14, 15, 14, 15, 13, 0, 13)
+
+[node name="Surface168" type="CollisionPolygon2D" parent="." unique_id=525353995]
+position = Vector2(16, -672)
+polygon = PackedVector2Array(0, 16, 16, 16, 16, 15, 15, 15, 15, 14, 6, 14, 6, 13, 0, 13)
+
+[node name="Surface169" type="CollisionPolygon2D" parent="." unique_id=1779846618]
+position = Vector2(0, -672)
+polygon = PackedVector2Array(0, 16, 16, 16, 16, 13, 0, 13)
+
+[node name="Surface170" type="CollisionPolygon2D" parent="." unique_id=764951912]
+position = Vector2(272, -576)
+polygon = PackedVector2Array(0, 16, 16, 16, 16, 13, 0, 13)
+
+[node name="Surface171" type="CollisionPolygon2D" parent="." unique_id=1342632313]
+position = Vector2(16, -496)
+polygon = PackedVector2Array(0, 16, 16, 16, 16, 13, 0, 13)
+
+[node name="Surface172" type="CollisionPolygon2D" parent="." unique_id=1921519968]
+position = Vector2(32, -496)
+polygon = PackedVector2Array(0, 16, 16, 16, 16, 13, 0, 13)
+
+[node name="Surface173" type="CollisionPolygon2D" parent="." unique_id=1925534062]
+position = Vector2(144, -496)
+polygon = PackedVector2Array(0, 16, 16, 16, 16, 13, 0, 13)
+
+[node name="Surface174" type="CollisionPolygon2D" parent="." unique_id=285772329]
+position = Vector2(160, -496)
+polygon = PackedVector2Array(0, 16, 16, 16, 16, 13, 0, 13)
+
+[node name="Surface175" type="CollisionPolygon2D" parent="." unique_id=267460578]
+position = Vector2(176, -496)
+polygon = PackedVector2Array(0, 16, 16, 16, 16, 13, 0, 13)
+
+[node name="Surface176" type="CollisionPolygon2D" parent="." unique_id=1388996455]
+position = Vector2(192, -496)
+polygon = PackedVector2Array(0, 16, 16, 16, 16, 13, 0, 13)
+
+[node name="Surface177" type="CollisionPolygon2D" parent="." unique_id=1974513976]
+position = Vector2(208, -496)
+polygon = PackedVector2Array(0, 16, 16, 16, 16, 13, 0, 13)
+
+[node name="Surface178" type="CollisionPolygon2D" parent="." unique_id=1344361611]
+position = Vector2(224, -496)
+polygon = PackedVector2Array(1, 15, 0, 15, 0, 16, 16, 16, 16, 14, 1, 14)
+
+[node name="Surface179" type="CollisionPolygon2D" parent="." unique_id=1979472244]
+position = Vector2(240, -496)
+polygon = PackedVector2Array(0, 16, 16, 16, 16, 15, 15, 15, 15, 14, 0, 14)
+
+[node name="Surface180" type="CollisionPolygon2D" parent="." unique_id=1325017860]
+position = Vector2(0, -496)
+polygon = PackedVector2Array(0, 16, 16, 16, 16, 13, 0, 13)
+
+[node name="Surface181" type="CollisionPolygon2D" parent="." unique_id=1457081174]
+position = Vector2(272, -656)
+polygon = PackedVector2Array(0, 16, 16, 16, 16, 13, 0, 13)
+
+[node name="Surface182" type="CollisionPolygon2D" parent="." unique_id=498245840]
+position = Vector2(160, -688)
+polygon = PackedVector2Array(0, 16, 16, 16, 16, 15, 15, 15, 15, 14, 6, 14, 6, 13, 0, 13)
+
+[node name="Surface183" type="CollisionPolygon2D" parent="." unique_id=230315006]
+position = Vector2(176, -688)
+polygon = PackedVector2Array(0, 16, 16, 16, 16, 13, 0, 13)
+
+[node name="Surface184" type="CollisionPolygon2D" parent="." unique_id=1637299720]
+position = Vector2(192, -688)
+polygon = PackedVector2Array(0, 16, 16, 16, 16, 13, 0, 13)
+
+[node name="Surface185" type="CollisionPolygon2D" parent="." unique_id=1172628801]
+position = Vector2(208, -688)
+polygon = PackedVector2Array(0, 16, 16, 16, 16, 15, 15, 15, 15, 14, 6, 14, 6, 13, 0, 13)
+
+[node name="Surface186" type="CollisionPolygon2D" parent="." unique_id=39626819]
+position = Vector2(112, -624)
+polygon = PackedVector2Array(0, 16, 16, 16, 16, 15, 15, 15, 15, 14, 6, 14, 6, 13, 0, 13)
+
+[node name="Surface187" type="CollisionPolygon2D" parent="." unique_id=1727973010]
+position = Vector2(48, -496)
+polygon = PackedVector2Array(0, 16, 16, 16, 16, 13, 0, 13)
+
+[node name="Surface188" type="CollisionPolygon2D" parent="." unique_id=901492824]
+position = Vector2(64, -496)
+polygon = PackedVector2Array(0, 16, 16, 16, 16, 13, 0, 13)
+
+[node name="Surface189" type="CollisionPolygon2D" parent="." unique_id=19287671]
+position = Vector2(80, -496)
+polygon = PackedVector2Array(0, 16, 16, 16, 16, 13, 0, 13)
+
+[node name="Surface190" type="CollisionPolygon2D" parent="." unique_id=1313307439]
+position = Vector2(96, -496)
+polygon = PackedVector2Array(0, 16, 16, 16, 16, 13, 0, 13)
+
+[node name="Surface191" type="CollisionPolygon2D" parent="." unique_id=774051186]
+position = Vector2(112, -496)
+polygon = PackedVector2Array(0, 16, 16, 16, 16, 13, 0, 13)
+
+[node name="Surface192" type="CollisionPolygon2D" parent="." unique_id=1261358677]
+position = Vector2(128, -496)
+polygon = PackedVector2Array(0, 16, 16, 16, 16, 13, 0, 13)
+
+[node name="Surface193" type="CollisionPolygon2D" parent="." unique_id=1540022700]
+position = Vector2(224, -400)
+polygon = PackedVector2Array(0, 16, 16, 16, 16, 13, 0, 13)
+
+[node name="Surface194" type="CollisionPolygon2D" parent="." unique_id=274549290]
+position = Vector2(240, -400)
+polygon = PackedVector2Array(0, 16, 16, 16, 16, 13, 0, 13)
+
+[node name="Surface195" type="CollisionPolygon2D" parent="." unique_id=260015284]
+position = Vector2(160, -128)
+polygon = PackedVector2Array(10, 14, 1, 14, 1, 15, 0, 15, 0, 16, 16, 16, 16, 13, 10, 13)
+
+[node name="Surface196" type="CollisionPolygon2D" parent="." unique_id=1509504271]
+position = Vector2(176, -128)
+polygon = PackedVector2Array(0, 16, 16, 16, 16, 13, 0, 13)
+
+[node name="Surface197" type="CollisionPolygon2D" parent="." unique_id=49720761]
+position = Vector2(192, -128)
+polygon = PackedVector2Array(0, 16, 16, 16, 16, 13, 0, 13)
+
+[node name="Surface198" type="CollisionPolygon2D" parent="." unique_id=988598681]
+position = Vector2(208, -128)
+polygon = PackedVector2Array(0, 16, 16, 16, 16, 13, 0, 13)
+
+[node name="Surface199" type="CollisionPolygon2D" parent="." unique_id=685603749]
+position = Vector2(224, -128)
+polygon = PackedVector2Array(0, 16, 16, 16, 16, 13, 0, 13)
+
+[node name="Surface200" type="CollisionPolygon2D" parent="." unique_id=538269156]
+position = Vector2(240, -128)
+polygon = PackedVector2Array(0, 16, 16, 16, 16, 13, 0, 13)
+
+[node name="Surface201" type="CollisionPolygon2D" parent="." unique_id=1287023540]
+position = Vector2(256, -128)
+polygon = PackedVector2Array(0, 16, 16, 16, 16, 13, 0, 13)
+
+[node name="Surface202" type="CollisionPolygon2D" parent="." unique_id=1012664466]
+position = Vector2(272, -128)
+polygon = PackedVector2Array(0, 16, 16, 16, 16, 13, 0, 13)
+
+[node name="Surface203" type="CollisionPolygon2D" parent="." unique_id=1228017480]
+position = Vector2(288, -128)
+polygon = PackedVector2Array(0, 16, 16, 16, 16, 13, 0, 13)
+
+[node name="Surface204" type="CollisionPolygon2D" parent="." unique_id=1140774772]
+position = Vector2(304, -128)
+polygon = PackedVector2Array(0, 16, 16, 16, 16, 13, 0, 13)
+
+[node name="Surface205" type="CollisionPolygon2D" parent="." unique_id=919055065]
+position = Vector2(320, -128)
+polygon = PackedVector2Array(0, 16, 16, 16, 16, 13, 0, 13)
+
+[node name="Surface206" type="CollisionPolygon2D" parent="." unique_id=38902269]
+position = Vector2(336, -128)
+polygon = PackedVector2Array(0, 16, 16, 16, 16, 15, 15, 15, 15, 14, 6, 14, 6, 13, 0, 13)
+
+[node name="Surface207" type="CollisionPolygon2D" parent="." unique_id=1516119322]
+position = Vector2(256, -656)
+polygon = PackedVector2Array(0, 16, 16, 16, 16, 15, 15, 15, 15, 14, 6, 14, 6, 13, 0, 13)
+
+[node name="Surface208" type="CollisionPolygon2D" parent="." unique_id=1717915849]
+polygon = PackedVector2Array(688, -563, 816, -691, 816, -679, 688, -551)
+
+[node name="Surface209" type="CollisionPolygon2D" parent="." unique_id=465319927]
+polygon = PackedVector2Array(688, -210, 768, -290, 768, -278, 688, -198)
+
+[node name="Surface210" type="CollisionPolygon2D" parent="." unique_id=1274343345]
+polygon = PackedVector2Array(224, -608, 272, -560, 272, -548, 224, -596)
+
+[node name="BodyCollision" type="CollisionShape2D" parent="." unique_id=1339920637]
+position = Vector2(448, -11)
+shape = SubResource("RectangleShape2D_ktv2u")
+
+[node name="Surface211" type="CollisionPolygon2D" parent="." unique_id=1723856529]
+polygon = PackedVector2Array(136, -18, 160, -46, 160, -34, 136, -6)
+
+[node name="Surface212" type="CollisionPolygon2D" parent="." unique_id=823978262]
+polygon = PackedVector2Array(160, -46, 184, -18, 184, -6, 160, -34)
+
+[node name="Surface213" type="CollisionPolygon2D" parent="." unique_id=200046931]
+polygon = PackedVector2Array(408, -18, 432, -46, 432, -34, 408, -6)
+
+[node name="Surface214" type="CollisionPolygon2D" parent="." unique_id=1183614860]
+polygon = PackedVector2Array(432, -46, 456, -18, 456, -6, 432, -34)
+
+[node name="Surface215" type="CollisionPolygon2D" parent="." unique_id=354703531]
+polygon = PackedVector2Array(536, -18, 560, -46, 560, -34, 536, -6)
+
+[node name="Surface216" type="CollisionPolygon2D" parent="." unique_id=823924883]
+polygon = PackedVector2Array(560, -46, 584, -18, 584, -6, 560, -34)
+
+[node name="Surface217" type="CollisionPolygon2D" parent="." unique_id=598137963]
+polygon = PackedVector2Array(600, -18, 624, -46, 624, -34, 600, -6)
+
+[node name="Surface218" type="CollisionPolygon2D" parent="." unique_id=12449103]
+polygon = PackedVector2Array(624, -46, 648, -18, 648, -6, 624, -34)
+
+[node name="Surface219" type="CollisionPolygon2D" parent="." unique_id=1943490017]
+polygon = PackedVector2Array(432, -210, 464, -242, 464, -230, 432, -198)
+
+[node name="Surface220" type="CollisionPolygon2D" parent="." unique_id=926292580]
+polygon = PackedVector2Array(464, -242, 496, -210, 496, -198, 464, -230)
+
+[node name="BodyCollision2" type="CollisionShape2D" parent="." unique_id=1615232918]
+position = Vector2(232, -440)
+shape = SubResource("RectangleShape2D_85pfn")
+
+[node name="BodyCollision3" type="CollisionShape2D" parent="." unique_id=646286287]
+position = Vector2(296, -240)
+shape = SubResource("RectangleShape2D_n45cd")
+
+[node name="BodyCollision4" type="CollisionShape2D" parent="." unique_id=1235746069]
+position = Vector2(344, -240)
+shape = SubResource("RectangleShape2D_gypko")
+
+[node name="UpperDivider" type="CollisionShape2D" parent="." unique_id=571842530]
+position = Vector2(326, -736)
+shape = SubResource("RectangleShape2D_kgwfk")
+
+[node name="BodyCollision6" type="CollisionShape2D" parent="." unique_id=2104346504]
+position = Vector2(-4, -424)
+shape = SubResource("RectangleShape2D_vm8iq")
+
+[node name="BodyCollision7" type="CollisionShape2D" parent="." unique_id=1226117927]
+position = Vector2(868, -424)
+shape = SubResource("RectangleShape2D_0ufyc")
