@@ -23,6 +23,12 @@ const INK := Color("302735")
 const MUTED := Color("655143")
 const RED := Color("913d32")
 const GREEN := Color("385b4b")
+const MATCH_GLOW := Color("ffc35c")
+const MATCH_GLOW_DURATION := 0.55
+const SOLVED_GLOW_REST := 0.55
+const TURN_SOUND: AudioStream = preload("res://assets/minigames/mandala/mandala-marble-slide.wav")
+const MATCH_SOUND: AudioStream = preload("res://assets/minigames/mandala/mandala-marble-slide-tock.wav")
+const TOCK_START := 0.29
 const GOLD := Color("9c7454")
 const BRONZE := Color("a5815c")
 const PAPER := Color("dec096")
@@ -67,6 +73,9 @@ var _selected_cell := Vector2i.ZERO
 var _keyboard_selection := false
 var _target_angles: Array[float] = []
 var _glow: Array[float] = []
+var _glow_texture: GradientTexture2D
+var _solved_glow := 0.0
+var _turn_audio: Array[AudioStreamPlayer] = []
 var reference_image: TextureRect
 var result_panel: PanelContainer
 var result_title: Label
@@ -107,6 +116,7 @@ func _ready() -> void:
 		return
 
 	_prepare_source_region()
+	_build_glow_texture()
 	_build_tiles()
 	if scramble_on_start:
 		_scramble()
@@ -120,7 +130,10 @@ func _process(delta: float) -> void:
 	var redraw := false
 	for i in _glow.size():
 		if _glow[i] <= 0: continue
-		_glow[i] = maxf(0, _glow[i] - delta * 3.5)
+		_glow[i] = maxf(0, _glow[i] - delta / MATCH_GLOW_DURATION)
+		redraw = true
+	if _solved_glow > SOLVED_GLOW_REST:
+		_solved_glow = maxf(SOLVED_GLOW_REST, _solved_glow - delta * 0.55)
 		redraw = true
 	if redraw and is_instance_valid(tile_overlay): tile_overlay.queue_redraw()
 
@@ -328,6 +341,19 @@ func _prepare_source_region() -> void:
 	cell_size = board_rect.size.x / float(grid_size)
 
 
+func _build_glow_texture() -> void:
+	var falloff := Gradient.new()
+	falloff.offsets = PackedFloat32Array([0.0, 0.24, 0.60, 1.0])
+	falloff.colors = PackedColorArray([Color("fff5d2"), Color("ffd681c0"), Color("ffc35c48"), Color("ffc35c00")])
+	_glow_texture = GradientTexture2D.new()
+	_glow_texture.width = 128
+	_glow_texture.height = 128
+	_glow_texture.gradient = falloff
+	_glow_texture.fill = GradientTexture2D.FILL_RADIAL
+	_glow_texture.fill_from = Vector2(0.5, 0.5)
+	_glow_texture.fill_to = Vector2(1.0, 0.5)
+
+
 func _build_tiles() -> void:
 	for child in board_area.get_children():
 		child.queue_free()
@@ -336,6 +362,7 @@ func _build_tiles() -> void:
 	tile_tweens.clear()
 	_target_angles.clear()
 	_glow.clear()
+	_turn_audio.clear()
 
 	var source_cell := source_square.size.x / float(grid_size)
 	for y in range(grid_size):
@@ -366,6 +393,9 @@ func _build_tiles() -> void:
 			tile.pivot_offset = Vector2.ONE * cell_size * 0.5
 			tile.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			tile_cell.add_child(tile)
+			var cue := AudioStreamPlayer.new()
+			tile_cell.add_child(cue)
+			_turn_audio.append(cue)
 			tile_nodes.append(tile)
 			tile_steps.append(0)
 			tile_tweens.append(null)
@@ -374,6 +404,7 @@ func _build_tiles() -> void:
 	tile_overlay = Control.new()
 	tile_overlay.size = board_area.size
 	tile_overlay.z_index = 2
+	tile_overlay.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	tile_overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	tile_overlay.draw.connect(_draw_board_overlay)
 	board_area.add_child(tile_overlay)
@@ -392,9 +423,11 @@ func _scramble() -> void:
 	solved = false
 	busy = false
 	moves = 0
+	_solved_glow = 0.0
 	for i in tile_nodes.size():
 		var steps := 0 if _is_center_tile(i) else _rng.randi_range(1, 3)
 		tile_steps[i] = steps
+		_glow[i] = 0.0
 		_target_angles[i] = deg_to_rad(steps * 90.0)
 		tile_nodes[i].rotation = deg_to_rad(steps * 90.0)
 	_update_progress()
@@ -452,39 +485,46 @@ func _cell_from_position(pos: Vector2) -> Vector2i:
 
 
 func _rotate_tile(index: int, direction: int) -> void:
-	if index < 0 or index >= tile_nodes.size() or busy or solved: return
-	if _is_center_tile(index): return
+	if index < 0 or index >= tile_nodes.size() or busy or solved or _closed: return
+	if tile_steps[index] == 0: return
 	moves += 1
 	tile_steps[index] = posmod(tile_steps[index] + direction, 4)
-	_set_feedback("Tile aligned. The pattern is taking shape." if tile_steps[index] == 0 else "Follow the lines into the next tile.", GREEN if tile_steps[index] == 0 else MUTED)
+	_set_feedback("Tile aligned and locked in place." if tile_steps[index] == 0 else "Follow the lines into the next tile.", GREEN if tile_steps[index] == 0 else MUTED)
 	_target_angles[index] += direction * PI * 0.5
 	var tile := tile_nodes[index]
 	if tile_tweens[index] and tile_tweens[index].is_running(): tile_tweens[index].kill()
-	if _reduced_motion():
+	var matched := tile_steps[index] == 0
+	var reduced_motion := _reduced_motion()
+	var cue := _turn_audio[index]
+	cue.stop()
+	cue.stream = MATCH_SOUND if matched else TURN_SOUND
+	cue.volume_db = -9.0 if matched else -13.0
+	var slide_time := maxf(rotation_duration, 0.05)
+	cue.pitch_scale = TURN_SOUND.get_length() / slide_time
+	cue.play(TOCK_START if matched and reduced_motion else 0.0)
+	if reduced_motion:
 		tile.rotation = _target_angles[index]
-		tile.scale = Vector2.ONE
-		_update_progress()
 		_after_tile_turn(index)
 		return
 	var tween := create_tween()
 	tile_tweens[index] = tween
 	tile.z_index = 1
-	_glow[index] = 1.0
-	var turn_time := maxf(rotation_duration, 0.20)
+	var turn_time := cue.stream.get_length() / cue.pitch_scale
+	var wind_up_time := slide_time * 0.12
+	var impact_time := slide_time if matched else slide_time * 0.85
+	var settle_time := turn_time - impact_time
 	# Resist the initial push, accelerate through the turn, then seat with recoil.
-	# Only the angle and ink change; the fixed cell clips the rotating artwork.
 	var wind_up := tile.rotation - direction * deg_to_rad(3.0)
-	var landing := _target_angles[index] + direction * deg_to_rad(3.0)
+	var landing := _target_angles[index]
+	if not matched:
+		landing += direction * deg_to_rad(3.0)
 	var recoil := _target_angles[index] - direction * deg_to_rad(1.0)
-	tween.tween_property(tile, "rotation", wind_up, 0.06).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
-	tween.tween_property(tile, "rotation", landing, turn_time).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
-	tween.parallel().tween_property(tile, "modulate", Color("ffe4b6"), turn_time)
-	tween.tween_callback(func():
-		_glow[index] = 1.0
-		tile_overlay.queue_redraw())
-	tween.tween_property(tile, "rotation", recoil, 0.055).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
-	tween.tween_property(tile, "rotation", _target_angles[index], 0.075).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
-	tween.parallel().tween_property(tile, "modulate", Color.WHITE, 0.075)
+	tween.tween_property(tile, "rotation", wind_up, wind_up_time).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	tween.tween_property(tile, "rotation", landing, impact_time - wind_up_time).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	tween.parallel().tween_property(tile, "modulate", Color("ffe4b6"), impact_time - wind_up_time)
+	tween.tween_property(tile, "rotation", recoil, settle_time * 0.4).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	tween.tween_property(tile, "rotation", _target_angles[index], settle_time * 0.6).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	tween.parallel().tween_property(tile, "modulate", Color.WHITE, settle_time * 0.6)
 	tween.finished.connect(_after_tile_turn.bind(index))
 	_update_progress()
 
@@ -494,7 +534,8 @@ func _after_tile_turn(index: int) -> void:
 	tile_nodes[index].z_index = 0
 	tile_nodes[index].scale = Vector2.ONE
 	tile_nodes[index].modulate = Color.WHITE
-	_glow[index] = 0.0 if _reduced_motion() else 0.8
+	if tile_steps[index] == 0:
+		_glow[index] = 1.0
 	_update_progress()
 	if solved: return
 	for tween in tile_tweens:
@@ -514,13 +555,15 @@ func _update_progress() -> void:
 
 
 func _check_win() -> void:
-	if solved or tile_steps.is_empty(): return
+	if solved or _closed or tile_steps.is_empty(): return
 	for tween in tile_tweens:
 		if tween and tween.is_running(): return
 	for step in tile_steps:
 		if step != 0:
 			return
 	solved = true
+	_solved_glow = SOLVED_GLOW_REST if _reduced_motion() else 1.0
+	tile_overlay.queue_redraw()
 	heading.text = "A pattern restored"
 	_set_feedback("Every fragment has found its place.", GREEN)
 	completed.emit()
@@ -533,19 +576,22 @@ func _show_result() -> void:
 	result_shade.show()
 	result_panel.show()
 	continue_button.grab_focus()
+	result_shade.modulate.a = 0.0
 	result_panel.modulate.a = 0.0
-	create_tween().tween_property(result_panel, "modulate:a", 1.0, 0.28)
+	var tween := create_tween().set_parallel(true)
+	tween.tween_property(result_shade, "modulate:a", 1.0, 0.28)
+	tween.tween_property(result_panel, "modulate:a", 1.0, 0.28)
 
 
 func _build_result_ui() -> void:
 	result_shade = ColorRect.new()
 	result_shade.size = Vector2(1920, 1080)
-	result_shade.color = Color(0.055, 0.07, 0.10, 0.62)
+	result_shade.color = Color(0.055, 0.07, 0.10, 0.36)
 	result_shade.hide()
 	result_shade.z_index = 20
 	canvas.add_child(result_shade)
 	result_panel = PanelContainer.new()
-	result_panel.position = Vector2(620, 370)
+	result_panel.position = Vector2(RIGHT_CENTER - 340, 370)
 	result_panel.size = Vector2(680, 300)
 	result_panel.add_theme_stylebox_override("panel", _panel_style(Color("f0c99b"), BRONZE, 3, 10, 22))
 	result_panel.hide()
@@ -565,21 +611,18 @@ func _build_result_ui() -> void:
 
 func _draw_board_overlay() -> void:
 	var full := Rect2(Vector2.ZERO, board_area.size)
+	var reduced_motion := _reduced_motion()
 	tile_overlay.draw_rect(full.grow(5.0), Color("8f6242"), false, 9.0)
 	tile_overlay.draw_rect(full.grow(6.0), Color("d2ad82"), false, 3.0)
 	for y in range(grid_size):
 		for x in range(grid_size):
 			var r := Rect2(Vector2(x, y) * cell_size, Vector2.ONE * cell_size)
-			tile_overlay.draw_rect(r, Color(0.95, 0.82, 0.62, 0.18), false, 1.0)
+			if not solved:
+				tile_overlay.draw_rect(r, Color(0.95, 0.82, 0.62, 0.18), false, 1.0)
 			var index := y * grid_size + x
-			if not solved and _glow[index] > 0:
-				var pulse := GREEN if tile_steps[index] == 0 else Color("fff0ce")
-				tile_overlay.draw_rect(r.grow(-3), Color(pulse, _glow[index]), false, 3)
-				if tile_steps[index] == 0:
-					var center := r.get_center()
-					var radius := cell_size * (0.28 + (1.0 - _glow[index]) * 0.18)
-					for direction in [Vector2.UP, Vector2.DOWN, Vector2.LEFT, Vector2.RIGHT]:
-						tile_overlay.draw_line(center + direction * radius, center + direction * (radius + 6), Color(pulse, _glow[index]), 2)
+			var glow := _glow[index]
+			if glow > 0.0:
+				_draw_match_glow(r.get_center(), glow, reduced_motion)
 	if not solved:
 		for i in tile_steps.size():
 			if tile_steps[i] != 0: continue
@@ -591,6 +634,27 @@ func _draw_board_overlay() -> void:
 			var r := Rect2(Vector2(selected) * cell_size, Vector2.ONE * cell_size)
 			tile_overlay.draw_rect(r.grow(-3.0), Color("fff0ce"), false, 3.0)
 	tile_overlay.draw_rect(full, Color("6d4930"), false, 3.0)
+	if _solved_glow > 0.0:
+		tile_overlay.draw_rect(full, Color(MATCH_GLOW, _solved_glow * 0.20))
+		var halo := full.grow(full.size.x * 0.24)
+		tile_overlay.draw_texture_rect(_glow_texture, halo, false, Color(1.0, 1.0, 1.0, _solved_glow * 0.52))
+		tile_overlay.draw_rect(full.grow(3.0), Color(1.0, 0.78, 0.42, _solved_glow * 0.40), false, 10.0, true)
+		tile_overlay.draw_rect(full.grow(3.0), Color(1.0, 0.93, 0.68, _solved_glow), false, 2.0, true)
+
+
+func _draw_match_glow(center: Vector2, glow: float, reduced_motion: bool) -> void:
+	var radius := cell_size * lerpf(0.60, 0.48, glow)
+	var halo := Rect2(center - Vector2.ONE * radius, Vector2.ONE * radius * 2.0)
+	tile_overlay.draw_texture_rect(_glow_texture, halo, false, Color(1.0, 1.0, 1.0, glow * 0.66))
+	if reduced_motion: return
+	var travel := 1.0 - glow * glow
+	for spark in range(8):
+		var direction := Vector2.from_angle(TAU * (spark + 0.35) / 8.0)
+		var distance := cell_size * lerpf(0.22, 0.49 + (spark % 3) * 0.05, travel)
+		var point := center + direction * distance + Vector2.UP * cell_size * 0.09 * travel
+		var spark_radius := (1.7 + (spark % 3) * 0.5) * lerpf(0.45, 1.0, glow)
+		tile_overlay.draw_circle(point, spark_radius * 2.3, Color(MATCH_GLOW, glow * 0.18), true, -1.0, true)
+		tile_overlay.draw_circle(point, spark_radius, Color(1.0, 0.95, 0.74, glow), true, -1.0, true)
 
 
 func _set_feedback(message: String, color: Color) -> void:
@@ -690,11 +754,13 @@ func _input(event: InputEvent) -> void:
 func _dev_solve() -> void:
 	if solved or _closed or tile_nodes.is_empty():
 		return
+	_stop_turn_audio()
 	for i in tile_nodes.size():
 		if tile_tweens[i] != null:
 			tile_tweens[i].kill()
 			tile_tweens[i] = null
 		tile_steps[i] = 0
+		_glow[i] = 0.0
 		_target_angles[i] = 0.0
 		tile_nodes[i].rotation = 0.0
 		tile_nodes[i].scale = Vector2.ONE
@@ -722,6 +788,7 @@ func close_book() -> void:
 	if _closed:
 		return
 	_closed = true
+	_stop_turn_audio()
 	var opening := get_node_or_null("BookOpening")
 	if opening != null:
 		opening.finish()
@@ -745,3 +812,8 @@ func close_book() -> void:
 			return
 	exit_requested.emit()
 	queue_free()
+
+
+func _stop_turn_audio() -> void:
+	for cue in _turn_audio:
+		cue.stop()

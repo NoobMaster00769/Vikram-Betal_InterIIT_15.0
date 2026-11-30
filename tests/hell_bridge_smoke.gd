@@ -22,6 +22,27 @@ func run() -> void:
 	level.set_physics_process(false)
 	await frames(2)
 	var player = level.player
+	var ledge = level.get_node("Main Layer/UpperWoodenLedge")
+	var tip: Vector2 = ledge.points[-1]
+	var anchor: Vector2 = ledge.points[0]
+	var tip_strip: int = ledge.bases.find(tip - Vector2(2, 0))
+	player.position = tip - Vector2(2, 16)
+	player.velocity = Vector2.ZERO
+	await frames(90)
+	check(player.is_on_floor() and ledge.deck_height(tip.x) > tip.y + 1.0, "The free tip dips under Vikram's weight")
+	check(ledge.polygons[-1].polygon[1].y > tip.y + 1.0 and tip_strip >= 0 and ledge.strips[tip_strip].position.y > tip.y + 1.0, "The tip's artwork and collision dip together")
+	check(ledge.polygons[0].polygon[0] == anchor, "The ledge stays anchored to the wall")
+	var middle = level.get_node("Main Layer/MiddleWoodenLedge")
+	var middle_tip: Vector2 = middle.points[0]
+	var middle_anchor: Vector2 = middle.points[-1]
+	var middle_strip: int = middle.bases.find(middle_tip)
+	player.position = middle_tip + Vector2(2, -16)
+	player.velocity = Vector2.ZERO
+	await frames(90)
+	check(player.is_on_floor() and middle.deck_height(middle_tip.x) > middle_tip.y + 1.0, "The middle ledge dips at its free left tip")
+	check(middle_strip >= 0 and middle.strips[middle_strip].position.y > middle_tip.y + 1.0 and middle.polygons[0].polygon[0].y > middle_tip.y + 1.0, "The middle ledge's artwork and collision dip together")
+	check(middle.polygons[-1].polygon[1] == middle_anchor, "The middle ledge stays anchored on the right")
+	check(middle_strip >= 0 and middle.strips[middle_strip].flip_h and middle.strips[middle_strip].texture.region.position.x > middle.strips[middle_strip + 1].texture.region.position.x, "The middle ledge retains its mirrored tile artwork")
 	var bridge = level.get_node("BridgeMotion")
 	check(bridge.polygons.size() == 9 and bridge.strips.size() > 0 and not level.get_node("RopeBridge").visible, "Jungle spring drives the bridge artwork and colliders")
 	player.position = Vector2(620, 266)
@@ -51,6 +72,8 @@ func run() -> void:
 	player.velocity = Vector2.ZERO
 	await frames(240)
 	check(absf(bridge.sag) < 0.15, "Unloaded bridge settles back to its painted shape")
+	check(absf(ledge.deck_height(tip.x) - tip.y) < 0.15, "The ledge tip returns to its resting height")
+	check(absf(middle.deck_height(middle_tip.x) - middle_tip.y) < 0.15, "The middle ledge tip rebounds to its resting height")
 	level.queue_free()
 	await process_frame
 	var forest = load("res://Levels/vikram_main_level.tscn").instantiate()
