@@ -18,7 +18,7 @@ func _ready() -> void:
 	process_physics_priority = 100
 	_build_terrain()
 	player = PLAYER.instantiate()
-	player.position = Vector2(-930, -2)
+	player.position = _starting_position()
 	player.z_index = 5
 	add_child(player)
 	for spec: Dictionary in bridge_specs:
@@ -49,6 +49,19 @@ func _ready() -> void:
 	encounter.name = "BetalTreeEncounter"
 	encounter.next_level_scene = pabuji_next_level_scene
 	add_child(encounter)
+
+func _starting_position() -> Vector2:
+	# Follow the authored starting bank when the level is shortened or moved.
+	var spawn_x := left_edge + 48.0
+	var floor_y := INF
+	for collider: CollisionShape2D in $TerrainCollision.get_children():
+		var rectangle := collider.shape as RectangleShape2D
+		if rectangle == null or rectangle.size.x <= 16:
+			continue
+		var half_size := rectangle.size * 0.5
+		if spawn_x >= collider.position.x-half_size.x and spawn_x <= collider.position.x+half_size.x:
+			floor_y = minf(floor_y,collider.position.y-half_size.y)
+	return Vector2(spawn_x,floor_y-0.02)
 
 func _build_terrain() -> void:
 	var terrain: TileMapLayer = get_node("Main Layer")

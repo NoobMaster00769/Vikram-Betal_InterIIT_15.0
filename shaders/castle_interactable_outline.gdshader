@@ -1,0 +1,38 @@
+shader_type canvas_item;
+render_mode unshaded;
+
+uniform vec4 atlas_rect = vec4(0.0, 0.0, 32.0, 32.0);
+uniform vec4 glow_color : source_color = vec4(0.85, 0.67, 0.36, 1.0);
+varying vec2 frame_uv;
+
+void vertex() {
+	vec2 local_uv = (UV / TEXTURE_PIXEL_SIZE - atlas_rect.xy) / atlas_rect.zw;
+	// A fine one-pixel rim with a restrained glow just outside it.
+	VERTEX += (local_uv * 2.0 - 1.0) * 2.0;
+	frame_uv = (local_uv - 0.5) * (atlas_rect.zw + 4.0) + atlas_rect.zw * 0.5;
+}
+
+float sprite_alpha(sampler2D atlas, vec2 texel, vec2 pixel) {
+	if (pixel.x < 0.0 || pixel.y < 0.0 || pixel.x >= atlas_rect.z || pixel.y >= atlas_rect.w) {
+		return 0.0;
+	}
+	return texture(atlas, (atlas_rect.xy + pixel) * texel).a;
+}
+
+void fragment() {
+	float rim = 0.0;
+	float halo = 0.0;
+	for (int x = -2; x <= 2; x++) {
+		for (int y = -2; y <= 2; y++) {
+			float neighbor = sprite_alpha(TEXTURE, TEXTURE_PIXEL_SIZE, frame_uv + vec2(float(x), float(y)));
+			float distance_squared = float(x * x + y * y);
+			if (distance_squared <= 1.0) {
+				rim = max(rim, neighbor);
+			}
+			halo = max(halo, neighbor * exp(-distance_squared * 0.2));
+		}
+	}
+	float outside = 1.0 - sprite_alpha(TEXTURE, TEXTURE_PIXEL_SIZE, frame_uv);
+	float breath = 0.95 + 0.05 * sin(TIME * 2.0);
+	COLOR = vec4(glow_color.rgb, outside * max(rim * 0.5, halo * 0.18) * breath);
+}

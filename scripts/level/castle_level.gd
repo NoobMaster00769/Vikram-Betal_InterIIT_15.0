@@ -196,6 +196,7 @@ func interact() -> void:
 	elif target in levers:
 		var i := levers.find(target)
 		used[i] = true
+		levers[i].get_node("LeverGlow").hide()
 		player.perform_interaction(signf(target.position.x-player.position.x))
 		var atlas := target.texture as AtlasTexture
 		var tween := create_tween()
@@ -203,7 +204,6 @@ func interact() -> void:
 			tween.tween_callback(func(): atlas.region.position.x = frame*32)
 			tween.tween_interval(0.09)
 		tween.tween_callback(boxes[i].release)
-		tween.tween_callback(func(): levers[i].get_node("LeverGlow").hide())
 	else:
 		player.perform_takedown(target)
 
