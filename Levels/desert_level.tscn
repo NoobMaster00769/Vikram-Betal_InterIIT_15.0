@@ -12,6 +12,7 @@
 [ext_resource type="TileSet" uid="uid://bdxl47xreq7en" path="res://assets/TileSets/Desert Tileset/DesertTerrain.tres" id="9_qlv2t"]
 [ext_resource type="Texture2D" uid="uid://d0sexv1r1cutj" path="res://assets/TileSets/Desert Tileset/Tileset Add on(2.1x).png" id="11_wcc0a"]
 [ext_resource type="PackedScene" path="res://scenes/player/Pabuji.tscn" id="15_weiux"]
+[ext_resource type="PackedScene" uid="uid://fk8hpapgxk21" path="res://Levels/Level Sprites/cow.tscn" id="17_47j0q"]
 [ext_resource type="Texture2D" uid="uid://b26hjb64bcbrj" path="res://assets/pabuji/mounted/Idle.png" id="17_tns1p"]
 [ext_resource type="Texture2D" uid="uid://diuwx8tma5x5v" path="res://assets/pabuji/mounted/Raise.png" id="18_0mlkc"]
 [ext_resource type="Texture2D" uid="uid://dhlfc87yed1um" path="res://assets/pabuji/mounted/Run.png" id="19_e5io4"]
@@ -2436,5 +2437,9 @@ shape = SubResource("Shape")
 
 [node name="Animation" parent="Pabuji" index="1"]
 sprite_frames = SubResource("Frames")
+
+[node name="Cow" parent="." unique_id=855233284 instance=ExtResource("17_47j0q")]
+position = Vector2(2405, 81)
+script = null
 
 [editable path="Pabuji"]

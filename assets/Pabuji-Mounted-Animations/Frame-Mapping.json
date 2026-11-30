@@ -1,0 +1,4956 @@
+{
+  "Horses/Jet-Black/Idle.png": {
+    "source": "64x64_Atlas_Horse_Idle.png",
+    "cell_size": [
+      64,
+      64
+    ],
+    "source_indices": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "source_columns": 3,
+    "frames": 5,
+    "fps": 6,
+    "loop": true
+  },
+  "Pabuji/Horse/Idle.png": {
+    "source": "64x64_Atlas_Horse_Idle.png",
+    "cell_size": [
+      64,
+      64
+    ],
+    "source_indices": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "source_columns": 3,
+    "frames": 5,
+    "fps": 6,
+    "loop": true
+  },
+  "Pabuji/Mounted/Idle.png": {
+    "source": "64x64_Atlas_HorseRider_I_Complete.png",
+    "cell_size": [
+      64,
+      64
+    ],
+    "source_indices": [
+      6,
+      7,
+      8,
+      9,
+      10
+    ],
+    "source_columns": 7,
+    "frames": 5,
+    "fps": 6,
+    "loop": true
+  },
+  "Bandits/Short-Hair/Jet-Black/Idle.png": {
+    "source": "64x64_Atlas_HorseRider_I_Complete.png",
+    "cell_size": [
+      64,
+      64
+    ],
+    "source_indices": [
+      6,
+      7,
+      8,
+      9,
+      10
+    ],
+    "source_columns": 7,
+    "frames": 5,
+    "fps": 6,
+    "loop": true
+  },
+  "Horses/Deep-Brown/Idle.png": {
+    "source": "64x64_Atlas_Horse_Idle.png",
+    "cell_size": [
+      64,
+      64
+    ],
+    "source_indices": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "source_columns": 3,
+    "frames": 5,
+    "fps": 6,
+    "loop": true
+  },
+  "Bandits/Short-Hair/Deep-Brown/Idle.png": {
+    "source": "64x64_Atlas_HorseRider_I_Complete.png",
+    "cell_size": [
+      64,
+      64
+    ],
+    "source_indices": [
+      6,
+      7,
+      8,
+      9,
+      10
+    ],
+    "source_columns": 7,
+    "frames": 5,
+    "fps": 6,
+    "loop": true
+  },
+  "Short-Hair/Horse/Idle.png": {
+    "source": "64x64_Atlas_Horse_Idle.png",
+    "cell_size": [
+      64,
+      64
+    ],
+    "source_indices": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "source_columns": 3,
+    "frames": 5,
+    "fps": 6,
+    "loop": true
+  },
+  "Short-Hair/Mounted/Idle.png": {
+    "source": "64x64_Atlas_HorseRider_I_Complete.png",
+    "cell_size": [
+      64,
+      64
+    ],
+    "source_indices": [
+      6,
+      7,
+      8,
+      9,
+      10
+    ],
+    "source_columns": 7,
+    "frames": 5,
+    "fps": 6,
+    "loop": true
+  },
+  "Horses/Dark-Grey/Idle.png": {
+    "source": "64x64_Atlas_Horse_Idle.png",
+    "cell_size": [
+      64,
+      64
+    ],
+    "source_indices": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "source_columns": 3,
+    "frames": 5,
+    "fps": 6,
+    "loop": true
+  },
+  "Bandits/Short-Hair/Dark-Grey/Idle.png": {
+    "source": "64x64_Atlas_HorseRider_I_Complete.png",
+    "cell_size": [
+      64,
+      64
+    ],
+    "source_indices": [
+      6,
+      7,
+      8,
+      9,
+      10
+    ],
+    "source_columns": 7,
+    "frames": 5,
+    "fps": 6,
+    "loop": true
+  },
+  "Horses/Dark-Wheat/Idle.png": {
+    "source": "64x64_Atlas_Horse_Idle.png",
+    "cell_size": [
+      64,
+      64
+    ],
+    "source_indices": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "source_columns": 3,
+    "frames": 5,
+    "fps": 6,
+    "loop": true
+  },
+  "Bandits/Short-Hair/Dark-Wheat/Idle.png": {
+    "source": "64x64_Atlas_HorseRider_I_Complete.png",
+    "cell_size": [
+      64,
+      64
+    ],
+    "source_indices": [
+      6,
+      7,
+      8,
+      9,
+      10
+    ],
+    "source_columns": 7,
+    "frames": 5,
+    "fps": 6,
+    "loop": true
+  },
+  "Horses/Charcoal-Grey/Idle.png": {
+    "source": "64x64_Atlas_Horse_Idle.png",
+    "cell_size": [
+      64,
+      64
+    ],
+    "source_indices": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "source_columns": 3,
+    "frames": 5,
+    "fps": 6,
+    "loop": true
+  },
+  "Bandits/Short-Hair/Charcoal-Grey/Idle.png": {
+    "source": "64x64_Atlas_HorseRider_I_Complete.png",
+    "cell_size": [
+      64,
+      64
+    ],
+    "source_indices": [
+      6,
+      7,
+      8,
+      9,
+      10
+    ],
+    "source_columns": 7,
+    "frames": 5,
+    "fps": 6,
+    "loop": true
+  },
+  "Horses/Espresso-Brown/Idle.png": {
+    "source": "64x64_Atlas_Horse_Idle.png",
+    "cell_size": [
+      64,
+      64
+    ],
+    "source_indices": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "source_columns": 3,
+    "frames": 5,
+    "fps": 6,
+    "loop": true
+  },
+  "Bandits/Short-Hair/Espresso-Brown/Idle.png": {
+    "source": "64x64_Atlas_HorseRider_I_Complete.png",
+    "cell_size": [
+      64,
+      64
+    ],
+    "source_indices": [
+      6,
+      7,
+      8,
+      9,
+      10
+    ],
+    "source_columns": 7,
+    "frames": 5,
+    "fps": 6,
+    "loop": true
+  },
+  "Bandits/Tied-Hair/Jet-Black/Idle.png": {
+    "source": "64x64_Atlas_HorseRider_I_Complete.png",
+    "cell_size": [
+      64,
+      64
+    ],
+    "source_indices": [
+      6,
+      7,
+      8,
+      9,
+      10
+    ],
+    "source_columns": 7,
+    "frames": 5,
+    "fps": 6,
+    "loop": true
+  },
+  "Bandits/Tied-Hair/Deep-Brown/Idle.png": {
+    "source": "64x64_Atlas_HorseRider_I_Complete.png",
+    "cell_size": [
+      64,
+      64
+    ],
+    "source_indices": [
+      6,
+      7,
+      8,
+      9,
+      10
+    ],
+    "source_columns": 7,
+    "frames": 5,
+    "fps": 6,
+    "loop": true
+  },
+  "Bandits/Tied-Hair/Dark-Grey/Idle.png": {
+    "source": "64x64_Atlas_HorseRider_I_Complete.png",
+    "cell_size": [
+      64,
+      64
+    ],
+    "source_indices": [
+      6,
+      7,
+      8,
+      9,
+      10
+    ],
+    "source_columns": 7,
+    "frames": 5,
+    "fps": 6,
+    "loop": true
+  },
+  "Tied-Hair/Horse/Idle.png": {
+    "source": "64x64_Atlas_Horse_Idle.png",
+    "cell_size": [
+      64,
+      64
+    ],
+    "source_indices": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "source_columns": 3,
+    "frames": 5,
+    "fps": 6,
+    "loop": true
+  },
+  "Tied-Hair/Mounted/Idle.png": {
+    "source": "64x64_Atlas_HorseRider_I_Complete.png",
+    "cell_size": [
+      64,
+      64
+    ],
+    "source_indices": [
+      6,
+      7,
+      8,
+      9,
+      10
+    ],
+    "source_columns": 7,
+    "frames": 5,
+    "fps": 6,
+    "loop": true
+  },
+  "Bandits/Tied-Hair/Dark-Wheat/Idle.png": {
+    "source": "64x64_Atlas_HorseRider_I_Complete.png",
+    "cell_size": [
+      64,
+      64
+    ],
+    "source_indices": [
+      6,
+      7,
+      8,
+      9,
+      10
+    ],
+    "source_columns": 7,
+    "frames": 5,
+    "fps": 6,
+    "loop": true
+  },
+  "Bandits/Tied-Hair/Charcoal-Grey/Idle.png": {
+    "source": "64x64_Atlas_HorseRider_I_Complete.png",
+    "cell_size": [
+      64,
+      64
+    ],
+    "source_indices": [
+      6,
+      7,
+      8,
+      9,
+      10
+    ],
+    "source_columns": 7,
+    "frames": 5,
+    "fps": 6,
+    "loop": true
+  },
+  "Bandits/Tied-Hair/Espresso-Brown/Idle.png": {
+    "source": "64x64_Atlas_HorseRider_I_Complete.png",
+    "cell_size": [
+      64,
+      64
+    ],
+    "source_indices": [
+      6,
+      7,
+      8,
+      9,
+      10
+    ],
+    "source_columns": 7,
+    "frames": 5,
+    "fps": 6,
+    "loop": true
+  },
+  "Bandits/Shaved/Jet-Black/Idle.png": {
+    "source": "64x64_Atlas_HorseRider_I_Complete.png",
+    "cell_size": [
+      64,
+      64
+    ],
+    "source_indices": [
+      6,
+      7,
+      8,
+      9,
+      10
+    ],
+    "source_columns": 7,
+    "frames": 5,
+    "fps": 6,
+    "loop": true
+  },
+  "Bandits/Shaved/Deep-Brown/Idle.png": {
+    "source": "64x64_Atlas_HorseRider_I_Complete.png",
+    "cell_size": [
+      64,
+      64
+    ],
+    "source_indices": [
+      6,
+      7,
+      8,
+      9,
+      10
+    ],
+    "source_columns": 7,
+    "frames": 5,
+    "fps": 6,
+    "loop": true
+  },
+  "Bandits/Shaved/Dark-Grey/Idle.png": {
+    "source": "64x64_Atlas_HorseRider_I_Complete.png",
+    "cell_size": [
+      64,
+      64
+    ],
+    "source_indices": [
+      6,
+      7,
+      8,
+      9,
+      10
+    ],
+    "source_columns": 7,
+    "frames": 5,
+    "fps": 6,
+    "loop": true
+  },
+  "Bandits/Shaved/Dark-Wheat/Idle.png": {
+    "source": "64x64_Atlas_HorseRider_I_Complete.png",
+    "cell_size": [
+      64,
+      64
+    ],
+    "source_indices": [
+      6,
+      7,
+      8,
+      9,
+      10
+    ],
+    "source_columns": 7,
+    "frames": 5,
+    "fps": 6,
+    "loop": true
+  },
+  "Shaved/Horse/Idle.png": {
+    "source": "64x64_Atlas_Horse_Idle.png",
+    "cell_size": [
+      64,
+      64
+    ],
+    "source_indices": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "source_columns": 3,
+    "frames": 5,
+    "fps": 6,
+    "loop": true
+  },
+  "Shaved/Mounted/Idle.png": {
+    "source": "64x64_Atlas_HorseRider_I_Complete.png",
+    "cell_size": [
+      64,
+      64
+    ],
+    "source_indices": [
+      6,
+      7,
+      8,
+      9,
+      10
+    ],
+    "source_columns": 7,
+    "frames": 5,
+    "fps": 6,
+    "loop": true
+  },
+  "Bandits/Shaved/Charcoal-Grey/Idle.png": {
+    "source": "64x64_Atlas_HorseRider_I_Complete.png",
+    "cell_size": [
+      64,
+      64
+    ],
+    "source_indices": [
+      6,
+      7,
+      8,
+      9,
+      10
+    ],
+    "source_columns": 7,
+    "frames": 5,
+    "fps": 6,
+    "loop": true
+  },
+  "Bandits/Shaved/Espresso-Brown/Idle.png": {
+    "source": "64x64_Atlas_HorseRider_I_Complete.png",
+    "cell_size": [
+      64,
+      64
+    ],
+    "source_indices": [
+      6,
+      7,
+      8,
+      9,
+      10
+    ],
+    "source_columns": 7,
+    "frames": 5,
+    "fps": 6,
+    "loop": true
+  },
+  "Horses/Jet-Black/Run.png": {
+    "source": "64x64_Atlas_Horse_Run.png",
+    "cell_size": [
+      64,
+      64
+    ],
+    "source_indices": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "source_columns": 3,
+    "frames": 6,
+    "fps": 12,
+    "loop": true
+  },
+  "Pabuji/Horse/Run.png": {
+    "source": "64x64_Atlas_Horse_Run.png",
+    "cell_size": [
+      64,
+      64
+    ],
+    "source_indices": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "source_columns": 3,
+    "frames": 6,
+    "fps": 12,
+    "loop": true
+  },
+  "Pabuji/Mounted/Run.png": {
+    "source": "64x64_Atlas_HorseRider_I_Complete.png",
+    "cell_size": [
+      64,
+      64
+    ],
+    "source_indices": [
+      11,
+      12,
+      13,
+      14,
+      15,
+      16
+    ],
+    "source_columns": 7,
+    "frames": 6,
+    "fps": 12,
+    "loop": true
+  },
+  "Bandits/Short-Hair/Jet-Black/Run.png": {
+    "source": "64x64_Atlas_HorseRider_I_Complete.png",
+    "cell_size": [
+      64,
+      64
+    ],
+    "source_indices": [
+      11,
+      12,
+      13,
+      14,
+      15,
+      16
+    ],
+    "source_columns": 7,
+    "frames": 6,
+    "fps": 12,
+    "loop": true
+  },
+  "Horses/Deep-Brown/Run.png": {
+    "source": "64x64_Atlas_Horse_Run.png",
+    "cell_size": [
+      64,
+      64
+    ],
+    "source_indices": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "source_columns": 3,
+    "frames": 6,
+    "fps": 12,
+    "loop": true
+  },
+  "Bandits/Short-Hair/Deep-Brown/Run.png": {
+    "source": "64x64_Atlas_HorseRider_I_Complete.png",
+    "cell_size": [
+      64,
+      64
+    ],
+    "source_indices": [
+      11,
+      12,
+      13,
+      14,
+      15,
+      16
+    ],
+    "source_columns": 7,
+    "frames": 6,
+    "fps": 12,
+    "loop": true
+  },
+  "Short-Hair/Horse/Run.png": {
+    "source": "64x64_Atlas_Horse_Run.png",
+    "cell_size": [
+      64,
+      64
+    ],
+    "source_indices": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "source_columns": 3,
+    "frames": 6,
+    "fps": 12,
+    "loop": true
+  },
+  "Short-Hair/Mounted/Run.png": {
+    "source": "64x64_Atlas_HorseRider_I_Complete.png",
+    "cell_size": [
+      64,
+      64
+    ],
+    "source_indices": [
+      11,
+      12,
+      13,
+      14,
+      15,
+      16
+    ],
+    "source_columns": 7,
+    "frames": 6,
+    "fps": 12,
+    "loop": true
+  },
+  "Horses/Dark-Grey/Run.png": {
+    "source": "64x64_Atlas_Horse_Run.png",
+    "cell_size": [
+      64,
+      64
+    ],
+    "source_indices": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "source_columns": 3,
+    "frames": 6,
+    "fps": 12,
+    "loop": true
+  },
+  "Bandits/Short-Hair/Dark-Grey/Run.png": {
+    "source": "64x64_Atlas_HorseRider_I_Complete.png",
+    "cell_size": [
+      64,
+      64
+    ],
+    "source_indices": [
+      11,
+      12,
+      13,
+      14,
+      15,
+      16
+    ],
+    "source_columns": 7,
+    "frames": 6,
+    "fps": 12,
+    "loop": true
+  },
+  "Horses/Dark-Wheat/Run.png": {
+    "source": "64x64_Atlas_Horse_Run.png",
+    "cell_size": [
+      64,
+      64
+    ],
+    "source_indices": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "source_columns": 3,
+    "frames": 6,
+    "fps": 12,
+    "loop": true
+  },
+  "Bandits/Short-Hair/Dark-Wheat/Run.png": {
+    "source": "64x64_Atlas_HorseRider_I_Complete.png",
+    "cell_size": [
+      64,
+      64
+    ],
+    "source_indices": [
+      11,
+      12,
+      13,
+      14,
+      15,
+      16
+    ],
+    "source_columns": 7,
+    "frames": 6,
+    "fps": 12,
+    "loop": true
+  },
+  "Horses/Charcoal-Grey/Run.png": {
+    "source": "64x64_Atlas_Horse_Run.png",
+    "cell_size": [
+      64,
+      64
+    ],
+    "source_indices": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "source_columns": 3,
+    "frames": 6,
+    "fps": 12,
+    "loop": true
+  },
+  "Bandits/Short-Hair/Charcoal-Grey/Run.png": {
+    "source": "64x64_Atlas_HorseRider_I_Complete.png",
+    "cell_size": [
+      64,
+      64
+    ],
+    "source_indices": [
+      11,
+      12,
+      13,
+      14,
+      15,
+      16
+    ],
+    "source_columns": 7,
+    "frames": 6,
+    "fps": 12,
+    "loop": true
+  },
+  "Horses/Espresso-Brown/Run.png": {
+    "source": "64x64_Atlas_Horse_Run.png",
+    "cell_size": [
+      64,
+      64
+    ],
+    "source_indices": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "source_columns": 3,
+    "frames": 6,
+    "fps": 12,
+    "loop": true
+  },
+  "Bandits/Short-Hair/Espresso-Brown/Run.png": {
+    "source": "64x64_Atlas_HorseRider_I_Complete.png",
+    "cell_size": [
+      64,
+      64
+    ],
+    "source_indices": [
+      11,
+      12,
+      13,
+      14,
+      15,
+      16
+    ],
+    "source_columns": 7,
+    "frames": 6,
+    "fps": 12,
+    "loop": true
+  },
+  "Bandits/Tied-Hair/Jet-Black/Run.png": {
+    "source": "64x64_Atlas_HorseRider_I_Complete.png",
+    "cell_size": [
+      64,
+      64
+    ],
+    "source_indices": [
+      11,
+      12,
+      13,
+      14,
+      15,
+      16
+    ],
+    "source_columns": 7,
+    "frames": 6,
+    "fps": 12,
+    "loop": true
+  },
+  "Bandits/Tied-Hair/Deep-Brown/Run.png": {
+    "source": "64x64_Atlas_HorseRider_I_Complete.png",
+    "cell_size": [
+      64,
+      64
+    ],
+    "source_indices": [
+      11,
+      12,
+      13,
+      14,
+      15,
+      16
+    ],
+    "source_columns": 7,
+    "frames": 6,
+    "fps": 12,
+    "loop": true
+  },
+  "Bandits/Tied-Hair/Dark-Grey/Run.png": {
+    "source": "64x64_Atlas_HorseRider_I_Complete.png",
+    "cell_size": [
+      64,
+      64
+    ],
+    "source_indices": [
+      11,
+      12,
+      13,
+      14,
+      15,
+      16
+    ],
+    "source_columns": 7,
+    "frames": 6,
+    "fps": 12,
+    "loop": true
+  },
+  "Tied-Hair/Horse/Run.png": {
+    "source": "64x64_Atlas_Horse_Run.png",
+    "cell_size": [
+      64,
+      64
+    ],
+    "source_indices": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "source_columns": 3,
+    "frames": 6,
+    "fps": 12,
+    "loop": true
+  },
+  "Tied-Hair/Mounted/Run.png": {
+    "source": "64x64_Atlas_HorseRider_I_Complete.png",
+    "cell_size": [
+      64,
+      64
+    ],
+    "source_indices": [
+      11,
+      12,
+      13,
+      14,
+      15,
+      16
+    ],
+    "source_columns": 7,
+    "frames": 6,
+    "fps": 12,
+    "loop": true
+  },
+  "Bandits/Tied-Hair/Dark-Wheat/Run.png": {
+    "source": "64x64_Atlas_HorseRider_I_Complete.png",
+    "cell_size": [
+      64,
+      64
+    ],
+    "source_indices": [
+      11,
+      12,
+      13,
+      14,
+      15,
+      16
+    ],
+    "source_columns": 7,
+    "frames": 6,
+    "fps": 12,
+    "loop": true
+  },
+  "Bandits/Tied-Hair/Charcoal-Grey/Run.png": {
+    "source": "64x64_Atlas_HorseRider_I_Complete.png",
+    "cell_size": [
+      64,
+      64
+    ],
+    "source_indices": [
+      11,
+      12,
+      13,
+      14,
+      15,
+      16
+    ],
+    "source_columns": 7,
+    "frames": 6,
+    "fps": 12,
+    "loop": true
+  },
+  "Bandits/Tied-Hair/Espresso-Brown/Run.png": {
+    "source": "64x64_Atlas_HorseRider_I_Complete.png",
+    "cell_size": [
+      64,
+      64
+    ],
+    "source_indices": [
+      11,
+      12,
+      13,
+      14,
+      15,
+      16
+    ],
+    "source_columns": 7,
+    "frames": 6,
+    "fps": 12,
+    "loop": true
+  },
+  "Bandits/Shaved/Jet-Black/Run.png": {
+    "source": "64x64_Atlas_HorseRider_I_Complete.png",
+    "cell_size": [
+      64,
+      64
+    ],
+    "source_indices": [
+      11,
+      12,
+      13,
+      14,
+      15,
+      16
+    ],
+    "source_columns": 7,
+    "frames": 6,
+    "fps": 12,
+    "loop": true
+  },
+  "Bandits/Shaved/Deep-Brown/Run.png": {
+    "source": "64x64_Atlas_HorseRider_I_Complete.png",
+    "cell_size": [
+      64,
+      64
+    ],
+    "source_indices": [
+      11,
+      12,
+      13,
+      14,
+      15,
+      16
+    ],
+    "source_columns": 7,
+    "frames": 6,
+    "fps": 12,
+    "loop": true
+  },
+  "Bandits/Shaved/Dark-Grey/Run.png": {
+    "source": "64x64_Atlas_HorseRider_I_Complete.png",
+    "cell_size": [
+      64,
+      64
+    ],
+    "source_indices": [
+      11,
+      12,
+      13,
+      14,
+      15,
+      16
+    ],
+    "source_columns": 7,
+    "frames": 6,
+    "fps": 12,
+    "loop": true
+  },
+  "Bandits/Shaved/Dark-Wheat/Run.png": {
+    "source": "64x64_Atlas_HorseRider_I_Complete.png",
+    "cell_size": [
+      64,
+      64
+    ],
+    "source_indices": [
+      11,
+      12,
+      13,
+      14,
+      15,
+      16
+    ],
+    "source_columns": 7,
+    "frames": 6,
+    "fps": 12,
+    "loop": true
+  },
+  "Shaved/Horse/Run.png": {
+    "source": "64x64_Atlas_Horse_Run.png",
+    "cell_size": [
+      64,
+      64
+    ],
+    "source_indices": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "source_columns": 3,
+    "frames": 6,
+    "fps": 12,
+    "loop": true
+  },
+  "Shaved/Mounted/Run.png": {
+    "source": "64x64_Atlas_HorseRider_I_Complete.png",
+    "cell_size": [
+      64,
+      64
+    ],
+    "source_indices": [
+      11,
+      12,
+      13,
+      14,
+      15,
+      16
+    ],
+    "source_columns": 7,
+    "frames": 6,
+    "fps": 12,
+    "loop": true
+  },
+  "Bandits/Shaved/Charcoal-Grey/Run.png": {
+    "source": "64x64_Atlas_HorseRider_I_Complete.png",
+    "cell_size": [
+      64,
+      64
+    ],
+    "source_indices": [
+      11,
+      12,
+      13,
+      14,
+      15,
+      16
+    ],
+    "source_columns": 7,
+    "frames": 6,
+    "fps": 12,
+    "loop": true
+  },
+  "Bandits/Shaved/Espresso-Brown/Run.png": {
+    "source": "64x64_Atlas_HorseRider_I_Complete.png",
+    "cell_size": [
+      64,
+      64
+    ],
+    "source_indices": [
+      11,
+      12,
+      13,
+      14,
+      15,
+      16
+    ],
+    "source_columns": 7,
+    "frames": 6,
+    "fps": 12,
+    "loop": true
+  },
+  "Horses/Jet-Black/Stop.png": {
+    "source": "64x64_Atlas_Horse_Stop.png",
+    "cell_size": [
+      64,
+      64
+    ],
+    "source_indices": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "source_columns": 3,
+    "frames": 6,
+    "fps": 12,
+    "loop": false
+  },
+  "Pabuji/Horse/Stop.png": {
+    "source": "64x64_Atlas_Horse_Stop.png",
+    "cell_size": [
+      64,
+      64
+    ],
+    "source_indices": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "source_columns": 3,
+    "frames": 6,
+    "fps": 12,
+    "loop": false
+  },
+  "Pabuji/Mounted/Stop.png": {
+    "source": "64x64_Atlas_HorseRider_I_Complete.png",
+    "cell_size": [
+      64,
+      64
+    ],
+    "source_indices": [
+      17,
+      18,
+      19,
+      20,
+      21,
+      22
+    ],
+    "source_columns": 7,
+    "frames": 6,
+    "fps": 12,
+    "loop": false
+  },
+  "Bandits/Short-Hair/Jet-Black/Stop.png": {
+    "source": "64x64_Atlas_HorseRider_I_Complete.png",
+    "cell_size": [
+      64,
+      64
+    ],
+    "source_indices": [
+      17,
+      18,
+      19,
+      20,
+      21,
+      22
+    ],
+    "source_columns": 7,
+    "frames": 6,
+    "fps": 12,
+    "loop": false
+  },
+  "Horses/Deep-Brown/Stop.png": {
+    "source": "64x64_Atlas_Horse_Stop.png",
+    "cell_size": [
+      64,
+      64
+    ],
+    "source_indices": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "source_columns": 3,
+    "frames": 6,
+    "fps": 12,
+    "loop": false
+  },
+  "Bandits/Short-Hair/Deep-Brown/Stop.png": {
+    "source": "64x64_Atlas_HorseRider_I_Complete.png",
+    "cell_size": [
+      64,
+      64
+    ],
+    "source_indices": [
+      17,
+      18,
+      19,
+      20,
+      21,
+      22
+    ],
+    "source_columns": 7,
+    "frames": 6,
+    "fps": 12,
+    "loop": false
+  },
+  "Short-Hair/Horse/Stop.png": {
+    "source": "64x64_Atlas_Horse_Stop.png",
+    "cell_size": [
+      64,
+      64
+    ],
+    "source_indices": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "source_columns": 3,
+    "frames": 6,
+    "fps": 12,
+    "loop": false
+  },
+  "Short-Hair/Mounted/Stop.png": {
+    "source": "64x64_Atlas_HorseRider_I_Complete.png",
+    "cell_size": [
+      64,
+      64
+    ],
+    "source_indices": [
+      17,
+      18,
+      19,
+      20,
+      21,
+      22
+    ],
+    "source_columns": 7,
+    "frames": 6,
+    "fps": 12,
+    "loop": false
+  },
+  "Horses/Dark-Grey/Stop.png": {
+    "source": "64x64_Atlas_Horse_Stop.png",
+    "cell_size": [
+      64,
+      64
+    ],
+    "source_indices": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "source_columns": 3,
+    "frames": 6,
+    "fps": 12,
+    "loop": false
+  },
+  "Bandits/Short-Hair/Dark-Grey/Stop.png": {
+    "source": "64x64_Atlas_HorseRider_I_Complete.png",
+    "cell_size": [
+      64,
+      64
+    ],
+    "source_indices": [
+      17,
+      18,
+      19,
+      20,
+      21,
+      22
+    ],
+    "source_columns": 7,
+    "frames": 6,
+    "fps": 12,
+    "loop": false
+  },
+  "Horses/Dark-Wheat/Stop.png": {
+    "source": "64x64_Atlas_Horse_Stop.png",
+    "cell_size": [
+      64,
+      64
+    ],
+    "source_indices": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "source_columns": 3,
+    "frames": 6,
+    "fps": 12,
+    "loop": false
+  },
+  "Bandits/Short-Hair/Dark-Wheat/Stop.png": {
+    "source": "64x64_Atlas_HorseRider_I_Complete.png",
+    "cell_size": [
+      64,
+      64
+    ],
+    "source_indices": [
+      17,
+      18,
+      19,
+      20,
+      21,
+      22
+    ],
+    "source_columns": 7,
+    "frames": 6,
+    "fps": 12,
+    "loop": false
+  },
+  "Horses/Charcoal-Grey/Stop.png": {
+    "source": "64x64_Atlas_Horse_Stop.png",
+    "cell_size": [
+      64,
+      64
+    ],
+    "source_indices": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "source_columns": 3,
+    "frames": 6,
+    "fps": 12,
+    "loop": false
+  },
+  "Bandits/Short-Hair/Charcoal-Grey/Stop.png": {
+    "source": "64x64_Atlas_HorseRider_I_Complete.png",
+    "cell_size": [
+      64,
+      64
+    ],
+    "source_indices": [
+      17,
+      18,
+      19,
+      20,
+      21,
+      22
+    ],
+    "source_columns": 7,
+    "frames": 6,
+    "fps": 12,
+    "loop": false
+  },
+  "Horses/Espresso-Brown/Stop.png": {
+    "source": "64x64_Atlas_Horse_Stop.png",
+    "cell_size": [
+      64,
+      64
+    ],
+    "source_indices": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "source_columns": 3,
+    "frames": 6,
+    "fps": 12,
+    "loop": false
+  },
+  "Bandits/Short-Hair/Espresso-Brown/Stop.png": {
+    "source": "64x64_Atlas_HorseRider_I_Complete.png",
+    "cell_size": [
+      64,
+      64
+    ],
+    "source_indices": [
+      17,
+      18,
+      19,
+      20,
+      21,
+      22
+    ],
+    "source_columns": 7,
+    "frames": 6,
+    "fps": 12,
+    "loop": false
+  },
+  "Bandits/Tied-Hair/Jet-Black/Stop.png": {
+    "source": "64x64_Atlas_HorseRider_I_Complete.png",
+    "cell_size": [
+      64,
+      64
+    ],
+    "source_indices": [
+      17,
+      18,
+      19,
+      20,
+      21,
+      22
+    ],
+    "source_columns": 7,
+    "frames": 6,
+    "fps": 12,
+    "loop": false
+  },
+  "Bandits/Tied-Hair/Deep-Brown/Stop.png": {
+    "source": "64x64_Atlas_HorseRider_I_Complete.png",
+    "cell_size": [
+      64,
+      64
+    ],
+    "source_indices": [
+      17,
+      18,
+      19,
+      20,
+      21,
+      22
+    ],
+    "source_columns": 7,
+    "frames": 6,
+    "fps": 12,
+    "loop": false
+  },
+  "Bandits/Tied-Hair/Dark-Grey/Stop.png": {
+    "source": "64x64_Atlas_HorseRider_I_Complete.png",
+    "cell_size": [
+      64,
+      64
+    ],
+    "source_indices": [
+      17,
+      18,
+      19,
+      20,
+      21,
+      22
+    ],
+    "source_columns": 7,
+    "frames": 6,
+    "fps": 12,
+    "loop": false
+  },
+  "Tied-Hair/Horse/Stop.png": {
+    "source": "64x64_Atlas_Horse_Stop.png",
+    "cell_size": [
+      64,
+      64
+    ],
+    "source_indices": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "source_columns": 3,
+    "frames": 6,
+    "fps": 12,
+    "loop": false
+  },
+  "Tied-Hair/Mounted/Stop.png": {
+    "source": "64x64_Atlas_HorseRider_I_Complete.png",
+    "cell_size": [
+      64,
+      64
+    ],
+    "source_indices": [
+      17,
+      18,
+      19,
+      20,
+      21,
+      22
+    ],
+    "source_columns": 7,
+    "frames": 6,
+    "fps": 12,
+    "loop": false
+  },
+  "Bandits/Tied-Hair/Dark-Wheat/Stop.png": {
+    "source": "64x64_Atlas_HorseRider_I_Complete.png",
+    "cell_size": [
+      64,
+      64
+    ],
+    "source_indices": [
+      17,
+      18,
+      19,
+      20,
+      21,
+      22
+    ],
+    "source_columns": 7,
+    "frames": 6,
+    "fps": 12,
+    "loop": false
+  },
+  "Bandits/Tied-Hair/Charcoal-Grey/Stop.png": {
+    "source": "64x64_Atlas_HorseRider_I_Complete.png",
+    "cell_size": [
+      64,
+      64
+    ],
+    "source_indices": [
+      17,
+      18,
+      19,
+      20,
+      21,
+      22
+    ],
+    "source_columns": 7,
+    "frames": 6,
+    "fps": 12,
+    "loop": false
+  },
+  "Bandits/Tied-Hair/Espresso-Brown/Stop.png": {
+    "source": "64x64_Atlas_HorseRider_I_Complete.png",
+    "cell_size": [
+      64,
+      64
+    ],
+    "source_indices": [
+      17,
+      18,
+      19,
+      20,
+      21,
+      22
+    ],
+    "source_columns": 7,
+    "frames": 6,
+    "fps": 12,
+    "loop": false
+  },
+  "Bandits/Shaved/Jet-Black/Stop.png": {
+    "source": "64x64_Atlas_HorseRider_I_Complete.png",
+    "cell_size": [
+      64,
+      64
+    ],
+    "source_indices": [
+      17,
+      18,
+      19,
+      20,
+      21,
+      22
+    ],
+    "source_columns": 7,
+    "frames": 6,
+    "fps": 12,
+    "loop": false
+  },
+  "Bandits/Shaved/Deep-Brown/Stop.png": {
+    "source": "64x64_Atlas_HorseRider_I_Complete.png",
+    "cell_size": [
+      64,
+      64
+    ],
+    "source_indices": [
+      17,
+      18,
+      19,
+      20,
+      21,
+      22
+    ],
+    "source_columns": 7,
+    "frames": 6,
+    "fps": 12,
+    "loop": false
+  },
+  "Bandits/Shaved/Dark-Grey/Stop.png": {
+    "source": "64x64_Atlas_HorseRider_I_Complete.png",
+    "cell_size": [
+      64,
+      64
+    ],
+    "source_indices": [
+      17,
+      18,
+      19,
+      20,
+      21,
+      22
+    ],
+    "source_columns": 7,
+    "frames": 6,
+    "fps": 12,
+    "loop": false
+  },
+  "Bandits/Shaved/Dark-Wheat/Stop.png": {
+    "source": "64x64_Atlas_HorseRider_I_Complete.png",
+    "cell_size": [
+      64,
+      64
+    ],
+    "source_indices": [
+      17,
+      18,
+      19,
+      20,
+      21,
+      22
+    ],
+    "source_columns": 7,
+    "frames": 6,
+    "fps": 12,
+    "loop": false
+  },
+  "Shaved/Horse/Stop.png": {
+    "source": "64x64_Atlas_Horse_Stop.png",
+    "cell_size": [
+      64,
+      64
+    ],
+    "source_indices": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "source_columns": 3,
+    "frames": 6,
+    "fps": 12,
+    "loop": false
+  },
+  "Shaved/Mounted/Stop.png": {
+    "source": "64x64_Atlas_HorseRider_I_Complete.png",
+    "cell_size": [
+      64,
+      64
+    ],
+    "source_indices": [
+      17,
+      18,
+      19,
+      20,
+      21,
+      22
+    ],
+    "source_columns": 7,
+    "frames": 6,
+    "fps": 12,
+    "loop": false
+  },
+  "Bandits/Shaved/Charcoal-Grey/Stop.png": {
+    "source": "64x64_Atlas_HorseRider_I_Complete.png",
+    "cell_size": [
+      64,
+      64
+    ],
+    "source_indices": [
+      17,
+      18,
+      19,
+      20,
+      21,
+      22
+    ],
+    "source_columns": 7,
+    "frames": 6,
+    "fps": 12,
+    "loop": false
+  },
+  "Bandits/Shaved/Espresso-Brown/Stop.png": {
+    "source": "64x64_Atlas_HorseRider_I_Complete.png",
+    "cell_size": [
+      64,
+      64
+    ],
+    "source_indices": [
+      17,
+      18,
+      19,
+      20,
+      21,
+      22
+    ],
+    "source_columns": 7,
+    "frames": 6,
+    "fps": 12,
+    "loop": false
+  },
+  "Horses/Jet-Black/Raise.png": {
+    "source": "64x64_Atlas_Horse_Raise.png",
+    "cell_size": [
+      64,
+      64
+    ],
+    "source_indices": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9
+    ],
+    "source_columns": 4,
+    "frames": 10,
+    "fps": 12,
+    "loop": false
+  },
+  "Pabuji/Horse/Raise.png": {
+    "source": "64x64_Atlas_Horse_Raise.png",
+    "cell_size": [
+      64,
+      64
+    ],
+    "source_indices": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9
+    ],
+    "source_columns": 4,
+    "frames": 10,
+    "fps": 12,
+    "loop": false
+  },
+  "Pabuji/Mounted/Raise.png": {
+    "source": "64x64_Atlas_HorseRider_I_Complete.png",
+    "cell_size": [
+      64,
+      64
+    ],
+    "source_indices": [
+      23,
+      24,
+      25,
+      26,
+      27,
+      28,
+      29,
+      30,
+      31,
+      32
+    ],
+    "source_columns": 7,
+    "frames": 10,
+    "fps": 12,
+    "loop": false
+  },
+  "Bandits/Short-Hair/Jet-Black/Raise.png": {
+    "source": "64x64_Atlas_HorseRider_I_Complete.png",
+    "cell_size": [
+      64,
+      64
+    ],
+    "source_indices": [
+      23,
+      24,
+      25,
+      26,
+      27,
+      28,
+      29,
+      30,
+      31,
+      32
+    ],
+    "source_columns": 7,
+    "frames": 10,
+    "fps": 12,
+    "loop": false
+  },
+  "Horses/Deep-Brown/Raise.png": {
+    "source": "64x64_Atlas_Horse_Raise.png",
+    "cell_size": [
+      64,
+      64
+    ],
+    "source_indices": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9
+    ],
+    "source_columns": 4,
+    "frames": 10,
+    "fps": 12,
+    "loop": false
+  },
+  "Bandits/Short-Hair/Deep-Brown/Raise.png": {
+    "source": "64x64_Atlas_HorseRider_I_Complete.png",
+    "cell_size": [
+      64,
+      64
+    ],
+    "source_indices": [
+      23,
+      24,
+      25,
+      26,
+      27,
+      28,
+      29,
+      30,
+      31,
+      32
+    ],
+    "source_columns": 7,
+    "frames": 10,
+    "fps": 12,
+    "loop": false
+  },
+  "Short-Hair/Horse/Raise.png": {
+    "source": "64x64_Atlas_Horse_Raise.png",
+    "cell_size": [
+      64,
+      64
+    ],
+    "source_indices": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9
+    ],
+    "source_columns": 4,
+    "frames": 10,
+    "fps": 12,
+    "loop": false
+  },
+  "Short-Hair/Mounted/Raise.png": {
+    "source": "64x64_Atlas_HorseRider_I_Complete.png",
+    "cell_size": [
+      64,
+      64
+    ],
+    "source_indices": [
+      23,
+      24,
+      25,
+      26,
+      27,
+      28,
+      29,
+      30,
+      31,
+      32
+    ],
+    "source_columns": 7,
+    "frames": 10,
+    "fps": 12,
+    "loop": false
+  },
+  "Horses/Dark-Grey/Raise.png": {
+    "source": "64x64_Atlas_Horse_Raise.png",
+    "cell_size": [
+      64,
+      64
+    ],
+    "source_indices": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9
+    ],
+    "source_columns": 4,
+    "frames": 10,
+    "fps": 12,
+    "loop": false
+  },
+  "Bandits/Short-Hair/Dark-Grey/Raise.png": {
+    "source": "64x64_Atlas_HorseRider_I_Complete.png",
+    "cell_size": [
+      64,
+      64
+    ],
+    "source_indices": [
+      23,
+      24,
+      25,
+      26,
+      27,
+      28,
+      29,
+      30,
+      31,
+      32
+    ],
+    "source_columns": 7,
+    "frames": 10,
+    "fps": 12,
+    "loop": false
+  },
+  "Horses/Dark-Wheat/Raise.png": {
+    "source": "64x64_Atlas_Horse_Raise.png",
+    "cell_size": [
+      64,
+      64
+    ],
+    "source_indices": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9
+    ],
+    "source_columns": 4,
+    "frames": 10,
+    "fps": 12,
+    "loop": false
+  },
+  "Bandits/Short-Hair/Dark-Wheat/Raise.png": {
+    "source": "64x64_Atlas_HorseRider_I_Complete.png",
+    "cell_size": [
+      64,
+      64
+    ],
+    "source_indices": [
+      23,
+      24,
+      25,
+      26,
+      27,
+      28,
+      29,
+      30,
+      31,
+      32
+    ],
+    "source_columns": 7,
+    "frames": 10,
+    "fps": 12,
+    "loop": false
+  },
+  "Horses/Charcoal-Grey/Raise.png": {
+    "source": "64x64_Atlas_Horse_Raise.png",
+    "cell_size": [
+      64,
+      64
+    ],
+    "source_indices": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9
+    ],
+    "source_columns": 4,
+    "frames": 10,
+    "fps": 12,
+    "loop": false
+  },
+  "Bandits/Short-Hair/Charcoal-Grey/Raise.png": {
+    "source": "64x64_Atlas_HorseRider_I_Complete.png",
+    "cell_size": [
+      64,
+      64
+    ],
+    "source_indices": [
+      23,
+      24,
+      25,
+      26,
+      27,
+      28,
+      29,
+      30,
+      31,
+      32
+    ],
+    "source_columns": 7,
+    "frames": 10,
+    "fps": 12,
+    "loop": false
+  },
+  "Horses/Espresso-Brown/Raise.png": {
+    "source": "64x64_Atlas_Horse_Raise.png",
+    "cell_size": [
+      64,
+      64
+    ],
+    "source_indices": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9
+    ],
+    "source_columns": 4,
+    "frames": 10,
+    "fps": 12,
+    "loop": false
+  },
+  "Bandits/Short-Hair/Espresso-Brown/Raise.png": {
+    "source": "64x64_Atlas_HorseRider_I_Complete.png",
+    "cell_size": [
+      64,
+      64
+    ],
+    "source_indices": [
+      23,
+      24,
+      25,
+      26,
+      27,
+      28,
+      29,
+      30,
+      31,
+      32
+    ],
+    "source_columns": 7,
+    "frames": 10,
+    "fps": 12,
+    "loop": false
+  },
+  "Bandits/Tied-Hair/Jet-Black/Raise.png": {
+    "source": "64x64_Atlas_HorseRider_I_Complete.png",
+    "cell_size": [
+      64,
+      64
+    ],
+    "source_indices": [
+      23,
+      24,
+      25,
+      26,
+      27,
+      28,
+      29,
+      30,
+      31,
+      32
+    ],
+    "source_columns": 7,
+    "frames": 10,
+    "fps": 12,
+    "loop": false
+  },
+  "Bandits/Tied-Hair/Deep-Brown/Raise.png": {
+    "source": "64x64_Atlas_HorseRider_I_Complete.png",
+    "cell_size": [
+      64,
+      64
+    ],
+    "source_indices": [
+      23,
+      24,
+      25,
+      26,
+      27,
+      28,
+      29,
+      30,
+      31,
+      32
+    ],
+    "source_columns": 7,
+    "frames": 10,
+    "fps": 12,
+    "loop": false
+  },
+  "Bandits/Tied-Hair/Dark-Grey/Raise.png": {
+    "source": "64x64_Atlas_HorseRider_I_Complete.png",
+    "cell_size": [
+      64,
+      64
+    ],
+    "source_indices": [
+      23,
+      24,
+      25,
+      26,
+      27,
+      28,
+      29,
+      30,
+      31,
+      32
+    ],
+    "source_columns": 7,
+    "frames": 10,
+    "fps": 12,
+    "loop": false
+  },
+  "Tied-Hair/Horse/Raise.png": {
+    "source": "64x64_Atlas_Horse_Raise.png",
+    "cell_size": [
+      64,
+      64
+    ],
+    "source_indices": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9
+    ],
+    "source_columns": 4,
+    "frames": 10,
+    "fps": 12,
+    "loop": false
+  },
+  "Tied-Hair/Mounted/Raise.png": {
+    "source": "64x64_Atlas_HorseRider_I_Complete.png",
+    "cell_size": [
+      64,
+      64
+    ],
+    "source_indices": [
+      23,
+      24,
+      25,
+      26,
+      27,
+      28,
+      29,
+      30,
+      31,
+      32
+    ],
+    "source_columns": 7,
+    "frames": 10,
+    "fps": 12,
+    "loop": false
+  },
+  "Bandits/Tied-Hair/Dark-Wheat/Raise.png": {
+    "source": "64x64_Atlas_HorseRider_I_Complete.png",
+    "cell_size": [
+      64,
+      64
+    ],
+    "source_indices": [
+      23,
+      24,
+      25,
+      26,
+      27,
+      28,
+      29,
+      30,
+      31,
+      32
+    ],
+    "source_columns": 7,
+    "frames": 10,
+    "fps": 12,
+    "loop": false
+  },
+  "Bandits/Tied-Hair/Charcoal-Grey/Raise.png": {
+    "source": "64x64_Atlas_HorseRider_I_Complete.png",
+    "cell_size": [
+      64,
+      64
+    ],
+    "source_indices": [
+      23,
+      24,
+      25,
+      26,
+      27,
+      28,
+      29,
+      30,
+      31,
+      32
+    ],
+    "source_columns": 7,
+    "frames": 10,
+    "fps": 12,
+    "loop": false
+  },
+  "Bandits/Tied-Hair/Espresso-Brown/Raise.png": {
+    "source": "64x64_Atlas_HorseRider_I_Complete.png",
+    "cell_size": [
+      64,
+      64
+    ],
+    "source_indices": [
+      23,
+      24,
+      25,
+      26,
+      27,
+      28,
+      29,
+      30,
+      31,
+      32
+    ],
+    "source_columns": 7,
+    "frames": 10,
+    "fps": 12,
+    "loop": false
+  },
+  "Bandits/Shaved/Jet-Black/Raise.png": {
+    "source": "64x64_Atlas_HorseRider_I_Complete.png",
+    "cell_size": [
+      64,
+      64
+    ],
+    "source_indices": [
+      23,
+      24,
+      25,
+      26,
+      27,
+      28,
+      29,
+      30,
+      31,
+      32
+    ],
+    "source_columns": 7,
+    "frames": 10,
+    "fps": 12,
+    "loop": false
+  },
+  "Bandits/Shaved/Deep-Brown/Raise.png": {
+    "source": "64x64_Atlas_HorseRider_I_Complete.png",
+    "cell_size": [
+      64,
+      64
+    ],
+    "source_indices": [
+      23,
+      24,
+      25,
+      26,
+      27,
+      28,
+      29,
+      30,
+      31,
+      32
+    ],
+    "source_columns": 7,
+    "frames": 10,
+    "fps": 12,
+    "loop": false
+  },
+  "Bandits/Shaved/Dark-Grey/Raise.png": {
+    "source": "64x64_Atlas_HorseRider_I_Complete.png",
+    "cell_size": [
+      64,
+      64
+    ],
+    "source_indices": [
+      23,
+      24,
+      25,
+      26,
+      27,
+      28,
+      29,
+      30,
+      31,
+      32
+    ],
+    "source_columns": 7,
+    "frames": 10,
+    "fps": 12,
+    "loop": false
+  },
+  "Bandits/Shaved/Dark-Wheat/Raise.png": {
+    "source": "64x64_Atlas_HorseRider_I_Complete.png",
+    "cell_size": [
+      64,
+      64
+    ],
+    "source_indices": [
+      23,
+      24,
+      25,
+      26,
+      27,
+      28,
+      29,
+      30,
+      31,
+      32
+    ],
+    "source_columns": 7,
+    "frames": 10,
+    "fps": 12,
+    "loop": false
+  },
+  "Shaved/Horse/Raise.png": {
+    "source": "64x64_Atlas_Horse_Raise.png",
+    "cell_size": [
+      64,
+      64
+    ],
+    "source_indices": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9
+    ],
+    "source_columns": 4,
+    "frames": 10,
+    "fps": 12,
+    "loop": false
+  },
+  "Shaved/Mounted/Raise.png": {
+    "source": "64x64_Atlas_HorseRider_I_Complete.png",
+    "cell_size": [
+      64,
+      64
+    ],
+    "source_indices": [
+      23,
+      24,
+      25,
+      26,
+      27,
+      28,
+      29,
+      30,
+      31,
+      32
+    ],
+    "source_columns": 7,
+    "frames": 10,
+    "fps": 12,
+    "loop": false
+  },
+  "Bandits/Shaved/Charcoal-Grey/Raise.png": {
+    "source": "64x64_Atlas_HorseRider_I_Complete.png",
+    "cell_size": [
+      64,
+      64
+    ],
+    "source_indices": [
+      23,
+      24,
+      25,
+      26,
+      27,
+      28,
+      29,
+      30,
+      31,
+      32
+    ],
+    "source_columns": 7,
+    "frames": 10,
+    "fps": 12,
+    "loop": false
+  },
+  "Bandits/Shaved/Espresso-Brown/Raise.png": {
+    "source": "64x64_Atlas_HorseRider_I_Complete.png",
+    "cell_size": [
+      64,
+      64
+    ],
+    "source_indices": [
+      23,
+      24,
+      25,
+      26,
+      27,
+      28,
+      29,
+      30,
+      31,
+      32
+    ],
+    "source_columns": 7,
+    "frames": 10,
+    "fps": 12,
+    "loop": false
+  },
+  "Horses/Jet-Black/MountOn.png": {
+    "source": "64x64_Atlas_Horse_MountOn.png",
+    "cell_size": [
+      64,
+      64
+    ],
+    "source_indices": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "source_columns": 3,
+    "frames": 6,
+    "fps": 10,
+    "loop": false
+  },
+  "Pabuji/Horse/MountOn.png": {
+    "source": "64x64_Atlas_Horse_MountOn.png",
+    "cell_size": [
+      64,
+      64
+    ],
+    "source_indices": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "source_columns": 3,
+    "frames": 6,
+    "fps": 10,
+    "loop": false
+  },
+  "Pabuji/Mounted/MountOn.png": {
+    "source": "64x64_Atlas_HorseRider_I_Complete.png",
+    "cell_size": [
+      64,
+      64
+    ],
+    "source_indices": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "source_columns": 7,
+    "frames": 6,
+    "fps": 10,
+    "loop": false
+  },
+  "Bandits/Short-Hair/Jet-Black/MountOn.png": {
+    "source": "64x64_Atlas_HorseRider_I_Complete.png",
+    "cell_size": [
+      64,
+      64
+    ],
+    "source_indices": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "source_columns": 7,
+    "frames": 6,
+    "fps": 10,
+    "loop": false
+  },
+  "Horses/Deep-Brown/MountOn.png": {
+    "source": "64x64_Atlas_Horse_MountOn.png",
+    "cell_size": [
+      64,
+      64
+    ],
+    "source_indices": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "source_columns": 3,
+    "frames": 6,
+    "fps": 10,
+    "loop": false
+  },
+  "Bandits/Short-Hair/Deep-Brown/MountOn.png": {
+    "source": "64x64_Atlas_HorseRider_I_Complete.png",
+    "cell_size": [
+      64,
+      64
+    ],
+    "source_indices": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "source_columns": 7,
+    "frames": 6,
+    "fps": 10,
+    "loop": false
+  },
+  "Short-Hair/Horse/MountOn.png": {
+    "source": "64x64_Atlas_Horse_MountOn.png",
+    "cell_size": [
+      64,
+      64
+    ],
+    "source_indices": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "source_columns": 3,
+    "frames": 6,
+    "fps": 10,
+    "loop": false
+  },
+  "Short-Hair/Mounted/MountOn.png": {
+    "source": "64x64_Atlas_HorseRider_I_Complete.png",
+    "cell_size": [
+      64,
+      64
+    ],
+    "source_indices": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "source_columns": 7,
+    "frames": 6,
+    "fps": 10,
+    "loop": false
+  },
+  "Horses/Dark-Grey/MountOn.png": {
+    "source": "64x64_Atlas_Horse_MountOn.png",
+    "cell_size": [
+      64,
+      64
+    ],
+    "source_indices": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "source_columns": 3,
+    "frames": 6,
+    "fps": 10,
+    "loop": false
+  },
+  "Bandits/Short-Hair/Dark-Grey/MountOn.png": {
+    "source": "64x64_Atlas_HorseRider_I_Complete.png",
+    "cell_size": [
+      64,
+      64
+    ],
+    "source_indices": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "source_columns": 7,
+    "frames": 6,
+    "fps": 10,
+    "loop": false
+  },
+  "Horses/Dark-Wheat/MountOn.png": {
+    "source": "64x64_Atlas_Horse_MountOn.png",
+    "cell_size": [
+      64,
+      64
+    ],
+    "source_indices": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "source_columns": 3,
+    "frames": 6,
+    "fps": 10,
+    "loop": false
+  },
+  "Bandits/Short-Hair/Dark-Wheat/MountOn.png": {
+    "source": "64x64_Atlas_HorseRider_I_Complete.png",
+    "cell_size": [
+      64,
+      64
+    ],
+    "source_indices": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "source_columns": 7,
+    "frames": 6,
+    "fps": 10,
+    "loop": false
+  },
+  "Horses/Charcoal-Grey/MountOn.png": {
+    "source": "64x64_Atlas_Horse_MountOn.png",
+    "cell_size": [
+      64,
+      64
+    ],
+    "source_indices": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "source_columns": 3,
+    "frames": 6,
+    "fps": 10,
+    "loop": false
+  },
+  "Bandits/Short-Hair/Charcoal-Grey/MountOn.png": {
+    "source": "64x64_Atlas_HorseRider_I_Complete.png",
+    "cell_size": [
+      64,
+      64
+    ],
+    "source_indices": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "source_columns": 7,
+    "frames": 6,
+    "fps": 10,
+    "loop": false
+  },
+  "Horses/Espresso-Brown/MountOn.png": {
+    "source": "64x64_Atlas_Horse_MountOn.png",
+    "cell_size": [
+      64,
+      64
+    ],
+    "source_indices": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "source_columns": 3,
+    "frames": 6,
+    "fps": 10,
+    "loop": false
+  },
+  "Bandits/Short-Hair/Espresso-Brown/MountOn.png": {
+    "source": "64x64_Atlas_HorseRider_I_Complete.png",
+    "cell_size": [
+      64,
+      64
+    ],
+    "source_indices": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "source_columns": 7,
+    "frames": 6,
+    "fps": 10,
+    "loop": false
+  },
+  "Bandits/Tied-Hair/Jet-Black/MountOn.png": {
+    "source": "64x64_Atlas_HorseRider_I_Complete.png",
+    "cell_size": [
+      64,
+      64
+    ],
+    "source_indices": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "source_columns": 7,
+    "frames": 6,
+    "fps": 10,
+    "loop": false
+  },
+  "Bandits/Tied-Hair/Deep-Brown/MountOn.png": {
+    "source": "64x64_Atlas_HorseRider_I_Complete.png",
+    "cell_size": [
+      64,
+      64
+    ],
+    "source_indices": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "source_columns": 7,
+    "frames": 6,
+    "fps": 10,
+    "loop": false
+  },
+  "Bandits/Tied-Hair/Dark-Grey/MountOn.png": {
+    "source": "64x64_Atlas_HorseRider_I_Complete.png",
+    "cell_size": [
+      64,
+      64
+    ],
+    "source_indices": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "source_columns": 7,
+    "frames": 6,
+    "fps": 10,
+    "loop": false
+  },
+  "Tied-Hair/Horse/MountOn.png": {
+    "source": "64x64_Atlas_Horse_MountOn.png",
+    "cell_size": [
+      64,
+      64
+    ],
+    "source_indices": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "source_columns": 3,
+    "frames": 6,
+    "fps": 10,
+    "loop": false
+  },
+  "Tied-Hair/Mounted/MountOn.png": {
+    "source": "64x64_Atlas_HorseRider_I_Complete.png",
+    "cell_size": [
+      64,
+      64
+    ],
+    "source_indices": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "source_columns": 7,
+    "frames": 6,
+    "fps": 10,
+    "loop": false
+  },
+  "Bandits/Tied-Hair/Dark-Wheat/MountOn.png": {
+    "source": "64x64_Atlas_HorseRider_I_Complete.png",
+    "cell_size": [
+      64,
+      64
+    ],
+    "source_indices": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "source_columns": 7,
+    "frames": 6,
+    "fps": 10,
+    "loop": false
+  },
+  "Bandits/Tied-Hair/Charcoal-Grey/MountOn.png": {
+    "source": "64x64_Atlas_HorseRider_I_Complete.png",
+    "cell_size": [
+      64,
+      64
+    ],
+    "source_indices": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "source_columns": 7,
+    "frames": 6,
+    "fps": 10,
+    "loop": false
+  },
+  "Bandits/Tied-Hair/Espresso-Brown/MountOn.png": {
+    "source": "64x64_Atlas_HorseRider_I_Complete.png",
+    "cell_size": [
+      64,
+      64
+    ],
+    "source_indices": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "source_columns": 7,
+    "frames": 6,
+    "fps": 10,
+    "loop": false
+  },
+  "Bandits/Shaved/Jet-Black/MountOn.png": {
+    "source": "64x64_Atlas_HorseRider_I_Complete.png",
+    "cell_size": [
+      64,
+      64
+    ],
+    "source_indices": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "source_columns": 7,
+    "frames": 6,
+    "fps": 10,
+    "loop": false
+  },
+  "Bandits/Shaved/Deep-Brown/MountOn.png": {
+    "source": "64x64_Atlas_HorseRider_I_Complete.png",
+    "cell_size": [
+      64,
+      64
+    ],
+    "source_indices": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "source_columns": 7,
+    "frames": 6,
+    "fps": 10,
+    "loop": false
+  },
+  "Bandits/Shaved/Dark-Grey/MountOn.png": {
+    "source": "64x64_Atlas_HorseRider_I_Complete.png",
+    "cell_size": [
+      64,
+      64
+    ],
+    "source_indices": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "source_columns": 7,
+    "frames": 6,
+    "fps": 10,
+    "loop": false
+  },
+  "Bandits/Shaved/Dark-Wheat/MountOn.png": {
+    "source": "64x64_Atlas_HorseRider_I_Complete.png",
+    "cell_size": [
+      64,
+      64
+    ],
+    "source_indices": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "source_columns": 7,
+    "frames": 6,
+    "fps": 10,
+    "loop": false
+  },
+  "Shaved/Horse/MountOn.png": {
+    "source": "64x64_Atlas_Horse_MountOn.png",
+    "cell_size": [
+      64,
+      64
+    ],
+    "source_indices": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "source_columns": 3,
+    "frames": 6,
+    "fps": 10,
+    "loop": false
+  },
+  "Shaved/Mounted/MountOn.png": {
+    "source": "64x64_Atlas_HorseRider_I_Complete.png",
+    "cell_size": [
+      64,
+      64
+    ],
+    "source_indices": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "source_columns": 7,
+    "frames": 6,
+    "fps": 10,
+    "loop": false
+  },
+  "Bandits/Shaved/Charcoal-Grey/MountOn.png": {
+    "source": "64x64_Atlas_HorseRider_I_Complete.png",
+    "cell_size": [
+      64,
+      64
+    ],
+    "source_indices": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "source_columns": 7,
+    "frames": 6,
+    "fps": 10,
+    "loop": false
+  },
+  "Bandits/Shaved/Espresso-Brown/MountOn.png": {
+    "source": "64x64_Atlas_HorseRider_I_Complete.png",
+    "cell_size": [
+      64,
+      64
+    ],
+    "source_indices": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "source_columns": 7,
+    "frames": 6,
+    "fps": 10,
+    "loop": false
+  },
+  "Horses/Jet-Black/MountOff.png": {
+    "source": "64x64_Atlas_Horse_MountOff.png",
+    "cell_size": [
+      64,
+      64
+    ],
+    "source_indices": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "source_columns": 3,
+    "frames": 6,
+    "fps": 10,
+    "loop": false
+  },
+  "Pabuji/Horse/MountOff.png": {
+    "source": "64x64_Atlas_Horse_MountOff.png",
+    "cell_size": [
+      64,
+      64
+    ],
+    "source_indices": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "source_columns": 3,
+    "frames": 6,
+    "fps": 10,
+    "loop": false
+  },
+  "Pabuji/Mounted/MountOff.png": {
+    "source": "64x64_Atlas_HorseRider_I_Complete.png",
+    "cell_size": [
+      64,
+      64
+    ],
+    "source_indices": [
+      33,
+      34,
+      35,
+      36,
+      37,
+      38
+    ],
+    "source_columns": 7,
+    "frames": 6,
+    "fps": 10,
+    "loop": false
+  },
+  "Bandits/Short-Hair/Jet-Black/MountOff.png": {
+    "source": "64x64_Atlas_HorseRider_I_Complete.png",
+    "cell_size": [
+      64,
+      64
+    ],
+    "source_indices": [
+      33,
+      34,
+      35,
+      36,
+      37,
+      38
+    ],
+    "source_columns": 7,
+    "frames": 6,
+    "fps": 10,
+    "loop": false
+  },
+  "Horses/Deep-Brown/MountOff.png": {
+    "source": "64x64_Atlas_Horse_MountOff.png",
+    "cell_size": [
+      64,
+      64
+    ],
+    "source_indices": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "source_columns": 3,
+    "frames": 6,
+    "fps": 10,
+    "loop": false
+  },
+  "Bandits/Short-Hair/Deep-Brown/MountOff.png": {
+    "source": "64x64_Atlas_HorseRider_I_Complete.png",
+    "cell_size": [
+      64,
+      64
+    ],
+    "source_indices": [
+      33,
+      34,
+      35,
+      36,
+      37,
+      38
+    ],
+    "source_columns": 7,
+    "frames": 6,
+    "fps": 10,
+    "loop": false
+  },
+  "Short-Hair/Horse/MountOff.png": {
+    "source": "64x64_Atlas_Horse_MountOff.png",
+    "cell_size": [
+      64,
+      64
+    ],
+    "source_indices": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "source_columns": 3,
+    "frames": 6,
+    "fps": 10,
+    "loop": false
+  },
+  "Short-Hair/Mounted/MountOff.png": {
+    "source": "64x64_Atlas_HorseRider_I_Complete.png",
+    "cell_size": [
+      64,
+      64
+    ],
+    "source_indices": [
+      33,
+      34,
+      35,
+      36,
+      37,
+      38
+    ],
+    "source_columns": 7,
+    "frames": 6,
+    "fps": 10,
+    "loop": false
+  },
+  "Horses/Dark-Grey/MountOff.png": {
+    "source": "64x64_Atlas_Horse_MountOff.png",
+    "cell_size": [
+      64,
+      64
+    ],
+    "source_indices": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "source_columns": 3,
+    "frames": 6,
+    "fps": 10,
+    "loop": false
+  },
+  "Bandits/Short-Hair/Dark-Grey/MountOff.png": {
+    "source": "64x64_Atlas_HorseRider_I_Complete.png",
+    "cell_size": [
+      64,
+      64
+    ],
+    "source_indices": [
+      33,
+      34,
+      35,
+      36,
+      37,
+      38
+    ],
+    "source_columns": 7,
+    "frames": 6,
+    "fps": 10,
+    "loop": false
+  },
+  "Horses/Dark-Wheat/MountOff.png": {
+    "source": "64x64_Atlas_Horse_MountOff.png",
+    "cell_size": [
+      64,
+      64
+    ],
+    "source_indices": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "source_columns": 3,
+    "frames": 6,
+    "fps": 10,
+    "loop": false
+  },
+  "Bandits/Short-Hair/Dark-Wheat/MountOff.png": {
+    "source": "64x64_Atlas_HorseRider_I_Complete.png",
+    "cell_size": [
+      64,
+      64
+    ],
+    "source_indices": [
+      33,
+      34,
+      35,
+      36,
+      37,
+      38
+    ],
+    "source_columns": 7,
+    "frames": 6,
+    "fps": 10,
+    "loop": false
+  },
+  "Horses/Charcoal-Grey/MountOff.png": {
+    "source": "64x64_Atlas_Horse_MountOff.png",
+    "cell_size": [
+      64,
+      64
+    ],
+    "source_indices": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "source_columns": 3,
+    "frames": 6,
+    "fps": 10,
+    "loop": false
+  },
+  "Bandits/Short-Hair/Charcoal-Grey/MountOff.png": {
+    "source": "64x64_Atlas_HorseRider_I_Complete.png",
+    "cell_size": [
+      64,
+      64
+    ],
+    "source_indices": [
+      33,
+      34,
+      35,
+      36,
+      37,
+      38
+    ],
+    "source_columns": 7,
+    "frames": 6,
+    "fps": 10,
+    "loop": false
+  },
+  "Horses/Espresso-Brown/MountOff.png": {
+    "source": "64x64_Atlas_Horse_MountOff.png",
+    "cell_size": [
+      64,
+      64
+    ],
+    "source_indices": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "source_columns": 3,
+    "frames": 6,
+    "fps": 10,
+    "loop": false
+  },
+  "Bandits/Short-Hair/Espresso-Brown/MountOff.png": {
+    "source": "64x64_Atlas_HorseRider_I_Complete.png",
+    "cell_size": [
+      64,
+      64
+    ],
+    "source_indices": [
+      33,
+      34,
+      35,
+      36,
+      37,
+      38
+    ],
+    "source_columns": 7,
+    "frames": 6,
+    "fps": 10,
+    "loop": false
+  },
+  "Bandits/Tied-Hair/Jet-Black/MountOff.png": {
+    "source": "64x64_Atlas_HorseRider_I_Complete.png",
+    "cell_size": [
+      64,
+      64
+    ],
+    "source_indices": [
+      33,
+      34,
+      35,
+      36,
+      37,
+      38
+    ],
+    "source_columns": 7,
+    "frames": 6,
+    "fps": 10,
+    "loop": false
+  },
+  "Bandits/Tied-Hair/Deep-Brown/MountOff.png": {
+    "source": "64x64_Atlas_HorseRider_I_Complete.png",
+    "cell_size": [
+      64,
+      64
+    ],
+    "source_indices": [
+      33,
+      34,
+      35,
+      36,
+      37,
+      38
+    ],
+    "source_columns": 7,
+    "frames": 6,
+    "fps": 10,
+    "loop": false
+  },
+  "Bandits/Tied-Hair/Dark-Grey/MountOff.png": {
+    "source": "64x64_Atlas_HorseRider_I_Complete.png",
+    "cell_size": [
+      64,
+      64
+    ],
+    "source_indices": [
+      33,
+      34,
+      35,
+      36,
+      37,
+      38
+    ],
+    "source_columns": 7,
+    "frames": 6,
+    "fps": 10,
+    "loop": false
+  },
+  "Tied-Hair/Horse/MountOff.png": {
+    "source": "64x64_Atlas_Horse_MountOff.png",
+    "cell_size": [
+      64,
+      64
+    ],
+    "source_indices": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "source_columns": 3,
+    "frames": 6,
+    "fps": 10,
+    "loop": false
+  },
+  "Tied-Hair/Mounted/MountOff.png": {
+    "source": "64x64_Atlas_HorseRider_I_Complete.png",
+    "cell_size": [
+      64,
+      64
+    ],
+    "source_indices": [
+      33,
+      34,
+      35,
+      36,
+      37,
+      38
+    ],
+    "source_columns": 7,
+    "frames": 6,
+    "fps": 10,
+    "loop": false
+  },
+  "Bandits/Tied-Hair/Dark-Wheat/MountOff.png": {
+    "source": "64x64_Atlas_HorseRider_I_Complete.png",
+    "cell_size": [
+      64,
+      64
+    ],
+    "source_indices": [
+      33,
+      34,
+      35,
+      36,
+      37,
+      38
+    ],
+    "source_columns": 7,
+    "frames": 6,
+    "fps": 10,
+    "loop": false
+  },
+  "Bandits/Tied-Hair/Charcoal-Grey/MountOff.png": {
+    "source": "64x64_Atlas_HorseRider_I_Complete.png",
+    "cell_size": [
+      64,
+      64
+    ],
+    "source_indices": [
+      33,
+      34,
+      35,
+      36,
+      37,
+      38
+    ],
+    "source_columns": 7,
+    "frames": 6,
+    "fps": 10,
+    "loop": false
+  },
+  "Bandits/Tied-Hair/Espresso-Brown/MountOff.png": {
+    "source": "64x64_Atlas_HorseRider_I_Complete.png",
+    "cell_size": [
+      64,
+      64
+    ],
+    "source_indices": [
+      33,
+      34,
+      35,
+      36,
+      37,
+      38
+    ],
+    "source_columns": 7,
+    "frames": 6,
+    "fps": 10,
+    "loop": false
+  },
+  "Bandits/Shaved/Jet-Black/MountOff.png": {
+    "source": "64x64_Atlas_HorseRider_I_Complete.png",
+    "cell_size": [
+      64,
+      64
+    ],
+    "source_indices": [
+      33,
+      34,
+      35,
+      36,
+      37,
+      38
+    ],
+    "source_columns": 7,
+    "frames": 6,
+    "fps": 10,
+    "loop": false
+  },
+  "Bandits/Shaved/Deep-Brown/MountOff.png": {
+    "source": "64x64_Atlas_HorseRider_I_Complete.png",
+    "cell_size": [
+      64,
+      64
+    ],
+    "source_indices": [
+      33,
+      34,
+      35,
+      36,
+      37,
+      38
+    ],
+    "source_columns": 7,
+    "frames": 6,
+    "fps": 10,
+    "loop": false
+  },
+  "Bandits/Shaved/Dark-Grey/MountOff.png": {
+    "source": "64x64_Atlas_HorseRider_I_Complete.png",
+    "cell_size": [
+      64,
+      64
+    ],
+    "source_indices": [
+      33,
+      34,
+      35,
+      36,
+      37,
+      38
+    ],
+    "source_columns": 7,
+    "frames": 6,
+    "fps": 10,
+    "loop": false
+  },
+  "Bandits/Shaved/Dark-Wheat/MountOff.png": {
+    "source": "64x64_Atlas_HorseRider_I_Complete.png",
+    "cell_size": [
+      64,
+      64
+    ],
+    "source_indices": [
+      33,
+      34,
+      35,
+      36,
+      37,
+      38
+    ],
+    "source_columns": 7,
+    "frames": 6,
+    "fps": 10,
+    "loop": false
+  },
+  "Shaved/Horse/MountOff.png": {
+    "source": "64x64_Atlas_Horse_MountOff.png",
+    "cell_size": [
+      64,
+      64
+    ],
+    "source_indices": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "source_columns": 3,
+    "frames": 6,
+    "fps": 10,
+    "loop": false
+  },
+  "Shaved/Mounted/MountOff.png": {
+    "source": "64x64_Atlas_HorseRider_I_Complete.png",
+    "cell_size": [
+      64,
+      64
+    ],
+    "source_indices": [
+      33,
+      34,
+      35,
+      36,
+      37,
+      38
+    ],
+    "source_columns": 7,
+    "frames": 6,
+    "fps": 10,
+    "loop": false
+  },
+  "Bandits/Shaved/Charcoal-Grey/MountOff.png": {
+    "source": "64x64_Atlas_HorseRider_I_Complete.png",
+    "cell_size": [
+      64,
+      64
+    ],
+    "source_indices": [
+      33,
+      34,
+      35,
+      36,
+      37,
+      38
+    ],
+    "source_columns": 7,
+    "frames": 6,
+    "fps": 10,
+    "loop": false
+  },
+  "Bandits/Shaved/Espresso-Brown/MountOff.png": {
+    "source": "64x64_Atlas_HorseRider_I_Complete.png",
+    "cell_size": [
+      64,
+      64
+    ],
+    "source_indices": [
+      33,
+      34,
+      35,
+      36,
+      37,
+      38
+    ],
+    "source_columns": 7,
+    "frames": 6,
+    "fps": 10,
+    "loop": false
+  },
+  "Pabuji/Mounted/SlashDown.png": {
+    "cell_size": [
+      64,
+      64
+    ],
+    "frames": 8,
+    "fps": 12,
+    "loop": false,
+    "active_indices": [
+      3,
+      4
+    ],
+    "gallop_frame_order": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      0,
+      1
+    ]
+  },
+  "Pabuji/Mounted/SlashForward.png": {
+    "cell_size": [
+      64,
+      64
+    ],
+    "frames": 8,
+    "fps": 12,
+    "loop": false,
+    "active_indices": [
+      3,
+      4
+    ],
+    "gallop_frame_order": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      0,
+      1
+    ]
+  },
+  "Pabuji/Mounted/Death.png": {
+    "cell_size": [
+      64,
+      64
+    ],
+    "frames": 8,
+    "fps": 12,
+    "loop": false
+  },
+  "Bandits/Short-Hair/Jet-Black/SlashDown.png": {
+    "cell_size": [
+      64,
+      64
+    ],
+    "frames": 8,
+    "fps": 12,
+    "loop": false,
+    "active_indices": [
+      3,
+      4
+    ],
+    "gallop_frame_order": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      0,
+      1
+    ]
+  },
+  "Bandits/Short-Hair/Jet-Black/SlashForward.png": {
+    "cell_size": [
+      64,
+      64
+    ],
+    "frames": 8,
+    "fps": 12,
+    "loop": false,
+    "active_indices": [
+      3,
+      4
+    ],
+    "gallop_frame_order": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      0,
+      1
+    ]
+  },
+  "Bandits/Short-Hair/Jet-Black/Death.png": {
+    "cell_size": [
+      64,
+      64
+    ],
+    "frames": 8,
+    "fps": 12,
+    "loop": false
+  },
+  "Bandits/Short-Hair/Deep-Brown/SlashDown.png": {
+    "cell_size": [
+      64,
+      64
+    ],
+    "frames": 8,
+    "fps": 12,
+    "loop": false,
+    "active_indices": [
+      3,
+      4
+    ],
+    "gallop_frame_order": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      0,
+      1
+    ]
+  },
+  "Short-Hair/Mounted/SlashDown.png": {
+    "cell_size": [
+      64,
+      64
+    ],
+    "frames": 8,
+    "fps": 12,
+    "loop": false,
+    "active_indices": [
+      3,
+      4
+    ],
+    "gallop_frame_order": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      0,
+      1
+    ]
+  },
+  "Bandits/Short-Hair/Deep-Brown/SlashForward.png": {
+    "cell_size": [
+      64,
+      64
+    ],
+    "frames": 8,
+    "fps": 12,
+    "loop": false,
+    "active_indices": [
+      3,
+      4
+    ],
+    "gallop_frame_order": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      0,
+      1
+    ]
+  },
+  "Short-Hair/Mounted/SlashForward.png": {
+    "cell_size": [
+      64,
+      64
+    ],
+    "frames": 8,
+    "fps": 12,
+    "loop": false,
+    "active_indices": [
+      3,
+      4
+    ],
+    "gallop_frame_order": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      0,
+      1
+    ]
+  },
+  "Bandits/Short-Hair/Deep-Brown/Death.png": {
+    "cell_size": [
+      64,
+      64
+    ],
+    "frames": 8,
+    "fps": 12,
+    "loop": false
+  },
+  "Short-Hair/Mounted/Death.png": {
+    "cell_size": [
+      64,
+      64
+    ],
+    "frames": 8,
+    "fps": 12,
+    "loop": false
+  },
+  "Bandits/Short-Hair/Dark-Grey/SlashDown.png": {
+    "cell_size": [
+      64,
+      64
+    ],
+    "frames": 8,
+    "fps": 12,
+    "loop": false,
+    "active_indices": [
+      3,
+      4
+    ],
+    "gallop_frame_order": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      0,
+      1
+    ]
+  },
+  "Bandits/Short-Hair/Dark-Grey/SlashForward.png": {
+    "cell_size": [
+      64,
+      64
+    ],
+    "frames": 8,
+    "fps": 12,
+    "loop": false,
+    "active_indices": [
+      3,
+      4
+    ],
+    "gallop_frame_order": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      0,
+      1
+    ]
+  },
+  "Bandits/Short-Hair/Dark-Grey/Death.png": {
+    "cell_size": [
+      64,
+      64
+    ],
+    "frames": 8,
+    "fps": 12,
+    "loop": false
+  },
+  "Bandits/Short-Hair/Dark-Wheat/SlashDown.png": {
+    "cell_size": [
+      64,
+      64
+    ],
+    "frames": 8,
+    "fps": 12,
+    "loop": false,
+    "active_indices": [
+      3,
+      4
+    ],
+    "gallop_frame_order": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      0,
+      1
+    ]
+  },
+  "Bandits/Short-Hair/Dark-Wheat/SlashForward.png": {
+    "cell_size": [
+      64,
+      64
+    ],
+    "frames": 8,
+    "fps": 12,
+    "loop": false,
+    "active_indices": [
+      3,
+      4
+    ],
+    "gallop_frame_order": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      0,
+      1
+    ]
+  },
+  "Bandits/Short-Hair/Dark-Wheat/Death.png": {
+    "cell_size": [
+      64,
+      64
+    ],
+    "frames": 8,
+    "fps": 12,
+    "loop": false
+  },
+  "Bandits/Short-Hair/Charcoal-Grey/SlashDown.png": {
+    "cell_size": [
+      64,
+      64
+    ],
+    "frames": 8,
+    "fps": 12,
+    "loop": false,
+    "active_indices": [
+      3,
+      4
+    ],
+    "gallop_frame_order": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      0,
+      1
+    ]
+  },
+  "Bandits/Short-Hair/Charcoal-Grey/SlashForward.png": {
+    "cell_size": [
+      64,
+      64
+    ],
+    "frames": 8,
+    "fps": 12,
+    "loop": false,
+    "active_indices": [
+      3,
+      4
+    ],
+    "gallop_frame_order": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      0,
+      1
+    ]
+  },
+  "Bandits/Short-Hair/Charcoal-Grey/Death.png": {
+    "cell_size": [
+      64,
+      64
+    ],
+    "frames": 8,
+    "fps": 12,
+    "loop": false
+  },
+  "Bandits/Short-Hair/Espresso-Brown/SlashDown.png": {
+    "cell_size": [
+      64,
+      64
+    ],
+    "frames": 8,
+    "fps": 12,
+    "loop": false,
+    "active_indices": [
+      3,
+      4
+    ],
+    "gallop_frame_order": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      0,
+      1
+    ]
+  },
+  "Bandits/Short-Hair/Espresso-Brown/SlashForward.png": {
+    "cell_size": [
+      64,
+      64
+    ],
+    "frames": 8,
+    "fps": 12,
+    "loop": false,
+    "active_indices": [
+      3,
+      4
+    ],
+    "gallop_frame_order": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      0,
+      1
+    ]
+  },
+  "Bandits/Short-Hair/Espresso-Brown/Death.png": {
+    "cell_size": [
+      64,
+      64
+    ],
+    "frames": 8,
+    "fps": 12,
+    "loop": false
+  },
+  "Bandits/Tied-Hair/Jet-Black/SlashDown.png": {
+    "cell_size": [
+      64,
+      64
+    ],
+    "frames": 8,
+    "fps": 12,
+    "loop": false,
+    "active_indices": [
+      3,
+      4
+    ],
+    "gallop_frame_order": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      0,
+      1
+    ]
+  },
+  "Bandits/Tied-Hair/Jet-Black/SlashForward.png": {
+    "cell_size": [
+      64,
+      64
+    ],
+    "frames": 8,
+    "fps": 12,
+    "loop": false,
+    "active_indices": [
+      3,
+      4
+    ],
+    "gallop_frame_order": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      0,
+      1
+    ]
+  },
+  "Bandits/Tied-Hair/Jet-Black/Death.png": {
+    "cell_size": [
+      64,
+      64
+    ],
+    "frames": 8,
+    "fps": 12,
+    "loop": false
+  },
+  "Bandits/Tied-Hair/Deep-Brown/SlashDown.png": {
+    "cell_size": [
+      64,
+      64
+    ],
+    "frames": 8,
+    "fps": 12,
+    "loop": false,
+    "active_indices": [
+      3,
+      4
+    ],
+    "gallop_frame_order": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      0,
+      1
+    ]
+  },
+  "Bandits/Tied-Hair/Deep-Brown/SlashForward.png": {
+    "cell_size": [
+      64,
+      64
+    ],
+    "frames": 8,
+    "fps": 12,
+    "loop": false,
+    "active_indices": [
+      3,
+      4
+    ],
+    "gallop_frame_order": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      0,
+      1
+    ]
+  },
+  "Bandits/Tied-Hair/Deep-Brown/Death.png": {
+    "cell_size": [
+      64,
+      64
+    ],
+    "frames": 8,
+    "fps": 12,
+    "loop": false
+  },
+  "Bandits/Tied-Hair/Dark-Grey/SlashDown.png": {
+    "cell_size": [
+      64,
+      64
+    ],
+    "frames": 8,
+    "fps": 12,
+    "loop": false,
+    "active_indices": [
+      3,
+      4
+    ],
+    "gallop_frame_order": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      0,
+      1
+    ]
+  },
+  "Tied-Hair/Mounted/SlashDown.png": {
+    "cell_size": [
+      64,
+      64
+    ],
+    "frames": 8,
+    "fps": 12,
+    "loop": false,
+    "active_indices": [
+      3,
+      4
+    ],
+    "gallop_frame_order": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      0,
+      1
+    ]
+  },
+  "Bandits/Tied-Hair/Dark-Grey/SlashForward.png": {
+    "cell_size": [
+      64,
+      64
+    ],
+    "frames": 8,
+    "fps": 12,
+    "loop": false,
+    "active_indices": [
+      3,
+      4
+    ],
+    "gallop_frame_order": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      0,
+      1
+    ]
+  },
+  "Tied-Hair/Mounted/SlashForward.png": {
+    "cell_size": [
+      64,
+      64
+    ],
+    "frames": 8,
+    "fps": 12,
+    "loop": false,
+    "active_indices": [
+      3,
+      4
+    ],
+    "gallop_frame_order": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      0,
+      1
+    ]
+  },
+  "Bandits/Tied-Hair/Dark-Grey/Death.png": {
+    "cell_size": [
+      64,
+      64
+    ],
+    "frames": 8,
+    "fps": 12,
+    "loop": false
+  },
+  "Tied-Hair/Mounted/Death.png": {
+    "cell_size": [
+      64,
+      64
+    ],
+    "frames": 8,
+    "fps": 12,
+    "loop": false
+  },
+  "Bandits/Tied-Hair/Dark-Wheat/SlashDown.png": {
+    "cell_size": [
+      64,
+      64
+    ],
+    "frames": 8,
+    "fps": 12,
+    "loop": false,
+    "active_indices": [
+      3,
+      4
+    ],
+    "gallop_frame_order": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      0,
+      1
+    ]
+  },
+  "Bandits/Tied-Hair/Dark-Wheat/SlashForward.png": {
+    "cell_size": [
+      64,
+      64
+    ],
+    "frames": 8,
+    "fps": 12,
+    "loop": false,
+    "active_indices": [
+      3,
+      4
+    ],
+    "gallop_frame_order": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      0,
+      1
+    ]
+  },
+  "Bandits/Tied-Hair/Dark-Wheat/Death.png": {
+    "cell_size": [
+      64,
+      64
+    ],
+    "frames": 8,
+    "fps": 12,
+    "loop": false
+  },
+  "Bandits/Tied-Hair/Charcoal-Grey/SlashDown.png": {
+    "cell_size": [
+      64,
+      64
+    ],
+    "frames": 8,
+    "fps": 12,
+    "loop": false,
+    "active_indices": [
+      3,
+      4
+    ],
+    "gallop_frame_order": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      0,
+      1
+    ]
+  },
+  "Bandits/Tied-Hair/Charcoal-Grey/SlashForward.png": {
+    "cell_size": [
+      64,
+      64
+    ],
+    "frames": 8,
+    "fps": 12,
+    "loop": false,
+    "active_indices": [
+      3,
+      4
+    ],
+    "gallop_frame_order": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      0,
+      1
+    ]
+  },
+  "Bandits/Tied-Hair/Charcoal-Grey/Death.png": {
+    "cell_size": [
+      64,
+      64
+    ],
+    "frames": 8,
+    "fps": 12,
+    "loop": false
+  },
+  "Bandits/Tied-Hair/Espresso-Brown/SlashDown.png": {
+    "cell_size": [
+      64,
+      64
+    ],
+    "frames": 8,
+    "fps": 12,
+    "loop": false,
+    "active_indices": [
+      3,
+      4
+    ],
+    "gallop_frame_order": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      0,
+      1
+    ]
+  },
+  "Bandits/Tied-Hair/Espresso-Brown/SlashForward.png": {
+    "cell_size": [
+      64,
+      64
+    ],
+    "frames": 8,
+    "fps": 12,
+    "loop": false,
+    "active_indices": [
+      3,
+      4
+    ],
+    "gallop_frame_order": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      0,
+      1
+    ]
+  },
+  "Bandits/Tied-Hair/Espresso-Brown/Death.png": {
+    "cell_size": [
+      64,
+      64
+    ],
+    "frames": 8,
+    "fps": 12,
+    "loop": false
+  },
+  "Bandits/Shaved/Jet-Black/SlashDown.png": {
+    "cell_size": [
+      64,
+      64
+    ],
+    "frames": 8,
+    "fps": 12,
+    "loop": false,
+    "active_indices": [
+      3,
+      4
+    ],
+    "gallop_frame_order": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      0,
+      1
+    ]
+  },
+  "Bandits/Shaved/Jet-Black/SlashForward.png": {
+    "cell_size": [
+      64,
+      64
+    ],
+    "frames": 8,
+    "fps": 12,
+    "loop": false,
+    "active_indices": [
+      3,
+      4
+    ],
+    "gallop_frame_order": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      0,
+      1
+    ]
+  },
+  "Bandits/Shaved/Jet-Black/Death.png": {
+    "cell_size": [
+      64,
+      64
+    ],
+    "frames": 8,
+    "fps": 12,
+    "loop": false
+  },
+  "Bandits/Shaved/Deep-Brown/SlashDown.png": {
+    "cell_size": [
+      64,
+      64
+    ],
+    "frames": 8,
+    "fps": 12,
+    "loop": false,
+    "active_indices": [
+      3,
+      4
+    ],
+    "gallop_frame_order": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      0,
+      1
+    ]
+  },
+  "Bandits/Shaved/Deep-Brown/SlashForward.png": {
+    "cell_size": [
+      64,
+      64
+    ],
+    "frames": 8,
+    "fps": 12,
+    "loop": false,
+    "active_indices": [
+      3,
+      4
+    ],
+    "gallop_frame_order": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      0,
+      1
+    ]
+  },
+  "Bandits/Shaved/Deep-Brown/Death.png": {
+    "cell_size": [
+      64,
+      64
+    ],
+    "frames": 8,
+    "fps": 12,
+    "loop": false
+  },
+  "Bandits/Shaved/Dark-Grey/SlashDown.png": {
+    "cell_size": [
+      64,
+      64
+    ],
+    "frames": 8,
+    "fps": 12,
+    "loop": false,
+    "active_indices": [
+      3,
+      4
+    ],
+    "gallop_frame_order": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      0,
+      1
+    ]
+  },
+  "Bandits/Shaved/Dark-Grey/SlashForward.png": {
+    "cell_size": [
+      64,
+      64
+    ],
+    "frames": 8,
+    "fps": 12,
+    "loop": false,
+    "active_indices": [
+      3,
+      4
+    ],
+    "gallop_frame_order": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      0,
+      1
+    ]
+  },
+  "Bandits/Shaved/Dark-Grey/Death.png": {
+    "cell_size": [
+      64,
+      64
+    ],
+    "frames": 8,
+    "fps": 12,
+    "loop": false
+  },
+  "Bandits/Shaved/Dark-Wheat/SlashDown.png": {
+    "cell_size": [
+      64,
+      64
+    ],
+    "frames": 8,
+    "fps": 12,
+    "loop": false,
+    "active_indices": [
+      3,
+      4
+    ],
+    "gallop_frame_order": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      0,
+      1
+    ]
+  },
+  "Shaved/Mounted/SlashDown.png": {
+    "cell_size": [
+      64,
+      64
+    ],
+    "frames": 8,
+    "fps": 12,
+    "loop": false,
+    "active_indices": [
+      3,
+      4
+    ],
+    "gallop_frame_order": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      0,
+      1
+    ]
+  },
+  "Bandits/Shaved/Dark-Wheat/SlashForward.png": {
+    "cell_size": [
+      64,
+      64
+    ],
+    "frames": 8,
+    "fps": 12,
+    "loop": false,
+    "active_indices": [
+      3,
+      4
+    ],
+    "gallop_frame_order": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      0,
+      1
+    ]
+  },
+  "Shaved/Mounted/SlashForward.png": {
+    "cell_size": [
+      64,
+      64
+    ],
+    "frames": 8,
+    "fps": 12,
+    "loop": false,
+    "active_indices": [
+      3,
+      4
+    ],
+    "gallop_frame_order": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      0,
+      1
+    ]
+  },
+  "Bandits/Shaved/Dark-Wheat/Death.png": {
+    "cell_size": [
+      64,
+      64
+    ],
+    "frames": 8,
+    "fps": 12,
+    "loop": false
+  },
+  "Shaved/Mounted/Death.png": {
+    "cell_size": [
+      64,
+      64
+    ],
+    "frames": 8,
+    "fps": 12,
+    "loop": false
+  },
+  "Bandits/Shaved/Charcoal-Grey/SlashDown.png": {
+    "cell_size": [
+      64,
+      64
+    ],
+    "frames": 8,
+    "fps": 12,
+    "loop": false,
+    "active_indices": [
+      3,
+      4
+    ],
+    "gallop_frame_order": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      0,
+      1
+    ]
+  },
+  "Bandits/Shaved/Charcoal-Grey/SlashForward.png": {
+    "cell_size": [
+      64,
+      64
+    ],
+    "frames": 8,
+    "fps": 12,
+    "loop": false,
+    "active_indices": [
+      3,
+      4
+    ],
+    "gallop_frame_order": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      0,
+      1
+    ]
+  },
+  "Bandits/Shaved/Charcoal-Grey/Death.png": {
+    "cell_size": [
+      64,
+      64
+    ],
+    "frames": 8,
+    "fps": 12,
+    "loop": false
+  },
+  "Bandits/Shaved/Espresso-Brown/SlashDown.png": {
+    "cell_size": [
+      64,
+      64
+    ],
+    "frames": 8,
+    "fps": 12,
+    "loop": false,
+    "active_indices": [
+      3,
+      4
+    ],
+    "gallop_frame_order": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      0,
+      1
+    ]
+  },
+  "Bandits/Shaved/Espresso-Brown/SlashForward.png": {
+    "cell_size": [
+      64,
+      64
+    ],
+    "frames": 8,
+    "fps": 12,
+    "loop": false,
+    "active_indices": [
+      3,
+      4
+    ],
+    "gallop_frame_order": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      0,
+      1
+    ]
+  },
+  "Bandits/Shaved/Espresso-Brown/Death.png": {
+    "cell_size": [
+      64,
+      64
+    ],
+    "frames": 8,
+    "fps": 12,
+    "loop": false
+  }
+}
