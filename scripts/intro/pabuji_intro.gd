@@ -21,7 +21,7 @@ var proximity_fired: bool = false
 
 func _init() -> void:
 	sequence_path = "res://data/pabuji_intro.json"
-	next_scene_path = "res://scenes/levels/Level1_Pabuji.tscn"
+	next_scene_path = "res://Levels/desert_level.tscn"
 	builder = StoryBuilder.new()
 
 func _ready() -> void:

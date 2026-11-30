@@ -18,9 +18,10 @@ var rest_time: float = 0.0
 var blocked_time: float = 0.0
 const ALERT_MEMORY: float = 1.1
 const CLOSE_CATCH_DISTANCE: float = 32.0
-const CONTACT_DISTANCE: float = 10.0
+const CONE_STEPS: int = 24
 var alert_left: float = 0.0
 var last_seen_x: float = 0.0
+var vision_polygon := PackedVector2Array()
 
 func _ready() -> void:
 	level = get_parent().get_parent()
@@ -77,6 +78,7 @@ func _physics_process(delta: float) -> void:
 		blocked_time = 0
 	sprite.flip_h = facing > 0
 	sprite.play("walk" if absf(velocity.x)>1 else "idle")
+	vision_polygon = _visible_cone()
 	queue_redraw()
 
 func _update_detection(delta: float) -> void:
@@ -86,15 +88,14 @@ func _update_detection(delta: float) -> void:
 		suspicion = maxf(0,suspicion-delta*0.5)
 		return
 	var offset := player.global_position-global_position
-	var close_in_front := offset.x*facing >= 0 and absf(offset.x) <= CLOSE_CATCH_DISTANCE
-	# Rear approaches still allow takedowns, but walking through a guard does not.
-	var contact := absf(offset.x) <= CONTACT_DISTANCE
 	var takedown_in_progress: bool = player.takedown_target == self and player.action_left > 0
-	if absf(offset.y) < 20 and (close_in_front or contact) and not takedown_in_progress and _clear_sight_to_player():
+	var visible_player := can_see_player()
+	# Close catches obey exactly the same cone and walls as ordinary vision.
+	if visible_player and absf(offset.y) < 20 and absf(offset.x) <= CLOSE_CATCH_DISTANCE and not takedown_in_progress:
 		suspicion = 1
 		level.caught()
 		return
-	if can_see_player():
+	if visible_player:
 		var closeness := 1.0-clampf(offset.length()/view_range,0,1)
 		suspicion = minf(1,suspicion+delta*lerpf(1.2,5.5,closeness))
 		alert_left = ALERT_MEMORY
@@ -113,18 +114,42 @@ func can_see_player() -> bool:
 	var player: CharacterBody2D = level.player
 	if resting or player.hidden_in_cover or level.retrying:
 		return false
-	var eye := to_global(Vector2(facing*5,-42))
-	var offset: Vector2 = player.to_global(Vector2(0,-25))-eye
-	# An alerted guard follows a crossing player instead of immediately forgetting
-	# her when she steps past the original facing direction.
-	if (offset.x*facing <= 0 and alert_left <= 0) or offset.length()>view_range or absf(offset.y)>absf(offset.x)*0.42+15:
+	vision_polygon = _visible_cone()
+	var target := to_local(_player_sight_point())
+	if vision_polygon.size() < 3 or not Geometry2D.is_point_in_polygon(target,vision_polygon):
 		return false
 	return _clear_sight_to_player()
 
+func _cone_origin() -> Vector2:
+	return Vector2(facing*7,-38)
+
+func _player_sight_point() -> Vector2:
+	# Upper torso: the same point must enter the drawn cone before detection.
+	return level.player.to_global(Vector2(0,-38))
+
+func _visible_cone() -> PackedVector2Array:
+	var origin := _cone_origin()
+	var world_origin := to_global(origin)
+	var polygon := PackedVector2Array([origin])
+	var space := get_world_2d().direct_space_state
+	for i: int in range(CONE_STEPS+1):
+		var endpoint := Vector2(facing*view_range,lerpf(-63,0,float(i)/CONE_STEPS))
+		var ray := PhysicsRayQueryParameters2D.create(world_origin,to_global(endpoint),1)
+		ray.hit_from_inside = true
+		var hit := space.intersect_ray(ray)
+		if not hit.is_empty():
+			# An eye inside a wall has no view out through that wall.
+			if world_origin.distance_squared_to(hit.position) < 0.0001:
+				return PackedVector2Array()
+			endpoint = to_local(hit.position)
+		polygon.append(endpoint)
+	return polygon
+
 func _clear_sight_to_player() -> bool:
-	var eye := to_global(Vector2(facing*5,-42))
-	var target: Vector2 = level.player.to_global(Vector2(0,-25))
+	var eye := to_global(_cone_origin())
+	var target := _player_sight_point()
 	var ray := PhysicsRayQueryParameters2D.create(eye,target,1)
+	ray.hit_from_inside = true
 	return get_world_2d().direct_space_state.intersect_ray(ray).is_empty()
 
 func can_takedown(player: CharacterBody2D) -> bool:
@@ -176,11 +201,12 @@ func _draw() -> void:
 		var z := Vector2(4+sin(rest_time*2)*2,-19-fmod(rest_time*5,10))
 		draw_string(ThemeDB.fallback_font,z,"z",HORIZONTAL_ALIGNMENT_LEFT,-1,10,Color(0.8,0.77,0.62,0.65))
 		return
-	# A quiet, readable cone on the floor; detection itself uses an occluded eye ray.
+	# Draw the same wall-clipped polygon used by detection, including node scale.
 	var tint := Color(0.83,0.69,0.36,0.045+suspicion*0.13)
 	if suspicion>0.4:
 		tint = Color(0.94,0.39,0.19,0.10+suspicion*0.1)
-	draw_colored_polygon(PackedVector2Array([Vector2(facing*7,-38),Vector2(facing*view_range,-63),Vector2(facing*view_range,0)]),tint)
+	if vision_polygon.size() >= 3:
+		draw_colored_polygon(vision_polygon,tint)
 	var marks := detection_stage()
 	if marks > 0:
 		var ink := Color("f1d363") if marks == 1 else (Color("ef9845") if marks == 2 else Color("f3514e"))
