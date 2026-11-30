@@ -1,0 +1,226 @@
+extends CharacterBody2D
+## Mounted swordsmen guard the approaches with a readable windup before each hit.
+const GROUND = preload("res://scripts/level/desert_grounding.gd")
+const FRAMES = preload("res://scripts/level/desert_animation_frames.gd")
+@export var skin: String = "Short-Hair"
+@export var coat: String = "Deep-Brown"
+@export var mounted: bool = true
+@export var max_health: int = 75
+@export var detection_range: float = 255.0
+@export var chase_distance: float = 220.0
+var health: int = 75
+var stop_left: float = 0.0
+var turn_target: float = -1.0
+var spawn_point: Vector2
+var target: CharacterBody2D
+var sprite := AnimatedSprite2D.new()
+var facing: float = -1.0
+var swing: float = 0.0
+var cooldown: float = 0.7
+var hit_done: bool = false
+var defeated: bool = false
+var hurt_left: float = 0.0
+var death_settled: bool = false
+var body_shape: CollisionShape2D
+var fallen_horse: AnimatedSprite2D
+var fallen_rider: AnimatedSprite2D
+var death_tween: Tween
+var knockback_x: float = 0.0
+var hit_pause: float = 0.0
+var hit_material: ShaderMaterial
+
+func _ready() -> void:
+	add_to_group("desert_bandits")
+	spawn_point = position
+	health = max_health
+	target = get_parent().player
+	collision_layer = 4
+	collision_mask = 23
+	GROUND.configure(self)
+	floor_snap_length = 14
+	floor_max_angle = deg_to_rad(72)
+	floor_constant_speed = true
+	z_index = 8
+	var shape := CollisionShape2D.new()
+	var capsule := CapsuleShape2D.new()
+	capsule.radius = 6
+	capsule.height = 32
+	body_shape = shape
+	shape.shape = capsule
+	shape.position.y = -16
+	add_child(shape)
+	sprite.name = "Animation"
+	sprite.position.y = -32 if mounted else -23
+	sprite.texture_filter = TEXTURE_FILTER_NEAREST
+	sprite.sprite_frames = FRAMES.mounted("res://assets/Pabuji-Mounted-Animations/Bandits/%s/%s" % [skin,coat]) if mounted else FRAMES.foot_bandit(skin)
+	hit_material = ShaderMaterial.new()
+	hit_material.shader = preload("res://shaders/desert_hit_flash.gdshader")
+	sprite.material = hit_material
+	add_child(sprite)
+	sprite.play("idle")
+	sprite.flip_h = true
+	sprite.animation_finished.connect(_on_animation_finished)
+
+func _physics_process(delta: float) -> void:
+	if defeated:
+		if not death_settled:
+			velocity = Vector2(0,minf(600.0,velocity.y+1100.0*delta))
+			move_and_slide()
+			if is_on_floor():
+				death_settled = true
+				collision_mask = 0
+				body_shape.set_deferred("disabled",true)
+		return
+	if hit_pause > 0.0:
+		hit_pause = maxf(0.0,hit_pause-delta)
+		sprite.speed_scale = 0.0
+		return
+	sprite.speed_scale = 1.0
+	cooldown = maxf(0.0, cooldown - delta)
+	hurt_left = maxf(0.0, hurt_left - delta)
+	hit_material.set_shader_parameter("flash",clampf((hurt_left-0.14)/0.08,0.0,0.85))
+	velocity.y = minf(600.0, velocity.y + 1100 * delta)
+	var offset: Vector2 = target.global_position - global_position
+	var active: bool = not target.dying and target.control_enabled and absf(offset.x) < detection_range and absf(offset.y) < 75
+	if hurt_left > 0.0:
+		velocity.x = knockback_x
+		knockback_x = move_toward(knockback_x,0.0,450.0*delta)
+		sprite.play("idle")
+	elif stop_left > 0.0:
+		if active:
+			turn_target = -1.0 if offset.x < 0 else 1.0
+		stop_left = maxf(0.0,stop_left-delta)
+		velocity.x = move_toward(velocity.x,0.0,700.0*delta)
+		if stop_left <= 0.0:
+			velocity.x = 0.0
+			facing = turn_target
+			sprite.play("idle")
+	elif swing > 0.0:
+		swing = maxf(0.0, swing - delta)
+		velocity.x = 0.0
+		if not hit_done and sprite.frame >= (3 if mounted else 2):
+			hit_done = true
+			get_parent().juice.sword_swing(self)
+			if active and absf(offset.x) < (50 if mounted else 45) and absf(offset.y) < 40 and offset.x * facing > -8:
+				var ray := PhysicsRayQueryParameters2D.create(global_position + Vector2(0,-20), target.global_position + Vector2(0,-20),1)
+				if get_world_2d().direct_space_state.intersect_ray(ray).is_empty():
+					target.take_damage(14 if mounted else 10, facing)
+	else:
+		var desired_facing := -1.0 if offset.x < 0 else 1.0
+		if active and mounted and is_on_floor() and absf(velocity.x) > 8 and desired_facing != facing:
+			turn_target = desired_facing
+			stop_left = float(sprite.sprite_frames.get_frame_count("stop")) / sprite.sprite_frames.get_animation_speed("stop")
+			sprite.play("stop")
+			velocity.x = move_toward(velocity.x,0.0,700.0*delta)
+		else:
+			velocity.x = 0.0
+			if active:
+				facing = desired_facing
+				if absf(offset.x) <= (45 if mounted else 40) and cooldown <= 0.0:
+					swing = float(sprite.sprite_frames.get_frame_count("attack")) / sprite.sprite_frames.get_animation_speed("attack")
+					cooldown = 1.25
+					hit_done = false
+					sprite.play("attack")
+				elif absf(offset.x) > (42 if mounted else 37) and absf(position.x - spawn_point.x) < chase_distance:
+					var ahead := global_position + Vector2(facing * 24, -20)
+					var floor_query := PhysicsRayQueryParameters2D.create(ahead, ahead + Vector2(0,56),17)
+					if not get_world_2d().direct_space_state.intersect_ray(floor_query).is_empty():
+						velocity.x = facing * (88.0 if mounted else 70.0)
+			if swing <= 0.0:
+				sprite.play("run" if absf(velocity.x) > 1 else "idle")
+	sprite.flip_h = facing < 0.0
+	if hurt_left <= 0.0 and absf(offset.y) < 28.0 and absf(offset.x) < (38.0 if mounted else 28.0) and velocity.x * offset.x > 0.0:
+		velocity.x = 0.0
+	move_and_slide()
+	GROUND.pose(self,sprite,mounted,-23.0,delta)
+
+func take_damage(amount: int, direction: float = 0.0) -> bool:
+	if defeated:
+		return false
+	health = maxi(0, health - amount)
+	hurt_left = 0.24
+	swing = 0.0
+	stop_left = 0.0
+	cooldown = maxf(cooldown,0.5)
+	var away := signf(direction) if direction != 0.0 else -facing
+	knockback_x = away * (170.0 if mounted else 210.0)
+	velocity.x = knockback_x
+	get_parent().juice.combat_hit(global_position + Vector2(0,-24),away,false)
+	if not get_parent().juice.reduced_motion():
+		hit_pause = 0.04
+	if health == 0:
+		defeated = true
+		death_settled = false
+		# Remove this body from every fighter's collision mask immediately.
+		collision_layer = 0
+		collision_mask = 17
+		hit_pause = 0.0
+		hit_material.set_shader_parameter("flash",0.0)
+		sprite.rotation = 0
+		sprite.speed_scale = 1.0
+		if not mounted:
+			sprite.position = Vector2(0,-31)
+		sprite.play("death")
+		velocity = Vector2.ZERO
+	return true
+
+func reset() -> void:
+	position = spawn_point
+	velocity = Vector2.ZERO
+	defeated = false
+	death_settled = false
+	collision_layer = 4
+	collision_mask = 23
+	body_shape.set_deferred("disabled",false)
+	if death_tween != null:
+		death_tween.kill()
+	if is_instance_valid(fallen_horse):
+		fallen_horse.queue_free()
+	if is_instance_valid(fallen_rider):
+		fallen_rider.queue_free()
+	fallen_horse = null
+	fallen_rider = null
+	sprite.visible = true
+	sprite.scale = Vector2.ONE
+	visible = true
+	health = max_health
+	hurt_left = 0.0
+	hit_pause = 0.0
+	knockback_x = 0.0
+	sprite.speed_scale = 1.0
+	hit_material.set_shader_parameter("flash",0.0)
+	stop_left = 0.0
+	swing = 0.0
+	cooldown = 0.7
+	sprite.modulate = Color.WHITE
+	sprite.play("idle")
+
+func _on_animation_finished() -> void:
+	if not defeated or sprite.animation != "death" or not mounted or is_instance_valid(fallen_horse):
+		return
+	# The stock mounted death drops the rider but leaves the horse standing.
+	# Finish with the coat-matched rearing strip and an animated collapse.
+	fallen_horse = AnimatedSprite2D.new()
+	fallen_horse.name = "FallenHorse"
+	fallen_horse.texture_filter = TEXTURE_FILTER_NEAREST
+	fallen_horse.sprite_frames = FRAMES.strip("res://assets/Pabuji-Mounted-Animations/Horses/%s" % coat,[["collapse","Raise",18,false]])
+	fallen_horse.position = Vector2(0,-32)
+	fallen_horse.flip_h = facing < 0.0
+	add_child(fallen_horse)
+	fallen_horse.play("collapse")
+	fallen_rider = AnimatedSprite2D.new()
+	fallen_rider.name = "FallenRider"
+	fallen_rider.texture_filter = TEXTURE_FILTER_NEAREST
+	fallen_rider.sprite_frames = FRAMES.foot_bandit(skin)
+	fallen_rider.position = Vector2(-facing*24,-31)
+	fallen_rider.flip_h = facing < 0.0
+	fallen_rider.z_index = -1
+	add_child(fallen_rider)
+	fallen_rider.play("death")
+	fallen_rider.set_frame_and_progress(fallen_rider.sprite_frames.get_frame_count("death")-1,0)
+	fallen_rider.pause()
+	sprite.visible = false
+	death_tween = create_tween().set_parallel(true)
+	death_tween.tween_property(fallen_horse,"scale",Vector2(1.05,0.45),0.4).set_delay(0.15).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	death_tween.tween_property(fallen_horse,"position:y",-13.0,0.4).set_delay(0.15).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	death_tween.tween_property(fallen_horse,"rotation",facing*0.12,0.4).set_delay(0.15)

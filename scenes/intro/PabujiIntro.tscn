@@ -4,5 +4,5 @@
 
 [node name="PabujiIntro" type="Node2D" unique_id=741595888]
 script = ExtResource("1")
-next_scene_path = "res://scenes/intro/MarviIntro.tscn"
+next_scene_path = "res://Levels/desert_level.tscn"
 sequence_path = "res://data/pabuji_intro.json"

@@ -1,11 +1,14 @@
 extends Node2D
-## Local feedback only: movement speed, jump physics and terrain stay unchanged.
+## Desert-local dust, sword trails, hit sparks, sound and bounded camera feedback.
 var player: CharacterBody2D
 var camera: Camera2D
 var shake: float = 0.0
 var shake_clock: float = 0.0
 var hoof_timer: float = 0.0
 var pose_tween: Tween
+var combat_effects: Array[Dictionary] = []
+var sound_bank: Dictionary = {}
+var sound_index: int = 0
 
 func _ready() -> void:
 	z_index = 9
@@ -15,22 +18,29 @@ func _ready() -> void:
 	player.landed.connect(_on_land)
 	player.died.connect(_on_death)
 	player.fell.connect(clear_feedback)
+	sound_bank["swing"] = _make_sound(false)
+	sound_bank["hit"] = _make_sound(true)
 
 func reduced_motion() -> bool:
 	var preferences := get_node_or_null("/root/Preferences")
 	return preferences != null and bool(preferences.values.get("reduced_motion", false))
 
 func _process(delta: float) -> void:
+	for i in range(combat_effects.size()-1,-1,-1):
+		combat_effects[i].age += delta
+		if combat_effects[i].age >= combat_effects[i].life:
+			combat_effects.remove_at(i)
+	queue_redraw()
 	shake_clock += delta
 	shake = move_toward(shake, 0.0, delta * 11.0)
 	camera.offset = Vector2.ZERO if reduced_motion() else (Vector2(sin(shake_clock * 83.0), cos(shake_clock * 69.0)) * shake).round()
 
 func _physics_process(delta: float) -> void:
 	hoof_timer = maxf(0.0, hoof_timer - delta)
-	if player.dying or not player.is_on_floor() or absf(player.velocity.x) < 35.0:
+	if player.dying or not player.water_zones.is_empty() or not player.is_on_floor() or absf(player.velocity.x) < 35.0:
 		return
 	if hoof_timer <= 0.0:
-		hoof_timer = 0.14
+		hoof_timer = 0.14 if player.mounted else 0.22
 		var direction := signf(player.velocity.x)
 		emit_dust(player.position + Vector2(-direction * 13, -2), 3, 16.0, Vector2(-direction, -0.5))
 
@@ -89,6 +99,8 @@ func emit_dust(at: Vector2, amount: int, speed: float, direction: Vector2 = Vect
 	dust.finished.connect(dust.queue_free)
 
 func clear_feedback() -> void:
+	combat_effects.clear()
+	queue_redraw()
 	shake = 0.0
 	camera.offset = Vector2.ZERO
 	hoof_timer = 0.0
@@ -97,3 +109,79 @@ func clear_feedback() -> void:
 	player.sprite.scale = Vector2.ONE
 	for dust in get_children():
 		dust.queue_free()
+
+func sword_swing(actor: CharacterBody2D) -> void:
+	if combat_effects.size() < 24:
+		combat_effects.append({"kind":"slash","at":actor.global_position+Vector2(actor.facing*6,-28 if actor.mounted else -23),"facing":actor.facing,"radius":33.0 if actor.mounted else 25.0,"age":0.0,"life":0.14})
+	_play_sound("swing",actor.global_position,-20.0)
+
+func combat_hit(at: Vector2, direction: float, player_hurt: bool) -> void:
+	if combat_effects.size() < 24:
+		combat_effects.append({"kind":"hit","at":at,"facing":direction,"radius":12.0,"age":0.0,"life":0.19})
+	add_shake(2.5 if player_hurt else 1.6)
+	_play_sound("hit",at,-14.0)
+	if not reduced_motion():
+		emit_dust(at+Vector2(0,17),6,30.0,Vector2(direction,-0.5))
+
+func _draw() -> void:
+	for effect in combat_effects:
+		var progress: float = effect.age / effect.life
+		var fade: float = 1.0-progress
+		var color := Color(1.0,0.86,0.58,fade)
+		var at: Vector2 = effect.at
+		if effect.kind == "slash":
+			var points := PackedVector2Array()
+			var base: float = 0.0 if effect.facing > 0.0 else PI
+			var start: float = base-1.1+progress*0.9
+			for i in 9:
+				var angle: float = start + float(i)*0.17
+				points.append(at+Vector2.from_angle(angle)*effect.radius)
+			draw_polyline(points,Color(0.88,0.46,0.16,fade*0.6),3.0,false)
+			draw_polyline(points,color,1.0,false)
+		else:
+			var distance: float = 3.0 if reduced_motion() else 3.0+progress*14.0
+			for i in 6:
+				var ray := Vector2.from_angle(float(i)*TAU/6.0 + 0.22)
+				draw_line(at+ray*distance,at+ray*(distance+5.0*fade),color,2.0,false)
+			if progress < 0.35:
+				draw_line(at+Vector2(-4,0),at+Vector2(4,0),color,2.0,false)
+				draw_line(at+Vector2(0,-4),at+Vector2(0,4),color,2.0,false)
+
+func _make_sound(impact: bool) -> AudioStreamWAV:
+	var rate: int = 22050
+	var duration: float = 0.11 if impact else 0.13
+	var count: int = int(rate*duration)
+	var bytes := PackedByteArray()
+	bytes.resize(count*2)
+	var random := RandomNumberGenerator.new()
+	random.seed = 71 if impact else 37
+	var filtered: float = 0.0
+	for i in count:
+		var t: float = float(i)/rate
+		filtered = lerpf(filtered,random.randf_range(-1.0,1.0),0.5)
+		var value: float
+		if impact:
+			value = (sin(TAU*(150.0*t-380.0*t*t))*0.65+filtered*0.7)*exp(-t*42.0)
+		else:
+			value = filtered*pow(sin(PI*t/duration),2.0)*0.7
+		bytes.encode_s16(i*2,int(clampf(value,-1.0,1.0)*26000))
+	var stream := AudioStreamWAV.new()
+	stream.format = AudioStreamWAV.FORMAT_16_BITS
+	stream.mix_rate = rate
+	stream.data = bytes
+	return stream
+
+func _play_sound(kind: String, at: Vector2, loudness: float) -> void:
+	if find_children("CombatSound*","AudioStreamPlayer2D",false,false).size() >= 6:
+		return
+	var sound := AudioStreamPlayer2D.new()
+	sound.name = "CombatSound"
+	sound.stream = sound_bank[kind]
+	sound.position = at
+	sound.volume_db = loudness
+	sound.pitch_scale = 0.96 + float(sound_index % 5)*0.02
+	sound.max_distance = 900.0
+	sound_index += 1
+	add_child(sound)
+	sound.finished.connect(sound.queue_free)
+	sound.play()

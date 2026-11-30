@@ -1,0 +1,93 @@
+extends SceneTree
+var failures: int = 0
+
+func _initialize() -> void:
+	run.call_deferred()
+
+func frames(count: int) -> void:
+	for i in count:
+		await physics_frame
+		await process_frame
+
+func check(ok: bool, message: String) -> void:
+	print(("PASS: " if ok else "FAIL: ") + message)
+	if not ok:
+		failures += 1
+
+func run() -> void:
+	var intro = load("res://scenes/intro/PabujiIntro.tscn").instantiate()
+	check(intro.next_scene_path == "res://Levels/desert_level.tscn", "Standalone Pabuji intro leads directly to the desert")
+	intro.free()
+	var forest = load("res://Levels/vikram_main_level.tscn").instantiate()
+	root.add_child(forest)
+	current_scene = forest
+	await frames(2)
+	forest.set_physics_process(false)
+	var encounter = forest.get_node("BetalTreeEncounter")
+	encounter.set_physics_process(false)
+	encounter.completed = true
+	encounter.story_index = 2
+	encounter._capture_betal()
+	forest.player.global_position = encounter.shrine_point
+	encounter._start_story()
+	await create_timer(0.7).timeout
+	check(encounter.cutscene.sequence_id == "pabuji_intro", "Third shrine story starts the Pabuji intro")
+	encounter.cutscene.stop()
+	encounter._on_sequence_finished("pabuji_intro")
+	await frames(8)
+	var desert = current_scene
+	if not desert.has_node("DesertEnding"):
+		check(false,"Pabuji intro enters desert gameplay")
+		quit(1)
+		return
+	check(not forest.is_inside_tree() and is_instance_valid(forest), "Desert retains the exact forest and its story progress")
+	check(desert.ending.cage_window.visible and desert.ending.cage.position.y == 0, "Cows are trapped before the lever is used")
+	for enemy in desert.bandits:
+		enemy.set_physics_process(false)
+	desert.player.position = Vector2(4030,-98)
+	desert.player.velocity = Vector2.ZERO
+	await frames(15)
+	Input.action_press("vikram_interact")
+	await frames(3)
+	Input.action_release("vikram_interact")
+	check(desert.ending.active, "Lever begins the cattle rescue")
+	for i in 450:
+		await frames(1)
+		if current_scene == forest:
+			break
+	check(current_scene == forest and forest.is_inside_tree(), "Freeing the cows returns to the retained forest")
+	check(encounter.story_index == 2 and encounter.pabuji_desert_completed and encounter.pabuji_completed, "Desert completion resumes the third tale without replaying its intro")
+	check(encounter.phase == "question_invitation" and paused and forest.player.carrying_betal, "Betal invites the third question with the original player restored")
+	await create_timer(0.7).timeout
+	encounter.question_panel.finish_verdict()
+	await frames(2)
+	check(encounter.phase == "question" and encounter.stories[2].id == "pabuji", "Continuing opens Pabuji's original third question")
+	encounter._on_answer(1-int(encounter.stories[2].correct_choice))
+	await create_timer(0.7).timeout
+	encounter.question_panel.finish_verdict()
+	await create_timer(1.6).timeout
+	check(encounter.phase == "question" and encounter.pabuji_desert_completed and current_scene == forest, "Wrong answers retry the question without replaying the desert")
+	# A directly launched desert also returns to the third question, not tale one.
+	paused = false
+	root.remove_child(forest)
+	forest.queue_free()
+	var standalone = load("res://Levels/desert_level.tscn").instantiate()
+	root.add_child(standalone)
+	current_scene = standalone
+	var journey = load("res://scripts/level/pabuji_journey.gd").new()
+	journey.name = "PabujiJourney"
+	root.add_child(journey)
+	journey.return_from_desert(standalone)
+	await frames(4)
+	var fresh_encounter = current_scene.get_node("BetalTreeEncounter")
+	check(fresh_encounter.story_index == 2 and fresh_encounter.phase == "question_invitation", "Standalone desert return opens the third question in a fresh forest")
+	await create_timer(0.7).timeout
+	fresh_encounter.question_panel.finish_verdict()
+	await frames(2)
+	paused = false
+	var final_forest = current_scene
+	root.remove_child(final_forest)
+	final_forest.queue_free()
+	await frames(4)
+	print("PABUJI JOURNEY: %d failure(s)" % failures)
+	quit(1 if failures else 0)

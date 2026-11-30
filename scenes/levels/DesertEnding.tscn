@@ -1,0 +1,15 @@
+[gd_scene format=3]
+[ext_resource type="Script" path="res://scripts/level/desert_ending.gd" id="1"]
+[ext_resource type="PackedScene" path="res://scenes/levels/DesertCow.tscn" id="2"]
+[node name="DesertEnding" type="Node2D"]
+script = ExtResource("1")
+[node name="BrownCow" parent="." instance=ExtResource("2")]
+position = Vector2(-55,0)
+phase = 0.4
+[node name="SpottedCow" parent="." instance=ExtResource("2")]
+coat = "Spotted"
+phase = 2.2
+[node name="BrownCow2" parent="." instance=ExtResource("2")]
+position = Vector2(55,0)
+face_left = true
+phase = 4.0

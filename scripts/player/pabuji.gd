@@ -4,6 +4,38 @@ signal fell
 signal died
 signal jumped
 signal landed(impact_speed: float)
+signal health_changed(current: int, maximum: int)
+signal dismounted
+const GROUND = preload("res://scripts/level/desert_grounding.gd")
+const FRAMES = preload("res://scripts/level/desert_animation_frames.gd")
+@export var max_health: int = 100
+@export var foot_speed: float = 90.0
+var horse_stop_left: float = 0.0
+var turn_target: float = 1.0
+@export var water_speed_multiplier: float = 0.48
+var health: int = 100
+var mounted: bool = true
+var dismount_left: float = 0.0
+var mount_left: float = 0.0
+var horse_trapped: bool = false
+var parked_horse_feet: Vector2
+@export var mount_distance: float = 42.0
+var trapped_horse: AnimatedSprite2D
+var trapped_surface_y: float = 0.0
+var water_zones: Array[Area2D] = []
+var mounted_frames: SpriteFrames
+var foot_frames: SpriteFrames
+var facing: float = 1.0
+var attack_left: float = 0.0
+var attack_hit: bool = false
+var attack_index: int = 0
+var invulnerability: float = 0.0
+var hurt_left: float = 0.0
+var knockback_x: float = 0.0
+var hit_pause: float = 0.0
+var attack_buffer: float = 0.0
+var attack_elapsed: float = 0.0
+var hit_material: ShaderMaterial
 
 @export var run_speed: float = 145.0
 @export var jump_speed: float = 300.0
@@ -18,27 +50,109 @@ var dying: bool = false
 @onready var sprite: AnimatedSprite2D = $Animation
 
 func _ready() -> void:
+	collision_mask |= 20
+	GROUND.configure(self)
+	hit_material = ShaderMaterial.new()
+	hit_material.shader = preload("res://shaders/desert_hit_flash.gdshader")
+	sprite.material = hit_material
 	spawn_point = global_position
 	add_to_group("player")
+	mounted_frames = FRAMES.mounted("res://assets/pabuji/updated/mounted",true)
+	foot_frames = FRAMES.on_foot()
+	sprite.sprite_frames = mounted_frames
+	health = max_health
 	sprite.play("idle")
 
 func _physics_process(delta: float) -> void:
 	if dying:
 		return
+	if hit_pause > 0.0:
+		hit_pause = maxf(0.0,hit_pause-delta)
+		sprite.speed_scale = 0.0
+		return
+	sprite.speed_scale = 1.0
+	hurt_left = maxf(0.0,hurt_left-delta)
+	attack_buffer = maxf(0.0,attack_buffer-delta)
+	hit_material.set_shader_parameter("flash",clampf((hurt_left-0.14)/0.08,0.0,0.85))
+	invulnerability = maxf(0.0, invulnerability - delta)
+	sprite.modulate = Color.WHITE
+	if control_enabled and Input.is_action_just_pressed("vikram_interact"):
+		if not get_parent().has_method("try_interact") or not get_parent().try_interact(self):
+			toggle_mount()
+	if mount_left > 0.0:
+		mount_left = maxf(0.0, mount_left - delta)
+		velocity = Vector2.ZERO
+		if mount_left <= 0.0:
+			_finish_mount()
+		return
+	if dismount_left > 0.0:
+		dismount_left = maxf(0.0, dismount_left - delta)
+		velocity = Vector2.ZERO
+		if horse_trapped:
+			# Thick daldal supports the horse near its surface during dismount.
+			global_position.y = trapped_surface_y + 10.0
+		else:
+			velocity.y = gravity * delta
+			move_and_slide()
+		if dismount_left <= 0.0:
+			_finish_dismount()
+		return
+	if control_enabled and Input.is_action_just_pressed("vikram_attack"):
+		start_attack()
+	if attack_left <= 0.0 and attack_buffer > 0.0:
+		start_attack()
+	if attack_left > 0.0:
+		attack_elapsed += delta
+		attack_left = maxf(0.0, attack_left - delta)
+		var hit_frame := 3 if mounted else 2
+		if not attack_hit and sprite.frame >= hit_frame:
+			attack_hit = true
+			_strike()
 	var was_grounded := is_on_floor()
 	coyote_time = 0.1 if is_on_floor() else maxf(0.0, coyote_time - delta)
 	jump_buffer = maxf(0.0, jump_buffer - delta)
 	if control_enabled and Input.is_action_just_pressed("vikram_jump"):
 		jump_buffer = 0.12
 	var direction := Input.get_axis("vikram_left", "vikram_right") if control_enabled else 0.0
-	velocity.x = move_toward(velocity.x, direction * run_speed, 1000.0 * delta)
-	if not is_on_floor():
+	if mounted and attack_left > 0.0 and direction * facing < 0.0:
+		direction = 0.0
+	if mounted and attack_left > 0.0:
+		var base_attack := "attack" if attack_index % 2 == 1 else "attack_down"
+		var desired_attack := base_attack + ("_idle" if absf(direction) < 0.01 and absf(velocity.x) < 12.0 else "")
+		if sprite.animation != desired_attack:
+			var current_frame := sprite.frame
+			var current_progress := sprite.frame_progress
+			sprite.play(desired_attack)
+			sprite.set_frame_and_progress(current_frame,current_progress)
+	var stopping := _update_horse_turn(direction,delta)
+	var speed := run_speed if mounted else minf(foot_speed,run_speed * 0.8)
+	if not water_zones.is_empty():
+		speed *= water_speed_multiplier
+	var movement_limit := speed
+	if attack_left > 0.0:
+		speed *= 0.65
+	var target_x := direction * speed
+	# A lunge is a bounded target, never an impulse accumulated each frame.
+	if attack_left > 0.0 and attack_elapsed < 0.10 and was_grounded and jump_buffer <= 0.0 and not stopping and not (mounted and String(sprite.animation).ends_with("_idle")):
+		target_x = clampf(target_x + facing * (35.0 if mounted else 50.0),-movement_limit,movement_limit)
+	if hurt_left > 0.0:
+		velocity.x = knockback_x
+		knockback_x = move_toward(knockback_x,0.0,400.0*delta)
+		jump_buffer = 0.0
+	elif stopping:
+		velocity.x = move_toward(velocity.x,0.0,700.0*delta)
+		jump_buffer = 0.0
+	else:
+		velocity.x = clampf(move_toward(velocity.x,target_x,1000.0*delta),-movement_limit,movement_limit)
+	if not is_on_floor() or hurt_left > 0.0:
 		velocity.y += gravity * delta
 	else:
 		# Climbing changes vertical velocity. Clear it before the next step
 		# so the crest cannot launch the horse into an unintended jump.
 		velocity.y = 0.0
+	var jumped_this_frame := false
 	if jump_buffer > 0.0 and coyote_time > 0.0 and control_enabled:
+		jumped_this_frame = true
 		velocity.y = -jump_speed
 		jump_buffer = 0.0
 		coyote_time = 0.0
@@ -46,26 +160,36 @@ func _physics_process(delta: float) -> void:
 		jumped.emit()
 	if Input.is_action_just_released("vikram_jump") and velocity.y < -125.0:
 		velocity.y = -125.0
+	if hurt_left <= 0.0:
+		_keep_combat_space()
+		velocity.x = clampf(velocity.x,-movement_limit,movement_limit)
 	var fall_speed := velocity.y
 	move_and_slide()
+	if was_grounded and not jumped_this_frame and hurt_left <= 0.0 and not is_on_floor():
+		# A ramp can redirect horizontal travel upwards; it must not become a jump.
+		velocity.y = maxf(0.0,velocity.y)
+		apply_floor_snap()
 	if _touching_spikes():
 		die.call_deferred()
 	if not was_grounded and is_on_floor():
 		landed.emit(maxf(0.0, fall_speed))
-	if absf(velocity.x) > 1.0:
-		sprite.flip_h = velocity.x < 0.0
-	if not is_on_floor():
-		# The stock pack has no mounted jump: hold its rearing pose in air.
-		sprite.play("raise")
-		sprite.set_frame_and_progress(4, 0.0)
-		sprite.pause()
-	else:
-		sprite.play("run" if absf(velocity.x) > 5.0 else "idle")
-	# Pivot around the hooves so the horizontal stock sprite follows the
-	# ground instead of leaving its hind legs suspended above a slope.
-	var ground_angle := get_floor_normal().angle() + PI * 0.5 if is_on_floor() else 0.0
-	sprite.rotation = lerp_angle(sprite.rotation, ground_angle, minf(1.0, delta * 18.0))
-	sprite.position = Vector2(0, -32 * sprite.scale.y).rotated(sprite.rotation)
+	if absf(direction) > 0.01:
+		if attack_left <= 0.0 and not stopping and hurt_left <= 0.0:
+			facing = signf(direction)
+	sprite.flip_h = facing < 0.0
+	if hurt_left > 0.0:
+		sprite.play("idle")
+	elif attack_left <= 0.0 and not stopping:
+		if not is_on_floor():
+			if mounted:
+				sprite.play("raise")
+				sprite.set_frame_and_progress(4, 0.0)
+				sprite.pause()
+			else:
+				sprite.play("jump" if velocity.y < 0.0 else "fall")
+		else:
+			sprite.play(("walk" if not mounted and not water_zones.is_empty() else "run") if absf(velocity.x) > 5.0 else "idle")
+	GROUND.pose(self,sprite,mounted,-23.0,delta)
 	if global_position.y > fall_limit:
 		die()
 
@@ -84,6 +208,30 @@ func _touching_spikes() -> bool:
 	return false
 
 func respawn() -> void:
+	mounted = true
+	horse_stop_left = 0.0
+	hurt_left = 0.0
+	knockback_x = 0.0
+	hit_pause = 0.0
+	attack_buffer = 0.0
+	sprite.speed_scale = 1.0
+	hit_material.set_shader_parameter("flash",0.0)
+	dismount_left = 0.0
+	mount_left = 0.0
+	horse_trapped = false
+	attack_left = 0.0
+	health = max_health
+	invulnerability = 1.0
+	water_zones.clear()
+	if is_instance_valid(trapped_horse):
+		trapped_horse.queue_free()
+	trapped_horse = null
+	sprite.sprite_frames = mounted_frames
+	sprite.rotation = 0.0
+	sprite.offset = Vector2.ZERO
+	health_changed.emit(health, max_health)
+	if get_parent().has_method("reset_bandits"):
+		get_parent().reset_bandits()
 	global_position = spawn_point
 	velocity = Vector2.ZERO
 	coyote_time = 0.0
@@ -98,7 +246,16 @@ func die() -> void:
 	dying = true
 	control_enabled = false
 	velocity = Vector2.ZERO
-	sprite.pause()
+	hit_pause = 0.0
+	hurt_left = 0.0
+	attack_left = 0.0
+	attack_buffer = 0.0
+	sprite.speed_scale = 1.0
+	hit_material.set_shader_parameter("flash",0.0)
+	if not mounted:
+		sprite.rotation = 0.0
+		sprite.position = Vector2(0,-31)
+	sprite.play("death")
 	died.emit()
 	if get_parent().has_method("recover_player"):
 		await get_parent().recover_player(self)
@@ -109,3 +266,171 @@ func die() -> void:
 	sprite.play("idle")
 	dying = false
 	control_enabled = true
+
+func enter_water(zone: Area2D) -> void:
+	if dying:
+		return
+	if not water_zones.has(zone):
+		water_zones.append(zone)
+	if mounted and dismount_left <= 0.0:
+		trapped_surface_y = zone.global_position.y + 2.0
+		_begin_dismount(true)
+
+func toggle_mount() -> void:
+	if dying or not control_enabled or dismount_left > 0.0 or mount_left > 0.0 or horse_stop_left > 0.0 or hurt_left > 0.0 or attack_left > 0.0 or not is_on_floor():
+		return
+	if mounted:
+		_begin_dismount(not water_zones.is_empty())
+	elif is_instance_valid(trapped_horse) and not horse_trapped and water_zones.is_empty():
+		var horse_feet := parked_horse_feet
+		if global_position.distance_to(horse_feet) > mount_distance or absf(global_position.y - horse_feet.y) > 18.0:
+			return
+		var ray := PhysicsRayQueryParameters2D.create(global_position + Vector2(0,-20), horse_feet + Vector2(0,-20), 1)
+		if not get_world_2d().direct_space_state.intersect_ray(ray).is_empty():
+			return
+		global_position = horse_feet
+		velocity = Vector2.ZERO
+		jump_buffer = 0.0
+		facing = -1.0 if trapped_horse.flip_h else 1.0
+		trapped_horse.visible = false
+		sprite.sprite_frames = mounted_frames
+		sprite.position = Vector2(0,-32)
+		sprite.rotation = 0.0
+		sprite.flip_h = facing < 0.0
+		sprite.play("mount")
+		mount_left = 0.6
+
+func _begin_dismount(in_daldal: bool) -> void:
+	horse_stop_left = 0.0
+	horse_trapped = in_daldal
+	attack_left = 0.0
+	jump_buffer = 0.0
+	velocity = Vector2.ZERO
+	if horse_trapped:
+		global_position.y = trapped_surface_y + 10.0
+	dismount_left = 0.6
+	sprite.rotation = 0.0
+	sprite.position = Vector2(0,-32)
+	sprite.play("dismount")
+	trapped_horse = AnimatedSprite2D.new()
+	trapped_horse.name = "TrappedHorse" if horse_trapped else "ParkedHorse"
+	trapped_horse.sprite_frames = FRAMES.strip("res://assets/pabuji/updated/horse", [["idle","Idle",6,true]])
+	trapped_horse.position = global_position + Vector2(0,-32)
+	trapped_horse.flip_h = facing < 0.0
+	trapped_horse.z_index = 7
+	trapped_horse.texture_filter = TEXTURE_FILTER_NEAREST
+	trapped_horse.visible = false
+	get_parent().add_child(trapped_horse)
+	trapped_horse.play("idle")
+
+func _finish_mount() -> void:
+	mounted = true
+	horse_trapped = false
+	if is_instance_valid(trapped_horse):
+		trapped_horse.queue_free()
+	trapped_horse = null
+	sprite.play("idle")
+
+func exit_water(zone: Area2D) -> void:
+	water_zones.erase(zone)
+
+func _finish_dismount() -> void:
+	mounted = false
+	parked_horse_feet = global_position
+	trapped_horse.global_position = global_position + Vector2(0,-32)
+	if horse_trapped:
+		trapped_horse.global_position.y = trapped_surface_y + 10.0 - 32.0
+	else:
+		trapped_horse.rotation = get_floor_normal().angle() + PI * 0.5
+		trapped_horse.position += Vector2(0,-32).rotated(trapped_horse.rotation) - Vector2(0,-32)
+	trapped_horse.visible = true
+	sprite.sprite_frames = foot_frames
+	sprite.offset = Vector2.ZERO
+	# Saffron stock uses 64x48 cells with soles at y=47.
+	sprite.position = Vector2(0,-23)
+	sprite.play("idle")
+	dismounted.emit()
+
+func start_attack() -> void:
+	if attack_left > 0.0:
+		if attack_left <= 0.18 and hurt_left <= 0.0:
+			attack_buffer = attack_left + 0.12
+		return
+	if dying or not control_enabled or dismount_left > 0.0 or mount_left > 0.0 or horse_stop_left > 0.0 or hurt_left > 0.0 or attack_left > 0.0:
+		return
+	attack_buffer = 0.0
+	attack_elapsed = 0.0
+	attack_index += 1
+	var animation := "attack" if attack_index % 2 == 1 else "attack_down"
+	if mounted and is_on_floor() and absf(velocity.x) < 12.0:
+		animation += "_idle"
+	attack_left = float(sprite.sprite_frames.get_frame_count(animation)) / sprite.sprite_frames.get_animation_speed(animation)
+	attack_hit = false
+	sprite.play(animation)
+
+func _strike() -> void:
+	get_parent().juice.sword_swing(self)
+	var reach := 58.0 if mounted else 49.0
+	for enemy in get_tree().get_nodes_in_group("desert_bandits"):
+		var offset: Vector2 = enemy.global_position - global_position
+		if absf(offset.x) <= reach and offset.x * facing >= -9.0 and absf(offset.y) < 42.0:
+			var ray := PhysicsRayQueryParameters2D.create(global_position + Vector2(0,-20), enemy.global_position + Vector2(0,-20), 1)
+			if get_world_2d().direct_space_state.intersect_ray(ray).is_empty():
+				if enemy.take_damage(34 if mounted else 25, facing) and not get_parent().juice.reduced_motion():
+					hit_pause = maxf(hit_pause,0.04)
+
+func take_damage(amount: int, from_direction: float = 0.0) -> bool:
+	if dying or not control_enabled or invulnerability > 0.0 or dismount_left > 0.0 or mount_left > 0.0:
+		return false
+	health = maxi(0, health - amount)
+	health_changed.emit(health, max_health)
+	invulnerability = 0.8
+	hurt_left = 0.24
+	attack_left = 0.0
+	attack_buffer = 0.0
+	horse_stop_left = 0.0
+	var away := signf(from_direction) if from_direction != 0 else -facing
+	knockback_x = away * (195.0 if mounted else 220.0)
+	velocity = Vector2(knockback_x,-65.0)
+	var feedback = get_parent().juice
+	if feedback != null:
+		feedback.combat_hit(global_position + Vector2(0,-24),away,true)
+		if not feedback.reduced_motion():
+			hit_pause = 0.04
+	if health <= 0:
+		die()
+	return true
+
+func _keep_combat_space() -> void:
+	for enemy in get_tree().get_nodes_in_group("desert_bandits"):
+		if enemy.defeated:
+			continue
+		var offset: Vector2 = enemy.global_position-global_position
+		var gap := 36.0 if mounted or enemy.mounted else 25.0
+		if absf(offset.y) < 25.0 and absf(offset.x) < gap:
+			var away := -signf(offset.x) if absf(offset.x) > 0.1 else -facing
+			if velocity.x * away < 0.0:
+				velocity.x = 0.0
+			if absf(offset.x) < gap-3.0:
+				velocity.x = away * minf(90.0,(gap-absf(offset.x))*9.0)
+
+func _update_horse_turn(direction: float, delta: float) -> bool:
+	if hurt_left > 0.0:
+		return false
+	if not mounted:
+		horse_stop_left = 0.0
+		return false
+	if horse_stop_left <= 0.0 and is_on_floor() and attack_left <= 0.0 and direction * facing < 0.0 and absf(velocity.x) > 8.0:
+		horse_stop_left = float(mounted_frames.get_frame_count("stop")) / mounted_frames.get_animation_speed("stop")
+		turn_target = direction
+		sprite.play("stop")
+	if horse_stop_left > 0.0:
+		if direction != 0.0:
+			turn_target = direction
+		horse_stop_left = maxf(0.0,horse_stop_left-delta)
+		if horse_stop_left <= 0.0:
+			velocity.x = 0.0
+			facing = turn_target
+			return false
+		return true
+	return false

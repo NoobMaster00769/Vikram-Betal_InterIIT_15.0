@@ -17,6 +17,7 @@ func check(ok: bool, description: String) -> void:
 
 func run() -> void:
 	var editable_scene = load("res://Levels/desert_level.tscn").instantiate()
+	editable_scene.return_to_betal_on_completion = false
 	var ground: TileMapLayer = editable_scene.get_node("Main Layer")
 	check(ground.tile_set.get_physics_layers_count() == 1 and ground.tile_set.resource_path.ends_with("DesertTerrain.tres") and not ground.has_node("TerrainCollision") and not ground.has_node("Ramps"), "Desert uses native TileSet collision without separate terrain bodies")
 	var tile := ground.get_cell_tile_data(Vector2i.ZERO)
@@ -36,7 +37,7 @@ func run() -> void:
 	preferences.values.reduced_motion = false
 	var jump_events := [0]
 	rider.jumped.connect(func() -> void: jump_events[0] += 1)
-	check(level.find_children("*", "Label", true, false).is_empty() and level.find_children("*", "Button", true, false).is_empty(), "Desert has no text HUD or buttons")
+	check(level.has_node("PabujiHUD/HealthBar") and level.find_children("*", "Button", true, false).is_empty(), "Desert has the requested health HUD without buttons")
 	check(rider.is_on_floor(), "Mounted Pabuji spawns on solid terrain")
 	rider.position = Vector2(138, -2)
 	rider.velocity = Vector2.ZERO
@@ -76,7 +77,7 @@ func run() -> void:
 	check(level.juice.shake > 0.0 and level.juice.shake <= 3.0, "Spike impact triggers bounded camera shake")
 	rider.die()
 	check(contacts[0] == 1, "Repeated spike contact cannot restart the death sequence")
-	await frames(20)
+	await frames(48)
 	check(level.death_cover.color.a > 0.9, "Checkpoint reset is covered by the death fade")
 	await frames(65)
 	check(not rider.dying and rider.visible and rider.control_enabled and rider.position.distance_to(rider.spawn_point) < 2, "Spike death respawns the horse and rider at the start")
@@ -94,7 +95,14 @@ func run() -> void:
 	Input.action_press("vikram_right")
 	await frames(30)
 	Input.action_release("vikram_right")
-	check(level.completed, "Riding through the finish flag completes the level")
-	check(not rider.control_enabled and not rider.dying, "Arrival completes the level without a text overlay")
+	check(not level.completed and rider.control_enabled, "Reaching the end does not bypass the lever ending")
+	rider.position = Vector2(4030,-98)
+	rider.velocity = Vector2.ZERO
+	await frames(12)
+	Input.action_press("vikram_interact")
+	await frames(3)
+	Input.action_release("vikram_interact")
+	await frames(320)
+	check(level.completed and not rider.control_enabled and not rider.dying, "Lever and cage sequence complete the level")
 	print("DESERT CHECKS: %d failure(s), final position %s" % [failures, rider.position])
 	quit(1 if failures else 0)

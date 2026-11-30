@@ -1,0 +1,77 @@
+extends SceneTree
+var failures: int = 0
+
+func _initialize() -> void:
+	run.call_deferred()
+
+func frames(count: int) -> void:
+	for i in count:
+		await physics_frame
+		await process_frame
+
+func check(ok: bool, message: String) -> void:
+	print(("PASS: " if ok else "FAIL: ") + message)
+	if not ok:
+		failures += 1
+
+func capture(name: String) -> void:
+	if DisplayServer.get_name() == "headless":
+		return
+	await RenderingServer.frame_post_draw
+	var path := OS.get_environment("TEMP").path_join(name+".png")
+	root.get_texture().get_image().save_png(path)
+	print("CAPTURE: "+path)
+
+func run() -> void:
+	var level = load("res://Levels/desert_level.tscn").instantiate()
+	level.return_to_betal_on_completion = false
+	for marker in level.get_node("EnemySpawns").get_children():
+		marker.enabled = false
+	root.add_child(level)
+	current_scene = level
+	await frames(20)
+	var player = level.player
+	var ending = level.ending
+	var lever = level.get_node("Lever")
+	var preferences = root.get_node("Preferences")
+	var reduced: bool = preferences.values.reduced_motion
+	preferences.values.reduced_motion = false
+	check(ending.cage_window.visible and ending.cage.position.y == 0 and not level.completed, "Cows begin inside the closed cage")
+	var cows: int = 0
+	var coats: Dictionary = {}
+	for cow in ending.get_children():
+		if cow.has_method("_process") and cow.get("coat") != null:
+			cows += 1
+			coats[cow.coat] = true
+			check(cow.sprite.animation == "idle" and cow.sprite.sprite_frames.get_frame_count("eat") == 9, "Cow has idle and grazing animation frames")
+			cow.cycle = 0
+			await frames(1)
+			check(cow.sprite.animation == "eat", "Cow naturally switches to eating")
+	check(cows == 3 and coats.size() == 2, "Ending contains three cows with different coats")
+	check(not lever.try_pull(player), "The lever cannot be pulled remotely")
+	player.position = Vector2(level.finish_x,-98)
+	player.velocity = Vector2.ZERO
+	await frames(15)
+	check(not level.completed, "Walking to the level boundary does not skip the ending")
+	player.position = Vector2(4030,-98)
+	player.velocity = Vector2.ZERO
+	await frames(15)
+	check(lever.can_interact(player) and lever.prompt.requested, "Lever shows a nearby interaction prompt")
+	check(lever.art.material is ShaderMaterial and lever.art.scale.x > 1.5, "Lever has a larger sprite and a clear outline")
+	await capture("desert_ending_before")
+	var completion_events := [0]
+	level.level_completed.connect(func(): completion_events[0] += 1)
+	Input.action_press("vikram_interact")
+	await frames(3)
+	Input.action_release("vikram_interact")
+	check(lever.used and ending.active and player.mounted and player.dismount_left == 0, "E pulls the lever before it can dismount Pabuji")
+	check(not level.completed and not player.control_enabled, "Controls lock during the reveal and completion waits for it")
+	await frames(35)
+	check(ending.cage_window.visible and ending.cage.position.y < 0 and ending.cage.position.y > -ending.gate_lift, "Front gate lifts while the rest of the cage stays in place")
+	await frames(240)
+	check(level.completed and ending.completed and ending.cage.position.y == -ending.gate_lift and ending.escaped_cows == 3, "All cows leave the open cage before the level completes")
+	check(completion_events[0] == 1 and not lever.try_pull(player), "Ending is one-shot and cannot replay")
+	await capture("desert_ending_after")
+	preferences.values.reduced_motion = reduced
+	print("DESERT ENDING: %d failure(s)" % failures)
+	quit(1 if failures else 0)

@@ -39,6 +39,7 @@ var previous_pause: bool = false
 var finale_flow: Node
 var nachiketa_hell_completed: bool = false
 var marvi_castle_completed: bool = false
+var pabuji_desert_completed: bool = false
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -159,6 +160,13 @@ func _on_sequence_finished(_sequence_id: String) -> void:
 			get_tree().root.add_child(journey)
 			journey.enter_castle.call_deferred(get_parent(),self)
 			return
+		if str(stories[story_index].id) == "pabuji" and not pabuji_desert_completed:
+			phase = "desert_transition"
+			var journey: Node = preload("res://scripts/level/pabuji_journey.gd").new()
+			journey.name = "PabujiJourney"
+			get_tree().root.add_child(journey)
+			journey.enter_desert.call_deferred(get_parent(),self)
+			return
 		sequence_index += 1
 		if sequence_index < stories[story_index].sequences.size():
 			cutscene.play(stories[story_index].sequences[sequence_index])
@@ -173,6 +181,15 @@ func resume_marvi_from_castle() -> void:
 	marvi_castle_completed = true
 	completed = true
 	story_index = 1
+	sequence_index = stories[story_index].sequences.size()
+	_invite_question()
+
+func resume_pabuji_from_desert() -> void:
+	pabuji_desert_completed = true
+	pabuji_started = true
+	pabuji_completed = true
+	completed = true
+	story_index = 2
 	sequence_index = stories[story_index].sequences.size()
 	_invite_question()
 
