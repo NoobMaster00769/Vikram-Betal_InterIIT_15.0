@@ -26097,6 +26097,11 @@ position = Vector2(630, -210)
 point_a = Vector2(630, -210)
 point_b = Vector2(805, -210)
 
+[node name="StairPatrol2" parent="Guards" unique_id=26648391 instance=ExtResource("10_helmet")]
+position = Vector2(18.999996, -223.99998)
+point_a = Vector2(19, -244)
+point_b = Vector2(155, -244)
+
 [node name="DoorWatchman" parent="Guards" unique_id=1011584035 instance=ExtResource("9_pagri")]
 position = Vector2(106, -19)
 point_a = Vector2(106, -19)
@@ -26147,4 +26152,5 @@ script = ExtResource("14_clue_page")
 [editable path="Guards/GalleryPatrol"]
 [editable path="Guards/BarrelSentry"]
 [editable path="Guards/StairPatrol"]
+[editable path="Guards/StairPatrol2"]
 [editable path="Guards/DoorWatchman"]
