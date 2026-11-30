@@ -36,17 +36,35 @@ func run_checks() -> void:
 	level.set_physics_process(false)
 	await physics_frame
 	await process_frame
-	setup(130)
+	setup(110)
 	guard._update_detection(0.1)
 	var far_suspicion: float = guard.suspicion
 	setup(55)
 	guard._update_detection(0.1)
-	check(guard.suspicion > far_suspicion*2 and not level.retrying,"Nearby Marvi raises suspicion much faster than distant Marvi")
+	check(guard.suspicion > far_suspicion*1.5 and not level.retrying,"Nearby Marvi raises suspicion much faster than distant Marvi")
 	guard._physics_process(1.0/60.0)
 	check(guard.alert_left > 0 and guard.velocity.x == 0,"Guard interrupts patrol to investigate a clear sighting")
 	player.position.x = guard.position.x-60
+	var crossing_suspicion: float = guard.suspicion
 	guard._physics_process(1.0/60.0)
-	check(guard.facing == -1 and guard.suspicion > far_suspicion,"Alert guard turns and tracks Marvi crossing behind him")
+	check(guard.facing == 1 and guard.suspicion == crossing_suspicion and not guard.can_see_player(),"Alert memory cannot detect Marvi behind the visible cone")
+	setup(130)
+	guard.alert_left = 1
+	guard._update_detection(0.2)
+	check(guard.suspicion == 0 and not guard.can_see_player(),"Scaled guard cannot detect beyond the drawn cone's far edge, even when alerted")
+	setup(55)
+	player.position.y += 35
+	guard._update_detection(0.2)
+	check(guard.suspicion == 0 and not guard.can_see_player(),"Marvi below the visible cone is not detected")
+	setup(55)
+	player.position.y -= 35
+	guard._update_detection(0.2)
+	check(guard.suspicion == 0 and not guard.can_see_player(),"Marvi above the visible cone is not detected")
+	setup(-55)
+	guard.facing = -1
+	check(guard.can_see_player(),"Left-facing cone detects Marvi inside its visible area")
+	player.position.x = guard.position.x-130
+	check(not guard.can_see_player(),"Left-facing cone obeys the same scaled range")
 	setup(-22)
 	guard._update_detection(0.3)
 	check(guard.suspicion == 0 and not level.retrying,"Unaware guards allow a quiet rear approach")
@@ -78,6 +96,10 @@ func run_checks() -> void:
 	var before: float = guard.suspicion
 	guard._update_detection(0.3)
 	check(guard.suspicion == before and not guard.can_see_player(),"A wall blocks detection even while the guard remembers Marvi")
+	var ends_at_wall := true
+	for point: Vector2 in guard.vision_polygon:
+		ends_at_wall = ends_at_wall and guard.to_global(point).x <= 576.1
+	check(ends_at_wall,"Visible cone stops at the front of the wall")
 	guard._update_detection(1.2)
 	check(guard.alert_left == 0 and guard.suspicion < before,"Guard eventually calms down after losing sight")
 	player.position.x = 570
@@ -85,6 +107,10 @@ func run_checks() -> void:
 	guard.facing = -1
 	guard._update_detection(0.1)
 	check(not level.retrying,"Close detection cannot catch through a wall")
+	guard.position.x = 575
+	guard.facing = 1
+	player.position.x = 610
+	check(not guard.can_see_player() and guard.vision_polygon.is_empty(),"A cone starting inside a wall cannot see out through it")
 	wall.free()
 	await physics_frame
 	await process_frame
@@ -98,6 +124,6 @@ func run_checks() -> void:
 	level.retrying = false
 	setup(-8)
 	guard._update_detection(1.0/60.0)
-	check(level.retrying,"Walking through a guard from behind also triggers a catch")
+	check(not level.retrying,"Rear proximity cannot catch Marvi outside the visible cone")
 	print("CASTLE DETECTION CHECKS: %d failure(s)" % failures)
 	quit(1 if failures else 0)
