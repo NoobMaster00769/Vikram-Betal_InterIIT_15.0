@@ -529,6 +529,8 @@ func _rebuild_board_state() -> void:
 
 func _win() -> void:
 	_state = State.WON
+	_enemy_pending = false
+	_notice = "The way onward is open."
 	_show_result("The Trial Is Passed",
 			"Nachiketa crosses the board unseen.\nThe way onward opens.", "Continue")
 
@@ -627,7 +629,7 @@ func _show_result(title: String, body: String, button_text: String) -> void:
 	_panel.modulate.a = 0.0
 	_panel.show()
 	create_tween().tween_property(_panel, "modulate:a", 1.0, 0.35).set_delay(0.25)
-	_navigation.hide()
+	_navigation.visible = _state == State.WON
 	_fit_controls()
 	_fit_controls.call_deferred()
 	if _result_button.visible:
@@ -652,7 +654,7 @@ func _input(event: InputEvent) -> void:
 			else:
 				close_book()
 			get_viewport().set_input_as_handled()
-		elif event.keycode == KEY_F1 and _state == State.PLAYING:
+		elif event.keycode == KEY_F1 and _state != State.LOST:
 			_turn_page()
 			get_viewport().set_input_as_handled()
 
@@ -733,6 +735,7 @@ func _legal_target(target: Vector2i) -> bool:
 
 func _build_navigation() -> void:
 	_navigation = Control.new()
+	_navigation.z_index = 2
 	_navigation.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_navigation)
 	_board_button = _paper_tab("Board", Vector2(1788, 350), false)
@@ -797,9 +800,12 @@ func _fit_controls() -> void:
 
 
 func _turn_page() -> void:
-	if _turning or _enemy_pending or _state != State.PLAYING:
+	if _turning or _enemy_pending or _state == State.LOST:
 		return
 	_turning = true
+	if _state == State.WON:
+		_panel.hide()
+		_result_shade.hide()
 	_navigation.hide()
 	var preferences := get_node_or_null("/root/Preferences")
 	var reduced := preferences != null and bool(preferences.get("values").get("reduced_motion", false))
@@ -819,7 +825,13 @@ func _turn_page() -> void:
 	_update_tabs()
 	_turning = false
 	_navigation.show()
-	(_rules_button if _rules_open else _board_button).grab_focus()
+	if _state == State.WON and not _rules_open:
+		_result_shade.show()
+		_panel.modulate.a = 1.0
+		_panel.show()
+		_result_button.grab_focus()
+	else:
+		(_rules_button if _rules_open else _board_button).grab_focus()
 	queue_redraw()
 
 

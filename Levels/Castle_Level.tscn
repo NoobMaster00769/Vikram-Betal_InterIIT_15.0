@@ -12,8 +12,7 @@
 [ext_resource type="Texture2D" uid="uid://dv8q0loiha8jc" path="res://assets/TileSets/Hell Tileset/Lever.png" id="11_tx3qo"]
 [ext_resource type="PackedScene" path="res://scenes/levels/CastleLever.tscn" id="12_lever"]
 [ext_resource type="PackedScene" path="res://scenes/levels/CastleBarrel.tscn" id="13_barrel"]
-
-[ext_resource type="Script" path="res://scripts/level/castle_clue_page.gd" id="14_clue_page"]
+[ext_resource type="Script" uid="uid://4b0hlkbasddu" path="res://scripts/level/castle_clue_page.gd" id="14_clue_page"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_13i8j"]
 texture = ExtResource("1_8bq4m")
@@ -25943,17 +25942,17 @@ sources/2 = SubResource("TileSetAtlasSource_aih2a")
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_gypko"]
 size = Vector2(16, 64)
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_tx3qo"]
-resource_local_to_scene = true
-atlas = ExtResource("11_tx3qo")
-region = Rect2(96, 0, 32, 32)
-
 [sub_resource type="AtlasTexture" id="AtlasTexture_o7yv3"]
 resource_local_to_scene = true
 atlas = ExtResource("11_tx3qo")
 region = Rect2(96, 0, 32, 32)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_pvbp6"]
+resource_local_to_scene = true
+atlas = ExtResource("11_tx3qo")
+region = Rect2(96, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_k1my1"]
 resource_local_to_scene = true
 atlas = ExtResource("11_tx3qo")
 region = Rect2(96, 0, 32, 32)
@@ -26025,6 +26024,9 @@ position = Vector2(0, -3)
 [node name="BodyCollision2" parent="CastleCollision" index="221" unique_id=1615232918]
 position = Vector2(245, -431)
 
+[node name="UpperDivider" parent="CastleCollision" index="224" unique_id=571842530]
+position = Vector2(321, -719)
+
 [node name="BodyCollision5" type="CollisionShape2D" parent="CastleCollision" unique_id=1378364455]
 position = Vector2(25, -91)
 scale = Vector2(1, 2.3999975)
@@ -26034,9 +26036,6 @@ shape = SubResource("RectangleShape2D_gypko")
 position = Vector2(838, -87)
 scale = Vector2(1, 2.3999975)
 shape = SubResource("RectangleShape2D_gypko")
-
-[node name="UpperDivider" parent="CastleCollision" index="226" unique_id=571842530]
-position = Vector2(321, -719)
 
 [node name="_CollisionPolygon2D_224" type="CollisionPolygon2D" parent="CastleCollision" unique_id=1594961608]
 position = Vector2(111.00001, -849.00006)
@@ -26096,7 +26095,7 @@ position = Vector2(630, -210)
 point_a = Vector2(630, -210)
 point_b = Vector2(805, -210)
 
-[node name="DoorWatchman" parent="Guards" instance=ExtResource("9_pagri")]
+[node name="DoorWatchman" parent="Guards" unique_id=1011584035 instance=ExtResource("9_pagri")]
 position = Vector2(106, -19)
 point_a = Vector2(106, -19)
 point_b = Vector2(106, -19)
@@ -26107,15 +26106,15 @@ initial_facing = -1.0
 
 [node name="MiddleLever" parent="Levers" unique_id=1222356976 instance=ExtResource("12_lever")]
 position = Vector2(744, -403)
-texture = SubResource("AtlasTexture_tx3qo")
+texture = SubResource("AtlasTexture_o7yv3")
 
 [node name="LowerLever" parent="Levers" unique_id=2015161467 instance=ExtResource("12_lever")]
 position = Vector2(314, -131)
-texture = SubResource("AtlasTexture_o7yv3")
+texture = SubResource("AtlasTexture_pvbp6")
 
 [node name="UpperLever" parent="Levers" unique_id=1528131524 instance=ExtResource("12_lever")]
 position = Vector2(452, -738)
-texture = SubResource("AtlasTexture_pvbp6")
+texture = SubResource("AtlasTexture_k1my1")
 
 [node name="Barrels" type="Node2D" parent="." unique_id=823199181]
 
@@ -26128,6 +26127,15 @@ position = Vector2(479, -101)
 [node name="UpperBarrel" parent="Barrels" unique_id=2136641314 instance=ExtResource("13_barrel")]
 position = Vector2(368, -640)
 
+[node name="CastleDoor" type="Marker2D" parent="." unique_id=2083873755]
+position = Vector2(752, -18)
+
+[node name="CluePage" type="Node2D" parent="." unique_id=55110083]
+visible = false
+z_index = 8
+position = Vector2(115, -31)
+script = ExtResource("14_clue_page")
+
 [editable path="CastleCollision"]
 [editable path="Marvi"]
 [editable path="Guards/LowerPatrol"]
@@ -26137,14 +26145,4 @@ position = Vector2(368, -640)
 [editable path="Guards/GalleryPatrol"]
 [editable path="Guards/BarrelSentry"]
 [editable path="Guards/StairPatrol"]
-
-[node name="CastleDoor" type="Marker2D" parent="."]
-position = Vector2(752, -18)
-
-[node name="CluePage" type="Node2D" parent="."]
-visible = false
-z_index = 8
-position = Vector2(115, -31)
-script = ExtResource("14_clue_page")
-
 [editable path="Guards/DoorWatchman"]

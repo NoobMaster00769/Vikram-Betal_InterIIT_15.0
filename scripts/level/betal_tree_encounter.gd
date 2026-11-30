@@ -161,13 +161,21 @@ func _on_sequence_finished(_sequence_id: String) -> void:
 			cutscene.play(stories[story_index].sequences[sequence_index])
 		else:
 			pabuji_completed = pabuji_completed or str(stories[story_index].id) == "pabuji"
-			_present_question()
+			if str(stories[story_index].id) == "nachiketa":
+				_invite_question()
+			else:
+				_present_question()
 
 func resume_marvi_from_castle() -> void:
 	marvi_castle_completed = true
 	completed = true
 	story_index = 1
 	sequence_index = stories[story_index].sequences.size()
+	_invite_question()
+
+func _invite_question() -> void:
+	if phase == "question_invitation":
+		return
 	busy = true
 	previous_controls = true
 	_stop_player()

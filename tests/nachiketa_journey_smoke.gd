@@ -69,7 +69,12 @@ func run() -> void:
 	check(encounter.nachiketa_hell_completed and encounter.cutscene.sequence_id == "nachiketa_mid", "Existing middle cutscene, including its ending, follows hell")
 	check(encounter.stories[0].sequences.size() == 2, "Cutscene sequence content remains unchanged")
 	finish_sequence("nachiketa_mid")
-	check(encounter.phase == "question" and paused, "Middle ending opens Betal's original question")
+	check(encounter.phase == "question_invitation" and paused, "Nachiketa ending waits for Betal's invitation before the question")
+	check(encounter.question_panel.dialogue_box.visible and not encounter.question_panel.question_page.visible and encounter.question_panel.response.text == "Now answer the question, king.", "Nachiketa uses the same Betal invitation dialogue as Marvi")
+	await create_timer(0.7).timeout
+	encounter.question_panel.finish_verdict()
+	await process_frame
+	check(encounter.phase == "question" and paused, "Continuing Betal's invitation opens the original question")
 	var correct: int = int(encounter.stories[0].correct_choice)
 	encounter._on_answer(1 - correct)
 	await create_timer(0.7).timeout
