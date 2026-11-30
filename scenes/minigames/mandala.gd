@@ -31,6 +31,9 @@ const FONT: Font = preload("res://assets/menu/fonts/PixelifySans.ttf")
 const TITLE: Font = preload("res://assets/menu/fonts/GrenzeGotisch.ttf")
 const BOOK: Texture2D = preload("res://addons/Super Asset Bundle #2 - Adventure Time v1.5/Updated Paper Book/Sprites/Inventory Book/Book Open and Close/Style 2/Open/4.png")
 const BOOK_REGION := Rect2(112, 172, 672, 428)
+const OPENING = preload("res://scripts/minigames/book_opening.gd")
+const CLOSING = preload("res://scripts/minigames/book_closing.gd")
+const BOOKMARK: Texture2D = preload("res://addons/Super Asset Bundle #2 - Adventure Time v1.5/Paper Pack/Sprites/Content/Bookmarks/1.png")
 const LEFT_CENTER := 525.0
 const RIGHT_CENTER := 1395.0
 
@@ -68,6 +71,13 @@ var reference_image: TextureRect
 var result_panel: PanelContainer
 var result_title: Label
 var result_body: Label
+var heritage_page: Control
+var reference_page: Control
+var reference_open: bool = false
+var page_tabs: Array[Button] = []
+var _page_turning := false
+var _page_flip: TextureRect
+var _flip_frames := {}
 
 
 func _ready() -> void:
@@ -103,6 +113,7 @@ func _ready() -> void:
 	else:
 		_update_progress()
 	board_area.grab_focus()
+	add_child(OPENING.new())
 
 
 func _process(delta: float) -> void:
@@ -164,20 +175,141 @@ func _build_book_ui() -> void:
 	progress_fill.color = GREEN
 	progress_fill.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	track.add_child(progress_fill)
-	_label(puzzle_page, "The art remembers its shape", Rect2(1070, 137, 650, 76), 54, INK, true)
-	_label(puzzle_page, "Every fragment already has its place.", Rect2(1070, 220, 650, 38), 25, MUTED)
-	_rule(Rect2(1100, 275, 590, 1))
+	heritage_page = Control.new()
+	heritage_page.name = "HeritagePage"
+	heritage_page.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	canvas.add_child(heritage_page)
+	reference_page = Control.new()
+	reference_page.name = "ReferencePage"
+	reference_page.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	canvas.add_child(reference_page)
+	_label(reference_page, "Reference & controls", Rect2(1070, 137, 650, 76), 54, INK, true)
+	_label(reference_page, "Keep the original design beside your puzzle.", Rect2(1070, 220, 650, 38), 25, MUTED)
+	_rule(Rect2(1100, 275, 590, 1), true, reference_page)
 	if show_reference_art and mandala_texture:
-		reference_image = _image(puzzle_page, mandala_texture, Rect2(RIGHT_CENTER - 180, 320, 360, 360))
+		reference_image = _image(reference_page, mandala_texture, Rect2(RIGHT_CENTER - 180, 320, 360, 360))
 		reference_image.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
-		_label(puzzle_page, "THE COMPLETE PATTERN", Rect2(1095, 699, 600, 32), 22, MUTED)
+		_label(reference_page, "THE COMPLETE PATTERN", Rect2(1095, 699, 600, 32), 22, MUTED)
 	else:
-		_label(puzzle_page, "Follow each line into the next tile.", Rect2(1095, 440, 600, 70), 27, MUTED)
-	_rule(Rect2(1150, 758, 490, 1))
-	_label(puzzle_page, "Click to turn / right-click to turn back" if allow_counter_clockwise else "Click to turn a tile clockwise", Rect2(1080, 780, 630, 36), 24, GREEN)
-	_label(puzzle_page, "Green corners mark aligned tiles.", Rect2(1080, 820, 630, 32), 24, GREEN)
-	_label(puzzle_page, "Arrows select / E turns / Q turns back" if allow_counter_clockwise else "Arrows select / E turns clockwise", Rect2(1080, 860, 630, 30), 22, MUTED)
+		_label(reference_page, "Follow each line into the next tile.", Rect2(1095, 440, 600, 70), 27, MUTED)
+	_rule(Rect2(1150, 758, 490, 1), true, reference_page)
+	_label(reference_page, "Click to turn / right-click to turn back" if allow_counter_clockwise else "Click to turn a tile clockwise", Rect2(1080, 780, 630, 36), 24, GREEN)
+	_label(reference_page, "The center stays upright as your anchor.", Rect2(1080, 820, 630, 32), 24, GREEN)
+	_label(reference_page, "Arrows select / E turns / Q turns back" if allow_counter_clockwise else "Arrows select / E turns clockwise", Rect2(1080, 860, 630, 30), 22, MUTED)
+	_build_heritage_page()
+	_build_page_tabs()
+	_apply_reference_page(false)
 	_build_result_ui()
+
+
+func _build_heritage_page() -> void:
+	_label(heritage_page, "The art of mandala", Rect2(1070,137,650,76), 54, INK, true)
+	_label(heritage_page, "ROOTS IN INDIAN SACRED ART", Rect2(1070,220,650,38), 23, GREEN)
+	_rule(Rect2(1100,275,590,1), true, heritage_page)
+	_label(heritage_page, "A circle with a centre", Rect2(1080,310,630,50), 34, INK, true)
+	_label(heritage_page, "Mandala is a Sanskrit word for a circle.\nRooted in India's sacred traditions, these\nimages give spiritual ideas a visual form.", Rect2(1080,375,630,115), 26, INK)
+	_rule(Rect2(1150,525,490,1), true, heritage_page)
+	_label(heritage_page, "A sacred world", Rect2(1080,555,630,50), 34, INK, true)
+	_label(heritage_page, "In Buddhist art, a mandala can represent\nthe cosmos or a deity's sacred dwelling.\nIts geometry guides meditation.", Rect2(1080,620,630,115), 26, INK)
+	_rule(Rect2(1150,750,490,1), true, heritage_page)
+	_label(heritage_page, "An enduring heritage", Rect2(1080,775,630,50), 34, INK, true)
+	_label(heritage_page, "From India, mandala traditions spread\nwith Buddhism across Asia, connecting\nart, ritual and contemplation.", Rect2(1080,830,630,105), 25, INK)
+
+
+func _build_page_tabs() -> void:
+	var navigation := Control.new()
+	navigation.name = "PageTabs"
+	navigation.z_index = 10
+	navigation.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	canvas.add_child(navigation)
+	for i in 2:
+		var reference := i == 1
+		var tab := Button.new()
+		tab.name = "ReferenceBookmark" if reference else "MandalaBookmark"
+		tab.tooltip_text = "Reference & how to play (F1)" if reference else "Mandala & heritage"
+		tab.text = "How to\nPlay" if reference else ""
+		tab.position = Vector2(1764,350 + i * 100)
+		tab.size = Vector2(120,80)
+		tab.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+		tab.add_theme_font_override("font", FONT if reference else TITLE)
+		tab.add_theme_font_size_override("font_size", 18 if reference else 48)
+		for state in ["normal", "hover", "pressed", "focus", "disabled"]:
+			var tab_style := StyleBoxEmpty.new()
+			if reference:
+				# The artwork's main paper ends above and before its folded tail.
+				tab_style.set_content_margin(SIDE_LEFT, 30)
+				tab_style.set_content_margin(SIDE_RIGHT, 30)
+				tab_style.set_content_margin(SIDE_TOP, 4)
+				tab_style.set_content_margin(SIDE_BOTTOM, 20)
+			tab.add_theme_stylebox_override(state, tab_style)
+		var paper := TextureRect.new()
+		paper.name = "Paper"
+		paper.texture = BOOKMARK
+		paper.position = Vector2(-8,0)
+		paper.size = Vector2(160,80)
+		paper.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		paper.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		paper.show_behind_parent = true
+		tab.add_child(paper)
+		if not reference:
+			tab.draw.connect(func() -> void:
+				var color := RED if not reference_open else INK
+				tab.draw_arc(Vector2(60,32), 18, 0, TAU, 32, color, 2, true)
+				tab.draw_arc(Vector2(60,32), 10, 0, TAU, 24, color, 2, true)
+				tab.draw_circle(Vector2(60,32), 3, color))
+		tab.pressed.connect(_set_reference_open.bind(reference))
+		navigation.add_child(tab)
+		page_tabs.append(tab)
+
+
+func _set_reference_open(value: bool) -> void:
+	if _page_turning or _closed or value == reference_open:
+		return
+	_page_turning = true
+	if not _reduced_motion():
+		var direction := "Flip Right" if value else "Flip Left"
+		if not _flip_frames.has(direction):
+			var frames: Array[Texture2D] = []
+			for i in range(1,10):
+				frames.append(load("res://addons/Super Asset Bundle #2 - Adventure Time v1.5/Updated Paper Book/Sprites/Inventory Book/Book Page Flip/Style 1/" + direction + "/%d.png" % i))
+			_flip_frames[direction] = frames
+		_page_flip = TextureRect.new()
+		_page_flip.name = "PageTurn"
+		_page_flip.z_index = 9
+		_page_flip.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		_page_flip.position = Vector2(75, 30 - 32.0 * 1020.0 / 428.0)
+		_page_flip.size = Vector2(1770, 460.0 * 1020.0 / 428.0)
+		_page_flip.mouse_filter = Control.MOUSE_FILTER_STOP
+		canvas.add_child(_page_flip)
+		puzzle_page.hide()
+		heritage_page.hide()
+		reference_page.hide()
+		for frame in _flip_frames[direction]:
+			var atlas := AtlasTexture.new()
+			atlas.atlas = frame
+			atlas.region = Rect2(112,140,672,460)
+			_page_flip.texture = atlas
+			await get_tree().create_timer(0.05, true).timeout
+			if _closed:
+				break
+		_page_flip.queue_free()
+		_page_flip = null
+	_apply_reference_page(value)
+	_page_turning = false
+	if not _closed and not solved and is_instance_valid(board_area):
+		board_area.grab_focus()
+
+
+func _apply_reference_page(value: bool) -> void:
+	reference_open = value
+	puzzle_page.show()
+	reference_page.visible = value
+	heritage_page.visible = not value
+	for i in page_tabs.size():
+		var active := (i == 1) == value
+		page_tabs[i].add_theme_color_override("font_color", RED if active else INK)
+		page_tabs[i].get_node("Paper").modulate = Color.WHITE if active else Color(0.88,0.83,0.77)
+		page_tabs[i].queue_redraw()
 
 
 func _reduced_motion() -> bool:
@@ -248,12 +380,20 @@ func _build_tiles() -> void:
 	tile_overlay.queue_redraw()
 
 
+func _is_center_tile(index: int) -> bool:
+	var low := (grid_size - 1) >> 1
+	var high := grid_size >> 1
+	var x := index % grid_size
+	var y := index / grid_size
+	return x >= low and x <= high and y >= low and y <= high
+
+
 func _scramble() -> void:
 	solved = false
 	busy = false
 	moves = 0
 	for i in tile_nodes.size():
-		var steps := _rng.randi_range(1, 3)
+		var steps := 0 if _is_center_tile(i) else _rng.randi_range(1, 3)
 		tile_steps[i] = steps
 		_target_angles[i] = deg_to_rad(steps * 90.0)
 		tile_nodes[i].rotation = deg_to_rad(steps * 90.0)
@@ -313,6 +453,7 @@ func _cell_from_position(pos: Vector2) -> Vector2i:
 
 func _rotate_tile(index: int, direction: int) -> void:
 	if index < 0 or index >= tile_nodes.size() or busy or solved: return
+	if _is_center_tile(index): return
 	moves += 1
 	tile_steps[index] = posmod(tile_steps[index] + direction, 4)
 	_set_feedback("Tile aligned. The pattern is taking shape." if tile_steps[index] == 0 else "Follow the lines into the next tile.", GREEN if tile_steps[index] == 0 else MUTED)
@@ -540,10 +681,38 @@ func _panel_style(fill: Color, border: Color, width: int, radius: int, margin: i
 	return style
 
 
+func _input(event: InputEvent) -> void:
+	if OS.is_debug_build() and is_visible_in_tree() and event is InputEventKey and event.pressed and not event.echo and (event.keycode == KEY_F2 or event.physical_keycode == KEY_F2):
+		get_viewport().set_input_as_handled()
+		_dev_solve()
+
+
+func _dev_solve() -> void:
+	if solved or _closed or tile_nodes.is_empty():
+		return
+	for i in tile_nodes.size():
+		if tile_tweens[i] != null:
+			tile_tweens[i].kill()
+			tile_tweens[i] = null
+		tile_steps[i] = 0
+		_target_angles[i] = 0.0
+		tile_nodes[i].rotation = 0.0
+		tile_nodes[i].scale = Vector2.ONE
+		tile_nodes[i].modulate = Color.WHITE
+		tile_nodes[i].z_index = 0
+	busy = false
+	_update_progress()
+	tile_overlay.queue_redraw()
+	_check_win()
+
+
 func _unhandled_key_input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo:
 		if event.keycode == KEY_ESCAPE:
 			close_book()
+			get_viewport().set_input_as_handled()
+		elif event.keycode == KEY_F1:
+			_set_reference_open(not reference_open)
 			get_viewport().set_input_as_handled()
 		elif _handle_board_key(event):
 			get_viewport().set_input_as_handled()
@@ -553,6 +722,12 @@ func close_book() -> void:
 	if _closed:
 		return
 	_closed = true
+	var opening := get_node_or_null("BookOpening")
+	if opening != null:
+		opening.finish()
+	var closing := CLOSING.new()
+	add_child(closing)
+	await closing.finished
 	match close_behavior:
 		0: # Resume the exact host-level pause state from when the book opened.
 			if pause_level_while_open:

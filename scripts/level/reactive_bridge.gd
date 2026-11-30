@@ -10,21 +10,35 @@ var spring_velocity: float = 0.0
 var max_sag: float = 1.6
 var last_frame: int = -1
 var loaded_last_frame: bool = false
+var base_polygons: Array[PackedVector2Array] = []
+var render_pixel_scale: float = 5.0
 
-func configure(art: TileMapLayer, deck: PackedVector2Array, actor: CharacterBody2D, weight: float) -> void:
+func configure(art: TileMapLayer, deck: PackedVector2Array, actor: CharacterBody2D, weight: float, pixels: float = 0.0) -> void:
 	player = actor
 	points = deck
 	max_sag = weight
+	render_pixel_scale = pixels if pixels > 0 else get_parent().pixel_scale
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	process_physics_priority = -10
-	var body := StaticBody2D.new()
+	var body := get_node_or_null("DeckCollision") as StaticBody2D
+	if body == null:
+		body = StaticBody2D.new()
+		body.name = "DeckCollision"
+		add_child(body)
 	body.collision_layer = 1
 	body.collision_mask = 2
-	add_child(body)
 	for i: int in range(points.size() - 1):
-		var polygon := CollisionPolygon2D.new()
-		body.add_child(polygon)
+		var polygon: CollisionPolygon2D
+		if i < body.get_child_count():
+			polygon = body.get_child(i) as CollisionPolygon2D
+		else:
+			polygon = CollisionPolygon2D.new()
+			var a := points[i]
+			var b := points[i + 1]
+			polygon.polygon = PackedVector2Array([a, b, b + Vector2(0, 12), a + Vector2(0, 12)])
+			body.add_child(polygon)
 		polygons.append(polygon)
+		base_polygons.append(polygon.polygon.duplicate())
 	for cell: Vector2i in art.get_used_cells():
 		var source := art.tile_set.get_source(art.get_cell_source_id(cell)) as TileSetAtlasSource
 		var region := source.get_tile_texture_region(art.get_cell_atlas_coords(cell))
@@ -90,12 +104,13 @@ func _physics_process(delta: float) -> void:
 
 func _update_collision() -> void:
 	for i: int in range(polygons.size()):
-		var a := points[i] + Vector2(0, sag * _profile(points[i].x))
-		var b := points[i + 1] + Vector2(0, sag * _profile(points[i + 1].x))
-		polygons[i].polygon = PackedVector2Array([a, b, b + Vector2(0, 12), a + Vector2(0, 12)])
+		var deformed := base_polygons[i].duplicate()
+		for j in deformed.size():
+			deformed[j].y += sag * _profile(deformed[j].x)
+		polygons[i].polygon = deformed
 
 func _process(_delta: float) -> void:
-	var pixels: float = get_parent().pixel_scale
+	var pixels: float = render_pixel_scale
 	for i: int in range(strips.size()):
 		var at := bases[i]
 		at.y += sag * _profile(at.x + strips[i].texture.get_width() * 0.5)

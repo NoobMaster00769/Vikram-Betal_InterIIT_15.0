@@ -55,6 +55,7 @@ func run() -> void:
 	check(hell.phase == "boarding" and not hell.player.control_enabled, "Player jumps to the boat with movement locked")
 	await create_timer(1.0).timeout
 	check(hell.phase == "sailing" and hell.boat.global_position.x < boat_x, "Boat starts sailing left after the jump")
+	check(hell.get_node("LavaPools/LowerLake").z_index > hell.boat.z_index and hell.boat.z_index > hell.player.z_index, "Water covers the submerged hull while the hull covers the passenger's feet")
 	check(hell.player.global_position.distance_to(hell._boat_deck_position()) < 1, "Passenger stays attached to the moving boat")
 	check(hell.death_count == 0, "Boarded passenger is protected from the water")
 	await create_timer(hell.voyage_duration - 0.2).timeout

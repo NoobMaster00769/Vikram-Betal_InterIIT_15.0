@@ -120,7 +120,7 @@ func _run() -> void:
 	game._on_result_pressed()
 	check(wins.size() == 1, "Repeated Continue does not duplicate completion")
 	game.close_book()
-	await process_frame
+	await create_timer(0.7).timeout
 	check(not paused, "Closing restores the host pause state")
 	print("Chess smoke: %d failures" % failures)
 	quit(failures)

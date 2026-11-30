@@ -3,28 +3,31 @@ var failures: int = 0
 var level: Node2D
 
 func _initialize() -> void:
-	call_deferred("run")
+	run.call_deferred()
 
 func check(condition: bool, message: String) -> void:
-	if condition:
-		print("PASS: " + message)
-	else:
+	print(("PASS: " if condition else "FAIL: ") + message)
+	if not condition:
 		failures += 1
-		push_error("FAIL: " + message)
 
-func verify_death(at: Vector2) -> void:
-	level.player.position = at
-	var previous_deaths: int = level.death_count
+func verify_death(surface: Vector2) -> void:
+	level.player.position = surface + Vector2(0, 1)
+	level.player.velocity = Vector2(0, 240)
+	level.last_liquid_check = surface - Vector2(0, 10)
+	var deaths: int = level.death_count
+	var splashes: int = level.atmosphere.splash_count
 	var index: int = level.active_index
 	level._physics_process(0.016)
-	check(level.phase == "death" and not level.player.sprite.visible and level.player.sprite.animation != "Death", "Hazard removes player without a floating death pose")
+	check(level.phase == "death" and level.player.sprite.visible and not level.player.control_enabled, "Death begins visibly at the fluid surface")
+	check(level.atmosphere.splash_count == splashes + 1 and level.player.sprite.material != null, "Contact creates a splash and surface clipping")
 	level._physics_process(0.016)
-	check(level.death_count == previous_deaths + 1, "Hazard triggers only one death")
-	await create_timer(1.05).timeout
-	check(level.player.position.is_equal_approx(level.checkpoint_position) and level.player.control_enabled and level.player.sprite.visible, "Respawn returns visible player to safe checkpoint with controls")
-	check(not paused and not level.busy and level.active_index == index, "Respawn preserves guardian progression")
-	for guardian_index: int in range(index):
-		check(level.guardians[guardian_index].cleared, "Previously completed guardian stays cleared")
+	check(level.death_count == deaths + 1, "Contact triggers only one death")
+	await create_timer(0.16).timeout
+	check(level.player.position.y > surface.y and level.death_cover.color.a == 0, "Player sinks into the fluid before fading")
+	await create_timer(0.85).timeout
+	check(level.player.position.is_equal_approx(level.checkpoint_position) and level.player.control_enabled and level.player.sprite.visible, "Respawn returns the visible player to the checkpoint")
+	check(level.player.sprite.material == null and not level.player.get_node("Camera2D").is_set_as_top_level(), "Respawn restores the sprite material and camera attachment")
+	check(not paused and not level.busy and level.active_index == index, "Death preserves guardian progression")
 
 func run() -> void:
 	level = load("res://Levels/hell_level.tscn").instantiate()
@@ -32,29 +35,47 @@ func run() -> void:
 	await process_frame
 	level.set_physics_process(false)
 	level.player.set_physics_process(false)
-	check(level.atmosphere.water_regions.size() == 4, "Water regions follow all four animated water sprites")
-	check(level.atmosphere.water_materials.size() == 4, "Every water sheet has surface wobble")
-	check(level.atmosphere.fog_materials.size() == 2 and level.atmosphere.post_layer.layer < level.ui.layer, "Seamless pool mist and lava haze sit underneath parchment UI")
-	var checkpoints: Array[Vector2] = [Vector2(48, -64), Vector2(193, 80), Vector2(353, 288)]
-	var drops: Array[Vector2] = [Vector2(300, 1), Vector2(250, 185), Vector2(250, 417)]
-	for index: int in range(3):
+	check(level.atmosphere.water_regions.size() == 1 and level.atmosphere.lava_regions.size() == 2, "Two lava pockets and one muddy lake use visible hazard bounds")
+	check(level.atmosphere.water_materials.size() == 3, "All three surfaces have independent shader materials")
+	check(level.get_node("LavaPools/LowerLake").muddy_water and not level.get_node("LavaPools/LeftRecess").muddy_water, "Lower lake stays muddy green; upper pockets stay lava")
+	for air in [Vector2(300, 1), Vector2(160, 185), Vector2(650, 165), Vector2(600, 433)]:
+		check(not level.atmosphere.liquid_contact(air).is_finite(), "Air above the visible fluid is safe: %s" % air)
+	var regions: Array[Rect2] = level.atmosphere.lava_regions.duplicate()
+	regions.append_array(level.atmosphere.water_regions)
+	for index in regions.size():
 		level.active_index = index
-		level.checkpoint_position = checkpoints[index]
-		check(level._unfinished_drop_at(drops[index]) == index, "Unfinished guardian locks its drop")
-		if index == 1:
-			check(level._unfinished_drop_at(Vector2(650, 165)) == index, "Middle right gap is also lethal")
-		if index == 2:
-			check(level._unfinished_drop_at(Vector2(600, 433)) == index, "Lower right gap is also lethal")
-		await verify_death(drops[index])
-		level.guardians[index].allow_passage()
-		level.active_index = index + 1
-		check(level._unfinished_drop_at(drops[index]) == -1, "Completed guardian opens its drop")
-	var water: Rect2 = level.atmosphere.water_regions[0]
-	var surface: Vector2 = Vector2(water.get_center().x, water.position.y)
-	check(not level._in_water(surface - Vector2(0, 1)), "Air above the water remains safe")
-	check(level._in_water(surface + Vector2(0, 1)), "Entering visible water is lethal")
-	await verify_death(surface + Vector2(0, 1))
-	check(level.guardians.all(func(guardian: Node2D): return guardian.cleared), "Water death preserves all three completed guardians")
+		for j in index:
+			level.guardians[j].allow_passage()
+		level.checkpoint_position = [Vector2(48,-64),Vector2(193,80),Vector2(353,288)][index]
+		var surface := Vector2(regions[index].get_center().x, regions[index].position.y)
+		check(level.atmosphere.liquid_contact(surface + Vector2(0,40), surface - Vector2(0,40)).is_finite(), "Fast falls cannot skip a shallow surface")
+		await verify_death(surface)
+	var left: Rect2 = regions[0]
+	level.player.position = Vector2(left.get_center().x, left.position.y - 15)
+	level.player.velocity = Vector2.ZERO
+	level.last_liquid_check = level.player.position
+	level.set_physics_process(true)
+	level.player.set_physics_process(true)
+	var before: int = level.death_count
+	for i in 45:
+		await physics_frame
+		await process_frame
+		if level.death_count > before:
+			break
+	check(level.death_count == before + 1 and level.player.position.y >= left.position.y, "A real fall reaches the lava before death")
+	await create_timer(0.9).timeout
+	level.set_physics_process(false)
+	level.player.set_physics_process(false)
+	level.phase = "sailing"
+	level.busy = true
+	level.atmosphere.boat_landing()
+	check(level.atmosphere.boat_impact == 1.0, "Boarding sends an impact into the lake")
+	level.atmosphere.last_boat_position = level.boat.global_position
+	level.boat.global_position.x -= 4
+	level.atmosphere._update_boat_wake(0.05)
+	check(level.atmosphere.wake_count > 0 and level.get_node("LavaPools/LowerLake").lava_material().get_shader_parameter("boat_strength") > 0, "Moving boat creates splashes and a shader wake")
+	check(level.get_node("LavaPools/LowerLake").lava_material().get_shader_parameter("boat_direction") == -1.0, "Wake trails behind the leftward sailing boat")
+	check(level.atmosphere.is_muddy(Vector2(400,474)) and not level.atmosphere.is_muddy(Vector2(160,192)), "Water and lava use distinct splash palettes")
 	level.queue_free()
 	await process_frame
 	print("HELL HAZARDS: %d failures" % failures)

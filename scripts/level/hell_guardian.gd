@@ -2,6 +2,7 @@ extends Node2D
 
 @export var guardian_name: String = "Guardian"
 @export var challenge_index: int = 0
+@export_range(0.05, 0.8, 0.01) var attack_windup: float = 0.16
 var cleared: bool = false
 @onready var sprite: AnimatedSprite2D = $Sprite
 

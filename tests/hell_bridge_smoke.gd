@@ -1,0 +1,72 @@
+extends SceneTree
+var failures: int = 0
+
+func _initialize() -> void:
+	run.call_deferred()
+
+func frames(count: int) -> void:
+	for i in count:
+		await physics_frame
+		await process_frame
+
+func check(ok: bool, message: String) -> void:
+	print(("PASS: " if ok else "FAIL: ") + message)
+	if not ok:
+		failures += 1
+
+func run() -> void:
+	var level = load("res://Levels/hell_level.tscn").instantiate()
+	check(level.get_node("BridgeMotion/DeckCollision").get_child_count() == 9, "Bridge deck has authored collision along all planks")
+	root.add_child(level)
+	current_scene = level
+	level.set_physics_process(false)
+	await frames(2)
+	var player = level.player
+	var bridge = level.get_node("BridgeMotion")
+	check(bridge.polygons.size() == 9 and bridge.strips.size() > 0 and not level.get_node("RopeBridge").visible, "Jungle spring drives the bridge artwork and colliders")
+	player.position = Vector2(620, 266)
+	player.velocity = Vector2.ZERO
+	await frames(75)
+	check(player.is_on_floor() and absf(player.position.y - bridge.deck_height(player.position.x)) < 3, "Player lands on and follows the curved deck")
+	check(bridge.sag > 3 and bridge.sag < 8.5, "Player weight produces bounded spring sag")
+	var before: float = bridge.sag
+	Input.action_press("vikram_jump")
+	await frames(10)
+	Input.action_release("vikram_jump")
+	check(not player.is_on_floor() and bridge.sag != before, "Jumping releases the deck and starts its rebound")
+	await frames(65)
+	check(player.is_on_floor(), "Player lands back on the moving bridge")
+	player.position = Vector2(570, bridge.deck_height(570) - 15)
+	player.velocity = Vector2.ZERO
+	await frames(35)
+	Input.action_press("vikram_right")
+	await frames(42)
+	Input.action_release("vikram_right")
+	check(player.position.x > 640 and player.is_on_floor() and player.position.y < 320, "Player walks across the sagging span without falling through seams")
+	Input.action_press("vikram_left")
+	await frames(42)
+	Input.action_release("vikram_left")
+	check(player.position.x < 590 and player.is_on_floor(), "Bridge supports travel in reverse")
+	player.position = Vector2(350, 288)
+	player.velocity = Vector2.ZERO
+	await frames(240)
+	check(absf(bridge.sag) < 0.15, "Unloaded bridge settles back to its painted shape")
+	level.queue_free()
+	await process_frame
+	var forest = load("res://Levels/vikram_main_level.tscn").instantiate()
+	root.add_child(forest)
+	current_scene = forest
+	await frames(3)
+	check(forest.bridges.size() == 2 and forest.bridges[0].polygons.size() > 0, "Current jungle scene still builds both original bridges")
+	forest.player.position = Vector2(-184, -10)
+	forest.player.velocity = Vector2.ZERO
+	await frames(90)
+	check(forest.player.is_on_floor() and forest.bridges[0].sag > 3 and forest.bridges[0].sag < 8.5, "Jungle bridge retains its original support and spring response")
+	forest.player.position = Vector2(-930, -2)
+	forest.player.velocity = Vector2.ZERO
+	await frames(240)
+	check(absf(forest.bridges[0].sag) < 0.15, "Jungle bridge still settles after unloading")
+	forest.queue_free()
+	await process_frame
+	print("HELL BRIDGE: %d failures" % failures)
+	quit(1 if failures else 0)

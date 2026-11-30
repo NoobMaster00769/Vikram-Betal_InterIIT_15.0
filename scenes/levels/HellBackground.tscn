@@ -1,0 +1,622 @@
+[gd_scene format=3]
+
+[ext_resource type="Shader" path="res://shaders/hell_peaks_palette.gdshader" id="palette"]
+[ext_resource type="Shader" path="res://shaders/hell_wall_backdrop.gdshader" id="backdrop"]
+[ext_resource type="Texture2D" path="res://assets/backgrounds/hell_peaks/sky.png" id="1"]
+[ext_resource type="Texture2D" path="res://assets/backgrounds/hell_peaks/far_peaks.png" id="2"]
+[ext_resource type="Texture2D" path="res://assets/backgrounds/hell_peaks/near_peaks.png" id="3"]
+[ext_resource type="Texture2D" path="res://assets/backgrounds/hell_peaks/ground.png" id="4"]
+[ext_resource type="Texture2D" path="res://assets/backgrounds/hell_peaks/fog.png" id="5"]
+
+[ext_resource type="Shader" path="res://shaders/hell_storm.gdshader" id="storm_shader"]
+[ext_resource type="Script" path="res://scripts/level/hell_peaks_vfx.gd" id="storm_script"]
+[ext_resource type="Texture2D" path="res://assets/backgrounds/hell_peaks/distant_lightning.png" id="storm_0"]
+[ext_resource type="Texture2D" path="res://assets/backgrounds/hell_peaks/large_lightning.png" id="storm_1"]
+[ext_resource type="Texture2D" path="res://assets/backgrounds/hell_peaks/small_lightning.png" id="storm_2"]
+[ext_resource type="Texture2D" path="res://assets/backgrounds/hell_peaks/glowing_orb.png" id="storm_3"]
+
+[sub_resource type="ShaderMaterial" id="StormMaterial"]
+shader = ExtResource("storm_shader")
+
+[sub_resource type="AtlasTexture" id="Storm_0_0"]
+atlas = ExtResource("storm_0")
+region = Rect2(0, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="Storm_0_1"]
+atlas = ExtResource("storm_0")
+region = Rect2(0, 32, 32, 32)
+
+[sub_resource type="AtlasTexture" id="Storm_0_2"]
+atlas = ExtResource("storm_0")
+region = Rect2(0, 64, 32, 32)
+
+[sub_resource type="AtlasTexture" id="Storm_0_3"]
+atlas = ExtResource("storm_0")
+region = Rect2(0, 96, 32, 32)
+
+[sub_resource type="AtlasTexture" id="Storm_0_4"]
+atlas = ExtResource("storm_0")
+region = Rect2(0, 128, 32, 32)
+
+[sub_resource type="AtlasTexture" id="Storm_0_5"]
+atlas = ExtResource("storm_0")
+region = Rect2(0, 160, 32, 32)
+
+[sub_resource type="AtlasTexture" id="Storm_0_6"]
+atlas = ExtResource("storm_0")
+region = Rect2(0, 192, 32, 32)
+
+[sub_resource type="AtlasTexture" id="Storm_0_7"]
+atlas = ExtResource("storm_0")
+region = Rect2(0, 224, 32, 32)
+
+[sub_resource type="AtlasTexture" id="Storm_0_8"]
+atlas = ExtResource("storm_0")
+region = Rect2(0, 256, 32, 32)
+
+[sub_resource type="AtlasTexture" id="Storm_0_9"]
+atlas = ExtResource("storm_0")
+region = Rect2(0, 288, 32, 32)
+
+[sub_resource type="AtlasTexture" id="Storm_0_10"]
+atlas = ExtResource("storm_0")
+region = Rect2(0, 320, 32, 32)
+
+[sub_resource type="AtlasTexture" id="Storm_0_11"]
+atlas = ExtResource("storm_0")
+region = Rect2(0, 352, 32, 32)
+
+[sub_resource type="AtlasTexture" id="Storm_0_12"]
+atlas = ExtResource("storm_0")
+region = Rect2(0, 384, 32, 32)
+
+[sub_resource type="AtlasTexture" id="Storm_0_13"]
+atlas = ExtResource("storm_0")
+region = Rect2(0, 416, 32, 32)
+
+[sub_resource type="AtlasTexture" id="Storm_0_14"]
+atlas = ExtResource("storm_0")
+region = Rect2(0, 448, 32, 32)
+
+[sub_resource type="AtlasTexture" id="Storm_0_15"]
+atlas = ExtResource("storm_0")
+region = Rect2(0, 480, 32, 32)
+
+[sub_resource type="AtlasTexture" id="Storm_0_16"]
+atlas = ExtResource("storm_0")
+region = Rect2(0, 512, 32, 32)
+
+[sub_resource type="AtlasTexture" id="Storm_0_17"]
+atlas = ExtResource("storm_0")
+region = Rect2(0, 544, 32, 32)
+
+[sub_resource type="SpriteFrames" id="StormFrames_0"]
+animations = [{
+"frames": [{"duration": 1.0, "texture": SubResource("Storm_0_0")}, {"duration": 1.0, "texture": SubResource("Storm_0_1")}, {"duration": 1.0, "texture": SubResource("Storm_0_2")}, {"duration": 1.0, "texture": SubResource("Storm_0_3")}, {"duration": 1.0, "texture": SubResource("Storm_0_4")}, {"duration": 1.0, "texture": SubResource("Storm_0_5")}, {"duration": 1.0, "texture": SubResource("Storm_0_6")}, {"duration": 1.0, "texture": SubResource("Storm_0_7")}, {"duration": 1.0, "texture": SubResource("Storm_0_8")}, {"duration": 1.0, "texture": SubResource("Storm_0_9")}, {"duration": 1.0, "texture": SubResource("Storm_0_10")}, {"duration": 1.0, "texture": SubResource("Storm_0_11")}, {"duration": 1.0, "texture": SubResource("Storm_0_12")}, {"duration": 1.0, "texture": SubResource("Storm_0_13")}, {"duration": 1.0, "texture": SubResource("Storm_0_14")}, {"duration": 1.0, "texture": SubResource("Storm_0_15")}, {"duration": 1.0, "texture": SubResource("Storm_0_16")}, {"duration": 1.0, "texture": SubResource("Storm_0_17")}],
+"loop": true, "name": &"storm", "speed": 10.0
+}]
+
+[sub_resource type="AtlasTexture" id="Storm_1_0"]
+atlas = ExtResource("storm_1")
+region = Rect2(0, 0, 64, 48)
+
+[sub_resource type="AtlasTexture" id="Storm_1_1"]
+atlas = ExtResource("storm_1")
+region = Rect2(0, 48, 64, 48)
+
+[sub_resource type="AtlasTexture" id="Storm_1_2"]
+atlas = ExtResource("storm_1")
+region = Rect2(0, 96, 64, 48)
+
+[sub_resource type="AtlasTexture" id="Storm_1_3"]
+atlas = ExtResource("storm_1")
+region = Rect2(0, 144, 64, 48)
+
+[sub_resource type="AtlasTexture" id="Storm_1_4"]
+atlas = ExtResource("storm_1")
+region = Rect2(0, 192, 64, 48)
+
+[sub_resource type="AtlasTexture" id="Storm_1_5"]
+atlas = ExtResource("storm_1")
+region = Rect2(0, 240, 64, 48)
+
+[sub_resource type="AtlasTexture" id="Storm_1_6"]
+atlas = ExtResource("storm_1")
+region = Rect2(0, 288, 64, 48)
+
+[sub_resource type="AtlasTexture" id="Storm_1_7"]
+atlas = ExtResource("storm_1")
+region = Rect2(0, 336, 64, 48)
+
+[sub_resource type="AtlasTexture" id="Storm_1_8"]
+atlas = ExtResource("storm_1")
+region = Rect2(0, 384, 64, 48)
+
+[sub_resource type="AtlasTexture" id="Storm_1_9"]
+atlas = ExtResource("storm_1")
+region = Rect2(0, 432, 64, 48)
+
+[sub_resource type="AtlasTexture" id="Storm_1_10"]
+atlas = ExtResource("storm_1")
+region = Rect2(0, 480, 64, 48)
+
+[sub_resource type="AtlasTexture" id="Storm_1_11"]
+atlas = ExtResource("storm_1")
+region = Rect2(0, 528, 64, 48)
+
+[sub_resource type="AtlasTexture" id="Storm_1_12"]
+atlas = ExtResource("storm_1")
+region = Rect2(0, 576, 64, 48)
+
+[sub_resource type="AtlasTexture" id="Storm_1_13"]
+atlas = ExtResource("storm_1")
+region = Rect2(0, 624, 64, 48)
+
+[sub_resource type="AtlasTexture" id="Storm_1_14"]
+atlas = ExtResource("storm_1")
+region = Rect2(0, 672, 64, 48)
+
+[sub_resource type="AtlasTexture" id="Storm_1_15"]
+atlas = ExtResource("storm_1")
+region = Rect2(0, 720, 64, 48)
+
+[sub_resource type="AtlasTexture" id="Storm_1_16"]
+atlas = ExtResource("storm_1")
+region = Rect2(0, 768, 64, 48)
+
+[sub_resource type="AtlasTexture" id="Storm_1_17"]
+atlas = ExtResource("storm_1")
+region = Rect2(0, 816, 64, 48)
+
+[sub_resource type="SpriteFrames" id="StormFrames_1"]
+animations = [{
+"frames": [{"duration": 1.0, "texture": SubResource("Storm_1_0")}, {"duration": 1.0, "texture": SubResource("Storm_1_1")}, {"duration": 1.0, "texture": SubResource("Storm_1_2")}, {"duration": 1.0, "texture": SubResource("Storm_1_3")}, {"duration": 1.0, "texture": SubResource("Storm_1_4")}, {"duration": 1.0, "texture": SubResource("Storm_1_5")}, {"duration": 1.0, "texture": SubResource("Storm_1_6")}, {"duration": 1.0, "texture": SubResource("Storm_1_7")}, {"duration": 1.0, "texture": SubResource("Storm_1_8")}, {"duration": 1.0, "texture": SubResource("Storm_1_9")}, {"duration": 1.0, "texture": SubResource("Storm_1_10")}, {"duration": 1.0, "texture": SubResource("Storm_1_11")}, {"duration": 1.0, "texture": SubResource("Storm_1_12")}, {"duration": 1.0, "texture": SubResource("Storm_1_13")}, {"duration": 1.0, "texture": SubResource("Storm_1_14")}, {"duration": 1.0, "texture": SubResource("Storm_1_15")}, {"duration": 1.0, "texture": SubResource("Storm_1_16")}, {"duration": 1.0, "texture": SubResource("Storm_1_17")}],
+"loop": true, "name": &"storm", "speed": 10.0
+}]
+
+[sub_resource type="AtlasTexture" id="Storm_2_0"]
+atlas = ExtResource("storm_2")
+region = Rect2(0, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="Storm_2_1"]
+atlas = ExtResource("storm_2")
+region = Rect2(0, 32, 32, 32)
+
+[sub_resource type="AtlasTexture" id="Storm_2_2"]
+atlas = ExtResource("storm_2")
+region = Rect2(0, 64, 32, 32)
+
+[sub_resource type="AtlasTexture" id="Storm_2_3"]
+atlas = ExtResource("storm_2")
+region = Rect2(0, 96, 32, 32)
+
+[sub_resource type="AtlasTexture" id="Storm_2_4"]
+atlas = ExtResource("storm_2")
+region = Rect2(0, 128, 32, 32)
+
+[sub_resource type="AtlasTexture" id="Storm_2_5"]
+atlas = ExtResource("storm_2")
+region = Rect2(0, 160, 32, 32)
+
+[sub_resource type="AtlasTexture" id="Storm_2_6"]
+atlas = ExtResource("storm_2")
+region = Rect2(0, 192, 32, 32)
+
+[sub_resource type="AtlasTexture" id="Storm_2_7"]
+atlas = ExtResource("storm_2")
+region = Rect2(0, 224, 32, 32)
+
+[sub_resource type="AtlasTexture" id="Storm_2_8"]
+atlas = ExtResource("storm_2")
+region = Rect2(0, 256, 32, 32)
+
+[sub_resource type="AtlasTexture" id="Storm_2_9"]
+atlas = ExtResource("storm_2")
+region = Rect2(0, 288, 32, 32)
+
+[sub_resource type="AtlasTexture" id="Storm_2_10"]
+atlas = ExtResource("storm_2")
+region = Rect2(0, 320, 32, 32)
+
+[sub_resource type="AtlasTexture" id="Storm_2_11"]
+atlas = ExtResource("storm_2")
+region = Rect2(0, 352, 32, 32)
+
+[sub_resource type="AtlasTexture" id="Storm_2_12"]
+atlas = ExtResource("storm_2")
+region = Rect2(0, 384, 32, 32)
+
+[sub_resource type="AtlasTexture" id="Storm_2_13"]
+atlas = ExtResource("storm_2")
+region = Rect2(0, 416, 32, 32)
+
+[sub_resource type="AtlasTexture" id="Storm_2_14"]
+atlas = ExtResource("storm_2")
+region = Rect2(0, 448, 32, 32)
+
+[sub_resource type="AtlasTexture" id="Storm_2_15"]
+atlas = ExtResource("storm_2")
+region = Rect2(0, 480, 32, 32)
+
+[sub_resource type="AtlasTexture" id="Storm_2_16"]
+atlas = ExtResource("storm_2")
+region = Rect2(0, 512, 32, 32)
+
+[sub_resource type="AtlasTexture" id="Storm_2_17"]
+atlas = ExtResource("storm_2")
+region = Rect2(0, 544, 32, 32)
+
+[sub_resource type="SpriteFrames" id="StormFrames_2"]
+animations = [{
+"frames": [{"duration": 1.0, "texture": SubResource("Storm_2_0")}, {"duration": 1.0, "texture": SubResource("Storm_2_1")}, {"duration": 1.0, "texture": SubResource("Storm_2_2")}, {"duration": 1.0, "texture": SubResource("Storm_2_3")}, {"duration": 1.0, "texture": SubResource("Storm_2_4")}, {"duration": 1.0, "texture": SubResource("Storm_2_5")}, {"duration": 1.0, "texture": SubResource("Storm_2_6")}, {"duration": 1.0, "texture": SubResource("Storm_2_7")}, {"duration": 1.0, "texture": SubResource("Storm_2_8")}, {"duration": 1.0, "texture": SubResource("Storm_2_9")}, {"duration": 1.0, "texture": SubResource("Storm_2_10")}, {"duration": 1.0, "texture": SubResource("Storm_2_11")}, {"duration": 1.0, "texture": SubResource("Storm_2_12")}, {"duration": 1.0, "texture": SubResource("Storm_2_13")}, {"duration": 1.0, "texture": SubResource("Storm_2_14")}, {"duration": 1.0, "texture": SubResource("Storm_2_15")}, {"duration": 1.0, "texture": SubResource("Storm_2_16")}, {"duration": 1.0, "texture": SubResource("Storm_2_17")}],
+"loop": true, "name": &"storm", "speed": 10.0
+}]
+
+[sub_resource type="AtlasTexture" id="Storm_3_0"]
+atlas = ExtResource("storm_3")
+region = Rect2(0, 0, 8, 20)
+
+[sub_resource type="AtlasTexture" id="Storm_3_1"]
+atlas = ExtResource("storm_3")
+region = Rect2(0, 20, 8, 20)
+
+[sub_resource type="AtlasTexture" id="Storm_3_2"]
+atlas = ExtResource("storm_3")
+region = Rect2(0, 40, 8, 20)
+
+[sub_resource type="AtlasTexture" id="Storm_3_3"]
+atlas = ExtResource("storm_3")
+region = Rect2(0, 60, 8, 20)
+
+[sub_resource type="AtlasTexture" id="Storm_3_4"]
+atlas = ExtResource("storm_3")
+region = Rect2(0, 80, 8, 20)
+
+[sub_resource type="AtlasTexture" id="Storm_3_5"]
+atlas = ExtResource("storm_3")
+region = Rect2(0, 100, 8, 20)
+
+[sub_resource type="AtlasTexture" id="Storm_3_6"]
+atlas = ExtResource("storm_3")
+region = Rect2(0, 120, 8, 20)
+
+[sub_resource type="AtlasTexture" id="Storm_3_7"]
+atlas = ExtResource("storm_3")
+region = Rect2(0, 140, 8, 20)
+
+[sub_resource type="AtlasTexture" id="Storm_3_8"]
+atlas = ExtResource("storm_3")
+region = Rect2(0, 160, 8, 20)
+
+[sub_resource type="AtlasTexture" id="Storm_3_9"]
+atlas = ExtResource("storm_3")
+region = Rect2(0, 180, 8, 20)
+
+[sub_resource type="AtlasTexture" id="Storm_3_10"]
+atlas = ExtResource("storm_3")
+region = Rect2(0, 200, 8, 20)
+
+[sub_resource type="AtlasTexture" id="Storm_3_11"]
+atlas = ExtResource("storm_3")
+region = Rect2(0, 220, 8, 20)
+
+[sub_resource type="AtlasTexture" id="Storm_3_12"]
+atlas = ExtResource("storm_3")
+region = Rect2(0, 240, 8, 20)
+
+[sub_resource type="AtlasTexture" id="Storm_3_13"]
+atlas = ExtResource("storm_3")
+region = Rect2(0, 260, 8, 20)
+
+[sub_resource type="AtlasTexture" id="Storm_3_14"]
+atlas = ExtResource("storm_3")
+region = Rect2(0, 280, 8, 20)
+
+[sub_resource type="AtlasTexture" id="Storm_3_15"]
+atlas = ExtResource("storm_3")
+region = Rect2(0, 300, 8, 20)
+
+[sub_resource type="AtlasTexture" id="Storm_3_16"]
+atlas = ExtResource("storm_3")
+region = Rect2(0, 320, 8, 20)
+
+[sub_resource type="AtlasTexture" id="Storm_3_17"]
+atlas = ExtResource("storm_3")
+region = Rect2(0, 340, 8, 20)
+
+[sub_resource type="SpriteFrames" id="StormFrames_3"]
+animations = [{
+"frames": [{"duration": 1.0, "texture": SubResource("Storm_3_0")}, {"duration": 1.0, "texture": SubResource("Storm_3_1")}, {"duration": 1.0, "texture": SubResource("Storm_3_2")}, {"duration": 1.0, "texture": SubResource("Storm_3_3")}, {"duration": 1.0, "texture": SubResource("Storm_3_4")}, {"duration": 1.0, "texture": SubResource("Storm_3_5")}, {"duration": 1.0, "texture": SubResource("Storm_3_6")}, {"duration": 1.0, "texture": SubResource("Storm_3_7")}, {"duration": 1.0, "texture": SubResource("Storm_3_8")}, {"duration": 1.0, "texture": SubResource("Storm_3_9")}, {"duration": 1.0, "texture": SubResource("Storm_3_10")}, {"duration": 1.0, "texture": SubResource("Storm_3_11")}, {"duration": 1.0, "texture": SubResource("Storm_3_12")}, {"duration": 1.0, "texture": SubResource("Storm_3_13")}, {"duration": 1.0, "texture": SubResource("Storm_3_14")}, {"duration": 1.0, "texture": SubResource("Storm_3_15")}, {"duration": 1.0, "texture": SubResource("Storm_3_16")}, {"duration": 1.0, "texture": SubResource("Storm_3_17")}],
+"loop": true, "name": &"storm", "speed": 10.0
+}]
+
+[sub_resource type="ShaderMaterial" id="Backdrop"]
+shader = ExtResource("backdrop")
+
+[sub_resource type="ShaderMaterial" id="Palette1"]
+shader = ExtResource("palette")
+shader_parameter/dark_color = Color(0.24, 0.045, 0.08, 1)
+shader_parameter/light_color = Color(0.48, 0.145, 0.18, 1)
+shader_parameter/opacity = 1
+
+[sub_resource type="ShaderMaterial" id="Palette2"]
+shader = ExtResource("palette")
+shader_parameter/dark_color = Color(0.16, 0.025, 0.055, 1)
+shader_parameter/light_color = Color(0.34, 0.08, 0.12, 1)
+shader_parameter/opacity = 1
+
+[sub_resource type="ShaderMaterial" id="Palette3"]
+shader = ExtResource("palette")
+shader_parameter/dark_color = Color(0.07, 0.012, 0.03, 1)
+shader_parameter/light_color = Color(0.2, 0.04, 0.07, 1)
+shader_parameter/opacity = 1
+
+[sub_resource type="ShaderMaterial" id="Palette4"]
+shader = ExtResource("palette")
+shader_parameter/dark_color = Color(0.045, 0.008, 0.02, 1)
+shader_parameter/light_color = Color(0.115, 0.023, 0.045, 1)
+shader_parameter/opacity = 1
+
+[sub_resource type="ShaderMaterial" id="Palette5"]
+shader = ExtResource("palette")
+shader_parameter/dark_color = Color(0.3, 0.045, 0.055, 1)
+shader_parameter/light_color = Color(0.52, 0.115, 0.1, 1)
+shader_parameter/opacity = 0.22
+
+[node name="HellBackground" type="Node2D"]
+script = ExtResource("storm_script")
+texture_filter = 1
+z_index = -100
+
+[node name="RedWallBackdrop" type="Polygon2D" parent="."]
+material = SubResource("Backdrop")
+polygon = PackedVector2Array(0, -208, 736, -208, 736, 608, 0, 608)
+
+[node name="Sky" type="Parallax2D" parent="."]
+scroll_scale = Vector2(0.04, 1)
+repeat_size = Vector2(1728, 0)
+repeat_times = 3
+
+[node name="Art" type="Sprite2D" parent="Sky"]
+position = Vector2(0, -224)
+scale = Vector2(3, 3)
+material = SubResource("Palette1")
+texture = ExtResource("1")
+centered = false
+
+[node name="DistantPeaks" type="Parallax2D" parent="."]
+scroll_scale = Vector2(0.14, 1)
+repeat_size = Vector2(1728, 0)
+repeat_times = 3
+
+[node name="Art" type="Sprite2D" parent="DistantPeaks"]
+position = Vector2(0, -224)
+scale = Vector2(3, 3)
+material = SubResource("Palette2")
+texture = ExtResource("2")
+centered = false
+
+[node name="NearPeaks" type="Parallax2D" parent="."]
+scroll_scale = Vector2(0.28, 1)
+repeat_size = Vector2(1728, 0)
+repeat_times = 3
+
+[node name="Art" type="Sprite2D" parent="NearPeaks"]
+position = Vector2(0, -224)
+scale = Vector2(3, 3)
+material = SubResource("Palette3")
+texture = ExtResource("3")
+centered = false
+
+[node name="GroundSilhouette" type="Parallax2D" parent="."]
+scroll_scale = Vector2(0.4, 1)
+repeat_size = Vector2(1728, 0)
+repeat_times = 3
+
+[node name="Art" type="Sprite2D" parent="GroundSilhouette"]
+position = Vector2(0, -224)
+scale = Vector2(3, 3)
+material = SubResource("Palette4")
+texture = ExtResource("4")
+centered = false
+
+[node name="RedHaze" type="Parallax2D" parent="."]
+scroll_scale = Vector2(0.5, 1)
+repeat_size = Vector2(1728, 0)
+repeat_times = 3
+
+[node name="Art" type="Sprite2D" parent="RedHaze"]
+position = Vector2(0, -224)
+scale = Vector2(3, 3)
+material = SubResource("Palette5")
+texture = ExtResource("5")
+centered = false
+
+[node name="Storm_0_0" type="AnimatedSprite2D" parent="DistantPeaks"]
+position = Vector2(-80, -156)
+scale = Vector2(3, 3)
+material = SubResource("StormMaterial")
+sprite_frames = SubResource("StormFrames_0")
+animation = &"storm"
+autoplay = "storm"
+centered = false
+
+[node name="Storm_0_1" type="AnimatedSprite2D" parent="DistantPeaks"]
+position = Vector2(230, -114)
+scale = Vector2(3, 3)
+material = SubResource("StormMaterial")
+sprite_frames = SubResource("StormFrames_0")
+animation = &"storm"
+autoplay = "storm"
+centered = false
+
+[node name="Storm_0_2" type="AnimatedSprite2D" parent="DistantPeaks"]
+position = Vector2(560, -140)
+scale = Vector2(3, 3)
+material = SubResource("StormMaterial")
+sprite_frames = SubResource("StormFrames_0")
+animation = &"storm"
+autoplay = "storm"
+centered = false
+
+[node name="Storm_0_3" type="AnimatedSprite2D" parent="DistantPeaks"]
+position = Vector2(890, -115)
+scale = Vector2(3, 3)
+material = SubResource("StormMaterial")
+sprite_frames = SubResource("StormFrames_0")
+animation = &"storm"
+autoplay = "storm"
+centered = false
+
+[node name="Storm_0_4" type="AnimatedSprite2D" parent="DistantPeaks"]
+position = Vector2(1220, -148)
+scale = Vector2(3, 3)
+material = SubResource("StormMaterial")
+sprite_frames = SubResource("StormFrames_0")
+animation = &"storm"
+autoplay = "storm"
+centered = false
+
+[node name="Storm_0_5" type="AnimatedSprite2D" parent="DistantPeaks"]
+position = Vector2(1550, -120)
+scale = Vector2(3, 3)
+material = SubResource("StormMaterial")
+sprite_frames = SubResource("StormFrames_0")
+animation = &"storm"
+autoplay = "storm"
+centered = false
+
+[node name="Storm_1_0" type="AnimatedSprite2D" parent="NearPeaks"]
+position = Vector2(95, -126)
+scale = Vector2(3, 3)
+material = SubResource("StormMaterial")
+sprite_frames = SubResource("StormFrames_1")
+animation = &"storm"
+autoplay = "storm"
+centered = false
+
+[node name="Storm_1_1" type="AnimatedSprite2D" parent="NearPeaks"]
+position = Vector2(440, -142)
+scale = Vector2(3, 3)
+material = SubResource("StormMaterial")
+sprite_frames = SubResource("StormFrames_1")
+animation = &"storm"
+autoplay = "storm"
+centered = false
+
+[node name="Storm_1_2" type="AnimatedSprite2D" parent="NearPeaks"]
+position = Vector2(810, -120)
+scale = Vector2(3, 3)
+material = SubResource("StormMaterial")
+sprite_frames = SubResource("StormFrames_1")
+animation = &"storm"
+autoplay = "storm"
+centered = false
+
+[node name="Storm_1_3" type="AnimatedSprite2D" parent="NearPeaks"]
+position = Vector2(1180, -135)
+scale = Vector2(3, 3)
+material = SubResource("StormMaterial")
+sprite_frames = SubResource("StormFrames_1")
+animation = &"storm"
+autoplay = "storm"
+centered = false
+
+[node name="Storm_1_4" type="AnimatedSprite2D" parent="NearPeaks"]
+position = Vector2(1530, -120)
+scale = Vector2(3, 3)
+material = SubResource("StormMaterial")
+sprite_frames = SubResource("StormFrames_1")
+animation = &"storm"
+autoplay = "storm"
+centered = false
+
+[node name="Storm_2_0" type="AnimatedSprite2D" parent="NearPeaks"]
+position = Vector2(15, 4)
+scale = Vector2(3, 3)
+material = SubResource("StormMaterial")
+sprite_frames = SubResource("StormFrames_2")
+animation = &"storm"
+autoplay = "storm"
+centered = false
+
+[node name="Storm_2_1" type="AnimatedSprite2D" parent="NearPeaks"]
+position = Vector2(340, -12)
+scale = Vector2(3, 3)
+material = SubResource("StormMaterial")
+sprite_frames = SubResource("StormFrames_2")
+animation = &"storm"
+autoplay = "storm"
+centered = false
+
+[node name="Storm_2_2" type="AnimatedSprite2D" parent="NearPeaks"]
+position = Vector2(690, 8)
+scale = Vector2(3, 3)
+material = SubResource("StormMaterial")
+sprite_frames = SubResource("StormFrames_2")
+animation = &"storm"
+autoplay = "storm"
+centered = false
+
+[node name="Storm_2_3" type="AnimatedSprite2D" parent="NearPeaks"]
+position = Vector2(1030, -8)
+scale = Vector2(3, 3)
+material = SubResource("StormMaterial")
+sprite_frames = SubResource("StormFrames_2")
+animation = &"storm"
+autoplay = "storm"
+centered = false
+
+[node name="Storm_2_4" type="AnimatedSprite2D" parent="NearPeaks"]
+position = Vector2(1380, 4)
+scale = Vector2(3, 3)
+material = SubResource("StormMaterial")
+sprite_frames = SubResource("StormFrames_2")
+animation = &"storm"
+autoplay = "storm"
+centered = false
+
+[node name="Storm_3_0" type="AnimatedSprite2D" parent="GroundSilhouette"]
+position = Vector2(70, 88)
+scale = Vector2(3, 3)
+material = SubResource("StormMaterial")
+sprite_frames = SubResource("StormFrames_3")
+animation = &"storm"
+autoplay = "storm"
+centered = false
+
+[node name="Storm_3_1" type="AnimatedSprite2D" parent="GroundSilhouette"]
+position = Vector2(420, 88)
+scale = Vector2(3, 3)
+material = SubResource("StormMaterial")
+sprite_frames = SubResource("StormFrames_3")
+animation = &"storm"
+autoplay = "storm"
+centered = false
+
+[node name="Storm_3_2" type="AnimatedSprite2D" parent="GroundSilhouette"]
+position = Vector2(770, 88)
+scale = Vector2(3, 3)
+material = SubResource("StormMaterial")
+sprite_frames = SubResource("StormFrames_3")
+animation = &"storm"
+autoplay = "storm"
+centered = false
+
+[node name="Storm_3_3" type="AnimatedSprite2D" parent="GroundSilhouette"]
+position = Vector2(1120, 88)
+scale = Vector2(3, 3)
+material = SubResource("StormMaterial")
+sprite_frames = SubResource("StormFrames_3")
+animation = &"storm"
+autoplay = "storm"
+centered = false
+
+[node name="Storm_3_4" type="AnimatedSprite2D" parent="GroundSilhouette"]
+position = Vector2(1470, 88)
+scale = Vector2(3, 3)
+material = SubResource("StormMaterial")
+sprite_frames = SubResource("StormFrames_3")
+animation = &"storm"
+autoplay = "storm"
+centered = false

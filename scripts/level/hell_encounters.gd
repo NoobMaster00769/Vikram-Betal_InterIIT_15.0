@@ -5,7 +5,9 @@ const PROMPT = preload("res://scripts/level/book_interaction_prompt.gd")
 const DIALOGUE = preload("res://scripts/level/moral_question_panel.gd")
 const JUICE = preload("res://scripts/level/hell_juice.gd")
 const ATMOSPHERE = preload("res://scripts/level/hell_atmosphere.gd")
+const NIGHT_CYCLE = preload("res://scripts/level/hell_night_cycle.gd")
 const JOURNEY = preload("res://scripts/level/nachiketa_journey.gd")
+const SINK = preload("res://shaders/hell_lava_sink.gdshader")
 const TRIALS: Array[PackedScene] = [
 	preload("res://scenes/minigames/mandala.tscn"),
 	preload("res://scenes/minigames/NachiketaRhythm.tscn"),
@@ -13,6 +15,7 @@ const TRIALS: Array[PackedScene] = [
 ]
 const CHALLENGES: Array[String] = ["Restore the mandala", "Echo the rhythm", "Cross the guardian's chessboard"]
 var guardians: Array[Node2D] = []
+var guardian_has_stunned: Array[bool] = [false, false, false]
 var active_index: int = 0
 var busy: bool = false
 var in_range: bool = false
@@ -24,13 +27,13 @@ var previous_controls: bool = true
 var pause_owned: bool = false
 var safe_position: Vector2
 const STUN_DURATION: float = 0.24
-const ATTACK_WINDUP: float = 0.16
 const GUARD_DISTANCE: float = 50.0
 var attack_windup_left: float = 0.0
 var attacking_guardian: Node2D
 var stun_left: float = 0.0
 var stun_start: Vector2
 var stun_target: Vector2
+var physical_guardian_knockback: bool = false
 var prompt_anchor: Node2D
 var ui: CanvasLayer
 var prompt: Control
@@ -38,6 +41,7 @@ var dialogue: Control
 var minigame: Control
 var juice: Node2D
 var atmosphere: Node2D
+var night_cycle: Control
 var death_cover: ColorRect
 var checkpoint_position: Vector2
 var death_count: int = 0
@@ -54,6 +58,7 @@ var exit_door: AnimatedSprite2D
 var door_opened: bool = false
 var boat_rest_position: Vector2
 var boat_clock: float = 0.0
+var last_liquid_check := Vector2.INF
 @onready var player: CharacterBody2D = $Vikram
 
 func _ready() -> void:
@@ -74,6 +79,8 @@ func _ready() -> void:
 	ui.add_child(prompt)
 	dialogue = DIALOGUE.new()
 	ui.add_child(dialogue)
+	night_cycle = NIGHT_CYCLE.new()
+	ui.add_child(night_cycle)
 	dialogue.verdict_finished.connect(_on_dialogue_finished)
 	prompt_anchor = Node2D.new()
 	add_child(prompt_anchor)
@@ -153,8 +160,10 @@ func _boat_deck_position() -> Vector2:
 func _physics_process(delta: float) -> void:
 	if get_tree().paused or busy:
 		return
-	if _in_water(player.global_position) or _unfinished_drop_at(player.global_position) >= 0:
-		_die_and_respawn()
+	var contact: Vector2 = atmosphere.liquid_contact(player.global_position, last_liquid_check)
+	last_liquid_check = player.global_position
+	if contact.is_finite():
+		_die_and_respawn(contact)
 		return
 	if attack_windup_left > 0:
 		attack_windup_left = maxf(0, attack_windup_left - delta)
@@ -165,6 +174,16 @@ func _physics_process(delta: float) -> void:
 		if juice.freeze_owned:
 			return
 		stun_left = maxf(0, stun_left - delta)
+		if physical_guardian_knockback:
+			# The player controller handles collision and gravity during the
+			# heavy shove, so leaving the bank leads to a real fall.
+			if stun_left == 0:
+				physical_guardian_knockback = false
+				player.cancel_guardian_knockback()
+				player.control_enabled = previous_controls
+				juice.finish_guardian_block()
+				player.end_guardian_block()
+			return
 		var progress: float = 1.0 - stun_left / STUN_DURATION
 		player.global_position = stun_start.lerp(stun_target, 1.0 - pow(1.0 - progress, 3))
 		player.velocity = Vector2.ZERO
@@ -185,7 +204,7 @@ func _physics_process(delta: float) -> void:
 		return
 	if player.is_on_floor():
 		safe_position = player.global_position
-	in_range = player.control_enabled and player.is_on_floor() and player.attack_left <= 0 and absf(player.global_position.x - guardian.global_position.x) <= 85 and absf(player.global_position.y - guardian.global_position.y) <= 38
+	in_range = guardian_has_stunned[active_index] and player.control_enabled and player.is_on_floor() and player.attack_left <= 0 and absf(player.global_position.x - guardian.global_position.x) <= 85 and absf(player.global_position.y - guardian.global_position.y) <= 38
 	prompt.set_caption("Speak to guardian")
 	prompt.set_available(in_range)
 	prompt_anchor.global_position = guardian.global_position + Vector2(-45, -12)
@@ -200,21 +219,12 @@ func _crossed_locked_passage(at: Vector2) -> bool:
 		2: return at.x > guardians[2].position.x - GUARD_DISTANCE and at.y > 200 and at.y <= 320
 	return false
 
-func _unfinished_drop_at(at: Vector2) -> int:
-	# The two red gap pairs in the reference lie below the middle and lower
-	# platforms. Include the top tier so no unfinished guardian can be skipped.
-	var drop_lines: Array[float] = [0.0, 164.0 if at.x > 560 else 184.0, 432.0 if at.x > 352 else 416.0]
-	for index: int in range(guardians.size()):
-		if not guardians[index].cleared and at.y > drop_lines[index]:
-			return index
-	return -1
-
 func _in_water(at: Vector2) -> bool:
 	# Feet reaching the visible water surface count as entering it. The banks
 	# and the ship remain safe; no invisible collision floor is added.
 	return atmosphere.is_in_water(at)
 
-func _die_and_respawn() -> void:
+func _die_and_respawn(contact: Vector2 = Vector2.INF) -> void:
 	if busy:
 		return
 	busy = true
@@ -224,9 +234,18 @@ func _die_and_respawn() -> void:
 	prompt.set_available(false)
 	attack_windup_left = 0
 	stun_left = 0
+	physical_guardian_knockback = false
+	player.cancel_guardian_knockback()
 	juice._release_freeze()
 	juice.clear_impact_effects()
 	previous_controls = player.control_enabled
+	var restore_physics: bool = player.is_physics_processing()
+	var impact_speed: float = player.velocity.y
+	var old_material: Material = player.sprite.material
+	var camera: Camera2D = player.get_node("Camera2D")
+	var camera_local: Vector2 = camera.position
+	var camera_world: Vector2 = camera.global_position
+	player.set_physics_process(false)
 	player.control_enabled = false
 	player.velocity = Vector2.ZERO
 	player.attack_left = 0
@@ -234,22 +253,41 @@ func _die_and_respawn() -> void:
 	player.combo_queued = false
 	player.sprite.speed_scale = 1
 	player.sprite.modulate = Color.WHITE
-	# Remove the avatar immediately: a horizontal death pose looks suspended
-	# in mid-air on these drops. Reset behind a short cover instead.
-	player.sprite.hide()
 	player.effects.clear()
+	if contact.is_finite():
+		# Feet touch the actual visible fluid before any death reaction.
+		player.global_position = contact
+		camera.set_as_top_level(true)
+		camera.global_position = camera_world
+		atmosphere.splash(contact, clampf(impact_speed / 280.0, 0.8, 1.5))
+		juice._on_impact(3.5)
+		player.sprite.play("Hit")
+		player.sprite.modulate = Color(0.7, 0.85, 0.6) if atmosphere.is_muddy(contact) else Color(1.0, 0.65, 0.3)
+		var mask := ShaderMaterial.new()
+		mask.shader = SINK
+		mask.set_shader_parameter("surface_y", contact.y)
+		player.sprite.material = mask
+		var sinking := create_tween()
+		sinking.tween_property(player, "global_position", contact + Vector2(0, 55), 0.4).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+		await sinking.finished
+	player.sprite.hide()
 	await create_tween().tween_property(death_cover, "color:a", 1.0, 0.14).finished
 	player.spawn_point = checkpoint_position
 	player.respawn()
 	safe_position = checkpoint_position
 	player.invulnerability = 0
 	player.sprite.play("Idle")
+	player.sprite.material = old_material
+	player.sprite.modulate = Color.WHITE
 	player.sprite.show()
-	var camera: Camera2D = player.get_node("Camera2D")
+	camera.set_as_top_level(false)
+	camera.position = camera_local
 	camera.reset_smoothing()
 	camera.force_update_scroll()
 	await create_tween().tween_property(death_cover, "color:a", 0.0, 0.18).finished
 	player.control_enabled = true
+	player.set_physics_process(restore_physics)
+	last_liquid_check = player.global_position
 	busy = false
 	phase = "exploring"
 
@@ -259,7 +297,7 @@ func _repel(guardian: Node2D) -> void:
 	attacking_guardian = guardian
 	guardian.face_toward(player.global_position.x)
 	guardian.attack()
-	attack_windup_left = ATTACK_WINDUP
+	attack_windup_left = guardian.attack_windup
 	previous_controls = player.control_enabled
 	player.control_enabled = false
 	player.attack_left = 0
@@ -272,7 +310,17 @@ func _repel(guardian: Node2D) -> void:
 	player.sprite.play("Idle")
 
 func _apply_guardian_hit() -> void:
+	var index: int = guardians.find(attacking_guardian)
+	if index >= 0:
+		guardian_has_stunned[index] = true
+	if attacking_guardian.has_method("show_attack_impact"):
+		attacking_guardian.show_attack_impact()
 	player.begin_guardian_block(attacking_guardian.global_position)
+	if attacking_guardian.has_method("apply_heavy_knockback"):
+		physical_guardian_knockback = true
+		stun_left = attacking_guardian.apply_heavy_knockback(player)
+		juice.guardian_block(attacking_guardian)
+		return
 	stun_start = player.global_position
 	var away: float = 1.0 if active_index == 1 else -1.0
 	# A short grounded slide reads as a deflection; avoid the old floating arc.
@@ -292,7 +340,7 @@ func _unhandled_input(event: InputEvent) -> void:
 func try_interact() -> bool:
 	if active_index >= guardians.size():
 		return try_board_boat()
-	if busy or not in_range or attack_windup_left > 0 or stun_left > 0 or get_tree().paused:
+	if busy or not guardian_has_stunned[active_index] or not in_range or attack_windup_left > 0 or stun_left > 0 or get_tree().paused:
 		return false
 	busy = true
 	in_range = false
@@ -335,6 +383,7 @@ func try_board_boat() -> bool:
 
 func _board_and_depart() -> void:
 	await create_tween().tween_method(_boarding_step, 0.0, 1.0, 0.65).finished
+	atmosphere.boat_landing()
 	player.sprite.play("Idle")
 	phase = "sailing"
 	voyage_from = boat.global_position
@@ -351,6 +400,7 @@ func _board_and_depart() -> void:
 	voyage_duration = clampf(voyage_from.distance_to(dock_position) / 92.0, 3.2, 7.0)
 	await create_tween().tween_method(_voyage_step, 0.0, 1.0, voyage_duration).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT).finished
 	boat_rest_position = dock_position
+	atmosphere.boat_splash(0.3)
 	boat.rotation = 0
 	phase = "disembarking"
 	boarding_from = player.global_position
@@ -434,9 +484,7 @@ func _mark_trial_won() -> void:
 
 func _rhythm_won(_accuracy: float) -> void:
 	trial_won = true
-	minigame.primary.text = "Return to guardian"
-	minigame.primary.pressed.disconnect(minigame._primary)
-	minigame.primary.pressed.connect(minigame._leave)
+
 
 func _on_trial_closed() -> void:
 	if phase != "trial":
@@ -457,6 +505,9 @@ func _on_trial_closed() -> void:
 		# character respawns; guardian progress remains on the current level.
 		checkpoint_position = player.global_position
 		player.spawn_point = checkpoint_position
+		phase = "night_cycle"
+		await night_cycle.play_cycle(index + 1)
+		phase = "verdict"
 		dialogue.present_dialogue(guardian.guardian_name, "You have completed my challenge. You may pass.\n" + ("All three trials are complete. The path is yours." if active_index == 3 else "Continue onward. The next guardian awaits."))
 	else:
 		dialogue.present_dialogue(guardian.guardian_name, "My challenge remains unfinished. The passage stays closed.\nSpeak to me when you are ready to try again.")

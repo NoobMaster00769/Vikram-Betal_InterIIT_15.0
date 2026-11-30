@@ -46,10 +46,27 @@ func _run() -> void:
 				event.pressed = true
 				game._unhandled_key_input(event)
 		game._process(game.beat_seconds * 2)
+		if round_number < 2:
+			check(not game.result_panel.visible, "Earlier phrases keep the completion popup hidden")
 		check(game.hits == phrase.filter(func(n): return n >= 0).size(), "Phrase %d matches via keyboard with correct rhythm" % (round_number + 1))
 	check(game.phase == game.Phase.COMPLETE and completed_count == 1, "All phrases emit completion once")
+	var auto_exits: Array = []
+	game.exit_requested.connect(func(): auto_exits.append(true))
+	check(not game.primary.visible and auto_exits.is_empty(), "Completion hides replay and holds the final message")
+	check(game.result_panel.visible and game.result_shade.visible and game.continue_button.has_focus(), "Third rhythm shows a focused Continue popup")
+	await create_timer(1.4).timeout
+	check(auto_exits.is_empty() and not game._closed, "Completion waits for Continue instead of returning automatically")
+	game.continue_button.pressed.emit()
+	game.continue_button.pressed.emit()
+	await create_timer(0.7).timeout
+	check(auto_exits.size() == 1, "Continue closes the book and returns exactly once")
+	game.queue_free()
+	await process_frame
+	game = load("res://scenes/minigames/NachiketaRhythm.tscn").instantiate()
+	root.add_child(game)
+	await process_frame
+	game.set_process(false)
 	game._primary()
-	check(game.round_index == 0 and game.total_notes == 0, "Play again resets the session")
 	check(game.note_buttons[0].disabled, "Instrument UI locks during demonstration")
 	game.phase = game.Phase.RESULT
 	game._toggle_timing()
@@ -87,6 +104,7 @@ func _run() -> void:
 	var exits: Array[bool] = []
 	game.exit_requested.connect(func(): exits.append(true))
 	game._leave()
+	await create_timer(0.7).timeout
 	check(exits.size() == 1, "Host can handle exit without a scene change")
 	print("Rhythm smoke: %d failures" % failures)
 	quit(failures)

@@ -1,0 +1,66 @@
+extends Control
+## Shared 0.62-second opening. Underlying puzzle state never changes.
+const FRAMES: Array[Texture2D] = [
+	preload("res://addons/Super Asset Bundle #2 - Adventure Time v1.5/Updated Paper Book/Sprites/Inventory Book/Book Open and Close/Style 2/Open/1.png"),
+	preload("res://addons/Super Asset Bundle #2 - Adventure Time v1.5/Updated Paper Book/Sprites/Inventory Book/Book Open and Close/Style 2/Open/2.png"),
+	preload("res://addons/Super Asset Bundle #2 - Adventure Time v1.5/Updated Paper Book/Sprites/Inventory Book/Book Open and Close/Style 2/Open/3.png"),
+	preload("res://addons/Super Asset Bundle #2 - Adventure Time v1.5/Updated Paper Book/Sprites/Inventory Book/Book Open and Close/Style 2/Open/4.png")
+]
+var elapsed: float = 0.0
+var active: bool = true
+var focus_before: WeakRef
+
+func _ready() -> void:
+	name = "BookOpening"
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	z_index = 100
+	mouse_filter = Control.MOUSE_FILTER_STOP
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var focus_owner := get_viewport().gui_get_focus_owner()
+	if focus_owner != null:
+		focus_before = weakref(focus_owner)
+		focus_owner.release_focus()
+	var preferences := get_node_or_null("/root/Preferences")
+	if preferences != null and bool(preferences.values.get("reduced_motion", false)):
+		finish()
+
+func _process(delta: float) -> void:
+	elapsed += delta
+	modulate.a = 1.0 - smoothstep(0.48, 0.62, elapsed)
+	if elapsed >= 0.62:
+		finish()
+	else:
+		queue_redraw()
+
+func finish() -> void:
+	if not active:
+		return
+	active = false
+	hide()
+	if focus_before != null:
+		var previous = focus_before.get_ref()
+		if is_instance_valid(previous) and previous.is_visible_in_tree():
+			previous.grab_focus()
+	queue_free()
+
+func _input(event: InputEvent) -> void:
+	if not active:
+		return
+	if event is InputEventKey and event.pressed and not event.echo:
+		if event.keycode == KEY_ESCAPE or (OS.is_debug_build() and (event.keycode == KEY_F2 or event.physical_keycode == KEY_F2)):
+			finish()
+			return
+	get_viewport().set_input_as_handled()
+
+func _draw() -> void:
+	draw_rect(Rect2(Vector2.ZERO, size), Color("0e1423"))
+	var fit := minf(size.x / 1920.0, size.y / 1080.0)
+	draw_set_transform((size - Vector2(1920,1080) * fit) * 0.5, 0, Vector2.ONE * fit)
+	var frame := 0 if elapsed < 0.10 else (1 if elapsed < 0.22 else (2 if elapsed < 0.34 else 3))
+	var settle := smoothstep(0.34, 0.48, elapsed)
+	var growth := lerpf(0.78, 1.0, settle)
+	var ratio := 1020.0 / 428.0
+	var bounds := Rect2(75, 30 - 76 * ratio, 1770, 512 * ratio)
+	bounds.position = Vector2(960,540) + (bounds.position - Vector2(960,540)) * growth
+	bounds.size *= growth
+	draw_texture_rect_region(FRAMES[frame], bounds, Rect2(112,96,672,512))

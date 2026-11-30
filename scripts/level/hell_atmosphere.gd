@@ -2,39 +2,45 @@ extends Node2D
 ## Compatibility-renderer bloom and world-space mist, beneath parchment UI.
 const BLOOM: Shader = preload("res://shaders/hell_bloom.gdshader")
 const MIST: Shader = preload("res://shaders/hell_mist.gdshader")
-const WATER: Shader = preload("res://shaders/hell_water.gdshader")
 var water_regions: Array[Rect2] = []
+var lava_regions: Array[Rect2] = []
+var pools: Array[Node2D] = []
 var fog_materials: Array[ShaderMaterial] = []
 var elapsed: float = 0.0
 var post_layer: CanvasLayer
 var water_materials: Array[ShaderMaterial] = []
 var door_glow: Sprite2D
+var ripples := PackedVector4Array()
+var ripple_cursor: int = 0
+var splash_count: int = 0
+var wake_count: int = 0
+var wake_timer: float = 0.0
+var last_boat_position := Vector2.INF
+var boat_impact: float = 0.0
+var boat_direction: float = -1.0
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_PAUSABLE
 	z_index = 8
-	var juice: Node = get_parent().juice
-	for liquid: AnimatedSprite2D in juice.liquids:
-		var texture: Texture2D = liquid.sprite_frames.get_frame_texture(liquid.animation, 0)
-		var source: Texture2D = (texture as AtlasTexture).atlas if texture is AtlasTexture else texture
-		var sheet: String = source.resource_path.get_file()
-		if sheet in ["water1.png", "water2.png"]:
-			# Transparent padding is not water. The opaque sheet starts about
-			# eleven pixels below its cell's top, depending on the sheet.
-			var used: Rect2i = texture.get_image().get_used_rect()
-			var origin: Vector2 = liquid.offset - (texture.get_size() * 0.5 if liquid.centered else Vector2.ZERO)
-			var local_bounds: Rect2 = Rect2(origin + Vector2(used.position), Vector2(used.size))
-			var world_bounds: Rect2 = liquid.global_transform * local_bounds
-			water_regions.append(world_bounds)
-			_add_water_wobble(liquid, world_bounds)
+	for pool in get_parent().get_node("LavaPools").get_children():
+		if pool.boat_pool:
+			# Boarding puts the hull in front of its passenger; the water must
+			# still cover the submerged part of both throughout the voyage.
+			pool.z_index = get_parent().player.z_index + 2
+		pools.append(pool)
+		water_materials.append(pool.lava_material())
+		if pool.muddy_water:
+			water_regions.append(pool.bounds())
 		else:
-			# Heat haze under the lava spill; it never covers the dialogue.
-			_add_mist(Rect2(liquid.global_position + Vector2(-46, 32), Vector2(92, 76)), Color(0.65, 0.23, 0.06), 0.12)
+			lava_regions.append(pool.bounds())
+	ripples.resize(8)
+	for i in 8:
+		ripples[i] = Vector4(0, 0, -100, 0)
 	if not water_regions.is_empty():
 		var pool: Rect2 = water_regions[0]
 		for region: Rect2 in water_regions:
 			pool = pool.merge(region)
-		_add_mist(Rect2(pool.position + Vector2(0, 4), pool.size + Vector2(0, 32)), Color(0.5, 0.7, 0.63), 0.38)
+		_add_mist(Rect2(pool.position + Vector2(0, 4), pool.size + Vector2(0, 20)), Color(0.28, 0.38, 0.20), 0.18)
 	post_layer = CanvasLayer.new()
 	post_layer.name = "HellBloom"
 	post_layer.layer = 40
@@ -50,28 +56,66 @@ func _ready() -> void:
 
 func is_in_water(at: Vector2) -> bool:
 	for region: Rect2 in water_regions:
-		if at.x >= region.position.x and at.x <= region.end.x and at.y >= region.position.y and at.y <= 608:
+		if region.has_point(at):
 			return true
 	return false
 
-func _add_water_wobble(liquid: AnimatedSprite2D, bounds: Rect2) -> void:
-	var material: ShaderMaterial = ShaderMaterial.new()
-	material.shader = WATER
-	material.set_shader_parameter("world_left", bounds.position.x)
-	material.set_shader_parameter("world_width", bounds.size.x)
-	liquid.material = material
-	water_materials.append(material)
-	liquid.frame_changed.connect(_sync_water_frame.bind(liquid, material))
-	_sync_water_frame(liquid, material)
+func liquid_contact(at: Vector2, previous: Vector2 = Vector2.INF) -> Vector2:
+	for pool in pools:
+		var region: Rect2 = pool.bounds()
+		if region.has_point(at):
+			return Vector2(at.x, region.position.y)
+		# Swept feet detect fast falls through a shallow pocket too.
+		if previous.is_finite() and previous.y < region.position.y and at.y >= region.position.y and at.y > previous.y:
+			var x := lerpf(previous.x, at.x, (region.position.y - previous.y) / (at.y - previous.y))
+			if x >= region.position.x and x < region.end.x:
+				return Vector2(x, region.position.y)
+	return Vector2.INF
 
-func _sync_water_frame(liquid: AnimatedSprite2D, material: ShaderMaterial) -> void:
-	var texture: Texture2D = liquid.sprite_frames.get_frame_texture(liquid.animation, liquid.frame)
-	if texture is AtlasTexture:
-		var frame: AtlasTexture = texture as AtlasTexture
-		var sheet_size: Vector2 = frame.atlas.get_size()
-		var start: Vector2 = frame.region.position / sheet_size
-		var span: Vector2 = frame.region.size / sheet_size
-		material.set_shader_parameter("frame_uv", Vector4(start.x, start.y, span.x, span.y))
+func is_muddy(at: Vector2) -> bool:
+	for region in water_regions:
+		if at.x >= region.position.x and at.x < region.end.x and absf(at.y - region.position.y) < 8:
+			return true
+	return false
+
+func splash(at: Vector2, strength: float = 1.0) -> void:
+	splash_count += 1
+	var gentle: bool = get_parent().juice.reduced_motion()
+	ripples[ripple_cursor] = Vector4(at.x, at.y, elapsed, 0.0 if gentle else strength)
+	ripple_cursor = (ripple_cursor + 1) % 8
+	var particles := CPUParticles2D.new()
+	particles.position = at
+	particles.z_index = 4
+	particles.amount = clampi(int(20 * strength), 4, 32)
+	particles.lifetime = 0.55
+	particles.one_shot = true
+	particles.explosiveness = 1.0
+	particles.direction = Vector2.UP
+	particles.spread = 65
+	particles.initial_velocity_min = 30 * strength
+	particles.initial_velocity_max = 95 * strength
+	particles.gravity = Vector2(0, 230)
+	particles.scale_amount_min = 1
+	particles.scale_amount_max = 2
+	var fade := Gradient.new()
+	var color := Color(0.48, 0.62, 0.32) if is_muddy(at) else Color(1.5, 0.55, 0.035)
+	fade.set_color(0, color)
+	color.a = 0
+	fade.set_color(1, color)
+	particles.color_ramp = fade
+	add_child(particles)
+	particles.emitting = true
+	particles.finished.connect(particles.queue_free)
+
+func boat_splash(strength: float = 0.3) -> void:
+	var boat: Node2D = get_parent().boat
+	if boat != null and not water_regions.is_empty():
+		for side: float in [-1.0, 1.0]:
+			splash(Vector2(boat.global_position.x + side * 22.0, water_regions[0].position.y), strength)
+
+func boat_landing() -> void:
+	boat_impact = 1.0
+	boat_splash(0.85)
 
 func add_door_glow(door: AnimatedSprite2D) -> void:
 	var gradient: Gradient = Gradient.new()
@@ -120,3 +164,32 @@ func _process(delta: float) -> void:
 		material.set_shader_parameter("elapsed", elapsed)
 	for material: ShaderMaterial in water_materials:
 		material.set_shader_parameter("elapsed", elapsed)
+		material.set_shader_parameter("ripples", ripples)
+	_update_boat_wake(delta)
+
+func _update_boat_wake(delta: float) -> void:
+	var level := get_parent()
+	var boat: Node2D = level.boat
+	if boat == null:
+		return
+	var moving: bool = level.phase == "sailing"
+	var travel_x: float = 0.0 if not last_boat_position.is_finite() else boat.global_position.x - last_boat_position.x
+	var speed: float = absf(travel_x) / maxf(delta, 0.001)
+	if moving and absf(travel_x) > 0.001:
+		boat_direction = signf(travel_x)
+	last_boat_position = boat.global_position
+	boat_impact = maxf(0.0, boat_impact - delta * 0.85)
+	var gentle: bool = level.juice.reduced_motion()
+	var strength: float = clampf(speed / 90.0, 0, 1) if moving and not gentle else 0.0
+	for pool in pools:
+		if pool.boat_pool:
+			pool.lava_material().set_shader_parameter("boat_x", boat.global_position.x)
+			pool.lava_material().set_shader_parameter("boat_strength", strength)
+			pool.lava_material().set_shader_parameter("boat_direction", boat_direction)
+			pool.lava_material().set_shader_parameter("boat_impact", 0.0 if gentle else boat_impact)
+			pool.lava_material().set_shader_parameter("boat_idle", 0.0 if gentle else 0.15)
+	wake_timer = maxf(0, wake_timer - delta)
+	if moving and speed > 3 and wake_timer <= 0 and not gentle:
+		wake_timer = 0.16
+		wake_count += 1
+		boat_splash(0.22)

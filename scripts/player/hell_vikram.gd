@@ -1,9 +1,34 @@
 extends "res://scripts/player/vikram.gd"
-## Hell-only appearance. The shared controller still owns physics, combos,
-## attack windows, collision shapes, input and sound.
+## Hell-only appearance and noncombat movement for Nachiketa.
 const SHEETS: String = "res://assets/vikram/cream_sash/"
 const ART_SCALE: float = 0.64
 var cream_ready: bool = false
+var guardian_knockback_left: float = 0.0
+var guardian_knockback_braking: float = 900.0
+
+func begin_guardian_knockback(push: Vector2, duration: float, braking: float) -> void:
+	guardian_knockback_left = duration
+	guardian_knockback_braking = braking
+	control_enabled = false
+	jump_buffer = 0.0
+	coyote = 0.0
+	velocity = push
+
+func cancel_guardian_knockback() -> void:
+	guardian_knockback_left = 0.0
+
+func _physics_process(delta: float) -> void:
+	if guardian_knockback_left <= 0:
+		super._physics_process(delta)
+		return
+	if get_parent().juice.freeze_owned:
+		return
+	guardian_knockback_left = maxf(0, guardian_knockback_left - delta)
+	_update_effects(delta)
+	velocity.x = move_toward(velocity.x, 0.0, guardian_knockback_braking * delta)
+	velocity.y = minf(velocity.y + gravity * 1.4 * delta, 470.0)
+	move_and_slide()
+	sprite.play("Block" if is_on_floor() else "Fall")
 
 func _ready() -> void:
 	super._ready()
@@ -41,6 +66,10 @@ func _add_sheet(frames: SpriteFrames, animation: String, file: String, indices: 
 		texture.atlas = sheet
 		texture.region = Rect2(index * 128, 0, 128, 128)
 		frames.add_frame(animation, texture)
+
+func _start_attack(_index: int) -> void:
+	# Nachiketa resolves the guardians' trials without punching.
+	pass
 
 func _align_feet() -> void:
 	# Retain the shared controller's contact-frame callback.

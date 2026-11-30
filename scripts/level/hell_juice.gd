@@ -7,13 +7,13 @@ var shake: float = 0.0
 var freeze_left: float = 0.0
 var freeze_owned: bool = false
 var frozen_guardian: AnimatedSprite2D
+var frozen_attack_effects: Node2D
 var saved_player_speed: float = 1.0
 var saved_guardian_speed: float = 1.0
 var shake_clock: float = 0.0
 var block_left: float = 0.0
 var sparks: Array[Dictionary] = []
 var impact_at: Vector2
-var clock: float = 0.0
 var rng: RandomNumberGenerator = RandomNumberGenerator.new()
 var liquids: Array[AnimatedSprite2D] = []
 
@@ -69,11 +69,12 @@ func guardian_block(guardian: Node2D = null) -> void:
 	impact_at = player.global_position + Vector2(player.facing * 10, -20)
 	if reduced_motion():
 		return
-	shake = 0.8
+	var heavy_slash: bool = guardian != null and guardian.has_method("set_attack_effects_paused")
+	shake = 1.15 if heavy_slash else 0.8
 	shake_clock = 0
-	for index: int in range(5):
+	for index: int in range(12 if heavy_slash else 5):
 		var angle: float = rng.randf_range(-PI, PI)
-		sparks.append({"at": impact_at, "velocity": Vector2.from_angle(angle) * rng.randf_range(24, 48), "life": rng.randf_range(0.07, 0.12)})
+		sparks.append({"at": impact_at, "velocity": Vector2.from_angle(angle) * rng.randf_range(30 if heavy_slash else 24, 72 if heavy_slash else 48), "life": rng.randf_range(0.10 if heavy_slash else 0.07, 0.18 if heavy_slash else 0.12)})
 	# Hold only the two impact poses for less than two frames. Water, fire,
 	# camera and the scene keep running; the scene's pause state is untouched.
 	freeze_owned = true
@@ -84,6 +85,9 @@ func guardian_block(guardian: Node2D = null) -> void:
 		frozen_guardian = guardian.sprite
 		saved_guardian_speed = frozen_guardian.speed_scale
 		frozen_guardian.speed_scale = 0
+		if heavy_slash:
+			frozen_attack_effects = guardian
+			frozen_attack_effects.set_attack_effects_paused(true)
 
 func _process(delta: float) -> void:
 	if freeze_owned:
@@ -93,7 +97,6 @@ func _process(delta: float) -> void:
 	if get_parent().busy or (get_tree().paused and not freeze_owned):
 		camera.offset = Vector2.ZERO
 		return
-	clock += delta
 	shake_clock += delta
 	var gentle: bool = reduced_motion()
 	shake = move_toward(shake, 0, delta * 7)
@@ -115,18 +118,6 @@ func _process(delta: float) -> void:
 	queue_redraw()
 
 func _draw() -> void:
-	var gentle: bool = reduced_motion()
-	# Warm glow and drifting embers around the flowing fire; deliberately
-	# subtle so the character and parchment prompts keep their contrast.
-	var fire: Vector2 = Vector2(584, -100)
-	var pulse: float = 1.0 if gentle else 0.9 + sin(clock * 3.2) * 0.08 + sin(clock * 5.7) * 0.04
-	for index: int in range(4):
-		draw_circle(fire, (26 + index * 12) * pulse, Color(1, 0.22, 0.025, 0.018))
-	if not gentle:
-		for index: int in range(16):
-			var life: float = fposmod(clock * (0.25 + index * 0.008) + index * 0.173, 1.0)
-			var at: Vector2 = fire + Vector2(sin(index * 4.7 + life * 5) * 26, 44 - life * 98)
-			draw_rect(Rect2(at.round(), Vector2.ONE * (0.6 if index % 2 else 1.0)), Color(1, 0.53, 0.13, sin(life * PI) * 0.6))
 	for spark: Dictionary in sparks:
 		var alpha: float = minf(1, spark.life / 0.1)
 		draw_line(spark.at, spark.at - spark.velocity.normalized() * 1.8, Color(1, 0.8, 0.36, alpha), 0.8)
@@ -137,7 +128,10 @@ func _release_freeze() -> void:
 			player.sprite.speed_scale = saved_player_speed
 		if is_instance_valid(frozen_guardian):
 			frozen_guardian.speed_scale = saved_guardian_speed
+		if is_instance_valid(frozen_attack_effects):
+			frozen_attack_effects.set_attack_effects_paused(false)
 	frozen_guardian = null
+	frozen_attack_effects = null
 	freeze_owned = false
 	freeze_left = 0
 

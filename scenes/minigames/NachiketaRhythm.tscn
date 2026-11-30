@@ -1229,28 +1229,28 @@ vertical_alignment = 1
 layout_mode = 0
 offset_top = 7.0
 offset_right = 650.0
-offset_bottom = 100.0
+offset_bottom = 78.0
 theme_override_colors/font_color = Color(0.1882353, 0.15294118, 0.20784314, 1)
 theme_override_fonts/font = ExtResource("4_3pndl")
-theme_override_font_sizes/font_size = 62
-text = "The instruments"
+theme_override_font_sizes/font_size = 52
+text = "India's living rhythms"
 horizontal_alignment = 1
 vertical_alignment = 1
 
 [node name="Instruction" type="Label" parent="BookCanvas/RightPage" unique_id=191469784]
 layout_mode = 0
-offset_top = 99.0
+offset_top = 80.0
 offset_right = 650.0
-offset_bottom = 137.0
+offset_bottom = 157.0
 theme_override_colors/font_color = Color(0.39607844, 0.31764707, 0.2627451, 1)
 theme_override_fonts/font = ExtResource("3_67vah")
-theme_override_font_sizes/font_size = 25
-text = "Play the inked notes, or press their letter keys."
+theme_override_font_sizes/font_size = 22
+text = "Tala shapes rhythm in Hindustani and Carnatic music.\nIts repeating beat cycles pass from teacher to student\nthrough recitation, listening and practice."
 horizontal_alignment = 1
 vertical_alignment = 1
 
 [node name="HeaderRule" type="Line2D" parent="BookCanvas/RightPage" unique_id=485001934]
-position = Vector2(25, 153)
+position = Vector2(25, 164)
 points = PackedVector2Array(0, 0, 600, 0)
 width = 1.0
 default_color = Color(0.6117647, 0.45490196, 0.32941177, 1)
