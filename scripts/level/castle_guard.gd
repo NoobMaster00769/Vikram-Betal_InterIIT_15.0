@@ -15,6 +15,7 @@ var target_b: bool = true
 var sprite: AnimatedSprite2D
 var level: Node2D
 var rest_time: float = 0.0
+var blocked_time: float = 0.0
 
 func _ready() -> void:
 	level = get_parent().get_parent()
@@ -31,7 +32,7 @@ func _physics_process(delta: float) -> void:
 		queue_redraw()
 		return
 	turn_wait = maxf(0,turn_wait-delta)
-	if not stationary:
+	if not stationary and turn_wait <= 0:
 		var destination := point_b if target_b else point_a
 		if absf(position.x-destination.x) < 3:
 			target_b = not target_b
@@ -44,9 +45,22 @@ func _physics_process(delta: float) -> void:
 				turn_wait = 0.5
 	velocity.x = facing*patrol_speed if not stationary and turn_wait <= 0 else 0.0
 	velocity.y = minf(velocity.y+720*delta,470)
+	var previous_x := position.x
+	var walking := absf(velocity.x) > 1
 	move_and_slide()
 	if not is_on_floor() and velocity.y >= 0:
 		apply_floor_snap()
+	# Collision can stop a patrol before it reaches its endpoint. Measure actual
+	# travel: move_and_slide may remove the horizontal velocity on contact.
+	if walking and is_on_floor() and absf(position.x-previous_x) < patrol_speed*delta*0.1:
+		blocked_time += delta
+		if blocked_time >= 0.35:
+			target_b = not target_b
+			facing = -facing
+			turn_wait = 0.5
+			blocked_time = 0
+	else:
+		blocked_time = 0
 	sprite.flip_h = facing > 0
 	sprite.play("walk" if absf(velocity.x)>1 else "idle")
 	var visible_player := can_see_player()
@@ -98,6 +112,7 @@ func reset_guard() -> void:
 	rest_time = 0
 	target_b = true
 	turn_wait = 0
+	blocked_time = 0
 	sprite.rotation = 0
 	sprite.position = Vector2.ZERO
 

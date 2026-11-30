@@ -14925,6 +14925,7 @@ texture = ExtResource("8_ng7nv")
 sources/0 = SubResource("TileSetAtlasSource_wjwc1")
 
 [node name="Vikram Main Level" type="Node2D" unique_id=1804556440]
+texture_filter = 1
 script = ExtResource("11_controller")
 
 [node name="ForestBackground" parent="." unique_id=68455166 instance=ExtResource("10_background")]

@@ -9838,6 +9838,7 @@ texture = ExtResource("9_djawx")
 sources/0 = SubResource("TileSetAtlasSource_hb5ka")
 
 [node name="Hell Level" type="Node2D" unique_id=1973219344]
+texture_filter = 1
 script = ExtResource("16_encounters")
 
 [node name="Wall Layer" type="TileMapLayer" parent="." unique_id=619405933]
