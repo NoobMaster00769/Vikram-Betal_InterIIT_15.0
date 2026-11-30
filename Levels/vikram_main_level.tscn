@@ -18,9 +18,6 @@
 [ext_resource type="PackedScene" uid="uid://bpucotv8p4nxv" path="res://Levels/Level Sprites/Final Boss/skeleton_summon.tscn" id="16_06nms"]
 [ext_resource type="PackedScene" uid="uid://bthr3pne80cj6" path="res://Levels/Level Sprites/Final Boss/skeleton_archer.tscn" id="17_06nms"]
 [ext_resource type="PackedScene" uid="uid://cx1jo8jj4uhis" path="res://Levels/Level Sprites/Final Boss/special_summon.tscn" id="18_hyeu4"]
-[ext_resource type="Script" uid="uid://bpviy650b1iq5" path="res://scripts/level/final_boss.gd" id="19_final_boss"]
-[ext_resource type="Script" uid="uid://dei4tmu2ol8xq" path="res://scripts/level/final_boss_enemy.gd" id="20_final_boss_enemy"]
-[ext_resource type="Script" uid="uid://cw65cyhyrput5" path="res://scripts/level/special_summon.gd" id="21_special_summon"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_jtgbg"]
 texture = ExtResource("1_wfj43")
@@ -15596,10 +15593,6 @@ texture = ExtResource("8_ng7nv")
 [sub_resource type="TileSet" id="TileSet_l26r4"]
 sources/0 = SubResource("TileSetAtlasSource_wjwc1")
 
-[sub_resource type="CapsuleShape2D" id="CapsuleShape2D_encounter"]
-radius = 8.0
-height = 24.0
-
 [node name="Vikram Main Level" type="Node2D" unique_id=1804556440]
 texture_filter = 1
 script = ExtResource("11_controller")
@@ -15651,111 +15644,18 @@ tile_set = SubResource("TileSet_l26r4")
 
 [node name="Shrine" type="Marker2D" parent="." unique_id=611842885]
 
-[node name="Final Boss" type="CharacterBody2D" parent="." unique_id=1417012003 node_paths=PackedStringArray("skeleton_template", "archer_template", "special")]
-z_index = 4
-position = Vector2(-742, 0)
-collision_layer = 4
-floor_snap_length = 8.0
-script = ExtResource("19_final_boss")
-skeleton_template = NodePath("../Skeleton Summon")
-archer_template = NodePath("../Skeleton Archer")
-special = NodePath("../Special Summon")
-max_health = 20
-move_speed = 90.0
-move_animation = &"walk"
-attack_range = 66.0
-attack_contact_frame = 7
-attack_damage = 2
-attack_speed = 1.85
-knockback_scale = 0.42
-sword_hurt_region = Rect2i(26, 12, 59, 71)
-artwork_offset = 13.0
-health_bar_height = 70.0
-health_bar_width = 50.0
-show_full_health_bar = true
-
-[node name="Sprite" parent="Final Boss" unique_id=2000586587 instance=ExtResource("15_e43vl")]
-position = Vector2(13, -40.5)
-animation = &"idle"
+[node name="Final Boss" parent="." unique_id=1417012003 instance=ExtResource("15_e43vl")]
+position = Vector2(-742, -38)
+animation = &"attack"
 frame_progress = 0.0
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="Final Boss" unique_id=1565744856]
-position = Vector2(0, -12)
-shape = SubResource("CapsuleShape2D_encounter")
-
-[node name="Skeleton Summon" type="CharacterBody2D" parent="." unique_id=1480063657]
-visible = false
-z_index = 4
-position = Vector2(-715.5, 0)
-collision_layer = 0
-floor_snap_length = 8.0
-script = ExtResource("20_final_boss_enemy")
-max_health = 5
-move_speed = 92.0
-attack_recovery = 1.1
-artwork_offset = -2.0
-
-[node name="Sprite" parent="Skeleton Summon" unique_id=2066961625 instance=ExtResource("16_06nms")]
-position = Vector2(-2, -16)
+[node name="Skeleton Summon" parent="." unique_id=1480063657 instance=ExtResource("16_06nms")]
+position = Vector2(-715.5, -17)
 scale = Vector2(0.97727275, 1.3333334)
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="Skeleton Summon" unique_id=2045585478]
-position = Vector2(0, -12)
-shape = SubResource("CapsuleShape2D_encounter")
+[node name="Skeleton Archer" parent="." unique_id=1404337541 instance=ExtResource("17_06nms")]
+position = Vector2(-660, -15.364584)
 
-[node name="Skeleton Archer" type="CharacterBody2D" parent="." unique_id=1404337541]
-visible = false
-z_index = 4
-position = Vector2(-660, 0)
-collision_layer = 0
-floor_snap_length = 8.0
-script = ExtResource("20_final_boss_enemy")
-max_health = 4
-move_speed = 82.0
-attack_range = 30.0
-attack_contact_frame = 6
-attack_recovery = 1.35
-artwork_offset = 4.0
-health_bar_height = 30.0
-
-[node name="Sprite" parent="Skeleton Archer" unique_id=174323347 instance=ExtResource("17_06nms")]
-position = Vector2(4, -12.635416)
-animation = &"idle"
-frame_progress = 0.0
-
-[node name="CollisionShape2D" type="CollisionShape2D" parent="Skeleton Archer" unique_id=1493540913]
-position = Vector2(0, -12)
-shape = SubResource("CapsuleShape2D_encounter")
-
-[node name="Special Summon" type="CharacterBody2D" parent="." unique_id=1236167247]
-visible = false
-z_index = 4
-position = Vector2(-528, -2)
-collision_layer = 0
-floor_snap_length = 8.0
-script = ExtResource("21_special_summon")
-move_speed = 95.0
-move_animation = &"walk"
-attack_animation = &"forward attack"
-attack_range = 48.0
-attack_contact_frame = 4
-attack_recovery = 1.3
-attack_damage = 2
-attack_speed = 2.8
-knockback_scale = 0.62
-stagger_duration = 0.32
-sword_hurt_region = Rect2i(47, 31, 72, 59)
-artwork_offset = 11.0
-health_bar_height = 52.0
-health_bar_width = 35.0
-health_bar_accent = Color(0.49, 0.75, 0.84, 1)
-show_full_health_bar = true
-
-[node name="Sprite" parent="Special Summon" unique_id=1677529991 instance=ExtResource("18_hyeu4")]
-position = Vector2(11, -45)
-animation = &"idle"
-frame_progress = 0.0
-
-[node name="CollisionShape2D" type="CollisionShape2D" parent="Special Summon" unique_id=736423620]
-position = Vector2(0, -12)
-shape = SubResource("CapsuleShape2D_encounter")
+[node name="Special Summon" parent="." unique_id=1236167247 instance=ExtResource("18_hyeu4")]
+position = Vector2(-528, -47)
+frame_progress = 0.2308292

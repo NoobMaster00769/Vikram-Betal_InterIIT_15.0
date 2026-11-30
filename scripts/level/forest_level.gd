@@ -1,16 +1,12 @@
 extends Node2D
 ## Playable forest: keyboard movement, mouse sword, and authored walking surfaces.
 const PLAYER = preload("res://scenes/player/Vikram.tscn")
-const FINAL_BOSS = preload("res://scripts/level/final_boss.gd")
-const HEALTH_HUD = preload("res://scripts/level/forest_health_hud.gd")
 @export_file("*.tscn") var pabuji_next_level_scene: String = ""
 var player: CharacterBody2D
 var camera: Camera2D
 var left_edge: float
 var right_edge: float
 var camera_position: Vector2
-var camera_shake := 0.0
-var shake_phase := 0.0
 const CAMERA_Y := -78.0
 var pixel_scale: float = 4.0
 var bridge_specs: Array[Dictionary] = []
@@ -25,16 +21,6 @@ func _ready() -> void:
 	player.position = _starting_position()
 	player.z_index = 5
 	add_child(player)
-	player.impact.connect(_on_player_impact)
-	var hud_layer := CanvasLayer.new()
-	hud_layer.name = "CombatHUD"
-	add_child(hud_layer)
-	var health_hud := HEALTH_HUD.new()
-	health_hud.player = player
-	hud_layer.add_child(health_hud)
-	var final_boss := get_node_or_null("Final Boss") as FINAL_BOSS
-	if final_boss != null:
-		final_boss.player = player
 	for spec: Dictionary in bridge_specs:
 		var bridge := preload("res://scripts/level/reactive_bridge.gd").new()
 		bridge.name = spec.name
@@ -84,14 +70,8 @@ func _build_terrain() -> void:
 	for cell: Vector2i in terrain.get_used_cells():
 		var source := terrain.get_cell_source_id(cell)
 		var atlas := terrain.get_cell_atlas_coords(cell)
-		var jungle_ground := source == 7 and atlas.x >= 2 and atlas.x <= 4 and atlas.y >= 1 and atlas.y <= 2
-		var cremation_ground := source == 1 and atlas.x == 3 and atlas.y >= 2 and atlas.y <= 3
-		# The opening path uses jungle filler directly below the cremation grass.
-		var topped_filler := false
-		if source == 7 and atlas == Vector2i(3, 3):
-			var above := cell + Vector2i.UP
-			topped_filler = terrain.get_cell_source_id(above) == 1 and terrain.get_cell_atlas_coords(above) == Vector2i(3, 1)
-		if not (jungle_ground or cremation_ground or topped_filler):
+		var solid := (source == 7 and atlas.x >= 2 and atlas.x <= 4 and atlas.y >= 1 and atlas.y <= 2) or (source == 1 and atlas.x == 3 and atlas.y >= 2 and atlas.y <= 3)
+		if not solid:
 			continue
 		# Jungle grass has transparent padding; cremation earth starts at pixel zero.
 		var inset := 14 if source == 7 and atlas.y == 1 else 0
@@ -157,17 +137,10 @@ func _physics_process(delta: float) -> void:
 	_update_pixel_zoom()
 	var look: float = player.facing * 25
 	var target := Vector2(player.position.x + look, CAMERA_Y)
-	camera_position.x = lerpf(camera_position.x, target.x, 1.0 - exp(-delta * 9.0))
+	camera_position.x = lerpf(camera_position.x, target.x, 1.0 - exp(-delta * 7.0))
 	camera_position.y = CAMERA_Y
 	camera.position = Vector2(roundf(camera_position.x * pixel_scale) / pixel_scale, CAMERA_Y)
-	shake_phase += delta
-	camera_shake = move_toward(camera_shake, 0.0, delta * 14.0)
-	camera.offset = Vector2(sin(shake_phase * 79.0), cos(shake_phase * 63.0) * 0.65) * camera_shake
 	camera.force_update_scroll()
-
-func _on_player_impact(strength: float) -> void:
-	if not Preferences.values.get("reduced_motion", false):
-		camera_shake = maxf(camera_shake, minf(strength, 4.2))
 
 func _process(_delta: float) -> void:
 	# Pixel alignment may update every rendered frame; camera travel must not

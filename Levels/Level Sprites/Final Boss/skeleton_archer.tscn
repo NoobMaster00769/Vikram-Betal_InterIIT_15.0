@@ -280,7 +280,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_2vw6v")
 }],
-"loop": 0,
+"loop": 1,
 "name": &"attack",
 "speed": 5.0
 }, {
@@ -330,7 +330,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_kcs2w")
 }],
-"loop": 0,
+"loop": 1,
 "name": &"death",
 "speed": 5.0
 }, {
@@ -456,7 +456,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_qq6yb")
 }],
-"loop": 0,
+"loop": 1,
 "name": &"summoned",
 "speed": 5.0
 }]
