@@ -2985,7 +2985,7 @@ tile_map_data = PackedByteArray("AAAAAAAAAAACABIAAAAAAAEAAAACABMAAAABAAAAAAADABI
 tile_set = SubResource("TileSet_cxyel")
 
 [node name="DesertBackground" parent="." unique_id=693982235 instance=ExtResource("5_07eo7")]
-position = Vector2(500, 2)
+position = Vector2(500, 52.805)
 scale = Vector2(0.9986214, 0.98470896)
 
 [node name="Decoration" type="TileMapLayer" parent="." unique_id=83146834]
