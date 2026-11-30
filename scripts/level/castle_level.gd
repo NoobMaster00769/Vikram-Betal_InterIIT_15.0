@@ -1,12 +1,11 @@
 extends Node2D
-const Guard = preload("res://scripts/level/castle_guard.gd")
-const Box = preload("res://scripts/level/castle_box.gd")
 const Prompt = preload("res://scripts/level/book_interaction_prompt.gd")
 var player: CharacterBody2D
 var guards: Array[CharacterBody2D] = []
 var boxes: Array[CharacterBody2D] = []
 var levers: Array[Node2D] = []
-var wells: Array[Rect2] = [Rect2(544,-780,64,60),Rect2(480,-444,64,60),Rect2(400,-268,64,60),Rect2(560,-76,64,60)]
+var wells: Array[Rect2] = []
+var cover_names: Array[String] = []
 var camera := Camera2D.new()
 var prompt: Control
 var status: Label
@@ -17,65 +16,34 @@ var elapsed: float = 0
 var particles: Array[Dictionary] = []
 var target: Node2D
 var cover_index: int = -1
-var used: Array[bool] = [false,false]
+var used: Array[bool] = []
 var sound := AudioStreamPlayer.new()
 var camera_position: Vector2
 var finished: bool = false
 var notice_tween: Tween
 var effects_layer := Node2D.new()
+var colour_book: Control
+var clue_viewer: Control
+var clue_button: Button
+var modal_open: bool = false
+var clue_page_collected: bool = false
 
 func _ready() -> void:
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	RenderingServer.set_default_clear_color(Color("11131b"))
 	process_physics_priority = 100
-	_terrain()
-	# Use the authored lever locations, replacing the unfinished legacy instances.
-	for path: String in ["Walkable Ground/Lever","Walkable Ground/Lever2"]:
-		var old: Node2D = get_node(path)
-		var lever := Sprite2D.new()
-		var atlas := AtlasTexture.new()
-		atlas.atlas = preload("res://assets/TileSets/Hell Tileset/Lever.png")
-		atlas.region = Rect2(96,0,32,32)
-		lever.texture = atlas
-		lever.position = old.position
-		lever.z_index = 3
-		old.get_parent().remove_child(old)
-		old.queue_free()
-		add_child(lever)
-		levers.append(lever)
-	for path: String in ["Walkable Ground/Falling Box","Walkable Ground/Falling Box2"]:
-		var old: Node2D = get_node(path)
-		var box: CharacterBody2D = Box.new()
-		box.position = old.position+Vector2(-97,73)
-		if boxes.is_empty():
-			box.position.x -= 24
-		box.level = self
-		box.z_index = 4
-		old.get_parent().remove_child(old)
-		old.queue_free()
-		add_child(box)
-		boxes.append(box)
-	player = preload("res://scripts/player/marvi.gd").new()
-	player.name = "Marvi"
-	player.position = Vector2(400,-722)
-	player.facing = 1
-	player.z_index = 5
-	add_child(player)
+	# World placement and collision geometry live in the saved scene.
+	player = $Marvi
+	guards.assign($Guards.get_children())
+	boxes.assign($Barrels.get_children())
+	levers.assign($Levers.get_children())
+	for lever: Node2D in levers:
+		used.append(false)
 	player.retry_requested.connect(caught)
 	player.impact.connect(func(strength: float): shake = maxf(shake,strength*0.3))
-	for spec: Array in [["pagri",380,510,-18],["helmet",640,770,-386],["pagri",320,510,-386],["helmet",500,665,-722],["pagri",330,615,-562]]:
-		var guard: CharacterBody2D = Guard.new()
-		guard.kind = spec[0]
-		guard.point_a = Vector2(spec[1],spec[3])
-		guard.point_b = Vector2(spec[2],spec[3])
-		guard.position = guard.point_a
-		guard.level = self
-		guard.z_index = 4
-		add_child(guard)
-		guards.append(guard)
 	$Hide.z_index = 6
 	$Hide.collision_enabled = false
-	_add_wells()
+	_find_cover()
 	add_child(camera)
 	camera.zoom = Vector2.ONE*3
 	camera.limit_left = 0
@@ -91,57 +59,35 @@ func _ready() -> void:
 	add_child(effects_layer)
 	effects_layer.draw.connect(_draw_effects)
 	_ui()
-	_notice("MARVI  /  THE SILENT COURTYARD\nReach the lower gate · Shift to sneak · E to interact",7.0)
+	$Guards/DoorWatchman.knocked_down.connect(_drop_clue_page)
 
-func _terrain() -> void:
-	var body := StaticBody2D.new()
-	body.name = "CastleCollision"
-	body.collision_layer = 1
-	body.collision_mask = 6
-	add_child(body)
-	var terrain: TileMapLayer = $"Walkable Ground"
-	for cell: Vector2i in terrain.get_used_cells():
-		var atlas := terrain.get_cell_atlas_coords(cell)
-		if terrain.get_cell_source_id(cell)!=0:
-			continue
-		var top := (atlas.y in [1,13] and atlas.x>=28 and atlas.x<=39) or (atlas.y==25 and atlas.x<=7) or (atlas.y==13 and atlas.x in [66,67,69,70])
-		if top:
-			var inset := 14.0 if atlas.y in [1,25] else 13.0
-			_solid(body,Rect2(Vector2(cell)*16+Vector2(0,inset),Vector2(16,16-inset)))
-	_solid(body,Rect2(32,-18,832,14))
-	for hill: float in [128,400,528,592]:
-		var peak := CollisionPolygon2D.new()
-		peak.polygon = PackedVector2Array([Vector2(hill,-18),Vector2(hill+32,-50),Vector2(hill+64,-18)])
-		body.add_child(peak)
-	for x: float in [24,864]:
-		_solid(body,Rect2(x,-864,8,896))
-	# Stair artwork rises one pixel per horizontal pixel.
-	for start: Vector2 in [Vector2(688,-210),Vector2(688,-562)]:
-		var ramp := CollisionPolygon2D.new()
-		ramp.polygon = PackedVector2Array([start,start+Vector2(160,-160),start+Vector2(160,-144),start+Vector2(0,16)])
-		body.add_child(ramp)
-
-func _add_wells() -> void:
-	# Duplicate the map's own well tiles onto the descent route.
-	var art := TileMapLayer.new()
-	art.name = "CourtyardWells"
-	art.tile_set = $Hide.tile_set
-	art.z_index = 6
-	art.collision_enabled = false
-	add_child(art)
-	for offset: Vector2i in [Vector2i(-4,21),Vector2i(-9,32),Vector2i(1,44)]:
-		for x: int in range(34,38):
-			for y: int in range(-48,-45):
-				var cell := Vector2i(x,y)
-				art.set_cell(cell+offset,$Hide.get_cell_source_id(cell),$Hide.get_cell_atlas_coords(cell))
-
-func _solid(body: StaticBody2D,rect: Rect2) -> void:
-	var shape := CollisionShape2D.new()
-	var box := RectangleShape2D.new()
-	box.size = rect.size
-	shape.shape = box
-	shape.position = rect.get_center()
-	body.add_child(shape)
+func _find_cover() -> void:
+	# Group only connected pieces of the authored Hide layer. No new props.
+	var layer: TileMapLayer = $Hide
+	var remaining: Dictionary = {}
+	for cell: Vector2i in layer.get_used_cells():
+		remaining[cell] = true
+	while not remaining.is_empty():
+		var first: Vector2i = remaining.keys()[0]
+		var pending: Array[Vector2i] = [first]
+		var bounds := Rect2i(first,Vector2i.ONE)
+		remaining.erase(first)
+		while not pending.is_empty():
+			var cell: Vector2i = pending.pop_back()
+			bounds = bounds.merge(Rect2i(cell,Vector2i.ONE))
+			for step: Vector2i in [Vector2i.LEFT,Vector2i.RIGHT,Vector2i.UP,Vector2i.DOWN]:
+				var adjacent := cell+step
+				if remaining.has(adjacent):
+					remaining.erase(adjacent)
+					pending.append(adjacent)
+		var source_id := layer.get_cell_source_id(first)
+		var atlas := layer.get_cell_atlas_coords(first)
+		if source_id == 0 and atlas.y >= 61:
+			wells.append(Rect2(Vector2(bounds.position)*16,Vector2(bounds.size)*16))
+			cover_names.append("well")
+		elif source_id == 2 and ((atlas.x >= 20 and atlas.x <= 27) or (atlas.x >= 42 and atlas.x <= 45)):
+			wells.append(Rect2(Vector2(bounds.position)*16,Vector2(bounds.size)*16))
+			cover_names.append("bundles")
 
 func _ui() -> void:
 	var layer := CanvasLayer.new()
@@ -165,6 +111,22 @@ func _ui() -> void:
 	status.add_theme_constant_override("shadow_offset_x",2)
 	status.add_theme_constant_override("shadow_offset_y",2)
 	layer.add_child(status)
+	colour_book = preload("res://scripts/level/castle_colour_book.gd").new()
+	layer.add_child(colour_book)
+	colour_book.closed.connect(_on_book_closed)
+	colour_book.clue_requested.connect(open_clue_page)
+	colour_book.solved.connect(_unlock_door)
+	clue_viewer = preload("res://scripts/level/castle_colour_book.gd").new()
+	layer.add_child(clue_viewer)
+	clue_viewer.closed.connect(_on_book_closed)
+	clue_button = preload("res://scripts/level/page_icon_button.gd").new()
+	clue_button.name = "OpenCluePage"
+	clue_button.process_mode = Node.PROCESS_MODE_ALWAYS
+	clue_button.position = Vector2(1800,26)
+	clue_button.size = Vector2(72,80)
+	clue_button.pressed.connect(open_clue_page)
+	clue_button.hide()
+	layer.add_child(clue_button)
 	veil = ColorRect.new()
 	veil.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	veil.color = Color("17131b")
@@ -180,14 +142,11 @@ func _physics_process(delta: float) -> void:
 	camera.zoom = Vector2.ONE*pixel_scale/maxf(stretch,0.01)
 	camera_position = camera_position.lerp(player.position+Vector2(player.facing*25,-65),1-exp(-delta*6))
 	camera.position = (camera_position+Vector2(sin(elapsed*90),cos(elapsed*75))*shake).snapped(Vector2.ONE/pixel_scale)
-	if retrying:
+	if retrying or modal_open or finished:
 		return
 	_choose_interaction()
 	if Input.is_action_just_pressed("vikram_interact") and player.action_left<=0:
 		interact()
-	if not finished and player.position.x>730 and player.position.y>-32:
-		finished = true
-		_notice("COURTYARD CLEARED\nMarvi slips beyond the watch.",8)
 
 func _choose_interaction() -> void:
 	target = null
@@ -198,15 +157,21 @@ func _choose_interaction() -> void:
 		target = player
 	else:
 		for i: int in range(wells.size()):
-			var feet := Vector2(wells[i].get_center().x,wells[i].end.y)
-			if absf(player.position.x-feet.x)<27 and absf(player.position.y-feet.y)<14 and player.is_on_floor():
+			var feet := Vector2(wells[i].get_center().x,wells[i].end.y-2)
+			if absf(player.position.x-feet.x)<wells[i].size.x*0.5-5 and absf(player.position.y-feet.y)<24 and player.is_on_floor():
 				cover_index = i
 				target = player
-				caption = "Hide behind well"
+				caption = "Hide behind "+cover_names[i]
 		for i: int in range(levers.size()):
 			if not used[i] and player.position.distance_to(levers[i].position+Vector2(0,12))<38 and player.is_on_floor():
 				target = levers[i]
-				caption = "Release hanging crate"
+				caption = "Release hanging barrel"
+		if _near_door():
+			target = $CastleDoor
+			caption = "Unlock door"
+		if $CluePage.visible and player.global_position.distance_to($CluePage.global_position+Vector2(0,12))<30:
+			target = $CluePage
+			caption = "Read fallen page"
 		for guard: CharacterBody2D in guards:
 			if guard.can_takedown(player):
 				target = guard
@@ -221,7 +186,13 @@ func interact() -> void:
 		return
 	if target == player:
 		player.set_hidden(not player.hidden_in_cover)
-		_notice("HIDDEN  ·  Move or press E to leave" if player.hidden_in_cover else "",3)
+	elif target == $CluePage:
+		clue_page_collected = true
+		clue_button.show()
+		$CluePage.hide()
+		_open_book(true)
+	elif target == $CastleDoor:
+		_open_book(false)
 	elif target in levers:
 		var i := levers.find(target)
 		used[i] = true
@@ -232,22 +203,81 @@ func interact() -> void:
 			tween.tween_callback(func(): atlas.region.position.x = frame*32)
 			tween.tween_interval(0.09)
 		tween.tween_callback(boxes[i].release)
+		tween.tween_callback(func(): levers[i].get_node("LeverGlow").hide())
 	else:
-		player.perform_interaction(signf(target.position.x-player.position.x))
-		target.knock_down()
-		play_cue("land",-25)
+		player.perform_takedown(target)
+
+func _drop_clue_page() -> void:
+	if clue_page_collected:
+		return
+	$CluePage.global_position = $Guards/DoorWatchman.global_position+Vector2(9,-12)
+	$CluePage.show()
+	burst($CluePage.global_position,10,Color("ddc58f"))
+
+func _near_door() -> bool:
+	return player.is_on_floor() and not player.hidden_in_cover and absf(player.global_position.y-$CastleDoor.global_position.y)<18 and absf(player.global_position.x-$CastleDoor.global_position.x)<38
+
+func _open_book(as_clue: bool) -> void:
+	if as_clue:
+		open_clue_page()
+		return
+	if retrying or finished or modal_open or not _near_door():
+		return
+	modal_open = true
+	clue_button.hide()
+	prompt.set_available(false)
+	colour_book.present(false,clue_page_collected)
+
+func open_clue_page() -> void:
+	if not clue_page_collected or retrying or finished or clue_viewer.visible:
+		return
+	modal_open = true
+	clue_button.hide()
+	prompt.set_available(false)
+	colour_book.set_process_input(false)
+	clue_viewer.present(true,true)
+
+func _on_book_closed() -> void:
+	colour_book.set_process_input(not clue_viewer.visible)
+	modal_open = colour_book.visible or clue_viewer.visible
+	clue_button.visible = clue_page_collected and not modal_open and not finished
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventKey and event.pressed and not event.echo and event.keycode==KEY_TAB and clue_page_collected:
+		open_clue_page()
+		get_viewport().set_input_as_handled()
+
+func _unlock_door() -> void:
+	if finished or not _near_door():
+		return
+	finished = true
+	retrying = true
+	player.action_left = 10
+	prompt.set_available(false)
+	play_cue("land",-24)
+	var tween := create_tween()
+	tween.tween_property(veil,"modulate:a",1.0,0.6)
+	tween.tween_callback(_return_to_jungle)
+
+func _return_to_jungle() -> void:
+	var journey: Node = get_tree().root.get_node_or_null("MarviJourney")
+	if journey == null:
+		journey = preload("res://scripts/level/marvi_journey.gd").new()
+		journey.name = "MarviJourney"
+		get_tree().root.add_child(journey)
+	journey.return_from_castle(self)
 
 func caught() -> void:
-	if retrying:
+	if retrying or modal_open or finished:
 		return
 	retrying = true
 	player.control_enabled = false
-	player.action_left = 10
+	player.play_caught()
 	prompt.set_available(false)
 	_notice("SPOTTED  /  Back into the shadows",2)
 	play_cue("land",-20)
 	var tween := create_tween()
-	tween.tween_interval(0.45)
+	tween.tween_interval(8.0/12.0+0.15)
 	tween.tween_property(veil,"modulate:a",1.0,0.28)
 	tween.tween_callback(_reset)
 	tween.tween_property(veil,"modulate:a",0.0,0.35)
@@ -257,15 +287,20 @@ func _reset() -> void:
 	player.velocity = Vector2.ZERO
 	player.set_hidden(false)
 	player.action_left = 0
+	player.caught_animation = false
+	player.takedown_target = null
+	player.takedown_contact = false
 	player.jump_buffer = 0
 	player.coyote = 0
 	finished = false
+	$CluePage.hide()
 	for guard: CharacterBody2D in guards:
 		guard.reset_guard()
 	for i: int in range(boxes.size()):
 		boxes[i].reset_box()
 		used[i] = false
 		(levers[i].texture as AtlasTexture).region.position.x = 96
+		levers[i].get_node("LeverGlow").show()
 	retrying = false
 	camera_position = player.position+Vector2(-25,-65)
 

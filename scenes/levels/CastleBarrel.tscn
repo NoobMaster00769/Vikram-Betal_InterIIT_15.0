@@ -1,0 +1,51 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/level/castle_box.gd" id="1_x57my"]
+[ext_resource type="Texture2D" path="res://assets/TileSets/Hell Tileset/dec_props.png" id="2_vdlna"]
+
+[ext_resource type="Shader" path="res://shaders/castle_lever_glow.gdshader" id="3_halo"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_o6bai"]
+size = Vector2(28, 30)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_qt1m6"]
+atlas = ExtResource("2_vdlna")
+region = Rect2(512, 192, 32, 32)
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_cxyel"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_qt1m6")
+}],
+"loop": 1,
+"name": &"default",
+"speed": 5.0
+}]
+
+[sub_resource type="Gradient" id="Gradient_halo"]
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_halo"]
+gradient = SubResource("Gradient_halo")
+width = 56
+height = 56
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_halo"]
+shader = ExtResource("3_halo")
+shader_parameter/strength = 0.18
+
+[node name="CastleBarrel" type="CharacterBody2D" unique_id=726198709]
+z_index = 4
+collision_layer = 8
+script = ExtResource("1_x57my")
+
+[node name="BodyCollision" type="CollisionShape2D" parent="." unique_id=1092819691]
+shape = SubResource("RectangleShape2D_o6bai")
+
+[node name="Animation" type="AnimatedSprite2D" parent="." unique_id=1725854040]
+sprite_frames = SubResource("SpriteFrames_cxyel")
+
+[node name="BarrelGlow" type="Sprite2D" parent="."]
+z_index = -1
+material = SubResource("ShaderMaterial_halo")
+texture = SubResource("GradientTexture2D_halo")
