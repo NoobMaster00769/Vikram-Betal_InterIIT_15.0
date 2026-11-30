@@ -1,0 +1,94 @@
+[gd_scene load_steps=8 format=3]
+
+[ext_resource type="Texture2D" path="res://assets/backgrounds/desert_mountain_villagers/BG1.png" id="1"]
+[ext_resource type="Texture2D" path="res://assets/backgrounds/desert_mountain_villagers/Sun1.png" id="2"]
+[ext_resource type="Texture2D" path="res://assets/backgrounds/desert_mountain_villagers/Far1.png" id="3"]
+[ext_resource type="Texture2D" path="res://assets/backgrounds/desert_mountain_villagers/Mid1.png" id="4"]
+[ext_resource type="Texture2D" path="res://assets/backgrounds/desert_mountain_villagers/FG1.png" id="5"]
+[ext_resource type="Texture2D" path="res://assets/backgrounds/desert_mountain_villagers/dense atmostphere1.png" id="6"]
+[ext_resource type="Texture2D" path="res://assets/backgrounds/desert_mountain_villagers/Fog1.png" id="7"]
+
+[node name="DesertBackground" type="Node2D"]
+z_index = -100
+texture_filter = 1
+
+[node name="SkyFill" type="Polygon2D" parent="."]
+polygon = PackedVector2Array(-100000, -100000, 100000, -100000, 100000, 100000, -100000, 100000)
+color = Color(0.882353, 0.552941, 0.309804, 1)
+
+[node name="Sky" type="Parallax2D" parent="."]
+scroll_scale = Vector2(0.02, 1)
+repeat_size = Vector2(1292, 0)
+repeat_times = 4
+
+[node name="Art" type="Sprite2D" parent="Sky"]
+position = Vector2(0, -596)
+scale = Vector2(4, 4)
+texture = ExtResource("1")
+centered = false
+
+[node name="Sun" type="Parallax2D" parent="."]
+scroll_scale = Vector2(0.04, 1)
+repeat_size = Vector2(1292, 0)
+repeat_times = 4
+
+[node name="Art" type="Sprite2D" parent="Sun"]
+position = Vector2(0, -596)
+scale = Vector2(4, 4)
+texture = ExtResource("2")
+centered = false
+
+[node name="FarRocks" type="Parallax2D" parent="."]
+scroll_scale = Vector2(0.12, 1)
+repeat_size = Vector2(1292, 0)
+repeat_times = 4
+
+[node name="Art" type="Sprite2D" parent="FarRocks"]
+position = Vector2(0, -596)
+scale = Vector2(4, 4)
+texture = ExtResource("3")
+centered = false
+
+[node name="MiddleRocks" type="Parallax2D" parent="."]
+scroll_scale = Vector2(0.25, 1)
+repeat_size = Vector2(1292, 0)
+repeat_times = 4
+
+[node name="Art" type="Sprite2D" parent="MiddleRocks"]
+position = Vector2(0, -596)
+scale = Vector2(4, 4)
+texture = ExtResource("4")
+centered = false
+
+[node name="NearRocks" type="Parallax2D" parent="."]
+scroll_scale = Vector2(0.45, 1)
+repeat_size = Vector2(1292, 0)
+repeat_times = 4
+
+[node name="Art" type="Sprite2D" parent="NearRocks"]
+position = Vector2(0, -596)
+scale = Vector2(4, 4)
+texture = ExtResource("5")
+centered = false
+
+[node name="Atmosphere" type="Parallax2D" parent="."]
+scroll_scale = Vector2(0.45, 1)
+repeat_size = Vector2(1292, 0)
+repeat_times = 4
+
+[node name="Art" type="Sprite2D" parent="Atmosphere"]
+position = Vector2(0, -596)
+scale = Vector2(4, 4)
+texture = ExtResource("6")
+centered = false
+
+[node name="Fog" type="Parallax2D" parent="."]
+scroll_scale = Vector2(0.55, 1)
+repeat_size = Vector2(1292, 0)
+repeat_times = 4
+
+[node name="Art" type="Sprite2D" parent="Fog"]
+position = Vector2(0, -596)
+scale = Vector2(4, 4)
+texture = ExtResource("7")
+centered = false

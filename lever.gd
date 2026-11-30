@@ -22,7 +22,7 @@ extends Area2D
 ## Only detect bodies in this group (leave blank to allow any body entering Area2D).
 @export var player_group: StringName = &"player"
 
-@onready var lever_sprite: AnimatedSprite2D = $Lever
+@onready var lever_sprite: AnimatedSprite2D = $AnimatedSprite2D
 
 var is_activated: bool = false
 var _player_in_range: bool = false

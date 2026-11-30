@@ -4,6 +4,7 @@
 [ext_resource type="Texture2D" uid="uid://b1trhc33waagb" path="res://assets/TileSets/Desert Tileset/Floor Tiles1.png" id="2_kao0t"]
 [ext_resource type="Texture2D" uid="uid://iu08lplvqxnr" path="res://assets/TileSets/Desert Tileset/Other Tiles1.png" id="3_hbyi6"]
 [ext_resource type="PackedScene" uid="uid://bc48ex8xov1iy" path="res://Levels/lever.tscn" id="4_kao0t"]
+[ext_resource type="PackedScene" path="res://scenes/levels/DesertBackground.tscn" id="5_07eo7"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_4dppj"]
 atlas = ExtResource("1_orrjl")
@@ -864,3 +865,5 @@ tile_set = SubResource("TileSet_cxyel")
 
 [node name="Lever" parent="." unique_id=1823144575 instance=ExtResource("4_kao0t")]
 position = Vector2(1271, -17)
+
+[node name="DesertBackground" parent="." unique_id=693982235 instance=ExtResource("5_07eo7")]
