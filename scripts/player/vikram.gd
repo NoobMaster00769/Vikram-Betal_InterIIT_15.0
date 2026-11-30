@@ -2,6 +2,12 @@ extends CharacterBody2D
 ## Feet-rooted controller; all speeds are in world pixels per second.
 signal impact(strength: float)
 signal sword_hit(target: Node)
+signal health_changed(current: int, capacity: int)
+
+const HIT_STAGGER_DURATION := 0.13
+const ATTACK_INPUT_BUFFER := 0.21
+const SwordFrames = preload("res://scripts/player/vikram_sword_frames.gd")
+const CLEAN_SWORD_SHADER = preload("res://scripts/player/vikram_clean_sword.gdshader")
 
 @export var run_speed: float = 115.0
 @export var acceleration: float = 1050.0
@@ -11,6 +17,8 @@ signal sword_hit(target: Node)
 @export var coyote_time: float = 0.11
 @export var jump_buffer_time: float = 0.14
 @export var respawn_y: float = 350.0
+@export var max_health: int = 20
+var health: int
 var facing: float = 1.0
 var coyote: float = 0.0
 var jump_buffer: float = 0.0
@@ -18,7 +26,8 @@ var attack_left: float = 0.0
 var attack_index: int = 0
 var recovering: bool = false
 var combo_queued: bool = false
-var hit_done: bool = false
+var hit_stagger_left := 0.0
+var attack_input_left := 0.0
 var invulnerability: float = 0.0
 var spawn_point: Vector2
 var control_enabled: bool = true
@@ -29,11 +38,15 @@ var betal_transition: bool = false
 var dust_clock: float = 0.0
 var effects: Array[Dictionary] = []
 var struck: Array[Node] = []
+var sword_masks: Dictionary
+var clean_sword_material := ShaderMaterial.new()
 var sprite := AnimatedSprite2D.new()
 var sound := AudioStreamPlayer.new()
+var hit_sound := AudioStreamPlayer.new()
 var rng := RandomNumberGenerator.new()
 
 func _ready() -> void:
+	health = max_health
 	spawn_point = global_position
 	collision_layer = 2
 	collision_mask = 1
@@ -55,9 +68,10 @@ func _ready() -> void:
 	sprite.position = Vector2(0, -101)
 	sprite.centered = false
 	sprite.offset.x = -81
+	clean_sword_material.shader = CLEAN_SWORD_SHADER
 	var frames := SpriteFrames.new()
 	frames.remove_animation("default")
-	for entry: Array in [["Idle", 10, 9.0, true], ["Run", 8, 13.0, true], ["Jump", 3, 10.0, false], ["Fall", 3, 10.0, false], ["Attack1", 7, 16.0, false], ["Attack2", 7, 17.0, false], ["Hit", 3, 12.0, false]]:
+	for entry: Array in [["Idle", 10, 9.0, true], ["Run", 8, 13.0, true], ["Jump", 3, 10.0, false], ["Fall", 3, 10.0, false], ["Hit", 3, 12.0, false], ["Death", 7, 12.0, false]]:
 		var animation := StringName(entry[0])
 		frames.add_animation(animation)
 		frames.set_animation_speed(animation, entry[2])
@@ -69,18 +83,13 @@ func _ready() -> void:
 			frame.atlas = sheet
 			frame.region = Rect2(i * 162, 0, 162, 162)
 			frames.add_frame(animation, frame)
-	# Recovery poses return the sword to guard after the complete follow-through.
+	sword_masks = SwordFrames.add_attacks(frames)
 	for index: int in [1, 2]:
 		var recovery := StringName("Recover%d" % index)
 		frames.add_animation(recovery)
 		frames.set_animation_loop(recovery, false)
 		frames.set_animation_speed(recovery, 15.0)
-		if index == 1:
-			frames.add_frame(recovery, frames.get_frame_texture(&"Attack1", 5))
-			frames.add_frame(recovery, frames.get_frame_texture(&"Attack1", 3))
-		else:
-			frames.add_frame(recovery, frames.get_frame_texture(&"Attack2", 5))
-		frames.add_frame(recovery, frames.get_frame_texture(&"Attack1", 0), 1.3)
+		frames.add_frame(recovery, frames.get_frame_texture(&"Attack1", 2))
 	normal_frames = frames
 	carry_frames = SpriteFrames.new()
 	carry_frames.remove_animation("default")
@@ -109,6 +118,9 @@ func _ready() -> void:
 	sprite.sprite_frames = frames
 	add_child(sprite)
 	add_child(sound)
+	add_child(hit_sound)
+	hit_sound.stream = preload("res://assets/demons/heavy_slicer/slash.wav")
+	hit_sound.volume_db = -17.0
 	sprite.frame_changed.connect(_align_feet)
 	sprite.animation_changed.connect(_align_feet)
 	sprite.animation_finished.connect(_on_animation_finished)
@@ -118,21 +130,41 @@ func _ready() -> void:
 func _physics_process(delta: float) -> void:
 	_update_effects(delta)
 	invulnerability = maxf(0, invulnerability - delta)
+	attack_input_left = maxf(0.0, attack_input_left - delta)
+	if health <= 0:
+		velocity.x = move_toward(velocity.x, 0.0, braking * delta)
+		velocity.y = minf(velocity.y + gravity * delta, 470.0)
+		move_and_slide()
+		return
 	if not control_enabled:
 		velocity = Vector2.ZERO
+		attack_input_left = 0.0
+		jump_buffer = 0.0
 		return
 	var grounded := is_on_floor()
 	coyote = coyote_time if grounded else maxf(0, coyote - delta)
 	jump_buffer = maxf(0, jump_buffer - delta)
 	if Input.is_action_just_pressed("vikram_jump"):
-		jump_buffer = jump_buffer_time
+		jump_buffer = jump_buffer_time + hit_stagger_left
+	if not carrying_betal and Input.is_action_just_pressed("vikram_attack"):
+		attack_input_left = ATTACK_INPUT_BUFFER
+	if hit_stagger_left > 0.0:
+		_move_after_hit(delta)
+		return
 	var direction := Input.get_axis("vikram_left", "vikram_right")
+	if recovering and not combo_queued and attack_input_left <= 0.0:
+		if absf(direction) > 0.1 or jump_buffer > 0.0:
+			attack_left = 0.0
+			recovering = false
 	if absf(direction) > 0.1 and attack_left <= 0:
 		facing = signf(direction)
-	if not carrying_betal and Input.is_action_just_pressed("vikram_attack"):
+	if not carrying_betal and attack_input_left > 0.0:
+		attack_input_left = 0.0
 		if attack_left <= 0:
 			_start_attack(1)
-		elif recovering or sprite.frame >= 2:
+		elif recovering:
+			_start_attack(2 if attack_index == 1 else 1)
+		else:
 			combo_queued = true
 	if jump_buffer > 0 and coyote > 0 and attack_left <= 0:
 		velocity.y = -jump_speed
@@ -145,9 +177,9 @@ func _physics_process(delta: float) -> void:
 	var speed := run_speed
 	var rate := acceleration if absf(direction) > 0.05 else braking
 	if attack_left > 0:
-		# Plant the feet through the swing, queued combo, and recovery.
-		velocity.x = 0.0
-		jump_buffer = 0.0
+		# Let the swing carry Vikram forward briefly while keeping the attack facing fixed.
+		var lunge := (40.0 if attack_index == 2 else 34.0) if grounded and not recovering and sprite.frame <= 1 else 0.0
+		velocity.x = facing * lunge
 	else:
 		velocity.x = move_toward(velocity.x, direction * speed, rate * (1.0 if grounded else 0.65) * delta)
 	var fall_multiplier := 1.4 if velocity.y > 0 else 1.0
@@ -167,6 +199,16 @@ func _physics_process(delta: float) -> void:
 		dust_clock = 0.13
 		burst(2, Color("8d977f"))
 	_update_animation()
+	_check_sword_contact()
+	if global_position.y > respawn_y:
+		respawn()
+
+func _move_after_hit(delta: float) -> void:
+	velocity.x = move_toward(velocity.x, 0.0, 560.0 * delta)
+	velocity.y = minf(velocity.y + gravity * delta, 470.0)
+	move_and_slide()
+	_update_animation()
+	hit_stagger_left = maxf(0.0, hit_stagger_left - delta)
 	if global_position.y > respawn_y:
 		respawn()
 
@@ -175,7 +217,7 @@ func _update_animation() -> void:
 		return
 	sprite.flip_h = facing < 0
 	var animation := "Idle"
-	if invulnerability > 0.72:
+	if hit_stagger_left > 0.0:
 		animation = "Hit"
 	elif attack_left > 0:
 		animation = ("Recover%d" if recovering else "Attack%d") % attack_index
@@ -183,58 +225,78 @@ func _update_animation() -> void:
 		animation = "Jump" if velocity.y < 0 else "Fall"
 	elif absf(velocity.x) > 8:
 		animation = "Run"
-	sprite.speed_scale = clampf(absf(velocity.x) / run_speed, 0.7, 1.5) if animation == "Run" else 1.0
+	if animation.begins_with("Attack"):
+		sprite.speed_scale = 1.15
+	elif animation.begins_with("Recover"):
+		sprite.speed_scale = 1.62
+	else:
+		sprite.speed_scale = clampf(absf(velocity.x) / run_speed, 0.7, 1.5) if animation == "Run" else 1.0
 	sprite.play(animation)
+	sprite.material = clean_sword_material if attack_left > 0.0 else null
 	sprite.modulate.a = 0.55 if invulnerability > 0 and sin(invulnerability * 55) > 0 else 1.0
 
 func _start_attack(index: int) -> void:
 	if carrying_betal or betal_transition:
 		return
 	attack_index = index
-	attack_left = 7.0 / (16.0 if index == 1 else 17.0)
+	var clip := StringName("Attack%d" % index)
+	attack_left = float(sprite.sprite_frames.get_frame_count(clip)) / sprite.sprite_frames.get_animation_speed(clip)
 	recovering = false
 	combo_queued = false
-	hit_done = false
 	struck.clear()
 	sprite.stop()
-	sprite.play("Attack%d" % index)
+	sprite.play(clip)
 	if is_on_floor():
 		velocity.x = 0.0
 	_play_sound("sword", -18)
-	effects.append({"kind": "slash", "pos": global_position + Vector2(facing * 8, -18), "life": 0.20, "max": 0.20, "face": facing})
 
-func _sword_query() -> void:
-	if carrying_betal:
+func _check_sword_contact() -> void:
+	if carrying_betal or recovering or attack_left <= 0.0 or not sword_masks.has(sprite.animation):
 		return
-	var query := PhysicsShapeQueryParameters2D.new()
-	var box := RectangleShape2D.new()
-	box.size = Vector2(32, 28)
-	query.shape = box
-	query.transform = Transform2D(0, global_position + Vector2(facing * 22, -17))
-	query.collision_mask = 4
-	query.collide_with_areas = true
-	query.exclude = [get_rid()]
-	for result: Dictionary in get_world_2d().direct_space_state.intersect_shape(query):
-		var target: Node = result.collider
-		if target in struck:
-			continue
-		struck.append(target)
-		if target.has_method("take_damage"):
-			target.take_damage(1, Vector2(facing * 100, -50))
-		sword_hit.emit(target)
-		impact.emit(1.4)
+	var pixels: PackedVector2Array = sword_masks[sprite.animation][sprite.frame]
+	var world_pixels := PackedVector2Array()
+	for pixel in pixels:
+		var x := SwordFrames.CELL_SIZE.x - pixel.x if sprite.flip_h else pixel.x
+		world_pixels.append(sprite.to_global(Vector2(x, pixel.y) + sprite.offset))
+	for target in get_tree().get_nodes_in_group(&"vikram_sword_targets"):
+		if target not in struck and target.blade_touches_sprite(world_pixels):
+			_hit_with_sword(target)
 
-func take_damage(_amount: int = 1, knockback: Vector2 = Vector2.ZERO) -> void:
-	if invulnerability > 0:
+func _hit_with_sword(target: Node2D) -> void:
+	struck.append(target)
+	var direction := signf(target.global_position.x - global_position.x)
+	target.take_damage(1, Vector2((facing if direction == 0.0 else direction) * 140, -62))
+	hit_sound.pitch_scale = rng.randf_range(0.87, 1.12)
+	hit_sound.play()
+	sword_hit.emit(target)
+	impact.emit(2.9)
+
+func take_damage(amount: int = 1, knockback: Vector2 = Vector2.ZERO) -> void:
+	if invulnerability > 0 or health <= 0 or amount <= 0 or not control_enabled:
 		return
+	health = maxi(0, health - amount)
+	health_changed.emit(health, max_health)
 	invulnerability = 1.0
 	attack_left = 0
 	recovering = false
 	combo_queued = false
-	velocity = knockback
-	impact.emit(2.0)
+	hit_stagger_left = HIT_STAGGER_DURATION
+	velocity = knockback if not knockback.is_zero_approx() else Vector2(-facing * 76.0, -48.0)
+	burst(5 + amount, Color("#e89670"))
+	_play_sound("land", -16)
+	impact.emit(2.5 + amount * 0.38)
+	if health == 0:
+		sprite.modulate.a = 1.0
+		sprite.speed_scale = 1.0
+		sprite.material = null
+		sprite.play(&"Death")
+	else:
+		_update_animation()
 
 func respawn() -> void:
+	if health != max_health:
+		health = max_health
+		health_changed.emit(health, max_health)
 	global_position = spawn_point
 	velocity = Vector2.ZERO
 	attack_left = 0
@@ -242,6 +304,8 @@ func respawn() -> void:
 	jump_buffer = 0
 	coyote = 0
 	combo_queued = false
+	hit_stagger_left = 0.0
+	attack_input_left = 0.0
 	invulnerability = 0.8
 	impact.emit(1.0)
 
@@ -251,13 +315,11 @@ func _align_feet() -> void:
 	if sprite.animation == &"Run":
 		bottom = [101.0, 100.0, 101.0, 101.0, 101.0, 101.0, 99.0, 101.0][sprite.frame]
 	sprite.position.y = -bottom
-	if attack_left > 0 and not recovering and not hit_done and sprite.animation == StringName("Attack%d" % attack_index):
-		var contact_frame := 4 if attack_index == 1 else 2
-		if sprite.frame >= contact_frame:
-			hit_done = true
-			_sword_query()
 
 func _on_animation_finished() -> void:
+	if sprite.animation == &"Death" and health <= 0:
+		respawn()
+		return
 	if carrying_betal:
 		return
 	if attack_left <= 0:
@@ -282,11 +344,8 @@ func set_carrying_betal(enabled: bool) -> void:
 	attack_index = 0
 	recovering = false
 	combo_queued = false
-	hit_done = false
+	attack_input_left = 0.0
 	struck.clear()
-	for index: int in range(effects.size()-1,-1,-1):
-		if effects[index].kind == "slash":
-			effects.remove_at(index)
 	sprite.play("Idle")
 	carrying_betal = enabled
 	sprite.sprite_frames = carry_frames if enabled else normal_frames
@@ -343,9 +402,6 @@ func _draw() -> void:
 			var tint: Color = effect.color
 			tint.a = alpha * 0.65
 			draw_rect(Rect2(at, Vector2.ONE * (1 + alpha)), tint)
-		elif effect.kind == "slash":
-			var center: float = 0.0 if effect.face > 0 else PI
-			draw_arc(at, 23, center - 1.0, center + 1.0, 14, Color(1, 0.83, 0.48, alpha * 0.8), 1.3, true)
 
 func _play_sound(cue: String, volume: float) -> void:
 	sound.stream = load("res://assets/vikram/%s.wav" % cue)
