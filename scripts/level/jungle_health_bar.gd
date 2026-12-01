@@ -1,23 +1,54 @@
 extends Control
-## Slim, clipped-corner health with an inset track and eased damage.
+## Generated PNG artwork; a shader drains only the image's health channel.
 var player_style := false
+var summon_style := false
 var max_value: float = 1.0
 var value: float = 1.0:
 	set(next):
 		if next < value:
-			trail_delay = 0.28
+			trail_delay = 0.32
 		value = next
 var trail := 1.0
 var trail_delay := 0.0
 var initialized := false
 var displayed := 1.0
 var reduced_motion := false
+var artwork: TextureRect
+var health_material: ShaderMaterial
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	var preferences := get_node_or_null("/root/Preferences")
 	reduced_motion = preferences != null and bool(preferences.values.get("reduced_motion", false))
+	var variant := "vikram" if player_style else ("widow" if summon_style else "summoner")
+	var source: Texture2D = load("res://assets/ui/vikram_health/%s.png" % variant)
+	var atlas := AtlasTexture.new()
+	atlas.atlas = source
+	# Ignore faint generator alpha specks beyond the actual sprite silhouette.
+	atlas.region = Rect2(17, 113, 2137, 491)
+	if not player_style:
+		atlas.region = Rect2(16, 156, 2139, 440)
+	if summon_style:
+		atlas.region = Rect2(36, 138, 2101, 542)
+	artwork = TextureRect.new()
+	artwork.name = "GeneratedHealthArtwork"
+	artwork.texture = atlas
+	artwork.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	artwork.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	artwork.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	health_material = ShaderMaterial.new()
+	health_material.shader = preload("res://shaders/vikram_health_texture.gdshader")
+	# Bounds use the original PNG's UVs, including its transparent margins.
+	var bounds := Vector4(0.224, 0.481, 0.935, 0.579)
+	if not player_style:
+		bounds = Vector4(0.061, 0.628, 0.94, 0.695)
+	if summon_style:
+		bounds = Vector4(0.067, 0.639, 0.933, 0.739)
+	health_material.set_shader_parameter("channel", bounds)
+	artwork.material = health_material
+	add_child(artwork)
+	artwork.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 
 func _process(delta: float) -> void:
 	var ratio := clampf(value / maxf(1, max_value), 0, 1)
@@ -30,40 +61,8 @@ func _process(delta: float) -> void:
 	if reduced_motion or ratio > trail:
 		trail = ratio
 	elif trail_delay <= 0:
-		trail = move_toward(trail, ratio, delta * 0.85)
-	queue_redraw()
-
-func _cut_shape(rect: Rect2, cut: float) -> PackedVector2Array:
-	var c := minf(cut, minf(rect.size.x, rect.size.y) * 0.5)
-	var p := rect.position
-	var end := rect.end
-	return PackedVector2Array([
-		p + Vector2(c, 0), Vector2(end.x - c, p.y),
-		Vector2(end.x, p.y + c), Vector2(end.x, end.y - c),
-		Vector2(end.x - c, end.y), Vector2(p.x + c, end.y),
-		Vector2(p.x, end.y - c), p + Vector2(0, c)])
-
-func _cut_fill(rect: Rect2, tint: Color, cut: float = 3.0) -> void:
-	if rect.size.x > 0 and rect.size.y > 0:
-		draw_colored_polygon(_cut_shape(rect, cut), tint)
-
-func _draw() -> void:
-	var frame := Rect2(Vector2.ZERO, size)
-	var accent := Color("99917a") if player_style else Color("9e8174")
-	_cut_fill(frame.grow(2), Color(0.025, 0.04, 0.035, 0.8), 6)
-	_cut_fill(frame, accent.darkened(0.22), 5)
-	_cut_fill(frame.grow(-1), Color("1b2521"), 4)
-	var inner := frame.grow(-3)
-	_cut_fill(inner, Color("29302a"), 2)
-	_cut_fill(Rect2(inner.position, Vector2(inner.size.x * maxf(trail, displayed), inner.size.y)), Color("766251"), 2)
-	var fill := Color("c7b998") if player_style else Color("a65f55")
-	if player_style and displayed <= 0.25:
-		fill = Color("c17b68")
-	var width := inner.size.x * displayed
-	_cut_fill(Rect2(inner.position, Vector2(width, inner.size.y)), fill, 2)
-	if width > 6:
-		draw_line(inner.position + Vector2(2, 0), inner.position + Vector2(width - 2, 0), fill.lightened(0.17), 1)
-	# Fine end cuts provide a little identity without a large frame or ornament.
-	var middle := size.y * 0.5
-	draw_polyline(PackedVector2Array([Vector2(-5, 3), Vector2(-8, middle), Vector2(-5, size.y - 3)]), Color(accent, 0.65), 1)
-	draw_polyline(PackedVector2Array([Vector2(size.x + 5, 3), Vector2(size.x + 8, middle), Vector2(size.x + 5, size.y - 3)]), Color(accent, 0.65), 1)
+		trail = move_toward(trail, ratio, delta * 0.75)
+	if health_material != null:
+		health_material.set_shader_parameter("health_ratio", displayed)
+		health_material.set_shader_parameter("trail_ratio", trail)
+		health_material.set_shader_parameter("low_health", player_style and displayed <= 0.25)

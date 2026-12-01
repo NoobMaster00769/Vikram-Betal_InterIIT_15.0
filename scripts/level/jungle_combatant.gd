@@ -5,6 +5,8 @@ const ART := {
 	"skeleton": preload("res://Levels/Level Sprites/Final Boss/skeleton_summon.tscn"),
 	"archer": preload("res://Levels/Level Sprites/Final Boss/skeleton_archer.tscn"),
 	"special": preload("res://Levels/Level Sprites/Final Boss/special_summon.tscn")}
+const HEALTH_BAR = preload("res://scripts/level/jungle_health_bar.gd")
+var summon_bar: Control
 var kind: String = "skeleton"
 var fight: Node2D
 var sprite: AnimatedSprite2D
@@ -28,8 +30,10 @@ var aim: Vector2
 var flash: ShaderMaterial
 var radius: float = 9.0
 const ARCHER_RANGE := 150.0
-const BOSS_MAX_HEALTH := 16
-const WIDOW_MAX_HEALTH := 10
+const BOSS_MAX_HEALTH := 20
+const WIDOW_MAX_HEALTH := 12
+const BOSS_RECOVERY := 0.8
+const WIDOW_RECOVERY := 1.0
 
 func _ready() -> void:
 	add_to_group("jungle_enemies")
@@ -70,6 +74,13 @@ func _ready() -> void:
 		_play("idle" if kind == "special" else "summoned")
 		if kind == "special":
 			timer = 1.2
+			summon_bar = HEALTH_BAR.new()
+			summon_bar.summon_style = true
+			summon_bar.position = Vector2(-38, -87)
+			summon_bar.size = Vector2(76, 22)
+			summon_bar.max_value = max_health
+			summon_bar.value = health
+			add_child(summon_bar)
 
 func _play(clip: String) -> void:
 	sprite.play(clip)
@@ -184,7 +195,7 @@ func _physics_process(delta: float) -> void:
 		elif absf(offset.x) <= reach and timer <= 0 and absf(offset.y) < 55:
 			_attack("forward attack" if kind == "special" else "attack")
 		elif absf(offset.x) > reach - 4:
-			velocity.x = facing * (48.0 if kind == "boss" else 64.0)
+			velocity.x = facing * (54.0 if kind == "boss" else 72.0)
 		_play_movement()
 	if kind == "special" and state == "attack" and sprite.frame >= 4 and sprite.frame <= 6:
 		velocity.x = facing * 145.0
@@ -204,7 +215,6 @@ func _physics_process(delta: float) -> void:
 	move_and_slide()
 	global_position.x = clampf(global_position.x, fight.arena_left + radius, fight.arena_right - radius)
 	_align_art()
-	queue_redraw()
 
 func _play_movement() -> void:
 	if state != "idle":
@@ -285,7 +295,7 @@ func _animation_done() -> void:
 		"charge": pass # Hold the charge pose until the full telegraph time expires.
 		"attack", "landing":
 			special_turn = state != "landing"
-			_idle(1.4 if kind == "special" else (1.0 if kind == "boss" else 0.8))
+			_idle(WIDOW_RECOVERY if kind == "special" else (BOSS_RECOVERY if kind == "boss" else 0.65))
 		"summoning":
 			summon_clock = 6.0
 			_idle(1.2)
@@ -346,7 +356,7 @@ func die() -> void:
 	elif kind == "special":
 		fight.landing_warning = false
 
-func _draw() -> void:
-	if kind == "special" and state != "dead" and state != "hidden":
-		draw_rect(Rect2(-20, -70, 40, 3), Color("281e31"))
-		draw_rect(Rect2(-20, -70, 40.0 * health / max_health, 3), Color("d1b275"))
+func _process(_delta: float) -> void:
+	if summon_bar != null:
+		summon_bar.visible = state not in ["dead", "hidden"]
+		summon_bar.value = health

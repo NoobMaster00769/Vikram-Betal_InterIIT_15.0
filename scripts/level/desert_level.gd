@@ -4,6 +4,7 @@ signal level_completed
 
 const JUICE = preload("res://scripts/level/desert_juice.gd")
 const INTERACTION_PROMPT = preload("res://scripts/level/book_interaction_prompt.gd")
+const PAPER_TEXT_BUTTON = preload("res://scripts/level/paper_text_button.gd")
 const FAILURE_PAPER = preload("res://addons/Super Asset Bundle #2 - Adventure Time v1.5/Paper Pack/Sprites/Paper/2.png")
 const TITLE_FONT = preload("res://assets/menu/fonts/GrenzeGotisch.ttf")
 const BODY_FONT = preload("res://assets/menu/fonts/PixelifySans.ttf")
@@ -18,7 +19,9 @@ var juice: Node2D
 var bandits: Array[CharacterBody2D] = []
 var health_hud: Control
 var _dismount_prompt: Control
+var _mount_prompt: Control
 var _quicksand_notice: CenterContainer
+var _rescue_failure_note: Label
 var _quicksand_retry: Button
 var ending: Node2D
 
@@ -61,6 +64,10 @@ func _build_combat() -> void:
 	hud_layer.add_child(_dismount_prompt)
 	_dismount_prompt.name = &"QuicksandDismountPrompt"
 	_dismount_prompt.set_caption("Dismount")
+	_mount_prompt = INTERACTION_PROMPT.new()
+	hud_layer.add_child(_mount_prompt)
+	_mount_prompt.name = &"MountPrompt"
+	_mount_prompt.set_caption("Mount")
 	var spawns := get_node_or_null("EnemySpawns")
 	if spawns != null:
 		for marker in spawns.get_children():
@@ -71,8 +78,14 @@ func reset_bandits() -> void:
 	for enemy in bandits:
 		enemy.reset()
 
+func has_living_mounted_bandits() -> bool:
+	for enemy in bandits:
+		if is_instance_valid(enemy) and enemy.mounted and not enemy.defeated:
+			return true
+	return false
+
 func try_interact(rider: CharacterBody2D) -> bool:
-	if rider.can_dismount_at_quicksand():
+	if rider.can_dismount_at_quicksand() or rider.can_mount():
 		rider.toggle_mount()
 		return true
 	return $Lever.try_pull(rider)
@@ -154,39 +167,22 @@ func _build_quicksand_notice(layer: CanvasLayer) -> void:
 	note.add_theme_font_size_override("font_size", 32)
 	note.add_theme_color_override("font_color", PAPER_INK)
 	column.add_child(note)
+	_rescue_failure_note = note
 
-	_quicksand_retry = Button.new()
+	_quicksand_retry = PAPER_TEXT_BUTTON.new()
 	_quicksand_retry.name = &"Retry"
 	_quicksand_retry.text = "Retry"
-	_quicksand_retry.custom_minimum_size = Vector2(168, 56)
+	_quicksand_retry.custom_minimum_size = Vector2(200, 50)
 	_quicksand_retry.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	_quicksand_retry.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	_quicksand_retry.add_theme_font_override("font", BODY_FONT)
-	_quicksand_retry.add_theme_font_size_override("font_size", 30)
-	for state: String in ["", "_hover", "_pressed", "_focus"]:
-		_quicksand_retry.add_theme_color_override("font" + state + "_color", Color("ffe6be"))
-	var button_paper := StyleBoxFlat.new()
-	button_paper.bg_color = Color("60352a")
-	button_paper.border_color = Color("8d5335")
-	button_paper.set_border_width_all(2)
-	_quicksand_retry.add_theme_stylebox_override("normal", button_paper)
-	_quicksand_retry.add_theme_stylebox_override("disabled", button_paper)
-	_quicksand_retry.add_theme_color_override("font_disabled_color", Color("ffe6be"))
-	var hover_paper := button_paper.duplicate() as StyleBoxFlat
-	hover_paper.bg_color = Color("794333")
-	_quicksand_retry.add_theme_stylebox_override("hover", hover_paper)
-	_quicksand_retry.add_theme_stylebox_override("pressed", button_paper)
-	var focus := StyleBoxFlat.new()
-	focus.draw_center = false
-	focus.border_color = Color("9c6040")
-	focus.set_border_width_all(2)
-	focus.set_expand_margin_all(5)
-	_quicksand_retry.add_theme_stylebox_override("focus", focus)
+	_quicksand_retry.add_theme_color_override("font_disabled_color", Color("80684f"))
 	column.add_child(_quicksand_retry)
 
 func recover_player(rider: CharacterBody2D, quicksand_failure: bool = false) -> void:
 	recovering = true
 	if quicksand_failure:
+		_rescue_failure_note.text = "The bandits escaped with the cattle."
+		if rider.horse_trapped:
+			_rescue_failure_note.text = "Your horse got stuck in the quicksand.\n" + _rescue_failure_note.text
 		_quicksand_notice.modulate.a = 0.0
 		_quicksand_retry.disabled = true
 		_quicksand_notice.show()
@@ -229,11 +225,15 @@ func _unhandled_key_input(event: InputEvent) -> void:
 	if completed and not return_to_betal_on_completion and event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_R:
 		get_tree().reload_current_scene()
 
-func _process(_delta: float) -> void:
+func _update_mount_prompts() -> void:
 	var can_dismount: bool = player.can_dismount_at_quicksand()
 	_dismount_prompt.set_available(can_dismount)
 	if can_dismount:
 		_dismount_prompt.follow_world(player, Vector2(0,-62))
+	var can_mount: bool = player.can_mount()
+	_mount_prompt.set_available(can_mount)
+	if can_mount:
+		_mount_prompt.follow_world(player.trapped_horse, Vector2(0,-30))
 
 func _physics_process(_delta: float) -> void:
 	if not is_instance_valid(player):
@@ -241,3 +241,4 @@ func _physics_process(_delta: float) -> void:
 	player.position.x = clampf(player.position.x, camera.limit_left + 12, camera.limit_right - 12)
 	if not recovering and not ending.active:
 		camera.position = (player.position + Vector2(75, -75)).round()
+	_update_mount_prompts()

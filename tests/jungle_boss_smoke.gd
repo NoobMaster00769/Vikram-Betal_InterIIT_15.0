@@ -23,10 +23,9 @@ func run_checks() -> void:
 	var p: CharacterBody2D = level.player
 	var b: CharacterBody2D = f.boss
 	check(f.active and f.phase == 1, "Play boots directly into phase one")
-	check(f.player_health == 24 and p.sword_damage == 2 and b.health == 16, "Tuned balance keeps Vikram health and damage while increasing boss health")
-	check(f.player_bar.max_value == 24 and f.boss_bar.max_value == 16, "Health bars match the easier balance")
-	check(f.boss_title.text == "Ascetic" and f.phase_label.text == "", "HUD uses Ascetic and omits guard-wave text")
-	check(f.health_label.get_theme_font("font").resource_path.ends_with("PixelifySans.ttf") and f.boss_title.get_theme_font("font").resource_path.ends_with("PixelifySans.ttf"), "Both health labels use the same simple pixel font")
+	check(f.player_health == 24 and p.sword_damage == 2 and b.health == 20, "Moderate difficulty increases boss health while keeping Vikram's stats")
+	check(f.player_bar.max_value == 24 and f.boss_bar.max_value == 20, "Health bars match the tougher boss balance")
+	check(f.hud.find_children("*", "Label", true, false).size() == 2, "HUD omits phase and health bar labels")
 	check(f.hud.find_children("*", "Button", true, false).is_empty(), "Combat HUD has no restart button")
 	var scene_before_restart_key := current_scene.get_instance_id()
 	var restart_key := InputEventKey.new()
@@ -91,12 +90,12 @@ func run_checks() -> void:
 		if actor.kind in ["skeleton", "archer"] and actor.state != "dead":
 			actor.die()
 	check(f.guard_waves_cleared == 1, "Only a completely cleared wave advances the phase requirement")
-	check(f.wave_rest_left >= 3.4, "The shorter wave cooldown starts when the last goon dies")
+	check(f.wave_rest_left >= 2.4 and f.wave_rest_left <= 2.5, "The 2.5-second wave cooldown starts when the last goon dies")
 	f.summon_pair()
 	check(f.basic_count() == 0, "Killing a wave cannot immediately spawn another")
 	await frames(120)
 	f.summon_pair()
-	check(f.basic_count() == 0 and f.wave_rest_left > 1, "The 3.5-second wave cooldown still provides a breathing window")
+	check(f.basic_count() == 0 and f.wave_rest_left > 0, "The shorter wave cooldown still provides a breathing window")
 	p.invulnerability = 0
 	p.global_position = f.ground_point(f.arena_left + 200)
 	b.global_position = p.global_position + Vector2(48, 0)
@@ -124,6 +123,7 @@ func run_checks() -> void:
 	p.take_damage(2)
 	check(f.player_health == hp, "Invulnerability blocks duplicate damage")
 	await frames(2)
+	check(f.player_bar.trail > f.player_bar.displayed, "Damage trail holds the previous health behind the fill")
 	check(f.player_bar.displayed > float(f.player_health) / 24.0, "Player health eases toward its new value instead of stepping between blocks")
 	await frames(45)
 	check(absf(f.player_bar.displayed - float(f.player_health) / 24.0) < 0.01, "Fluid health fill settles accurately on the real health")
@@ -164,12 +164,12 @@ func run_checks() -> void:
 	await frames(1)
 	Input.action_release("vikram_attack")
 	await frames(55)
-	check(b.health == 14 and p.attack_left == 0, "Live sword animation hits the boss and returns to idle")
+	check(b.health == 18 and p.attack_left == 0, "Live sword animation hits the boss and returns to idle")
 	p.invulnerability = 100
-	b.health = 9
+	b.health = 11
 	b.hurt = 0
 	b.take_damage(100)
-	check(f.phase == 1 and b.health == 8 and not f.transitioning, "Rushing boss damage cannot skip the two guard waves or kill the boss early")
+	check(f.phase == 1 and b.health == 10 and not f.transitioning, "Rushing boss damage cannot skip the two guard waves or kill the boss early")
 	f.begin_phase_two()
 	check(f.phase == 1, "Phase two refuses to start before two waves are cleared")
 	f.wave_rest_left = 0
@@ -201,7 +201,13 @@ func run_checks() -> void:
 	f.summon_pair()
 	check(f.basic_count() == 0, "Phase two rejects late ordinary summon callbacks")
 	var s: CharacterBody2D = f.special
-	check(s.max_health == 10, "Widow health is increased slightly")
+	check(s.max_health == 12, "Widow survives six sword hits at the tougher balance")
+	s.state = "attack"
+	s._animation_done()
+	check(is_equal_approx(s.timer, 1.0), "Widow recovers after one second while preserving a punish window")
+	b.state = "attack"
+	b._animation_done()
+	check(is_equal_approx(b.timer, 0.8), "Summoner recovers faster between attacks")
 	await frames(80)
 	s.set_physics_process(false)
 	s.global_position = p.global_position + Vector2(48, 0)
@@ -229,7 +235,16 @@ func run_checks() -> void:
 	check(p.velocity.x < -300 and p.attack_left == 0, "Charge immediately repels a nearby player and interrupts sword spam")
 	var repel_from := p.position.x
 	await frames(12)
-	var available_recoil := minf(25, repel_from - (f.arena_left + 12)) - 1
+	# The authored terrain wall can be thicker than the arena gate. Measure
+	# the actual inner face and player radius instead of assuming a 12px inset.
+	var wall_face: float = f.arena_left
+	for wall: CollisionShape2D in [level.get_node("TerrainCollision/LeftBoundary"), f.walls.get_node("LeftBoundary")]:
+		wall_face = maxf(wall_face, wall.global_position.x + wall.shape.size.x * 0.5)
+	var player_radius := 0.0
+	for child: Node in p.get_children():
+		if child is CollisionShape2D and child.shape is CapsuleShape2D:
+			player_radius = child.shape.radius
+	var available_recoil := minf(25, maxf(0, repel_from - (wall_face + player_radius + p.safe_margin))) - 1
 	check(p.position.x < repel_from - available_recoil and f.player_health == repel_hp, "Charge knockback creates distance up to the arena wall without dealing health damage")
 	p.position = s.position + Vector2(45, 0)
 	p.hurt_motion = 0
@@ -343,14 +358,14 @@ func run_checks() -> void:
 	await frames(75)
 	check(current_scene.ending_player.playing and not f.result_label.visible, "Victory fades directly into the ending cutscene")
 	await frames(105)
-	check(not f.victory_pending and not f.result_label.visible and f.phase_label.text == "", "Ending replaces the old victory text")
+	check(not f.victory_pending and not f.result_label.visible, "Ending replaces the old victory text")
 	await frames(120)
 	check(not f.hud.visible, "Combat HUD stays hidden during the ending")
 	change_scene_to_file("res://scenes/levels/JungleBossTest.tscn")
 	await scene_changed
 	await frames(10)
 	f = current_scene.boss_fight
-	check(f.phase == 1 and f.player_health == 24 and f.boss.health == 16, "Restart resets boss health, phase, and player health")
+	check(f.phase == 1 and f.player_health == 24 and f.boss.health == 20, "Restart resets boss health, phase, and player health")
 	f.player.invulnerability = 0
 	f.player.take_damage(24)
 	check(not f.active and not f.player.control_enabled , "Player defeat ends combat without a restart button")

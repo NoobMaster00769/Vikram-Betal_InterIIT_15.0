@@ -9,6 +9,9 @@ const MOUNTED_CUE_LEAD_SECONDS := 0.07
 const MOUNTED_BANK_CLEARANCE := 16.0
 const MOUNTED_FOOTING_LOOKAHEAD := 8.0
 const MOUNTED_MAX_STEP_DOWN := 16.0
+const MOUNTED_CHASE_SPEED := 116.0
+const FOOT_CHASE_SPEED := 85.0
+const RETREAT_SPEED := 55.0
 
 @export var skin: String = "Short-Hair"
 @export var coat: String = "Deep-Brown"
@@ -129,13 +132,11 @@ func _physics_process(delta: float) -> void:
 		if not hit_done and sprite.frame >= (MOUNTED_CONTACT_FRAME if mounted else 2):
 			hit_done = true
 			get_parent().juice.sword_swing(self)
-			if active and absf(offset.x) < (50 if mounted else 45) and absf(offset.y) < 40 and offset.x * facing > -8:
-				var ray := PhysicsRayQueryParameters2D.create(global_position + Vector2(0,-20), target.global_position + Vector2(0,-20),1)
-				if get_world_2d().direct_space_state.intersect_ray(ray).is_empty():
-					target.take_damage(14 if mounted else 10, facing)
+			if active and absf(offset.x) < (50 if mounted else 45) and absf(offset.y) < 40 and offset.x * facing > -8 and _has_clear_strike():
+				target.take_damage(14 if mounted else 10, facing)
 	else:
 		var desired_facing := -1.0 if offset.x < 0 else 1.0
-		if active and mounted and is_on_floor() and absf(velocity.x) > 8 and desired_facing != facing:
+		if active and mounted and is_on_floor() and velocity.x * facing > 8 and desired_facing != facing:
 			turn_target = desired_facing
 			stop_left = float(sprite.sprite_frames.get_frame_count("stop")) / sprite.sprite_frames.get_animation_speed("stop")
 			sprite.play("stop")
@@ -144,30 +145,41 @@ func _physics_process(delta: float) -> void:
 			velocity.x = 0.0
 			if active:
 				facing = desired_facing
-				if absf(offset.x) <= (45 if mounted else 40) and cooldown <= 0.0:
+				var within_leash := absf(position.x - spawn_point.x) < chase_distance
+				var in_strike_range := absf(offset.x) <= (45 if mounted else 40) and absf(offset.y) < 32
+				var incoming_attack: bool = target.attack_left > 0.0 and target.facing * offset.x < 0.0
+				if cooldown > 0.0 and incoming_attack and absf(offset.x) < 64 and absf(offset.y) < 30 and within_leash:
+					velocity.x = -facing * RETREAT_SPEED
+				elif in_strike_range and cooldown <= 0.0 and _has_clear_strike():
 					swing = float(sprite.sprite_frames.get_frame_count("attack")) / sprite.sprite_frames.get_animation_speed("attack")
-					cooldown = 1.25
+					cooldown = swing + (0.22 if mounted else 0.28)
 					hit_done = false
 					_blade_cued = false
 					sprite.play("attack")
-				elif absf(offset.x) > (42 if mounted else 37) and absf(position.x - spawn_point.x) < chase_distance:
-					if mounted:
-						velocity.x = facing * 88.0
-					else:
-						var ahead := global_position + Vector2(facing * 24, -20)
-						var floor_query := PhysicsRayQueryParameters2D.create(ahead, ahead + Vector2(0,56),17)
-						if not get_world_2d().direct_space_state.intersect_ray(floor_query).is_empty():
-							velocity.x = facing * 70.0
+				elif absf(offset.x) > (42 if mounted else 37) and within_leash:
+					velocity.x = facing * (MOUNTED_CHASE_SPEED if mounted else FOOT_CHASE_SPEED)
 	sprite.flip_h = facing < 0.0
 	if hurt_left <= 0.0 and absf(offset.y) < 28.0 and absf(offset.x) < (38.0 if mounted else 28.0) and velocity.x * offset.x > 0.0:
 		velocity.x = 0.0
 	if mounted and not is_zero_approx(velocity.x) and not _has_mounted_footing(velocity.x * delta):
 		velocity.x = 0.0
 		knockback_x = 0.0
+	elif not mounted and hurt_left <= 0.0 and not is_zero_approx(velocity.x):
+		var ahead := global_position + Vector2(signf(velocity.x) * 24, -20)
+		var floor_query := PhysicsRayQueryParameters2D.create(ahead, ahead + Vector2(0,56),17)
+		if get_world_2d().direct_space_state.intersect_ray(floor_query).is_empty():
+			velocity.x = 0.0
 	if swing <= 0.0 and stop_left <= 0.0 and hurt_left <= 0.0:
-		sprite.play("run" if absf(velocity.x) > 1 else "idle")
+		if velocity.x * facing < -1.0:
+			sprite.play_backwards("run")
+		else:
+			sprite.play("run" if absf(velocity.x) > 1 else "idle")
 	move_and_slide()
 	GROUND.pose(self,sprite,mounted,-23.0,delta)
+
+func _has_clear_strike() -> bool:
+	var ray := PhysicsRayQueryParameters2D.create(global_position + Vector2(0,-20), target.global_position + Vector2(0,-20),1)
+	return get_world_2d().direct_space_state.intersect_ray(ray).is_empty()
 
 func _has_mounted_footing(travel: float) -> bool:
 	if not is_on_floor():

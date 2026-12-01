@@ -45,12 +45,11 @@ var transition_boss_from := Vector2.ZERO
 var transition_boss_to := Vector2.ZERO
 var restore_controls := true
 var wave_rest_left := 0.0
-const WAVE_REST := 3.5
+const WAVE_REST := 2.5
 const REQUIRED_GUARD_WAVES := 2
 var guard_waves_cleared := 0
 var guard_wave_active := false
 var entrance_cover := ColorRect.new()
-var entrance_title: Label
 var entrance_name: Label
 var sweeps: Array[Dictionary] = []
 var shake: float = 0.0
@@ -58,12 +57,8 @@ var clock: float = 0.0
 var rings: Array[Dictionary] = []
 var hud := CanvasLayer.new()
 var boss_bar := HEALTH_BAR.new()
-var health_label: Label
-var health_count: Label
-var phase_label: Label
 var result_label: Label
 var player_bar := HEALTH_BAR.new()
-var boss_title: Label
 var player_card := Panel.new()
 var boss_card := Panel.new()
 var result_card := Panel.new()
@@ -115,11 +110,11 @@ func start() -> void:
 	# Enable the scene's saved arena walls without replacing editor changes.
 	for collision: CollisionShape2D in walls.get_children():
 		collision.set_deferred("disabled",false)
-	level.camera.limit_left = int(arena_left - 32)
-	level.camera.limit_right = int(arena_right + 32)
+	# Keep the cut end of the ground outside the camera, with room ahead.
+	level.camera.limit_left = int(level.left_edge + 8)
+	level.camera.limit_right = int(arena_right + 128)
 	hud.show()
 	event_burst(boss.global_position, "summon")
-	phase_label.text = ""
 
 func spawn_enemy(kind: String, at: Vector2) -> CharacterBody2D:
 	var actor := ENEMY.new()
@@ -230,14 +225,10 @@ func begin_phase_two() -> void:
 	for actor: Node in get_tree().get_nodes_in_group("jungle_enemies"):
 		if actor.kind in ["skeleton", "archer"]:
 			actor.die()
-	phase_label.text = "THE ASCETIC PREPARES..."
-	entrance_title.text = "PHASE II"
 	entrance_name.text = "THE TARNISHED WIDOW"
 	entrance_cover.color.a = 0
 	entrance_cover.show()
-	entrance_title.modulate.a = 0
 	entrance_name.modulate.a = 0
-	entrance_title.hide()
 	entrance_name.hide()
 	shake = 0
 
@@ -254,7 +245,6 @@ func _physics_process(delta: float) -> void:
 	entrance_cover.color.a = 0.18 * dim_in * dim_out
 	var title_in := smoothstep(PHASE_ARRIVAL_TIME, 4.4, transition_elapsed)
 	var title_out := 1.0 - smoothstep(5.0, PHASE_FINISH_TIME, transition_elapsed)
-	entrance_title.modulate.a = title_in * title_out
 	entrance_name.modulate.a = title_in * title_out
 	if transition_elapsed >= PHASE_STRIKE_TIME and not transition_push_started:
 		transition_push_started = true
@@ -280,7 +270,6 @@ func _physics_process(delta: float) -> void:
 	if transition_elapsed >= PHASE_RITUAL_TIME and not transition_ritual_started:
 		transition_ritual_started = true
 		transition_spawn_point = free_spawn(screen_spawn(0.5).x)
-		phase_label.text = "THE ASCETIC CALLS..."
 		event_burst(boss.position + Vector2(boss.facing * 26, 0), "ritual")
 		event_burst(transition_spawn_point, "ritual")
 		_play_impact(boss.position, false)
@@ -299,7 +288,6 @@ func _physics_process(delta: float) -> void:
 		transition_arrived = true
 		special._play("idle")
 		special.sprite.speed_scale = 1
-		entrance_title.show()
 		entrance_name.show()
 		event_burst(special.position, "arrival")
 		_play_impact(special.position, true)
@@ -307,7 +295,6 @@ func _physics_process(delta: float) -> void:
 	if transition_elapsed >= PHASE_FINISH_TIME:
 		transitioning = false
 		entrance_cover.hide()
-		entrance_title.hide()
 		entrance_name.hide()
 		if is_instance_valid(special):
 			special.art_offset = Vector2.ZERO
@@ -318,7 +305,6 @@ func _physics_process(delta: float) -> void:
 		boss.sprite.speed_scale = 1
 		player.control_enabled = restore_controls
 		player.invulnerability = maxf(player.invulnerability, 0.75)
-		phase_label.text = "PHASE II   /   TARNISHED WIDOW"
 
 func attack_sweep(at: Vector2, facing: float, heavy: bool) -> void:
 	sweeps.append({"at": at, "face": facing, "age": 0.0, "life": 0.18, "heavy": heavy})
@@ -369,7 +355,6 @@ func finish(won: bool) -> void:
 	active = false
 	transitioning = false
 	entrance_cover.hide()
-	entrance_title.hide()
 	entrance_name.hide()
 	landing_warning = false
 	player.attack_left = 0
@@ -394,13 +379,11 @@ func finish(won: bool) -> void:
 		event_burst(death_origin + Vector2(0, -32), "heavy_hit")
 		_play_impact(death_origin, true)
 		shake = 6.5
-		phase_label.text = ""
 		boss_defeated.emit()
 		return
 	result_label.text = "THE FOREST CLAIMS YOU"
 	result_card.show()
 	result_label.show()
-	phase_label.text = "Watch the windups. Move when the Widow vanishes."
 	shake = 1.5
 
 func _update_victory(delta: float) -> void:
@@ -470,7 +453,6 @@ func _process(delta: float) -> void:
 		start()
 	if started:
 		boss_bar.value = boss.health if is_instance_valid(boss) else 0
-		health_count.text = "%02d / %02d" % [player_health, PLAYER_MAX_HEALTH]
 		player_bar.value = player_health
 	shake = move_toward(shake, 0, delta * 8)
 	var preferences := get_node_or_null("/root/Preferences")
@@ -581,10 +563,6 @@ func _draw() -> void:
 		var center := 0.0 if sweep.face > 0 else PI
 		draw_arc(sweep.at, 35 if sweep.heavy else 24, center - 0.95, center + 0.95, 20, Color(1, 0.88, 0.58, alpha), 2.2 if sweep.heavy else 1.2)
 
-	if active:
-		for x: float in [arena_left + 7, arena_right - 7]:
-			draw_line(Vector2(x, -4), Vector2(x, -93), Color(0.5, 0.85, 0.7, 0.3), 2)
-
 func _style(tint: Color) -> StyleBoxFlat:
 	var box := StyleBoxFlat.new()
 	box.bg_color = tint
@@ -623,24 +601,13 @@ func _build_hud() -> void:
 	entrance_cover.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	hud.add_child(entrance_cover)
 	entrance_cover.hide()
-	entrance_title = _label("PHASE II", Vector2.ZERO, Vector2.ZERO, 20, GOLD)
 	entrance_name = _label("THE TARNISHED WIDOW", Vector2.ZERO, Vector2.ZERO, 38, Color("eee2c4"))
-	entrance_title.hide()
 	entrance_name.hide()
 	for panel: Panel in [player_card, boss_card, result_card]:
 		panel.add_theme_stylebox_override("panel", _panel_style())
 		panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		hud.add_child(panel)
 	result_card.hide()
-	boss_title = _label("Ascetic", Vector2.ZERO, Vector2.ZERO, 22, Color("d6ccba"))
-	boss_title.add_theme_font_override("font", PIXEL_FONT)
-	phase_label = _label("", Vector2.ZERO, Vector2.ZERO, 14, Color("a6b7a4"))
-	health_label = _label("", Vector2.ZERO, Vector2.ZERO, 19, Color("eee2c4"))
-	health_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
-	health_label.text = "Vikram"
-	health_label.add_theme_font_size_override("font_size", 18)
-	health_count = _label("", Vector2.ZERO, Vector2.ZERO, 14, Color("ada99b"))
-	health_count.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	player_bar.player_style = true
 	hud.add_child(boss_bar)
 	hud.add_child(player_bar)
@@ -664,26 +631,16 @@ func _layout_hud() -> void:
 	var w := hud_size.x
 	var h := hud_size.y
 	entrance_cover.size = hud_size
-	entrance_title.position = Vector2(0, h * 0.28)
-	entrance_title.size = Vector2(w, 30)
-	entrance_name.position = Vector2(0, h * 0.28 + 38)
+	entrance_name.position = Vector2(0, h * 0.28)
 	entrance_name.size = Vector2(w, 55)
 	var margin := 32.0
 	var boss_width := minf(600, w * 0.55)
 	var boss_x := (w - boss_width) * 0.5
-	boss_title.position = Vector2(boss_x, h - 84)
-	boss_title.size = Vector2(boss_width, 28)
-	boss_bar.position = Vector2(boss_x, h - 48)
-	boss_bar.size = Vector2(boss_width, 15)
-	phase_label.position = Vector2(boss_x, h - 29)
-	phase_label.size = Vector2(boss_width, 22)
+	boss_bar.position = Vector2(boss_x, h - 148)
+	boss_bar.size = Vector2(boss_width, 124)
 	var player_width := minf(260, w * 0.28)
-	health_label.position = Vector2(margin, margin - 8)
-	health_label.size = Vector2(player_width - 85, 27)
-	health_count.position = Vector2(margin + player_width - 85, margin - 4)
-	health_count.size = Vector2(85, 22)
-	player_bar.position = Vector2(margin, margin + 22)
-	player_bar.size = Vector2(player_width, 17)
+	player_bar.position = Vector2(margin, margin)
+	player_bar.size = Vector2(player_width, 64)
 	var card_width := minf(w - 48, 580)
 	result_card.position = Vector2((w - card_width) * 0.5, h * 0.38)
 	result_card.size = Vector2(card_width, 112)

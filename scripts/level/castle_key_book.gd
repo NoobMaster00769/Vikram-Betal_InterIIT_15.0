@@ -3,6 +3,7 @@ signal closed
 signal solved
 signal clue_requested
 const FONT = preload("res://assets/menu/fonts/PixelifySans.ttf")
+const PAPER_TEXT_BUTTON = preload("res://scripts/level/paper_text_button.gd")
 const TITLE = preload("res://assets/menu/fonts/GrenzeGotisch.ttf")
 const PAPER = preload("res://addons/Super Asset Bundle #2 - Adventure Time v1.5/Paper Pack/Sprites/Paper/0.png")
 const LOCK_PLATE = preload("res://assets/castle/lock_plate.svg")
@@ -88,7 +89,7 @@ func _ready() -> void:
 		entry.add_theme_color_override("font_color",Color("f3dabb"))
 		entry_labels.append(entry)
 	for i: int in range(4):
-		var button := _button(Keys.NAMES[i],Rect2(745+(i%2)*230,545+(i/2)*112,200,86))
+		var button := _button(Keys.NAMES[i],Rect2(745+(i%2)*230,545+(i/2)*112,200,86),false)
 		button.add_theme_font_size_override("font_size",25)
 		for state: String in ["font_color","font_hover_color","font_pressed_color","font_hover_pressed_color","font_focus_color"]:
 			button.add_theme_color_override(state,Keys.COLOURS[i])
@@ -151,19 +152,12 @@ func _label(value: String,rect: Rect2,font_size: int,title: bool = false) -> Lab
 	add_child(label)
 	return label
 
-func _button(value: String,rect: Rect2) -> Button:
-	var button := Button.new()
+func _button(value: String,rect: Rect2,underline_on_highlight := true) -> Button:
+	var button := PAPER_TEXT_BUTTON.new()
+	button.underline_on_highlight = underline_on_highlight
 	button.text = value
 	button.position = rect.position
 	button.size = rect.size
-	button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	button.add_theme_font_override("font",FONT)
-	button.add_theme_font_size_override("font_size",30)
-	for state: String in ["normal","hover","pressed","focus","disabled"]:
-		button.add_theme_stylebox_override(state,StyleBoxEmpty.new())
-	button.add_theme_color_override("font_color",INK)
-	for state: String in ["hover","pressed","focus"]:
-		button.add_theme_color_override("font_"+state+"_color",Color("913d32"))
 	for event: String in ["mouse_entered","mouse_exited","focus_entered","focus_exited"]:
 		button.connect(event,ink_layer.queue_redraw)
 	add_child(button)
@@ -343,11 +337,6 @@ func _draw_ink() -> void:
 		for radius: float in [69,58,47,37]:
 			ink_layer.draw_circle(Vector2.ZERO,radius,Color(1.0,0.87,0.56,0.22),true,-1.0,true)
 		ink_layer.draw_set_transform(Vector2.ZERO)
-	for button: Button in [confirm,undo_button,close_button]:
-		if button.visible and not button.disabled and (button.is_hovered() or button.has_focus()):
-			var rect := button.get_rect()
-			var baseline := rect.get_center().y+minf(18.0,rect.size.y*0.42)
-			ink_layer.draw_line(Vector2(rect.position.x+35,baseline),Vector2(rect.end.x-35,baseline),Color("913d32"),1.4,true)
 
 func _draw_key(at: Vector2,index: int,extent: float,tint: Color = Color.WHITE) -> void:
 	var bounds := Rect2(at-Vector2.ONE*extent*0.5,Vector2.ONE*extent)

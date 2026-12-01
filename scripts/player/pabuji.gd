@@ -11,6 +11,7 @@ const FRAMES = preload("res://scripts/level/desert_animation_frames.gd")
 const SPEAR_ART = preload("res://scripts/player/pabuji_spear.gd")
 const QUICKSAND_STOP_DISTANCE := 32.0
 const QUICKSAND_RESCUE_DELAY := 3.5
+const REMOUNT_RESCUE_DELAY := 5.0
 const MOUNTED_JUMP_BODY := Rect2(-14, -57, 28, 29)
 const FOOT_UPPER_BODY := Rect2(-7, -47, 14, 21)
 const SPEAR_CONTACT_FIRST := 4
@@ -18,6 +19,9 @@ const SPEAR_CONTACT_LAST := 5
 const SPEAR_TARGET_MARGIN := 12.0
 const SPEAR_STANDING_DAMAGE := 34
 const SPEAR_GALLOP_DAMAGE := 48
+const MAX_CHAINED_ATTACKS := 3
+const ATTACK_CHAIN_GRACE := 0.25
+const ATTACK_RECOVERY := 0.5
 @export var max_health: int = 100
 @export var foot_speed: float = 90.0
 var horse_stop_left: float = 0.0
@@ -45,6 +49,9 @@ var knockback_x: float = 0.0
 var hit_pause: float = 0.0
 var attack_buffer: float = 0.0
 var attack_elapsed: float = 0.0
+var _consecutive_attacks := 0
+var _attack_chain_left := 0.0
+var _attack_recovery_left := 0.0
 var hit_material: ShaderMaterial
 var _quicksand_bank_direction := 0.0
 var _quicksand_rescue_left := 0.0
@@ -97,12 +104,22 @@ func _physics_process(delta: float) -> void:
 	sprite.speed_scale = 1.0
 	hurt_left = maxf(0.0,hurt_left-delta)
 	attack_buffer = maxf(0.0,attack_buffer-delta)
+	if attack_left <= 0.0:
+		_attack_recovery_left = maxf(0.0, _attack_recovery_left - delta)
+		_attack_chain_left = maxf(0.0, _attack_chain_left - delta)
+		if _attack_chain_left <= 0.0:
+			_consecutive_attacks = 0
 	hit_material.set_shader_parameter("flash",clampf((hurt_left-0.14)/0.08,0.0,0.85))
 	invulnerability = maxf(0.0, invulnerability - delta)
 	sprite.modulate = Color.WHITE
 	if control_enabled and Input.is_action_just_pressed("vikram_interact"):
 		if not get_parent().has_method("try_interact") or not get_parent().try_interact(self):
 			toggle_mount()
+	if _quicksand_rescue_left > 0.0 and (dismount_left <= 0.0 or not horse_trapped):
+		_quicksand_rescue_left -= delta
+		if _quicksand_rescue_left <= 0.0:
+			die(true)
+			return
 	if mount_left > 0.0:
 		mount_left = maxf(0.0, mount_left - delta)
 		velocity = Vector2.ZERO
@@ -122,11 +139,6 @@ func _physics_process(delta: float) -> void:
 		if dismount_left <= 0.0:
 			_finish_dismount()
 		return
-	if _quicksand_rescue_left > 0.0:
-		_quicksand_rescue_left -= delta
-		if _quicksand_rescue_left <= 0.0:
-			die(true)
-			return
 	if control_enabled and Input.is_action_just_pressed("vikram_attack"):
 		start_attack()
 	if attack_left <= 0.0 and attack_buffer > 0.0:
@@ -188,12 +200,13 @@ func _physics_process(delta: float) -> void:
 		velocity.y = 0.0
 	var jumped_this_frame := false
 	if jump_buffer > 0.0 and coyote_time > 0.0 and control_enabled:
-		jumped_this_frame = true
-		velocity.y = -jump_speed
 		jump_buffer = 0.0
-		coyote_time = 0.0
-		jump_count += 1
-		jumped.emit()
+		if not mounted or _has_mounted_jump_clearance():
+			jumped_this_frame = true
+			velocity.y = -jump_speed
+			coyote_time = 0.0
+			jump_count += 1
+			jumped.emit()
 	if Input.is_action_just_released("vikram_jump") and velocity.y < -125.0:
 		velocity.y = -125.0
 	if hurt_left <= 0.0:
@@ -256,13 +269,23 @@ func _set_upper_body(shape: Shape2D, center: Vector2) -> void:
 		_upper_body.shape = shape
 		_upper_body.position = center
 
-func _has_upper_body_clearance(shape: Shape2D, center: Vector2, feet: Vector2) -> bool:
+func _has_mounted_jump_clearance() -> bool:
+	var rise := jump_speed * jump_speed / (2.0 * gravity)
+	return _has_upper_body_clearance(_mounted_jump_shape, MOUNTED_JUMP_BODY.get_center(), global_position, Vector2.UP * rise)
+
+func _has_upper_body_clearance(shape: Shape2D, center: Vector2, feet: Vector2, motion := Vector2.ZERO) -> bool:
 	var query := PhysicsShapeQueryParameters2D.new()
 	query.shape = shape
 	query.transform = Transform2D(0.0, feet + center)
 	query.collision_mask = 1
 	query.exclude = [get_rid()]
-	return get_world_2d().direct_space_state.intersect_shape(query, 1).is_empty()
+	var space := get_world_2d().direct_space_state
+	if not space.intersect_shape(query, 1).is_empty():
+		return false
+	if motion.is_zero_approx():
+		return true
+	query.motion = motion
+	return space.cast_motion(query)[0] >= 1.0
 
 func _check_quicksand_bank(direction: float, delta: float, grounded: bool) -> void:
 	var previous_bank_direction := _quicksand_bank_direction
@@ -285,7 +308,10 @@ func _check_quicksand_bank(direction: float, delta: float, grounded: bool) -> vo
 func _touching_spikes() -> bool:
 	for i in get_slide_collision_count():
 		var contact := get_slide_collision(i)
-		var ground := contact.get_collider() as TileMapLayer
+		var collider := contact.get_collider() as Node
+		if collider != null and collider.is_in_group(&"desert_spikes"):
+			return true
+		var ground := collider as TileMapLayer
 		if ground == null or ground.tile_set.get_custom_data_layer_by_name("lethal") < 0:
 			continue
 		# Physics bodies can contain a merged quadrant of tiles. Resolve the
@@ -306,6 +332,9 @@ func respawn() -> void:
 	knockback_x = 0.0
 	hit_pause = 0.0
 	attack_buffer = 0.0
+	_consecutive_attacks = 0
+	_attack_chain_left = 0.0
+	_attack_recovery_left = 0.0
 	sprite.speed_scale = 1.0
 	hit_material.set_shader_parameter("flash",0.0)
 	dismount_left = 0.0
@@ -380,21 +409,26 @@ func can_dismount_at_quicksand() -> bool:
 func _can_toggle_mount() -> bool:
 	return not dying and control_enabled and dismount_left <= 0.0 and mount_left <= 0.0 and horse_stop_left <= 0.0 and hurt_left <= 0.0 and attack_left <= 0.0 and is_on_floor()
 
+func can_mount() -> bool:
+	if mounted or not _can_toggle_mount() or not is_instance_valid(trapped_horse) or horse_trapped or not water_zones.is_empty():
+		return false
+	var horse_feet := parked_horse_feet
+	if global_position.distance_to(horse_feet) > mount_distance or absf(global_position.y - horse_feet.y) > 18.0:
+		return false
+	var ray := PhysicsRayQueryParameters2D.create(global_position + Vector2(0,-20), horse_feet + Vector2(0,-20), 1)
+	return get_world_2d().direct_space_state.intersect_ray(ray).is_empty() and _has_upper_body_clearance(_mounted_upper_shape, _mounted_upper_center, horse_feet)
+
 func toggle_mount() -> void:
 	if not _can_toggle_mount():
 		return
 	if mounted:
+		var level := get_parent()
+		if level.has_method("has_living_mounted_bandits") and level.has_living_mounted_bandits():
+			_quicksand_rescue_left = REMOUNT_RESCUE_DELAY
 		_begin_dismount(not water_zones.is_empty())
-	elif is_instance_valid(trapped_horse) and not horse_trapped and water_zones.is_empty():
-		var horse_feet := parked_horse_feet
-		if global_position.distance_to(horse_feet) > mount_distance or absf(global_position.y - horse_feet.y) > 18.0:
-			return
-		var ray := PhysicsRayQueryParameters2D.create(global_position + Vector2(0,-20), horse_feet + Vector2(0,-20), 1)
-		if not get_world_2d().direct_space_state.intersect_ray(ray).is_empty():
-			return
-		if not _has_upper_body_clearance(_mounted_upper_shape, _mounted_upper_center, horse_feet):
-			return
-		global_position = horse_feet
+	elif can_mount():
+		_quicksand_rescue_left = 0.0
+		global_position = parked_horse_feet
 		velocity = Vector2.ZERO
 		jump_buffer = 0.0
 		facing = -1.0 if trapped_horse.flip_h else 1.0
@@ -461,14 +495,18 @@ func _finish_dismount() -> void:
 	dismounted.emit()
 
 func start_attack() -> void:
-	if attack_left > 0.0:
-		if attack_left <= 0.18 and hurt_left <= 0.0:
-			attack_buffer = attack_left + 0.12
+	if dying or not control_enabled or dismount_left > 0.0 or mount_left > 0.0 or horse_stop_left > 0.0 or hurt_left > 0.0 or _attack_recovery_left > 0.0:
 		return
-	if dying or not control_enabled or dismount_left > 0.0 or mount_left > 0.0 or horse_stop_left > 0.0 or hurt_left > 0.0 or attack_left > 0.0:
+	if attack_left > 0.0:
+		if attack_left <= 0.18:
+			attack_buffer = attack_left + 0.12
 		return
 	attack_buffer = 0.0
 	attack_elapsed = 0.0
+	_attack_chain_left = ATTACK_CHAIN_GRACE
+	_consecutive_attacks += 1
+	if _consecutive_attacks == MAX_CHAINED_ATTACKS:
+		_attack_recovery_left = ATTACK_RECOVERY
 	attack_index += 1
 	var animation := "attack" if attack_index % 2 == 1 else "attack_down"
 	if mounted:

@@ -19,24 +19,25 @@ func run() -> void:
 	var editable_scene = load("res://Levels/desert_level.tscn").instantiate()
 	editable_scene.return_to_betal_on_completion = false
 	var ground: TileMapLayer = editable_scene.get_node("Main Layer")
-	check(ground.tile_set.get_physics_layers_count() == 1 and ground.tile_set.resource_path.ends_with("DesertTerrain.tres") and not ground.has_node("TerrainCollision") and not ground.has_node("Ramps"), "Desert uses native TileSet collision without separate terrain bodies")
-	var collision_complete := true
-	for cell: Vector2i in ground.get_used_cells():
-		var data := ground.get_cell_tile_data(cell)
-		collision_complete = collision_complete and data != null and data.get_collision_polygons_count(0) > 0
-	check(collision_complete, "Every painted tile on the solid terrain layer has collision")
-	var tile := ground.get_cell_tile_data(Vector2i.ZERO)
-	var original: PackedVector2Array = tile.get_collision_polygon_points(0, 0).duplicate()
-	var edited: PackedVector2Array = original.duplicate()
-	edited[0].x -= 1.0
-	tile.set_collision_polygon_points(0, 0, edited)
+	var baked_ground: StaticBody2D = editable_scene.get_node("TerrainCollision/Ground")
+	var baked_spikes: StaticBody2D = editable_scene.get_node("TerrainCollision/Spikes")
+	check(not ground.collision_enabled and baked_ground.get_child_count() > 0 and baked_spikes.get_child_count() > 0, "The scene saves editable terrain and spike bodies with TileMap collision disabled")
+	check(baked_ground.get_children().all(func(node): return node is CollisionPolygon2D and node.owner == editable_scene), "Ground polygons belong to the saved scene")
+	var starting_bank: CollisionPolygon2D = baked_ground.get_node("Ground_001")
+	var original_position := starting_bank.position
+	starting_bank.position.y += 8.0
 	root.add_child(editable_scene)
 	current_scene = editable_scene
 	await frames(20)
-	check(tile.get_collision_polygon_points(0, 0) == edited, "Starting the level preserves TileSet collision edits")
-	tile.set_collision_polygon_points(0, 0, original)
+	var bank_ray := PhysicsRayQueryParameters2D.create(Vector2(72, -10), Vector2(72, 18), 1)
+	var bank_hit := baked_ground.get_world_2d().direct_space_state.intersect_ray(bank_ray)
+	check(not bank_hit.is_empty() and bank_hit.collider == baked_ground and is_equal_approx(bank_hit.position.y, 8.0), "Physics uses the edited bank polygon at runtime")
 	var level = current_scene
 	var rider = level.player
+	starting_bank.position = original_position
+	rider.position = rider.spawn_point
+	rider.velocity = Vector2.ZERO
+	await frames(20)
 	var preferences = root.get_node("Preferences")
 	var saved_motion: bool = preferences.values.reduced_motion
 	preferences.values.reduced_motion = false
@@ -64,14 +65,10 @@ func run() -> void:
 	rider.position.y = rider.fall_limit + 50
 	await frames(90)
 	check(rider.is_on_floor() and rider.position.distance_to(rider.spawn_point) < 2, "Falling returns horse and rider to the starting bank")
-	var spikes: Array[Vector2i] = []
-	for cell in ground.get_used_cells():
-		if ground.get_cell_tile_data(cell).get_custom_data("lethal"):
-			spikes.append(cell)
-	check(not spikes.is_empty(), "Spike tiles carry lethal custom data")
+	check(baked_spikes.is_in_group(&"desert_spikes"), "The saved spike body is marked lethal")
 	# This spike has room above it for the mounted body without intersecting a ledge.
 	var spike_position := ground.to_global(ground.map_to_local(Vector2i(71,-1)))
-	check(Vector2i(71,-1) in spikes, "The exposed test spike is lethal")
+	check(baked_spikes.get_children().any(func(node): return node.global_position == spike_position and node.owner == editable_scene), "The exposed test spike has a saved collider")
 	var contacts := [0]
 	rider.died.connect(func() -> void: contacts[0] += 1)
 	rider.global_position = spike_position + Vector2(0, -48)
@@ -104,20 +101,16 @@ func run() -> void:
 	Input.action_release("vikram_right")
 	await frames(10)
 	check(rider.mounted and rider.is_on_floor() and rider.position.x > 785.0 and rider.position.x < 834.0, "The mounted horse can ride under the low overhang")
-	var lowest_y: float = rider.position.y
-	var bumped_ceiling := false
+	var jump_count: int = rider.jump_count
 	Input.action_press("vikram_jump")
-	for tick in range(12):
-		await frames(1)
-		lowest_y = minf(lowest_y, rider.position.y)
-		bumped_ceiling = bumped_ceiling or rider.is_on_ceiling()
+	await frames(12)
 	Input.action_release("vikram_jump")
-	check(bumped_ceiling and lowest_y > -1.0, "The mounted rider hits the overhang before clipping into it")
+	check(rider.jump_count == jump_count and rider.is_on_floor(), "The horse cannot jump directly under the overhang")
 	await frames(12)
 	rider.toggle_mount()
 	await frames(44)
-	lowest_y = rider.position.y
-	bumped_ceiling = false
+	var lowest_y: float = rider.position.y
+	var bumped_ceiling := false
 	Input.action_press("vikram_jump")
 	for tick in range(12):
 		await frames(1)

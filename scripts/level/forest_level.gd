@@ -16,6 +16,7 @@ var ending_flow: Node
 signal game_complete
 signal boss_transition_started
 var boss_fight: Node2D
+var travel_health_bar: Control
 var player: CharacterBody2D
 var camera: Camera2D
 var left_edge: float
@@ -70,10 +71,29 @@ func _ready() -> void:
 		if boss_story_entry:
 			_reveal_boss_arena()
 		return
+	_build_travel_health_hud()
 	var encounter: Node = preload("res://scripts/level/betal_tree_encounter.gd").new()
 	encounter.name = "BetalTreeEncounter"
 	encounter.next_level_scene = pabuji_next_level_scene
 	add_child(encounter)
+
+func _build_travel_health_hud() -> void:
+	var health_hud := CanvasLayer.new()
+	health_hud.name = "VikramHealthHUD"
+	health_hud.layer = 40
+	add_child(health_hud)
+	travel_health_bar = preload("res://scripts/level/jungle_health_bar.gd").new()
+	travel_health_bar.player_style = true
+	# Forest travel precedes combat; the arena begins with the same full vitality.
+	travel_health_bar.max_value = 24
+	travel_health_bar.value = 24
+	health_hud.add_child(travel_health_bar)
+	_layout_travel_health_hud()
+	get_viewport().size_changed.connect(_layout_travel_health_hud)
+
+func _layout_travel_health_hud() -> void:
+	travel_health_bar.position = Vector2(32, 32)
+	travel_health_bar.size = Vector2(minf(260, get_viewport_rect().size.x * 0.28), 64)
 
 func _starting_position() -> Vector2:
 	var marker: Marker2D = get_node_or_null("ForestSpawn") as Marker2D
@@ -137,7 +157,8 @@ func _physics_process(delta: float) -> void:
 	var look: float = player.facing * 25
 	var target := Vector2(player.position.x + look, CAMERA_Y)
 	if boss_fight != null and boss_fight.started:
-		target.x = (boss_fight.arena_left + boss_fight.arena_right) * 0.5
+		var half_view := get_viewport_rect().size.x / camera.zoom.x * 0.5
+		target.x = maxf((boss_fight.arena_left + boss_fight.arena_right) * 0.5 + 48.0, left_edge + 8.0 + half_view)
 	camera_position.x = lerpf(camera_position.x, target.x, 1.0 - exp(-delta * 7.0))
 	camera_position.y = CAMERA_Y
 	camera.position = Vector2(roundf(camera_position.x * pixel_scale) / pixel_scale, CAMERA_Y)

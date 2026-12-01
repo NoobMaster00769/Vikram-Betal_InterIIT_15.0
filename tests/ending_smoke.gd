@@ -92,7 +92,7 @@ func run_checks() -> void:
 	var fight: Node2D = level.boss_fight
 	fight.guard_waves_cleared = 2
 	fight.boss.take_damage(100)
-	check(level.ending_started and not fight.result_label.visible and fight.phase_label.text == "","Winning suppresses the old victory message")
+	check(level.ending_started and not fight.result_label.visible,"Winning suppresses the old victory message")
 	check(not level.player.control_enabled and not fight.active,"Victory stops combat before the cinematic fade")
 	await wait_seconds(.85)
 	check(level.ending_player.playing and level.ending_player.sequence_id == "boss_defeat","Boss victory fade opens the ending")

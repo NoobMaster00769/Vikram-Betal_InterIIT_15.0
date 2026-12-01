@@ -46,6 +46,27 @@ func run() -> void:
 	player.position = Vector2(120,-260)
 	player.velocity = Vector2.ZERO
 	await frames(12)
+	for mounted in [true, false]:
+		if not mounted:
+			player.toggle_mount()
+			await frames(45)
+		var first_attack: int = player.attack_index
+		for tick in 180:
+			if player.attack_index >= first_attack + 3:
+				break
+			player.start_attack()
+			await frames(1)
+		while player.attack_left > 0.0:
+			await frames(1)
+		await spam(player, 26)
+		check(player.attack_index == first_attack + 3, "Three chained attacks block further swings through the first 26 recovery frames")
+		await frames(6)
+		check(player.attack_index == first_attack + 3, "Recovery does not queue an extra attack")
+		player.start_attack()
+		check(player.attack_index == first_attack + 4, "A fresh press attacks again after about half a second")
+		await frames(80)
+	player.toggle_mount()
+	await frames(45)
 	Input.action_press("vikram_right")
 	var result := await spam(player,150)
 	Input.action_release("vikram_right")
