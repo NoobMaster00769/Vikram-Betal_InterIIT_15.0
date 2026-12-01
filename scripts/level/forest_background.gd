@@ -1,26 +1,20 @@
 @tool
 extends Node2D
-## Preloaded layers tiled around the current camera with a full viewport overscan.
+## Repeating parallax textures that cover the camera viewport.
 const SCROLL := [0.08, 0.2, 0.4, 0.65]
+const OVERSCAN := 8.0
 var sway_materials: Array[ShaderMaterial] = []
 
 func _ready() -> void:
 	for layer: Node2D in get_children():
-		var original: Sprite2D = layer.get_node("Forest")
-		for i: int in range(4):
-			var copy := Sprite2D.new()
-			copy.name = "Repeat%d" % i
-			copy.texture = original.texture
-			copy.centered = false
-			layer.add_child(copy)
+		var sprite: Sprite2D = layer.get_node("Forest")
 		var sway := ShaderMaterial.new()
 		sway.shader = preload("res://shaders/forest_sway.gdshader")
 		var index := layer.get_index()
 		sway.set_shader_parameter("strength", [0.0, 0.0010, 0.0018, 0.0025][index])
 		sway.set_shader_parameter("phase", float(index) * 0.7)
 		sway.set_shader_parameter("motion_scale", 0.0 if Engine.is_editor_hint() else 1.0)
-		for sprite: Sprite2D in layer.get_children():
-			sprite.material = sway
+		sprite.material = sway
 		sway_materials.append(sway)
 	var camera := get_viewport().get_camera_2d()
 	if camera != null:
@@ -42,13 +36,16 @@ func align_to_camera(camera: Camera2D) -> void:
 	var top := center.y - extent.y * 0.5
 	for i: int in range(get_child_count()):
 		var layer: Node2D = get_child(i)
-		var original: Sprite2D = layer.get_node("Forest")
-		# Overscan prevents rounding, camera motion and resizing from exposing a gap.
-		var factor := (extent.y + 16.0) / original.texture.get_height()
-		var width := original.texture.get_width() * factor
+		var sprite: Sprite2D = layer.get_node("Forest")
+		var texture_size := sprite.texture.get_size()
+		var factor := (extent.y + OVERSCAN * 2.0) / texture_size.y
+		var tile_width := texture_size.x * factor
 		var anchor: float = center.x * (1.0 - SCROLL[i])
-		var start := floorf((left - anchor) / width) * width + anchor
-		for j: int in range(layer.get_child_count()):
-			var sprite: Sprite2D = layer.get_child(j)
-			sprite.scale = Vector2.ONE * factor
-			sprite.position = Vector2(start + (j - 1) * width, top - 8)
+		var start := floorf((left - anchor) / tile_width) * tile_width + anchor
+		# Draw one quad per layer. The sway shader wraps UV.x inside the quad,
+		# so pixel snapping cannot separate adjacent tiles.
+		var repeats := ceilf(extent.x / tile_width) + 3.0
+		sprite.region_rect = Rect2(Vector2.ZERO, Vector2(texture_size.x * repeats, texture_size.y))
+		sprite.region_enabled = true
+		sprite.scale = Vector2.ONE * factor
+		sprite.position = Vector2(start - tile_width, top - OVERSCAN)
