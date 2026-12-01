@@ -178,6 +178,8 @@ var _position_counts: Dictionary = {}
 var _dev_solving: bool = false
 
 
+var show_level_behind := false
+
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	_was_tree_paused = get_tree().paused
@@ -202,7 +204,9 @@ func _ready() -> void:
 	resized.connect(_fit_controls)
 	_fit_controls()
 	start(layout_index)
-	add_child(OPENING.new())
+	var opening := OPENING.new()
+	opening.show_level_behind = show_level_behind
+	add_child(opening)
 
 
 ## Begin (or restart) the trial. Pass -1 for a random layout.
@@ -698,6 +702,7 @@ func close_book() -> void:
 	if opening != null:
 		opening.finish()
 	var closing := CLOSING.new()
+	closing.show_level_behind = show_level_behind
 	add_child(closing)
 	await closing.finished
 
@@ -892,7 +897,7 @@ func _ornament(x: float, y: float, width: float) -> void:
 
 
 func _draw() -> void:
-	draw_rect(Rect2(Vector2.ZERO, size), COL_BG)
+	draw_rect(Rect2(Vector2.ZERO, size), OPENING.LEVEL_TINT if show_level_behind else COL_BG)
 	draw_set_transform(_origin(), 0, Vector2.ONE * _scale_factor())
 	if use_book_background and book_texture:
 		draw_texture_rect_region(book_texture, Rect2(75, 30, 1770, 1020), BOOK_REGION)

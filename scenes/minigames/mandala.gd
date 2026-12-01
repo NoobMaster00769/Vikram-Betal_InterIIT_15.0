@@ -87,6 +87,8 @@ var _page_flip: TextureRect
 var _flip_frames := {}
 
 
+var show_level_behind := false
+
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	_was_tree_paused = get_tree().paused
@@ -121,7 +123,9 @@ func _ready() -> void:
 	else:
 		_update_progress()
 	board_area.grab_focus()
-	add_child(OPENING.new())
+	var opening := OPENING.new()
+	opening.show_level_behind = show_level_behind
+	add_child(opening)
 
 
 func _process(delta: float) -> void:
@@ -147,7 +151,7 @@ func _fit_canvas() -> void:
 func _build_book_ui() -> void:
 	var backdrop := ColorRect.new()
 	backdrop.size = Vector2(1920, 1080)
-	backdrop.color = NAVY
+	backdrop.color = OPENING.LEVEL_TINT if show_level_behind else NAVY
 	backdrop.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	canvas.add_child(backdrop)
 	var spread := AtlasTexture.new()
@@ -786,6 +790,7 @@ func close_book() -> void:
 	if opening != null:
 		opening.finish()
 	var closing := CLOSING.new()
+	closing.show_level_behind = show_level_behind
 	add_child(closing)
 	await closing.finished
 	match close_behavior:

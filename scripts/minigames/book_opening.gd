@@ -6,6 +6,10 @@ const FRAMES: Array[Texture2D] = [
 	preload("res://addons/Super Asset Bundle #2 - Adventure Time v1.5/Updated Paper Book/Sprites/Inventory Book/Book Open and Close/Style 2/Open/3.png"),
 	preload("res://addons/Super Asset Bundle #2 - Adventure Time v1.5/Updated Paper Book/Sprites/Inventory Book/Book Open and Close/Style 2/Open/4.png")
 ]
+const LEVEL_TINT := Color(0.055, 0.078, 0.137, 0.91)
+var show_level_behind := false
+var covered_children: Array[CanvasItem] = []
+var book_modulate: Color
 var elapsed: float = 0.0
 var active: bool = true
 var focus_before: WeakRef
@@ -20,13 +24,17 @@ func _ready() -> void:
 	if focus_owner != null:
 		focus_before = weakref(focus_owner)
 		focus_owner.release_focus()
+	if show_level_behind:
+		book_modulate = get_parent().self_modulate
+		covered_children = cover_book(self)
 	var preferences := get_node_or_null("/root/Preferences")
 	if preferences != null and bool(preferences.values.get("reduced_motion", false)):
 		finish()
 
 func _process(delta: float) -> void:
 	elapsed += delta
-	modulate.a = 1.0 - smoothstep(0.48, 0.62, elapsed)
+	if not show_level_behind:
+		modulate.a = 1.0 - smoothstep(0.48, 0.62, elapsed)
 	if elapsed >= 0.62:
 		finish()
 	else:
@@ -37,6 +45,11 @@ func finish() -> void:
 		return
 	active = false
 	hide()
+	if show_level_behind:
+		get_parent().self_modulate = book_modulate
+		for child in covered_children:
+			if is_instance_valid(child):
+				child.show()
 	if focus_before != null:
 		var previous = focus_before.get_ref()
 		if is_instance_valid(previous) and previous.is_visible_in_tree():
@@ -52,8 +65,18 @@ func _input(event: InputEvent) -> void:
 			return
 	get_viewport().set_input_as_handled()
 
+static func cover_book(transition: Control) -> Array[CanvasItem]:
+	var book := transition.get_parent() as Control
+	var covered: Array[CanvasItem] = []
+	book.self_modulate.a = 0.0
+	for child in book.get_children():
+		if child is CanvasItem and child != transition and child.visible:
+			child.hide()
+			covered.append(child)
+	return covered
+
 func _draw() -> void:
-	draw_rect(Rect2(Vector2.ZERO, size), Color("0e1423"))
+	draw_rect(Rect2(Vector2.ZERO, size), LEVEL_TINT if show_level_behind else Color("0e1423"))
 	var fit := minf(size.x / 1920.0, size.y / 1080.0)
 	draw_set_transform((size - Vector2(1920,1080) * fit) * 0.5, 0, Vector2.ONE * fit)
 	var frame := 0 if elapsed < 0.10 else (1 if elapsed < 0.22 else (2 if elapsed < 0.34 else 3))

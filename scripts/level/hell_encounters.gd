@@ -478,6 +478,7 @@ func _open_trial() -> void:
 	trial_won = false
 	trial_guardian_index = active_index
 	minigame = TRIALS[active_index].instantiate()
+	minigame.show_level_behind = true
 	if active_index != 1:
 		minigame.pause_level_while_open = false
 		minigame.close_behavior = 0

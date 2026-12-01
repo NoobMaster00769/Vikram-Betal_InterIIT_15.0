@@ -23,6 +23,8 @@ const NOTE_INSTRUMENTS := [0, 0, 1, 1, 2, 2, 1, 0, 0]
 const INSTRUMENT_COLORS := [Color("3e6261"), Color("8c4937"), Color("71552e")]
 const WASD_KEYS := [KEY_W, KEY_A, KEY_S, KEY_D]
 const ARROW_KEYS := [KEY_UP, KEY_LEFT, KEY_DOWN, KEY_RIGHT]
+const PRACTICE_KEYS := [KEY_A, KEY_S, KEY_G, KEY_J, KEY_L, KEY_SEMICOLON, KEY_H, KEY_D, KEY_F]
+const PRACTICE_KEY_LABELS := ["A","S","G","J","L",";","H","D","F"]
 const KEY_NAMES := ["W", "A", "S", "D"]
 const DIRECTION_NAMES := ["Up", "Left", "Down", "Right"]
 # The chart chooses the sound when a direction covers more than one note.
@@ -97,19 +99,22 @@ var result_body: Label
 
 @onready var canvas: Control = $BookCanvas
 @onready var lane: Control = $BookCanvas/LeftPage/PromptLane
-@onready var cycle: Control = $BookCanvas/LeftPage/BeatCycle
 @onready var heading: Label = $BookCanvas/LeftPage/Heading
-@onready var round_label: Label = $BookCanvas/LeftPage/RoundLabel
 @onready var status: Label = $BookCanvas/LeftPage/Status
 @onready var feedback: Label = $BookCanvas/LeftPage/Feedback
 @onready var primary: Button = $BookCanvas/LeftPage/StartButton
-@onready var replay: Button = $BookCanvas/LeftPage/ReplayButton
 @onready var timing: Button = $BookCanvas/LeftPage/TimingButton
 @onready var close_button: Button = $BookCanvas/LeftPage/CloseButton
 @onready var practice_credit: Label = $BookCanvas/RightPage/PracticeCredit
+@onready var correct_bar: ProgressBar = $BookCanvas/CorrectBar
+@onready var correct_count: Label = $BookCanvas/CorrectCount
 @onready var timeline: AudioStreamPlayer = $Audio/Timeline
 
+var show_level_behind := false
+
 func _ready() -> void:
+	if show_level_behind:
+		$BookCanvas/Backdrop.color = OPENING.LEVEL_TINT
 	for index in NAMES.size():
 		var instrument: String = INSTRUMENTS[NOTE_INSTRUMENTS[index]]
 		var button: Button = $BookCanvas/RightPage.get_node(instrument + "/" + NAMES[index] + "Button")
@@ -122,18 +127,23 @@ func _ready() -> void:
 		sample_data.append((player.stream as AudioStreamWAV).data)
 	sample_data.append(($Audio/Te.stream as AudioStreamWAV).data)
 	primary.pressed.connect(_primary)
-	replay.pressed.connect(_start_phrase)
 	timing.pressed.connect(_toggle_timing)
 	close_button.pressed.connect(_leave)
 	lane.draw.connect(_draw_lane)
-	cycle.draw.connect(_draw_cycle)
 	timeline.finished.connect(_on_timeline_finished)
 	resized.connect(_fit)
 	_fit()
 	_show_phrase()
+	_update_correct_meter()
 	_build_completion_popup()
 	primary.grab_focus()
-	add_child(OPENING.new())
+	var opening := OPENING.new()
+	opening.show_level_behind = show_level_behind
+	add_child(opening)
+
+func _show_help(show_help: bool) -> void:
+	$BookCanvas/RightPage.visible = not show_help
+	$BookCanvas/HowToPlay.visible = show_help
 
 func _fit() -> void:
 	var book_size := Vector2(1920, 1080)
@@ -144,12 +154,8 @@ func _fit() -> void:
 func _show_phrase() -> void:
 	var tempo: float = TEMPOS[round_index] if gentle else PRECISE_TEMPOS[round_index]
 	beat_seconds = 60.0 / tempo
-	round_label.text = "PHRASE %d OF %d  /  %d BEATS  /  %d BPM" % [
-		round_index + 1, PHRASES.size(), PHRASE_LENGTHS[round_index], tempo,
-	]
 	practice_credit.text = "%s (Popley) · Original four-beat backing" % MELODY_NAMES[round_index]
 	lane.queue_redraw()
-	cycle.queue_redraw()
 
 func _is_running() -> bool:
 	return phase in [Phase.LEAD_IN, Phase.PLAY]
@@ -157,8 +163,6 @@ func _is_running() -> bool:
 func _primary() -> void:
 	if _closed or _is_running() or phase == Phase.COMPLETE:
 		return
-	if phase == Phase.RESULT and best_hits[round_index] >= 0:
-		round_index += 1
 	_start_phrase()
 
 func _start_phrase() -> void:
@@ -170,6 +174,7 @@ func _start_phrase() -> void:
 	_show_phrase()
 	next_cue = 0
 	hits = 0
+	_update_correct_meter()
 	rest_errors = 0
 	last_miss_beat = -INF
 	judgments.clear()
@@ -178,8 +183,11 @@ func _start_phrase() -> void:
 	audible_time = 0.0
 	phase_beat = -LEAD_IN_SECONDS / beat_seconds
 	phase = Phase.LEAD_IN
+	for index in note_buttons.size():
+		note_buttons[index].text = "%s\n[%s]" % [NAMES[index], KEY_NAMES[NOTE_DIRECTIONS[index]]]
 	status.text = "Get ready…"
-	_set_feedback("Match each arrow as it reaches the marker.\nUse WASD or the arrow keys.")
+	primary.text = "Start"
+	_set_feedback("")
 	_set_controls()
 	timeline.stream = _build_timeline()
 	output_latency = AudioServer.get_output_latency()
@@ -198,8 +206,8 @@ func _toggle_timing() -> void:
 
 func _set_controls() -> void:
 	var finished := phase == Phase.COMPLETE
+	primary.visible = not _is_running() and not finished
 	primary.disabled = _is_running() or finished
-	replay.disabled = finished
 	timing.disabled = _is_running() or finished
 	for button in note_buttons:
 		button.disabled = finished
@@ -254,11 +262,10 @@ func _advance(time: float) -> void:
 			phase = Phase.PLAY
 			status.text = "Play the phrase"
 		_expire_cues(PHRASES[round_index])
-		# Show and sound the return to sam at the end of the phrase.
+		# Sound the return to sam at the end of the phrase.
 		if phase_beat >= PHRASE_LENGTHS[round_index] + 0.30:
 			_finish_round()
 	lane.queue_redraw()
-	cycle.queue_redraw()
 
 func _window(chart: Array, cue_index: int) -> float:
 	var limit := 0.40 if gentle else 0.20
@@ -299,8 +306,8 @@ func _press_note(index: int, direction: int = -1) -> void:
 	if not is_player_turn:
 		if phase == Phase.IDLE:
 			var instrument: String = INSTRUMENTS[NOTE_INSTRUMENTS[index]]
-			_set_feedback("%s · %s [%s]\nSelect Start phrase when ready." % [
-				instrument, NAMES[index], _direction_label(index),
+			_set_feedback("%s · %s [%s]" % [
+				instrument, NAMES[index], PRACTICE_KEY_LABELS[index],
 			])
 		return
 	if next_cue >= chart.size():
@@ -320,6 +327,7 @@ func _press_note(index: int, direction: int = -1) -> void:
 	var expected := int(cue.y)
 	if expected == index:
 		hits += 1
+		_update_correct_meter()
 		judgments[next_cue] = Judgment.HIT
 		var on_beat := 0.105 if gentle else 0.075
 		if absf(error) <= on_beat:
@@ -343,19 +351,23 @@ func _finish_round() -> void:
 	var passed := note_count - hits + rest_errors <= (1 if gentle else 0)
 	if passed:
 		best_hits[round_index] = maxi(hits, best_hits[round_index])
-	status.text = "%d / %d notes matched" % [hits, note_count]
-	if best_hits[round_index] >= 0:
 		if round_index == PHRASES.size() - 1:
 			_complete_phrases()
 		else:
-			primary.text = "Next phrase"
-			_set_feedback("Phrase restored." if passed else "Your previous pass is saved.", GREEN)
-	else:
-		primary.text = "Try this phrase again"
-		_set_feedback("Try again. Gentle allows one mistake." if gentle else "Try again and match every cue.")
+			round_index += 1
+			_start_phrase()
+		return
+	status.text = "Try again"
+	primary.text = "Retry phrase"
+	_set_feedback("Gentle allows one mistake." if gentle else "Match every cue.")
 	_set_controls()
-	if phase == Phase.RESULT:
-		primary.grab_focus()
+	primary.grab_focus()
+
+func _update_correct_meter() -> void:
+	var total := _note_count(round_index)
+	correct_bar.max_value = total
+	correct_bar.value = hits
+	correct_count.text = "Correct notes   %d / %d" % [hits, total]
 
 func _complete_phrases() -> void:
 	phase = Phase.COMPLETE
@@ -366,7 +378,6 @@ func _complete_phrases() -> void:
 	_show_completion_popup()
 	_set_controls()
 	lane.queue_redraw()
-	cycle.queue_redraw()
 
 func _note_count(index: int) -> int:
 	var count := 0
@@ -462,22 +473,6 @@ func _direction_label(note: int) -> String:
 	var direction: int = NOTE_DIRECTIONS[note]
 	return "%s / %s" % [KEY_NAMES[direction], DIRECTION_NAMES[direction]]
 
-func _draw_cycle() -> void:
-	var beat := -1
-	if phase == Phase.PLAY:
-		beat = posmod(floori(phase_beat), CYCLE_BEATS)
-	for index in CYCLE_BEATS:
-		var x := cycle.size.x * (index + 0.5) / CYCLE_BEATS
-		var ink := GOLD if index == 0 else MUTED
-		var ring := Rect2(x - 48, 4, 96, 39)
-		if index == beat:
-			cycle.draw_rect(ring, ink)
-			ink = Color("ffe4b4")
-		else:
-			cycle.draw_rect(ring, RULE, false, 1.0)
-		var caption := "1 · SAM" if index == 0 else str(index + 1)
-		_draw_center(cycle, caption, x, 31, 22, ink)
-
 func _draw_center(target: Control, value: String, x: float, baseline: float, font_size: int, color: Color) -> void:
 	var width := PIXEL_FONT.get_string_size(value, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
 	target.draw_string(PIXEL_FONT, Vector2(x - width * 0.5, baseline), value,
@@ -499,10 +494,22 @@ func _input(event: InputEvent) -> void:
 		_show_phrase()
 		judgments.resize(PHRASES[round_index].size())
 		judgments.fill(Judgment.HIT)
+		hits = _note_count(round_index)
+		_update_correct_meter()
 		_complete_phrases()
 		return
 
 	var key: int = event.physical_keycode if event.physical_keycode != 0 else event.keycode
+	if key in [KEY_ENTER, KEY_KP_ENTER] and not _is_running():
+		get_viewport().set_input_as_handled()
+		_primary()
+		return
+	if phase == Phase.IDLE:
+		var note := PRACTICE_KEYS.find(key)
+		if note >= 0:
+			get_viewport().set_input_as_handled()
+			_press_note(note)
+		return
 	var direction := WASD_KEYS.find(key)
 	if direction < 0:
 		direction = ARROW_KEYS.find(key)
@@ -595,6 +602,7 @@ func _leave(commit_completion: bool = false) -> void:
 	if opening != null:
 		opening.finish()
 	var closing := CLOSING.new()
+	closing.show_level_behind = show_level_behind
 	add_child(closing)
 	await closing.finished
 	var standalone := exit_requested.get_connections().is_empty()
