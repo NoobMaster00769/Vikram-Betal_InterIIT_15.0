@@ -9951,6 +9951,9 @@ size = Vector2(624, 64)
 [sub_resource type="RectangleShape2D" id="HellShape_LargeUpperBox"]
 size = Vector2(48, 48)
 
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_ca5jy"]
+size = Vector2(35, 32)
+
 [sub_resource type="RectangleShape2D" id="HellShape_UpperRightLedge"]
 size = Vector2(156, 17)
 
@@ -10623,6 +10626,10 @@ shape = SubResource("HellShape_UpperWalkway")
 [node name="LargeUpperBox" type="CollisionShape2D" parent="TerrainCollision" unique_id=1466022167]
 position = Vector2(296, -88)
 shape = SubResource("HellShape_LargeUpperBox")
+
+[node name="LargeUpperBox2" type="CollisionShape2D" parent="TerrainCollision" unique_id=1243072399]
+position = Vector2(256, -80)
+shape = SubResource("RectangleShape2D_ca5jy")
 
 [node name="UpperRightLedge2" type="CollisionShape2D" parent="TerrainCollision" unique_id=968467774]
 position = Vector2(656, 231.5)

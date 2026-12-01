@@ -162,9 +162,9 @@ func _build_book_ui() -> void:
 	puzzle_page = Control.new()
 	puzzle_page.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	canvas.add_child(puzzle_page)
-	_label(puzzle_page, "NACHIKETA / THE PATTERN PAGE", Rect2(195, 126, 660, 32), 21, MUTED)
+	#_label(puzzle_page, "NACHIKETA / THE PATTERN PAGE", Rect2(195, 126, 660, 32), 21, MUTED)
 	heading = _label(puzzle_page, "The Mandala", Rect2(195, 163, 660, 78), 64, INK, true)
-	_rule(Rect2(230, 300, 590, 1))
+	_rule(Rect2(230, 250, 590, 1))
 	board_area = Control.new()
 	board_area.position = board_rect.position
 	board_area.size = board_rect.size

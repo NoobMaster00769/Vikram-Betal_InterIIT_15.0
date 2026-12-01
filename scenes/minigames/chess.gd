@@ -543,7 +543,7 @@ func _win() -> void:
 	_enemy_pending = false
 	_notice = "The way onward is open."
 	_show_result("The Trial Is Passed",
-			"Nachiketa crosses the board unseen.\nThe way onward opens.", "Continue")
+			"Nachiketa crosses the board .\nThe way onward opens.", "Continue")
 
 
 func _position_key() -> String:
