@@ -23,8 +23,7 @@ var palettes: Array[ShaderMaterial] = []
 var cycle_tween: Tween
 var night_title: Label
 var skip_ring: Control
-var skip_held: bool = false
-var skip_elapsed: float = 0.0
+var held_keys: Dictionary[int, float] = {}
 
 class CelestialBody extends Node2D:
 	var is_sun: bool = false
@@ -105,7 +104,7 @@ func _ready() -> void:
 	add_child(skip_ring)
 	var hint := Label.new()
 	hint.name = "SkipHint"
-	hint.text = "HOLD ESC TO SKIP"
+	hint.text = "HOLD ANY KEY TO SKIP"
 	hint.position = Vector2(1440, 1007)
 	hint.add_theme_font_size_override("font_size", 20)
 	hint.modulate = Color(0.91, 0.86, 0.76, 0.65)
@@ -138,24 +137,33 @@ func skip_cycle() -> void:
 	cycle_tween.kill()
 	_finish_cycle()
 
-func _unhandled_key_input(event: InputEvent) -> void:
-	if playing and event is InputEventKey and not event.echo and (event.keycode == KEY_ESCAPE or event.physical_keycode == KEY_ESCAPE):
-		get_viewport().set_input_as_handled()
-		skip_held = event.pressed
-		if not skip_held:
+func _input(event: InputEvent) -> void:
+	if not playing or not event is InputEventKey:
+		return
+	get_viewport().set_input_as_handled()
+	if event.echo:
+		return
+	var key: int = event.physical_keycode if event.physical_keycode != 0 else event.keycode
+	if event.pressed:
+		held_keys.get_or_add(key, 0.0)
+	else:
+		held_keys.erase(key)
+		if held_keys.is_empty():
 			_reset_skip_hold()
 
 func _process(delta: float) -> void:
 	if not playing:
 		return
-	skip_elapsed = skip_elapsed + delta if skip_held else 0.0
-	skip_ring.progress = clampf(skip_elapsed / SKIP_HOLD, 0.0, 1.0)
+	var longest_hold := 0.0
+	for key: int in held_keys:
+		held_keys[key] += delta
+		longest_hold = maxf(longest_hold, held_keys[key])
+	skip_ring.progress = clampf(longest_hold / SKIP_HOLD, 0.0, 1.0)
 	if skip_ring.progress >= 1.0:
 		skip_cycle()
 
 func _reset_skip_hold() -> void:
-	skip_held = false
-	skip_elapsed = 0.0
+	held_keys.clear()
 	skip_ring.progress = 0.0
 
 func _notification(what: int) -> void:

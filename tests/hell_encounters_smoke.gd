@@ -132,19 +132,29 @@ func run() -> void:
 	await create_timer(0.7).timeout
 	check(level.active_index == 1 and level.guardians[0].cleared, "Mandala success unlocks only first guardian")
 	check(level.phase == "night_cycle" and level.night_cycle.visible and paused and not level.player.control_enabled, "Moon cutaway keeps the world and player paused after puzzle success")
+	check(level.night_cycle.get_node("SkipHint").text == "HOLD ANY KEY TO SKIP", "Night cycle advertises the new skip control")
 	var hold_key := InputEventKey.new()
-	hold_key.keycode = KEY_ESCAPE
+	hold_key.keycode = KEY_SPACE
 	hold_key.pressed = true
-	level.night_cycle._unhandled_key_input(hold_key)
+	level.night_cycle._input(hold_key)
 	level.night_cycle._process(0.3)
-	check(level.phase == "night_cycle" and level.night_cycle.skip_ring.progress > 0, "Short Escape hold fills the cutscene ring without skipping")
+	check(level.phase == "night_cycle" and level.night_cycle.skip_ring.progress > 0, "Short Space hold fills the cutscene ring without skipping")
 	hold_key.pressed = false
-	level.night_cycle._unhandled_key_input(hold_key)
-	check(level.night_cycle.skip_ring.progress == 0, "Releasing Escape resets skip progress")
+	level.night_cycle._input(hold_key)
+	check(level.night_cycle.skip_ring.progress == 0, "Releasing Space resets skip progress")
 	hold_key.pressed = true
-	level.night_cycle._unhandled_key_input(hold_key)
-	level.night_cycle._process(0.61)
-	check(level.phase == "verdict" and not level.night_cycle.playing and paused and not level.player.control_enabled, "Holding Escape skips to the paused guardian verdict")
+	level.night_cycle._input(hold_key)
+	level.night_cycle._process(0.4)
+	var other_key := InputEventKey.new()
+	other_key.physical_keycode = KEY_W
+	other_key.pressed = true
+	level.night_cycle._input(other_key)
+	hold_key.pressed = false
+	level.night_cycle._input(hold_key)
+	level.night_cycle._process(0.21)
+	check(level.phase == "night_cycle", "Switching keys does not combine their hold times")
+	level.night_cycle._process(0.4)
+	check(level.phase == "verdict" and not level.night_cycle.playing and paused and not level.player.control_enabled, "Holding W skips to the paused guardian verdict")
 	level.night_cycle.skip_cycle()
 	check(level.night_cycle.completed_cycles == 1, "Repeated skip cannot finish the same night twice")
 	await dismiss_dialogue()
@@ -152,17 +162,19 @@ func run() -> void:
 	check(not level.atmosphere.liquid_contact(Vector2(450, 240)).is_finite(), "Air below the middle platform has no invisible death plane")
 	await open_guardian()
 	check(level.minigame.has_method("_press_note"), "Second challenge is rhythm")
-	level.minigame._dev_solve()
+	for phrase_index: int in level.minigame.best_hits.size():
+		level.minigame.best_hits[phrase_index] = level.minigame._note_count(phrase_index)
+	level.minigame._complete_phrases()
 	check(level.minigame.result_panel.visible, "Rhythm victory shows Continue popup")
 	level.minigame.continue_button.pressed.emit()
 	await create_timer(0.7).timeout
 	check(level.active_index == 2 and level.guardians[1].cleared, "Rhythm victory unlocks second guardian")
 	var skip_key := InputEventKey.new()
-	skip_key.keycode = KEY_ESCAPE
+	skip_key.physical_keycode = KEY_RIGHT
 	skip_key.pressed = true
-	level.night_cycle._unhandled_key_input(skip_key)
+	level.night_cycle._input(skip_key)
 	level.night_cycle._process(0.61)
-	check(level.phase == "verdict" and level.night_cycle.completed_cycles == 2, "Escape skips the second night without losing guardian progress")
+	check(level.phase == "verdict" and level.night_cycle.completed_cycles == 2, "Right arrow skips the second night without losing guardian progress")
 	await dismiss_dialogue()
 	check(level._crossed_locked_passage(Vector2(450, 288)), "Third guardian blocks lower passage")
 	await open_guardian()
