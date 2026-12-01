@@ -8,9 +8,9 @@ The stages adapt two entries in Appendix III, “Examples of Indian Music,” in
 | --- | --- | --- |
 | 1 | [Mālsarī, p. 157](https://www.ibiblio.org/guruguha/MusicResearchLibrary/Books-English/BkE-PopleyHA-The%20Music%20of%20India-1921-0057.pdf#page=185) | An eight-beat exercise based on the opening and descending answer of the astāi. |
 | 2 | [Bilāval, p. 158](https://www.ibiblio.org/guruguha/MusicResearchLibrary/Books-English/BkE-PopleyHA-The%20Music%20of%20India-1921-0057.pdf#page=186) | The characteristic melodic phrase, a short tabla response, and a descent to Sa over twelve beats. |
-| 3 | [Bilāval, p. 158](https://www.ibiblio.org/guruguha/MusicResearchLibrary/Books-English/BkE-PopleyHA-The%20Music%20of%20India-1921-0057.pdf#page=186) | A 24-beat arrangement based on the longer lines, with a rise through Dha to Ni and a return to the characteristic phrase. It uses shuddha Ni and simplifies the ornaments. |
+| 3 | [Bilāval, p. 158](https://www.ibiblio.org/guruguha/MusicResearchLibrary/Books-English/BkE-PopleyHA-The%20Music%20of%20India-1921-0057.pdf#page=186) | A 20-beat arrangement based on the longer lines, with a rise through Dha to Ni and a return to the characteristic phrase. It uses shuddha Ni and simplifies the ornaments. |
 
-The melody, count-in, and player echo use an original four-beat backing for the game. The accompaniment repeats Dhin, Na, Te, Na, with a stronger stroke on sam. See Popley’s [“Tāla or Time Measures”](https://www.ibiblio.org/guruguha/MusicResearchLibrary/Books-English/BkE-PopleyHA-The%20Music%20of%20India-1921-0057.pdf#page=90) and A. H. Fox Strangways’s [“Tāla”](https://www.ibiblio.org/guruguha/MusicResearchLibrary/Books-English/BkE-FoxStrangways-MusicofHindostan-0025.pdf#page=231) for the rhythmic concepts.
+The player enters on sam after a one-second silent lead-in. The game uses an original four-beat backing. The accompaniment repeats Dhin, Na, Te, Na, with a stronger stroke on sam. See Popley’s [“Tāla or Time Measures”](https://www.ibiblio.org/guruguha/MusicResearchLibrary/Books-English/BkE-PopleyHA-The%20Music%20of%20India-1921-0057.pdf#page=90) and A. H. Fox Strangways’s [“Tāla”](https://www.ibiblio.org/guruguha/MusicResearchLibrary/Books-English/BkE-FoxStrangways-MusicofHindostan-0025.pdf#page=231) for the rhythmic concepts.
 
 ## Recordings
 

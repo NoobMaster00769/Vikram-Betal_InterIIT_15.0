@@ -14,10 +14,9 @@
 [ext_resource type="AudioStream" path="res://assets/minigames/echoes/audio/tabla_dhin.tres" id="12_p605n"]
 [ext_resource type="AudioStream" path="res://assets/minigames/echoes/audio/tabla_na.tres" id="13_3lt4j"]
 [ext_resource type="AudioStream" path="res://assets/minigames/echoes/audio/tabla_te.tres" id="14_k8wlt"]
-
 [ext_resource type="AudioStream" path="res://assets/minigames/echoes/audio/bansuri_dha.tres" id="audio_dha"]
-[ext_resource type="AudioStream" path="res://assets/minigames/echoes/audio/bansuri_ni.tres" id="audio_ni"]
 [ext_resource type="AudioStream" path="res://assets/minigames/echoes/audio/sitar_ma.tres" id="audio_ma"]
+[ext_resource type="AudioStream" path="res://assets/minigames/echoes/audio/bansuri_ni.tres" id="audio_ni"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_yotp4"]
 atlas = ExtResource("2_ficvl")
@@ -413,16 +412,16 @@ offset_right = 835.0
 offset_bottom = 944.0
 mouse_filter = 2
 
-[node name="PromptLane" type="Control" parent="BookCanvas/LeftPage"]
-layout_mode = 0
+[node name="PromptLane" type="Control" parent="BookCanvas/LeftPage" unique_id=2054598073]
+anchors_preset = 0
 offset_left = 45.0
 offset_top = 310.0
 offset_right = 605.0
 offset_bottom = 470.0
 mouse_filter = 2
 
-[node name="BeatCycle" type="Control" parent="BookCanvas/LeftPage"]
-layout_mode = 0
+[node name="BeatCycle" type="Control" parent="BookCanvas/LeftPage" unique_id=1325614707]
+anchors_preset = 0
 offset_left = 60.0
 offset_top = 493.0
 offset_right = 590.0
@@ -474,11 +473,11 @@ theme_override_colors/font_color = Color(0.39607844, 0.31764707, 0.2627451, 1)
 theme_override_fonts/font = ExtResource("3_67vah")
 theme_override_font_sizes/font_size = 26
 text = "Try WASD, arrow keys, or the instrument buttons.
-Select Listen to phrase when ready."
+Select Start phrase when ready."
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="ListenButton" type="Button" parent="BookCanvas/LeftPage" unique_id=1395253546]
+[node name="StartButton" type="Button" parent="BookCanvas/LeftPage" unique_id=1395253546]
 layout_mode = 0
 offset_left = 100.0
 offset_top = 663.0
@@ -496,7 +495,7 @@ theme_override_styles/pressed = SubResource("StyleBoxFlat_psqgx")
 theme_override_styles/hover = SubResource("StyleBoxFlat_kcnw0")
 theme_override_styles/disabled = SubResource("StyleBoxFlat_u7wv6")
 theme_override_styles/focus = SubResource("StyleBoxFlat_jtms1")
-text = "Listen to phrase"
+text = "Start phrase"
 
 [node name="ReplayButton" type="Button" parent="BookCanvas/LeftPage" unique_id=1561365819]
 layout_mode = 0
@@ -516,7 +515,7 @@ theme_override_styles/pressed = SubResource("StyleBoxFlat_t5rvp")
 theme_override_styles/hover = SubResource("StyleBoxFlat_kpvb4")
 theme_override_styles/disabled = SubResource("StyleBoxFlat_u0rev")
 theme_override_styles/focus = SubResource("StyleBoxFlat_b1e8b")
-text = "Replay [R]"
+text = "Restart [R]"
 
 [node name="TimingButton" type="Button" parent="BookCanvas/LeftPage" unique_id=2004983789]
 layout_mode = 0
@@ -545,7 +544,7 @@ offset_bottom = 32.0
 theme_override_colors/font_color = Color(0.39607844, 0.31764707, 0.2627451, 1)
 theme_override_fonts/font = ExtResource("3_67vah")
 theme_override_font_sizes/font_size = 21
-text = "N A C H I K E T A   /   T H E   L I S T E N I N G   P A G E"
+text = "N A C H I K E T A   /   T H E   R H Y T H M   P A G E"
 horizontal_alignment = 1
 vertical_alignment = 1
 
@@ -557,7 +556,7 @@ offset_bottom = 161.0
 theme_override_colors/font_color = Color(0.39607844, 0.31764707, 0.2627451, 1)
 theme_override_fonts/font = ExtResource("3_67vah")
 theme_override_font_sizes/font_size = 25
-text = "Listen to the phrase, then play it back in time."
+text = "Play each arrow as it reaches the marker."
 horizontal_alignment = 1
 vertical_alignment = 1
 
@@ -605,7 +604,6 @@ anchors_preset = 0
 mouse_filter = 2
 
 [node name="SaButton" type="Button" parent="BookCanvas/RightPage/Bansuri" unique_id=72830543]
-tooltip_text = "Bansuri recording by Ninad_P (Freesound 448458)."
 layout_mode = 0
 offset_left = 372.0
 offset_top = 254.0
@@ -628,7 +626,6 @@ text = "Sa
 [W]"
 
 [node name="ReButton" type="Button" parent="BookCanvas/RightPage/Bansuri" unique_id=860562211]
-tooltip_text = "Bansuri recording by Ninad_P (Freesound 448458)."
 layout_mode = 0
 offset_left = 441.0
 offset_top = 254.0
@@ -650,8 +647,7 @@ theme_override_styles/focus = SubResource("StyleBoxFlat_hkllt")
 text = "Re
 [A]"
 
-[node name="DhaButton" type="Button" parent="BookCanvas/RightPage/Bansuri"]
-tooltip_text = "Bansuri recording by Ninad_P (Freesound 448458)."
+[node name="DhaButton" type="Button" parent="BookCanvas/RightPage/Bansuri" unique_id=1799238528]
 layout_mode = 0
 offset_left = 510.0
 offset_top = 254.0
@@ -673,8 +669,7 @@ theme_override_styles/focus = SubResource("StyleBoxFlat_54b87")
 text = "Dha
 [A]"
 
-[node name="NiButton" type="Button" parent="BookCanvas/RightPage/Bansuri"]
-tooltip_text = "Bansuri recording by Ninad_P (Freesound 448458)."
+[node name="NiButton" type="Button" parent="BookCanvas/RightPage/Bansuri" unique_id=1693769421]
 layout_mode = 0
 offset_left = 579.0
 offset_top = 254.0
@@ -731,7 +726,6 @@ anchors_preset = 0
 mouse_filter = 2
 
 [node name="GaButton" type="Button" parent="BookCanvas/RightPage/Sitar" unique_id=825170293]
-tooltip_text = "Sitar recording by deleted_user_229898 (Freesound 42192)."
 layout_mode = 0
 offset_left = 389.0
 offset_top = 452.0
@@ -753,8 +747,7 @@ theme_override_styles/focus = SubResource("StyleBoxFlat_hj7t0")
 text = "Ga
 [S]"
 
-[node name="MaButton" type="Button" parent="BookCanvas/RightPage/Sitar"]
-tooltip_text = "Sitar recording by deleted_user_229898 (Freesound 42192)."
+[node name="MaButton" type="Button" parent="BookCanvas/RightPage/Sitar" unique_id=1668617507]
 layout_mode = 0
 offset_left = 474.0
 offset_top = 452.0
@@ -777,7 +770,6 @@ text = "Ma
 [W]"
 
 [node name="PaButton" type="Button" parent="BookCanvas/RightPage/Sitar" unique_id=168305783]
-tooltip_text = "Sitar recording by deleted_user_229898 (Freesound 42192)."
 layout_mode = 0
 offset_left = 559.0
 offset_top = 452.0
@@ -834,7 +826,6 @@ anchors_preset = 0
 mouse_filter = 2
 
 [node name="DhinButton" type="Button" parent="BookCanvas/RightPage/Tabla" unique_id=1029771750]
-tooltip_text = "Layered tabla strokes from mmiron’s tabla bols pack (Freesound 8162)."
 layout_mode = 0
 offset_left = 400.0
 offset_top = 650.0
@@ -857,7 +848,6 @@ text = "Dhin
 [S]"
 
 [node name="NaButton" type="Button" parent="BookCanvas/RightPage/Tabla" unique_id=1923529706]
-tooltip_text = "Tabla stroke from mmiron’s tabla bols pack (Freesound 8162)."
 layout_mode = 0
 offset_left = 525.0
 offset_top = 650.0
@@ -936,7 +926,9 @@ offset_bottom = 157.0
 theme_override_colors/font_color = Color(0.39607844, 0.31764707, 0.2627451, 1)
 theme_override_fonts/font = ExtResource("3_67vah")
 theme_override_font_sizes/font_size = 22
-text = "In Hindustani music, tāla is a repeating cycle of beats.\nSam is beat one, where the cycle comes back around.\nBols are syllables for tabla strokes, like Dhin and Na."
+text = "In Hindustani music, tāla is a repeating cycle of beats.
+Sam is beat one, where the cycle comes back around.
+Bols are syllables for tabla strokes, like Dhin and Na."
 horizontal_alignment = 1
 vertical_alignment = 1
 
@@ -980,16 +972,16 @@ max_polyphony = 3
 [node name="Te" type="AudioStreamPlayer" parent="Audio" unique_id=97832280]
 stream = ExtResource("14_k8wlt")
 
-[node name="Dha" type="AudioStreamPlayer" parent="Audio"]
+[node name="Dha" type="AudioStreamPlayer" parent="Audio" unique_id=313889381]
 stream = ExtResource("audio_dha")
 max_polyphony = 3
 
-[node name="Ni" type="AudioStreamPlayer" parent="Audio"]
+[node name="Ni" type="AudioStreamPlayer" parent="Audio" unique_id=293732053]
 stream = ExtResource("audio_ni")
 max_polyphony = 3
 
-[node name="Ma" type="AudioStreamPlayer" parent="Audio"]
+[node name="Ma" type="AudioStreamPlayer" parent="Audio" unique_id=979953671]
 stream = ExtResource("audio_ma")
 max_polyphony = 3
 
-[node name="Timeline" type="AudioStreamPlayer" parent="Audio"]
+[node name="Timeline" type="AudioStreamPlayer" parent="Audio" unique_id=280573660]

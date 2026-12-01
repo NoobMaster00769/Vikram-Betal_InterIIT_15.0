@@ -3,7 +3,7 @@ extends Control
 signal completed(accuracy: float)
 signal exit_requested
 
-enum Phase { IDLE, LISTEN, COUNT_IN, PLAY, RESULT, COMPLETE }
+enum Phase { IDLE, LEAD_IN, PLAY, RESULT, COMPLETE }
 enum Judgment { PENDING, HIT, WRONG, MISS }
 enum Direction { UP, LEFT, DOWN, RIGHT }
 enum Note { SA, RE, GA, PA, DHIN, NA, MA, DHA, NI, TE }
@@ -50,29 +50,25 @@ const PHRASES := [
 		Vector2(8, Note.PA), Vector2(8.5, Note.MA), Vector2(9, Note.GA),
 		Vector2(10, Note.RE), Vector2(11, Note.SA),
 	],
-	# Bilāval, extended passage with a return to the characteristic phrase.
+	# Bilāval, with room for the notes to ring between short runs.
 	[
-		Vector2(0, Note.SA), Vector2(0.5, Note.GA), Vector2(1, Note.PA), Vector2(1.5, Note.MA),
-		Vector2(2, Note.GA), Vector2(2.5, Note.RE), Vector2(3, Note.SA), Vector2(3.5, Note.GA),
-		Vector2(4, Note.PA), Vector2(4.5, Note.DHA), Vector2(5, Note.NI),
-		Vector2(6, Note.DHA), Vector2(6.5, Note.PA), Vector2(7, Note.MA),
-		Vector2(8, Note.GA), Vector2(8.5, Note.RE), Vector2(9, Note.SA),
-		Vector2(10, Note.PA), Vector2(10.5, Note.DHA), Vector2(11, Note.PA),
-		Vector2(12, Note.MA), Vector2(12.5, Note.GA), Vector2(13, Note.RE),
-		Vector2(13.5, Note.GA), Vector2(14, Note.RE), Vector2(15, REST),
-		Vector2(16, Note.SA), Vector2(16.5, Note.GA), Vector2(17, Note.PA), Vector2(17.5, Note.DHA),
-		Vector2(18, Note.NI), Vector2(18.5, Note.DHA), Vector2(19, Note.PA), Vector2(19.5, Note.MA),
-		Vector2(20, Note.GA), Vector2(20.5, Note.RE), Vector2(21, Note.GA),
-		Vector2(21.5, Note.RE), Vector2(22, Note.SA),
+		Vector2(0, Note.SA), Vector2(1, Note.GA), Vector2(2, Note.PA), Vector2(3, Note.MA),
+		Vector2(4, Note.GA), Vector2(4.5, Note.RE), Vector2(5, Note.SA),
+		Vector2(6, Note.PA), Vector2(7, Note.DHA),
+		Vector2(8, Note.NI), Vector2(9, Note.DHA), Vector2(10, Note.PA), Vector2(11, Note.MA),
+		Vector2(12, Note.GA), Vector2(12.5, Note.RE), Vector2(13, Note.GA),
+		Vector2(14, Note.RE), Vector2(15, REST),
+		Vector2(16, Note.SA), Vector2(17, Note.GA), Vector2(17.5, Note.DHA),
+		Vector2(18, Note.PA), Vector2(19, Note.SA),
 	],
 ]
 const MELODY_NAMES := ["Mālsarī", "Bilāval", "Bilāval"]
-const PHRASE_LENGTHS := [8, 12, 24]
-const TEMPOS := [68.0, 72.0, 96.0]
-const PRECISE_TEMPOS := [84.0, 90.0, 100.0]
+const PHRASE_LENGTHS := [8, 12, 20]
+const TEMPOS := [68.0, 72.0, 80.0]
+const PRECISE_TEMPOS := [84.0, 90.0, 92.0]
 const CYCLE_BEATS := 4
 const MIX_RATE := 24000
-const PREROLL := 0.35
+const LEAD_IN_SECONDS := 1.0
 const HIT_X := 106.0
 const BEAT_SPACING := 183.0
 
@@ -83,7 +79,6 @@ var beat_seconds := 60.0 / TEMPOS[0]
 var phase_beat := 0.0
 var audible_time := 0.0
 var output_latency := 0.0
-var heard_cues := 0
 var next_cue := 0
 var hits := 0
 var rest_errors := 0
@@ -107,7 +102,7 @@ var result_body: Label
 @onready var round_label: Label = $BookCanvas/LeftPage/RoundLabel
 @onready var status: Label = $BookCanvas/LeftPage/Status
 @onready var feedback: Label = $BookCanvas/LeftPage/Feedback
-@onready var primary: Button = $BookCanvas/LeftPage/ListenButton
+@onready var primary: Button = $BookCanvas/LeftPage/StartButton
 @onready var replay: Button = $BookCanvas/LeftPage/ReplayButton
 @onready var timing: Button = $BookCanvas/LeftPage/TimingButton
 @onready var close_button: Button = $BookCanvas/LeftPage/CloseButton
@@ -127,7 +122,7 @@ func _ready() -> void:
 		sample_data.append((player.stream as AudioStreamWAV).data)
 	sample_data.append(($Audio/Te.stream as AudioStreamWAV).data)
 	primary.pressed.connect(_primary)
-	replay.pressed.connect(_listen)
+	replay.pressed.connect(_start_phrase)
 	timing.pressed.connect(_toggle_timing)
 	close_button.pressed.connect(_leave)
 	lane.draw.connect(_draw_lane)
@@ -157,23 +152,22 @@ func _show_phrase() -> void:
 	cycle.queue_redraw()
 
 func _is_running() -> bool:
-	return phase in [Phase.LISTEN, Phase.COUNT_IN, Phase.PLAY]
+	return phase in [Phase.LEAD_IN, Phase.PLAY]
 
 func _primary() -> void:
 	if _closed or _is_running() or phase == Phase.COMPLETE:
 		return
 	if phase == Phase.RESULT and best_hits[round_index] >= 0:
 		round_index += 1
-	_listen()
+	_start_phrase()
 
-func _listen() -> void:
+func _start_phrase() -> void:
 	if _closed or phase == Phase.COMPLETE:
 		return
 	timeline.stop()
 	for player in sounds:
 		player.stop()
 	_show_phrase()
-	heard_cues = 0
 	next_cue = 0
 	hits = 0
 	rest_errors = 0
@@ -182,10 +176,10 @@ func _listen() -> void:
 	judgments.resize(PHRASES[round_index].size())
 	judgments.fill(Judgment.PENDING)
 	audible_time = 0.0
-	phase_beat = -PREROLL / beat_seconds
-	phase = Phase.LISTEN
-	status.text = "Listen to the phrase"
-	_set_feedback("Hear the notes and the repeating tabla cycle.\nA four-beat count-in follows.")
+	phase_beat = -LEAD_IN_SECONDS / beat_seconds
+	phase = Phase.LEAD_IN
+	status.text = "Get ready…"
+	_set_feedback("Match each arrow as it reaches the marker.\nUse WASD or the arrow keys.")
 	_set_controls()
 	timeline.stream = _build_timeline()
 	output_latency = AudioServer.get_output_latency()
@@ -208,27 +202,18 @@ func _set_controls() -> void:
 	replay.disabled = finished
 	timing.disabled = _is_running() or finished
 	for button in note_buttons:
-		button.disabled = phase == Phase.LISTEN or finished
+		button.disabled = finished
 
-# Bake all scheduled audio into one stream. Demo notes, count-in, and the
-# player's backing beat land on sample boundaries even if a frame is dropped.
+# Bake the tabla backing into the same stream that drives the lane and hit timing.
 func _build_timeline() -> AudioStreamWAV:
 	var length: int = PHRASE_LENGTHS[round_index]
-	var play_start := length + CYCLE_BEATS
-	var total_beats := play_start + length
 	var mix := PackedFloat32Array()
-	mix.resize(_sample_at(total_beats) + MIX_RATE)
+	mix.resize(_sample_at(length) + MIX_RATE)
 	var backing := [Note.DHIN, Note.NA, Note.TE, Note.NA]
 	var gains := [0.66, 0.28, 0.32, 0.34]
-	for beat in range(total_beats + 1):
+	for beat in range(length + 1):
 		var position := beat % CYCLE_BEATS
-		var gain: float = gains[position]
-		if beat >= length and beat < play_start:
-			gain *= 1.18
-		_mix_sample(mix, backing[position], _sample_at(beat), gain)
-	for cue: Vector2 in PHRASES[round_index]:
-		if cue.y >= 0:
-			_mix_sample(mix, int(cue.y), _sample_at(cue.x), 1.0)
+		_mix_sample(mix, backing[position], _sample_at(beat), gains[position])
 	var pcm := PackedByteArray()
 	pcm.resize(mix.size() * 2)
 	for frame in mix.size():
@@ -240,7 +225,7 @@ func _build_timeline() -> AudioStreamWAV:
 	return stream
 
 func _sample_at(beat: float) -> int:
-	return roundi((PREROLL + beat * beat_seconds) * MIX_RATE)
+	return roundi((LEAD_IN_SECONDS + beat * beat_seconds) * MIX_RATE)
 
 func _mix_sample(mix: PackedFloat32Array, index: int, offset: int, gain: float) -> void:
 	var pcm := sample_data[index]
@@ -263,32 +248,14 @@ func _on_timeline_finished() -> void:
 		_advance(timeline.stream.get_length())
 
 func _advance(time: float) -> void:
-	var length: int = PHRASE_LENGTHS[round_index]
-	var beat := (time - PREROLL) / beat_seconds
-	var chart: Array = PHRASES[round_index]
-	if beat < length:
-		phase_beat = beat
-		while heard_cues < chart.size() and chart[heard_cues].x <= phase_beat:
-			var cue: Vector2 = chart[heard_cues]
-			if cue.y >= 0:
-				_flash(int(cue.y))
-			heard_cues += 1
-	elif beat < length + CYCLE_BEATS:
-		if phase != Phase.COUNT_IN:
-			phase = Phase.COUNT_IN
-			_set_controls()
-			_set_feedback("Match each arrow as it reaches the marker.\nUse WASD or the arrow keys.")
-		phase_beat = beat - length - CYCLE_BEATS
-		status.text = "Your turn in %d" % ceili(-phase_beat)
-	else:
-		if phase != Phase.PLAY:
+	phase_beat = (time - LEAD_IN_SECONDS) / beat_seconds
+	if phase_beat >= 0.0:
+		if phase == Phase.LEAD_IN:
 			phase = Phase.PLAY
-			status.text = "Echo the phrase"
-			_set_controls()
-		phase_beat = beat - length - CYCLE_BEATS
-		_expire_cues(chart)
+			status.text = "Play the phrase"
+		_expire_cues(PHRASES[round_index])
 		# Show and sound the return to sam at the end of the phrase.
-		if phase_beat >= length + 0.30:
+		if phase_beat >= PHRASE_LENGTHS[round_index] + 0.30:
 			_finish_round()
 	lane.queue_redraw()
 	cycle.queue_redraw()
@@ -318,13 +285,11 @@ func _press_note(index: int, direction: int = -1) -> void:
 		return
 	if _is_running():
 		_advance(_song_time())
-	if phase == Phase.LISTEN or phase == Phase.COMPLETE:
+	if phase in [Phase.LEAD_IN, Phase.COMPLETE]:
 		return
 
 	var chart: Array = PHRASES[round_index]
-	if phase == Phase.COUNT_IN and -phase_beat * beat_seconds > _window(chart, 0):
-		return
-	var is_player_turn := phase in [Phase.COUNT_IN, Phase.PLAY]
+	var is_player_turn := phase == Phase.PLAY
 	if direction >= 0 and is_player_turn and next_cue < chart.size():
 		var upcoming_note := int(chart[next_cue].y)
 		if upcoming_note >= 0 and NOTE_DIRECTIONS[upcoming_note] == direction:
@@ -334,7 +299,7 @@ func _press_note(index: int, direction: int = -1) -> void:
 	if not is_player_turn:
 		if phase == Phase.IDLE:
 			var instrument: String = INSTRUMENTS[NOTE_INSTRUMENTS[index]]
-			_set_feedback("%s · %s [%s]\nSelect Listen to phrase when ready." % [
+			_set_feedback("%s · %s [%s]\nSelect Start phrase when ready." % [
 				instrument, NAMES[index], _direction_label(index),
 			])
 		return
@@ -396,7 +361,7 @@ func _complete_phrases() -> void:
 	phase = Phase.COMPLETE
 	heading.text = "In harmony"
 	status.text = "All three phrases restored"
-	_set_feedback("You listened, remembered, and replied.")
+	_set_feedback("You brought all three melodies to life.")
 	primary.hide()
 	_show_completion_popup()
 	_set_controls()
@@ -499,7 +464,7 @@ func _direction_label(note: int) -> String:
 
 func _draw_cycle() -> void:
 	var beat := -1
-	if _is_running() and (phase != Phase.LISTEN or phase_beat >= 0):
+	if phase == Phase.PLAY:
 		beat = posmod(floori(phase_beat), CYCLE_BEATS)
 	for index in CYCLE_BEATS:
 		var x := cycle.size.x * (index + 0.5) / CYCLE_BEATS
@@ -554,7 +519,7 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		KEY_ESCAPE:
 			_leave()
 		KEY_R:
-			_listen()
+			_start_phrase()
 		_:
 			return
 	get_viewport().set_input_as_handled()
