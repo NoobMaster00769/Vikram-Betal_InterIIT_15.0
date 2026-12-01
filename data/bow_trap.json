@@ -25,6 +25,12 @@
         "vikram": "#E8DCC3",
         "betal_whisper": "#3FD0C9"
       }
+    },
+    "score": {
+      "path": "res://assets/audio/licensed/bow_trap.ogg",
+      "volume_db": 0,
+      "fade_in": 0.35,
+      "bus": "Master"
     }
   },
   "scenes": [
@@ -412,7 +418,8 @@
           "type": "bgm",
           "path": "res://assets/audio/finale/drone.wav",
           "bus": "Master",
-          "loop": true
+          "loop": true,
+          "volume_db": -24.0
         },
         {
           "t": 0,
@@ -617,7 +624,8 @@
           "strength": 12,
           "duration": 0.35
         }
-      ]
+      ],
+      "score_time": 0
     },
     {
       "id": "B2",
@@ -766,7 +774,8 @@
           "opacity": 0.25,
           "whisper_rings": true
         }
-      ]
+      ],
+      "score_time": 14.125
     },
     {
       "id": "B3",
@@ -1445,7 +1454,8 @@
         "title": "THE ASCETIC",
         "font_size": 96,
         "color": "#E8DCC3"
-      }
+      },
+      "score_time": 19.75
     }
   ],
   "handoff": {

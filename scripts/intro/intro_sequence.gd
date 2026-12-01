@@ -152,7 +152,7 @@ func build_hud() -> void:
 func start() -> void:
 	if scenes.is_empty():
 		return
-	if score != null:
+	if score != null and not score.consume_continuation():
 		score.stop()
 	if fade_tween != null:
 		fade_tween.kill()
@@ -370,7 +370,7 @@ func finish() -> void:
 		return
 	finishing = true
 	var finish_duration: float = float(scene_data.get("finish_fade", config.get("transition_seconds", 0.3)))
-	if score != null:
+	if score != null and not score.keep_playing:
 		score.fade_out(finish_duration)
 	if fade_tween != null:
 		fade_tween.kill()
@@ -379,7 +379,7 @@ func finish() -> void:
 	fade_tween.tween_callback(func() -> void:
 		active = false
 		audio.stop()
-		if score != null:
+		if score != null and not score.keep_playing:
 			score.stop()
 		intro_finished.emit()
 		if not next_scene_path.is_empty() and ResourceLoader.exists(next_scene_path):

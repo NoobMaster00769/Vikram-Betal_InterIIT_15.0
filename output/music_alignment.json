@@ -1,0 +1,44 @@
+[
+  {
+    "beat": "Ascetic rise above Betal whisper",
+    "high_db": -14.9,
+    "low_db": -49.77,
+    "contrast_db": 34.87,
+    "passed": true
+  },
+  {
+    "beat": "Ward impact drops below buildup",
+    "high_db": -41.48,
+    "low_db": -45.81,
+    "contrast_db": 4.33,
+    "passed": true
+  },
+  {
+    "beat": "Release grows out of quiet anticipation",
+    "high_db": -18.39,
+    "low_db": -27.22,
+    "contrast_db": 8.82,
+    "passed": true
+  },
+  {
+    "beat": "Ash collapse resolves into silence",
+    "high_db": -25.0,
+    "low_db": -68.05,
+    "contrast_db": 43.05,
+    "passed": true
+  },
+  {
+    "beat": "Dawn title swells above dialogue",
+    "high_db": -15.77,
+    "low_db": -22.27,
+    "contrast_db": 6.5,
+    "passed": true
+  },
+  {
+    "beat": "Father anger accents the warning",
+    "high_db": -17.31,
+    "low_db": -28.63,
+    "contrast_db": 11.32,
+    "passed": true
+  }
+]

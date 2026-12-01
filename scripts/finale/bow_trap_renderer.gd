@@ -38,10 +38,14 @@ func load_scene(index: int) -> void:
 	if name_card != null:
 		for child: Node in name_card.get_children(): child.free()
 		name_card.configure(scene_data.get("name_card", {"enabled":false}), builder.radial, subtitle.get_theme_font("normal_font"))
+	# Scene sync starts/seeks the audio after the opening effects were evaluated.
+	if score != null: score.set_motion_paused(hit_stop.remaining > 0)
 
 func _process(delta: float) -> void:
 	# Consume hit-stop in real time; the existing skip clock remains responsive.
 	var motion_delta: float = hit_stop.consume(delta)
+	if score != null:
+		score.set_motion_paused(hit_stop.remaining > 0)
 	if shot != null:
 		shot.process_mode = Node.PROCESS_MODE_DISABLED if hit_stop.remaining > 0 else Node.PROCESS_MODE_INHERIT
 	if motion_delta <= 0 and active and not finishing:
@@ -60,6 +64,7 @@ func update_visuals(delta: float) -> void:
 		match str(event.get("type", "cue")):
 			"hit_stop":
 				hit_stop.freeze(float(event.get("duration",.12)))
+				if score != null: score.set_motion_paused(true)
 				shot.process_mode = Node.PROCESS_MODE_DISABLED
 			"cue": emit_once(str(event.name))
 			"flash": flash(Color(event.get("color","#C42B2B")),float(event.get("duration",.15)))
@@ -75,6 +80,7 @@ func emit_once(cue: String) -> void:
 
 func finish() -> void:
 	if finishing: return
+	if score != null: score.set_motion_paused(false)
 	for scene: Dictionary in scenes:
 		for cue: Dictionary in scene.get("cues", []):
 			if bool(cue.get("required_on_skip", false)): emit_once(str(cue.name))
@@ -86,6 +92,9 @@ func finish() -> void:
 	elapsed = float(scene_data.duration)
 	builder.update(elapsed,1,1,elapsed)
 	finishing = true
+	if score != null:
+		score.set_motion_paused(false)
+		score.fade_out(float(config.get("impact_duration",.15)))
 	if fade_tween != null: fade_tween.kill()
 	if flash_tween != null: flash_tween.kill()
 	black.color.a = 0

@@ -67,7 +67,7 @@ func run_checks() -> void:
 	p.renderer.finish()
 	await wait_seconds(.75)
 	check(p.sequence_id == "credits" and p.playing and paused,"Defeat chains directly into paused credits")
-	check(p.renderer.credit_roll != null and p.renderer.credit_roll.get_child_count() == 7,"Credits are built from editable blocks")
+	check(p.renderer.credit_roll != null and p.renderer.credit_roll.get_child_count() == 7,"Credits retain the story blocks after removing rejected stock music")
 	var before: float = p.renderer.credit_roll.position.y
 	p.renderer.elapsed = 10
 	p.renderer.update_visuals(0)

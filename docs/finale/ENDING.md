@@ -57,7 +57,7 @@ Hold any key, mouse button or controller button for 0.6 seconds to skip a sequen
 
 ## Data and placement
 
-All shot durations, layer paths, placements, colors, effects, dialogue, music cue slots and credit blocks live in the JSON files. The ending runs for 43 seconds plus transition time; credits run for 38 seconds plus their final fade.
+All shot durations, layer paths, placements, colors, effects, dialogue, music cue slots and credit blocks live in the JSON files. The ending runs for 43 seconds plus transition time; credits run for 48 seconds plus their final fade.
 
 `anchor_mode` supports `native`, `content_center` and `content_bottom_center`. Non-white bounds are scanned once per texture path and cached for the sequence. `fit` limits the visible content width and height. With content placement, keyframe x/y are absolute normalized anchors; with native placement they are normalized offsets. Keyframes also support scale, rotation and alpha. Native sky/far layers use 120% center overscan, native mid layers use 120% bottom-center overscan, and native subject/foreground layers use 110% bottom-center overscan. Explicit content fit determines the size of content-anchored figures. The JSON's ground anchors use 0.91 to keep feet above the lower cinematic bar, and the pole was inset slightly to stay inside the camera push.
 
@@ -79,7 +79,7 @@ The seven final raster assets are saved in `res://assets/finale/`. They were gen
 
 The empty-pole image received one built-in image edit: remove the generated three-pronged ornament and replace it with a small plain round cap, preserving the crossbar, cords, bells, stones, composition and black-on-white silhouette. The final selected edit is the project asset; original generated files remain in the Codex generated-images folder. Runtime dimensions are read from each texture.
 
-Existing drone, wind and sword sounds are reused. New bespoke sounds and dawn/credits music retain null paths as requested audio placeholders. Replace those paths in JSON to enable them. Missing audio never blocks the ending. No contributor names were provided; credits currently contain the title, three tales, Godot acknowledgement and thanks. Add contributor credit blocks directly to `credits.json`.
+Existing drone, wind and sword sounds are reused. The approved Indian music is now implemented through settings.score. New bespoke sound-effect slots remain null-safe placeholders. See ../music/SCORING.md and ../music/LICENSES.md for musical timing, attribution and provenance. No contributor names were provided; credits contain the title, three tales, Godot acknowledgement, music attribution and thanks. Add contributor credit blocks directly to `credits.json`.
 
 ## Verification
 

@@ -1,0 +1,46 @@
+[
+  {
+    "id": "mystical_tale",
+    "title": "Indian Music - Mystical Tale",
+    "creator": "Sonican / Dvir Silverstone",
+    "source": "https://pixabay.com/music/world-indian-music-mystical-tale-275308/",
+    "license": "Pixabay Content License",
+    "original_filename": "sonican-indian-music-mystical-tale-275308.mp3",
+    "download_date": "2026-12-01",
+    "bytes": 5398360,
+    "sha256": "12851094a4ccc8ca43dc14d5f21412e1a034b1a49699b428c175a5f08704a60e"
+  },
+  {
+    "id": "hope_mantra",
+    "title": "Indian Instrumental Music - Hope Mantra",
+    "creator": "Sonican / Dvir Silverstone",
+    "source": "https://pixabay.com/music/world-indian-instrumental-music-hope-mantra-271730/",
+    "license": "Pixabay Content License",
+    "original_filename": "sonican-indian-instrumental-music-hope-mantra-271730.mp3",
+    "download_date": "2026-12-01",
+    "bytes": 3866958,
+    "sha256": "a23104823d71dc9aee6b06f070029fb1c514e6d084511d04c01ee7fecea2f014"
+  },
+  {
+    "id": "indian_cinematic",
+    "title": "Indian Cinematic",
+    "creator": "Stereo_Color",
+    "source": "https://pixabay.com/music/india-indian-cinematic-484488/",
+    "license": "Pixabay Content License",
+    "original_filename": "stereo_color-indian-cinematic-484488.mp3",
+    "download_date": "2026-12-01",
+    "bytes": 3121319,
+    "sha256": "9c1d41b9872f47bba050e6f5f392dc9f4dcf27230edaf7d61b0fbfc8af32b8bd"
+  },
+  {
+    "id": "dhaka",
+    "title": "Dhaka",
+    "creator": "Kevin MacLeod",
+    "source": "https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1400003",
+    "license": "CC BY 4.0",
+    "original_filename": "Dhaka.mp3",
+    "download_date": "2026-12-01",
+    "bytes": 9931860,
+    "sha256": "2196a22f4a96de9c03e3d6c1589ac5b3234641caa7f1afd2299b0e418ab53ab0"
+  }
+]

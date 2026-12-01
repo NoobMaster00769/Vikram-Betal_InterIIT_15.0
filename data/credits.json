@@ -26,6 +26,12 @@
         "betal": "#3FD0C9",
         "caption": "#E8DCC3"
       }
+    },
+    "score": {
+      "path": "res://assets/audio/licensed/ending_and_credits.ogg",
+      "volume_db": 0,
+      "fade_in": 0.35,
+      "bus": "Master"
     }
   },
   "scenes": [
@@ -93,7 +99,7 @@
         "speed": 80,
         "blocks": [
           {
-            "text": "KATHĀ REBORN",
+            "text": "KATH\u0100 REBORN",
             "font_size": 76,
             "height": 150,
             "gap": 110,
@@ -106,7 +112,7 @@
             "gap": 140
           },
           {
-            "text": "THE TALES\nPabuji — A promise\nMarvi — A homeland\nNachiketa — A choice",
+            "text": "THE TALES\nPabuji \u2014 A promise\nMarvi \u2014 A homeland\nNachiketa \u2014 A choice",
             "font_size": 42,
             "height": 280,
             "gap": 150
@@ -136,7 +142,8 @@
             "gap": 0
           }
         ]
-      }
+      },
+      "score_time": 43.975
     }
   ]
 }

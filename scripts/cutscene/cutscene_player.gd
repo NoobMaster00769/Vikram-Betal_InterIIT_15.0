@@ -17,6 +17,8 @@ var previous_paused: bool = false
 var pause_owned: bool = false
 var saved_tree: SceneTree
 var generation: int = 0
+var carried_score: Node
+var carry_target: String = ""
 
 func _ready() -> void:
 	layer = 100
@@ -24,10 +26,12 @@ func _ready() -> void:
 	visible = false
 
 func play(json_path: String, start_data: Dictionary = {}) -> void:
-	stop()
+	var continuing: bool = is_instance_valid(carried_score) and json_path.get_file().get_basename() == carry_target
+	stop(continuing)
 	var file: FileAccess = FileAccess.open(json_path, FileAccess.READ)
 	var data: Variant = JSON.parse_string(file.get_as_text()) if file != null else null
 	if not data is Dictionary or not data.get("scenes", []) is Array or data.get("scenes", []).is_empty():
+		stop()
 		push_warning("Cutscene data missing or invalid: " + json_path)
 		sequence_finished.emit.call_deferred(json_path.get_file().get_basename())
 		return
@@ -61,6 +65,23 @@ func play(json_path: String, start_data: Dictionary = {}) -> void:
 	if renderer.has_method("configure_start_data"):
 		renderer.configure_start_data(start_data)
 	add_child(renderer)
+	if continuing and renderer.score != null and renderer.score.stream_path == carried_score.stream_path:
+		var replaced: Node = renderer.score
+		replaced.stop()
+		renderer.remove_child(replaced)
+		replaced.queue_free()
+		carried_score.reparent(renderer)
+		renderer.score = carried_score
+		carried_score.continuation = true
+		carried_score = null
+		carry_target = ""
+	elif is_instance_valid(carried_score):
+		carried_score.stop()
+		carried_score.queue_free()
+		carried_score = null
+	var continue_to: String = str(data.get("settings",{}).get("score",{}).get("continue_to",""))
+	if renderer.score != null:
+		renderer.score.keep_playing = not continue_to.is_empty()
 	renderer.world_layer.layer = layer + 1
 	renderer.hud.layer = layer + 2
 	if renderer.has_signal("cue_emitted"):
@@ -70,14 +91,20 @@ func play(json_path: String, start_data: Dictionary = {}) -> void:
 			return
 		var completed_id: String = sequence_id
 		var handoff: Dictionary = data.get("handoff", {}).duplicate(true)
-		stop()
+		if renderer.score != null and not continue_to.is_empty():
+			carried_score = renderer.score
+			renderer.score = null
+			carried_score.reparent(self)
+			carry_target = continue_to
+		stop(is_instance_valid(carried_score))
 		if not handoff.is_empty():
 			sequence_handoff.emit(completed_id, handoff)
 		sequence_finished.emit(completed_id)
 	)
 	renderer.start()
 
-func stop() -> void:
+func stop(preserve_score: bool = false) -> void:
+	if not preserve_score and is_instance_valid(carried_score): carried_score.stop()
 	generation += 1
 	playing = false
 	visible = false
@@ -86,9 +113,13 @@ func stop() -> void:
 		renderer.world_layer.visible = false
 		renderer.hud.visible = false
 	for child: Node in get_children():
+		if preserve_score and child == carried_score: continue
 		remove_child(child)
 		child.queue_free()
 	renderer = null
+	if not preserve_score:
+		carried_score = null
+		carry_target = ""
 	if pause_owned and is_instance_valid(saved_tree):
 		saved_tree.paused = previous_paused
 	pause_owned = false
@@ -99,6 +130,7 @@ func _input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 
 func _exit_tree() -> void:
+	if is_instance_valid(carried_score): carried_score.stop()
 	if pause_owned and is_instance_valid(saved_tree):
 		saved_tree.paused = previous_paused
 	pause_owned = false

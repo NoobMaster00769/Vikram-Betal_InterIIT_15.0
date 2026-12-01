@@ -26,6 +26,13 @@
         "betal": "#3FD0C9",
         "caption": "#E8DCC3"
       }
+    },
+    "score": {
+      "path": "res://assets/audio/licensed/ending_and_credits.ogg",
+      "volume_db": 0,
+      "fade_in": 0.35,
+      "bus": "Master",
+      "continue_to": "credits"
     }
   },
   "scenes": [
@@ -313,7 +320,7 @@
         {
           "t": 0,
           "name": "ritual_hum",
-          "path": "res://assets/audio/finale/drone.wav",
+          "path": null,
           "type": "bgm",
           "loop": true,
           "action": "play",
@@ -360,7 +367,8 @@
           "name": "ritual_hum",
           "action": "fade_out",
           "duration": 2,
-          "type": "bgm"
+          "type": "bgm",
+          "path": null
         }
       ],
       "events": [
@@ -590,7 +598,8 @@
           ],
           "color": "#3FD0C9"
         }
-      ]
+      ],
+      "score_time": 0
     },
     {
       "id": "B2",
@@ -1003,7 +1012,8 @@
           "amount": 40,
           "color": "#3FD0C9"
         }
-      ]
+      ],
+      "score_time": 12.125
     },
     {
       "id": "B3",
@@ -1521,7 +1531,8 @@
           "fade_out_at": 7.6,
           "fade_out": 0.4
         }
-      ]
+      ],
+      "score_time": 20.25
     },
     {
       "id": "B4",
@@ -1803,7 +1814,8 @@
           "color": "#E8DCC3",
           "fade_in": 0.4
         }
-      ]
+      ],
+      "score_time": 31.375
     }
   ]
 }

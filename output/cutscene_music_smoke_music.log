@@ -1,0 +1,73 @@
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+
+[godot_ai game_helper] registered mcp capture (debugger active=false, logger=true)
+PASS: nachiketa_intro loads its edited soundtrack
+PASS: nachiketa_intro scene 1 seeks to its authored musical marker
+PASS: nachiketa_intro music covers the complete shot
+PASS: nachiketa_intro scene 2 seeks to its authored musical marker
+PASS: nachiketa_intro music covers the complete shot
+PASS: nachiketa_intro scene 3 seeks to its authored musical marker
+PASS: nachiketa_intro music covers the complete shot
+PASS: nachiketa_intro scene 4 seeks to its authored musical marker
+PASS: nachiketa_intro music covers the complete shot
+PASS: nachiketa_intro scene 5 seeks to its authored musical marker
+PASS: nachiketa_intro music covers the complete shot
+PASS: nachiketa_mid loads its edited soundtrack
+ERROR: Parameter "t" is null.
+   at: texture_2d_initialize (./servers/rendering/dummy/storage/texture_storage.h:85)
+   GDScript backtrace (most recent call first):
+       [0] build (res://scripts/intro/layer_builder.gd:115)
+       [1] build (res://scripts/intro/pabuji_layer_builder.gd:11)
+       [2] build (res://scripts/intro/marvi_layer_builder.gd:26)
+       [3] build (res://scripts/cutscene/nachiketa_layer_builder.gd:18)
+       [4] build_shot (res://scripts/intro/intro_sequence.gd:257)
+       [5] load_scene (res://scripts/intro/intro_sequence.gd:212)
+       [6] load_scene (res://scripts/intro/pabuji_intro.gd:77)
+       [7] load_scene (res://scripts/intro/marvi_intro.gd:29)
+       [8] load_scene (res://scripts/cutscene/sequence_renderer.gd:12)
+       [9] run_checks (res://tests/cutscene_music_smoke.gd:20)
+PASS: nachiketa_mid scene 1 seeks to its authored musical marker
+PASS: nachiketa_mid music covers the complete shot
+PASS: nachiketa_mid scene 2 seeks to its authored musical marker
+PASS: nachiketa_mid music covers the complete shot
+PASS: nachiketa_mid scene 3 seeks to its authored musical marker
+PASS: nachiketa_mid music covers the complete shot
+PASS: nachiketa_mid scene 4 seeks to its authored musical marker
+PASS: nachiketa_mid music covers the complete shot
+PASS: nachiketa_mid scene 5 seeks to its authored musical marker
+PASS: nachiketa_mid music covers the complete shot
+PASS: betal_reveal loads its edited soundtrack
+PASS: betal_reveal scene 1 seeks to its authored musical marker
+PASS: betal_reveal music covers the complete shot
+PASS: betal_reveal scene 2 seeks to its authored musical marker
+PASS: betal_reveal music covers the complete shot
+PASS: betal_reveal scene 3 seeks to its authored musical marker
+PASS: betal_reveal music covers the complete shot
+PASS: betal_reveal scene 4 seeks to its authored musical marker
+PASS: betal_reveal music covers the complete shot
+PASS: bow_trap loads its edited soundtrack
+PASS: bow_trap scene 1 seeks to its authored musical marker
+PASS: bow_trap music covers the complete shot
+PASS: bow_trap scene 2 seeks to its authored musical marker
+PASS: bow_trap music covers the complete shot
+PASS: bow_trap scene 3 seeks to its authored musical marker
+PASS: bow_trap music covers the complete shot
+PASS: boss_defeat loads its edited soundtrack
+PASS: boss_defeat scene 1 seeks to its authored musical marker
+PASS: boss_defeat music covers the complete shot
+PASS: boss_defeat scene 2 seeks to its authored musical marker
+PASS: boss_defeat music covers the complete shot
+PASS: boss_defeat scene 3 seeks to its authored musical marker
+PASS: boss_defeat music covers the complete shot
+PASS: boss_defeat scene 4 seeks to its authored musical marker
+PASS: boss_defeat music covers the complete shot
+PASS: credits loads its edited soundtrack
+PASS: credits scene 1 seeks to its authored musical marker
+PASS: credits music covers the complete shot
+FAIL: Hit stop pauses the music with the scene
+PASS: Music resumes after hit stop
+PASS: Ending and credits reuse the same live music player
+PASS: Credits release the continuous score at completion
+PASS: Stopping a cutscene stops every score voice
+PASS: Stopping a cutscene stops every score voice
+CUTSCENE MUSIC CHECKS: 1 failure(s)

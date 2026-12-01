@@ -54,6 +54,12 @@
       "speaker_colors": {
         "vikram": "#E8DCC3"
       }
+    },
+    "score": {
+      "path": "res://assets/audio/licensed/betal_reveal.ogg",
+      "volume_db": 0,
+      "fade_in": 0.35,
+      "bus": "Master"
     }
   },
   "scenes": [
@@ -289,7 +295,7 @@
           "path": "res://assets/audio/finale/drone.wav",
           "bus": "Master",
           "loop": true,
-          "volume_db": -23,
+          "volume_db": -24.0,
           "fade_in": 1
         },
         {
@@ -300,9 +306,10 @@
           "path": "res://assets/audio/finale/heartbeat.wav",
           "bus": "Master",
           "loop": true,
-          "volume_db": -20
+          "volume_db": -24.0
         }
-      ]
+      ],
+      "score_time": 0
     },
     {
       "id": "R1",
@@ -474,7 +481,8 @@
           "hold": 0.3
         }
       ],
-      "audio": []
+      "audio": [],
+      "score_time": 6.25
     },
     {
       "id": "R2",
@@ -806,7 +814,7 @@
           "path": "res://assets/audio/finale/dark_chant.wav",
           "bus": "Master",
           "loop": true,
-          "volume_db": -25,
+          "volume_db": -25.0,
           "fade_in": 2
         },
         {
@@ -817,7 +825,7 @@
           "path": "res://assets/audio/finale/ritual_drums.wav",
           "bus": "Master",
           "loop": true,
-          "volume_db": -21,
+          "volume_db": -24.0,
           "fade_in": 3
         },
         {
@@ -846,7 +854,7 @@
           "path": "res://assets/audio/finale/heartbeat.wav",
           "bus": "Master",
           "loop": false,
-          "volume_db": -16
+          "volume_db": -24.0
         }
       ],
       "text": [
@@ -864,7 +872,8 @@
           "fade_out_at": 2.3,
           "fade_out": 0.4
         }
-      ]
+      ],
+      "score_time": 13.65
     },
     {
       "id": "R3",
@@ -1204,7 +1213,7 @@
           "path": "res://assets/audio/finale/drone.wav",
           "bus": "Master",
           "loop": true,
-          "volume_db": -27,
+          "volume_db": -27.0,
           "fade_in": 1
         },
         {
@@ -1257,7 +1266,8 @@
           "loop": false,
           "duration": 0.7
         }
-      ]
+      ],
+      "score_time": 26.05
     }
   ]
 }

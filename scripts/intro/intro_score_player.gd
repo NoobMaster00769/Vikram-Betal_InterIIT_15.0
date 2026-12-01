@@ -6,9 +6,13 @@ var current: int = 0
 var target_db: float = -2.0
 var fade_in: float = .35
 var last_marker: float = 0.0
+var keep_playing: bool = false
+var continuation: bool = false
+var stream_path: String = ""
 
 func configure(data: Dictionary) -> void:
 	var path: String = str(data.get("path", ""))
+	stream_path = path
 	if not ResourceLoader.exists(path):
 		push_warning("Intro score missing: " + path)
 		return
@@ -72,3 +76,12 @@ func stop() -> void:
 	for voice: AudioStreamPlayer in voices:
 		voice.stop()
 		voice.volume_db = -70
+
+func consume_continuation() -> bool:
+	var carried: bool = continuation
+	continuation = false
+	return carried
+
+func set_motion_paused(value: bool) -> void:
+	for voice: AudioStreamPlayer in voices:
+		voice.stream_paused = value
