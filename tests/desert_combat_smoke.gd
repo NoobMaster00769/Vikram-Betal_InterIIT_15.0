@@ -114,6 +114,17 @@ func run() -> void:
 	player.velocity = Vector2.ZERO
 	player.knockback_x = 0
 	enemy.set_physics_process(true)
+	var original_spawn: Vector2 = enemy.spawn_point
+	enemy.spawn_point = enemy.position
+	enemy.cooldown = 0.25
+	player.start_attack()
+	var initial_gap: float = enemy.position.x - player.position.x
+	await frames(4)
+	check(enemy.position.x - player.position.x > initial_gap, "A recovering bandit backs away from an incoming attack")
+	player.attack_left = 0.0
+	enemy.position = player.position + Vector2(38,0)
+	enemy.spawn_point = original_spawn
+	enemy.cooldown = 0
 	await frames(28)
 	check(player.health == 72, "Mounted bandit winds up and attacks Pabuji")
 	enemy.take_damage(100)
