@@ -24,8 +24,8 @@ func _ready() -> void:
  var fixed_frame := TextureRect.new()
  fixed_frame.name = "FixedCageBody"
  var fixed_image := AtlasTexture.new()
- fixed_image.atlas = preload("res://assets/desert_ending/cattle_cage.png")
- fixed_image.region = Rect2(238,135,1867,541)
+ fixed_image.atlas = preload("res://assets/desert_ending/cattle_cage_oak_iron.svg")
+ fixed_image.region = Rect2(16,0,176,60)
  fixed_frame.texture = fixed_image
  fixed_frame.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
  fixed_frame.position = Vector2(16,0)
@@ -35,8 +35,8 @@ func _ready() -> void:
  cage = TextureRect.new()
  cage.name = "Cage"
  var image := AtlasTexture.new()
- image.atlas = preload("res://assets/desert_ending/cattle_cage.png")
- image.region = Rect2(68,135,170,541)
+ image.atlas = preload("res://assets/desert_ending/cattle_cage_oak_iron.svg")
+ image.region = Rect2(0,0,16,60)
  cage.texture = image
  cage.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
  cage.size = Vector2(16,60)

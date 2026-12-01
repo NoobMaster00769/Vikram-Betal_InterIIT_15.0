@@ -16,7 +16,7 @@ func _ready() -> void:
  texture_filter = TEXTURE_FILTER_NEAREST
  sprite = AnimatedSprite2D.new()
  sprite.name = "CowAnimation"
- var sheet: Texture2D = load("res://assets/TileSets/Desert Tileset/Pabuji-Cow-Concept-Brown.png" if coat == "Brown" else "res://assets/TileSets/Desert Tileset/Cow.png")
+ var sheet: Texture2D = load("res://assets/TileSets/Desert Tileset/Pabuji-Cow-Concept-Brown.png" if coat == "Brown" else "res://assets/TileSets/Desert Tileset/Pabuji-Cow-Concept-White.png")
  var frames := SpriteFrames.new()
  frames.remove_animation("default")
  for entry in [["idle",1,4,4.0],["eat",3,9,6.0],["walk",2,6,8.0]]:
