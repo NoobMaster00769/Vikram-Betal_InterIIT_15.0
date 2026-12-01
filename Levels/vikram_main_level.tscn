@@ -15643,19 +15643,24 @@ tile_map_data = PackedByteArray("AAAzAPv/AAANAAMAAAAzAAAAAAANAAgAAAA0APr/AAAOAAI
 tile_set = SubResource("TileSet_l26r4")
 
 [node name="Shrine" type="Marker2D" parent="." unique_id=611842885]
+position = Vector2(207, 0)
 
 [node name="Final Boss" parent="." unique_id=1417012003 instance=ExtResource("15_e43vl")]
-position = Vector2(-742, -38)
+position = Vector2(-741, -42)
 animation = &"attack"
-frame_progress = 0.0
+frame_progress = 0.6625261
 
 [node name="Skeleton Summon" parent="." unique_id=1480063657 instance=ExtResource("16_06nms")]
 position = Vector2(-715.5, -17)
 scale = Vector2(0.97727275, 1.3333334)
 
 [node name="Skeleton Archer" parent="." unique_id=1404337541 instance=ExtResource("17_06nms")]
-position = Vector2(-660, -15.364584)
+position = Vector2(-662, -13)
+scale = Vector2(1, 1)
+animation = &"attack"
+frame_progress = 0.71541727
 
 [node name="Special Summon" parent="." unique_id=1236167247 instance=ExtResource("18_hyeu4")]
 position = Vector2(-528, -47)
-frame_progress = 0.2308292
+animation = &"vanish attack"
+frame_progress = 0.56399584

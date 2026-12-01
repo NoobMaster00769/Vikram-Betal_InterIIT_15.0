@@ -2,11 +2,17 @@ extends CharacterBody2D
 ## Feet-rooted controller; all speeds are in world pixels per second.
 signal impact(strength: float)
 signal sword_hit(target: Node)
+signal damaged(amount: int)
+signal fell
 
+<<<<<<< Updated upstream
 const SKID_MIN_SPEED_RATIO := 0.6
 const SKID_PLANT_WINDOW := 0.05
 const SKID_CONTACT_X := 10.0
 
+=======
+@export var sword_damage: int = 1
+>>>>>>> Stashed changes
 @export var run_speed: float = 115.0
 @export var acceleration: float = 1050.0
 @export var braking: float = 1450.0
@@ -24,6 +30,8 @@ var recovering: bool = false
 var combo_queued: bool = false
 var hit_done: bool = false
 var invulnerability: float = 0.0
+var hurt_motion: float = 0.0
+var impact_pause: float = 0.0
 var spawn_point: Vector2
 var control_enabled: bool = true
 var carrying_betal: bool = false
@@ -124,6 +132,11 @@ func _ready() -> void:
 
 func _physics_process(delta: float) -> void:
 	_update_effects(delta)
+	if impact_pause > 0:
+		impact_pause = maxf(0, impact_pause - delta)
+		sprite.speed_scale = 0
+		return
+	sprite.speed_scale = 1
 	invulnerability = maxf(0, invulnerability - delta)
 	if not control_enabled:
 		velocity = Vector2.ZERO
@@ -137,23 +150,30 @@ func _physics_process(delta: float) -> void:
 	var direction := Input.get_axis("vikram_left", "vikram_right")
 	if absf(direction) > 0.1 and attack_left <= 0:
 		facing = signf(direction)
-	if not carrying_betal and Input.is_action_just_pressed("vikram_attack"):
+	if hurt_motion <= 0 and not carrying_betal and Input.is_action_just_pressed("vikram_attack"):
 		if attack_left <= 0:
 			_start_attack(1)
 		elif recovering or sprite.frame >= 2:
 			combo_queued = true
-	if jump_buffer > 0 and coyote > 0 and attack_left <= 0:
+	if jump_buffer > 0 and coyote > 0 and attack_left <= 0 and hurt_motion <= 0:
 		velocity.y = -jump_speed
 		jump_buffer = 0.0
 		coyote = 0.0
 		burst(7, Color("9ea38c"))
 		_play_sound("jump", -21)
-	if Input.is_action_just_released("vikram_jump") and velocity.y < -90:
+	if Input.is_action_just_released("vikram_jump") and velocity.y < -90 and hurt_motion <= 0:
 		velocity.y *= 0.48
 	var speed := run_speed
 	var rate := acceleration if absf(direction) > 0.05 else braking
+<<<<<<< Updated upstream
 	var previous_speed := velocity.x
 	if attack_left > 0:
+=======
+	if hurt_motion > 0:
+		hurt_motion = maxf(0.0, hurt_motion - delta)
+		velocity.x = move_toward(velocity.x, 0.0, 260.0 * delta)
+	elif attack_left > 0:
+>>>>>>> Stashed changes
 		# Plant the feet through the swing, queued combo, and recovery.
 		velocity.x = 0.0
 		jump_buffer = 0.0
@@ -209,7 +229,7 @@ func _update_animation() -> void:
 		return
 	sprite.flip_h = facing < 0
 	var animation := "Idle"
-	if invulnerability > 0.72:
+	if hurt_motion > 0 or invulnerability > 0.72:
 		animation = "Hit"
 	elif attack_left > 0:
 		animation = ("Recover%d" if recovering else "Attack%d") % attack_index
@@ -233,7 +253,7 @@ func _update_animation() -> void:
 	sprite.modulate.a = 0.55 if invulnerability > 0 and sin(invulnerability * 55) > 0 else 1.0
 
 func _start_attack(index: int) -> void:
-	if carrying_betal or betal_transition:
+	if carrying_betal or betal_transition or hurt_motion > 0:
 		return
 	_clear_skid()
 	attack_index = index
@@ -249,14 +269,39 @@ func _start_attack(index: int) -> void:
 	_play_sound("sword", -18)
 	effects.append({"kind": "slash", "pos": global_position + Vector2(facing * 8, -18), "life": 0.20, "max": 0.20, "face": facing})
 
-func _sword_query() -> void:
+func sword_parry_active() -> bool:
+	return control_enabled and not carrying_betal and attack_left > 0 and not recovering and sprite.animation in [&"Attack1", &"Attack2"] and sprite.frame >= 2 and sprite.frame <= 5
+
+func sword_parry_rect() -> Rect2:
+	return Rect2(global_position + Vector2(5 if facing > 0 else -49, -41), Vector2(44, 38))
+
+func sword_sweep_rect() -> Rect2:
+	# Sheet coordinates relative to the feet (81, 101). Windup is inactive;
+	# the rear arc and follow-through become live only as the blade reaches them.
+	var sweep := Rect2(4, -43, 48, 40)
+	if attack_index == 1 and sprite.frame in [1, 2, 3]:
+		sweep = Rect2(-62, -50, 66, 47)
+	elif attack_index == 2:
+		match sprite.frame:
+			2: sweep = Rect2(-59, -61, 114, 61)
+			3: sweep = Rect2(-55, -61, 58, 61)
+			4: sweep = Rect2(-68, -70, 119, 70)
+			5: sweep = Rect2(-53, -61, 63, 61)
+			6: sweep = Rect2(-77, -77, 119, 77)
+	if facing < 0:
+		sweep.position.x = -sweep.end.x
+	return sweep
+
+func _sword_query(sweep: Rect2 = Rect2()) -> void:
 	if carrying_betal:
 		return
 	var query := PhysicsShapeQueryParameters2D.new()
 	var box := RectangleShape2D.new()
-	box.size = Vector2(32, 28)
+	if sweep.size == Vector2.ZERO:
+		sweep = Rect2(Vector2(facing * 28 - 24, -43), Vector2(48, 40))
+	box.size = sweep.size
 	query.shape = box
-	query.transform = Transform2D(0, global_position + Vector2(facing * 22, -17))
+	query.transform = Transform2D(0, global_position + sweep.get_center())
 	query.collision_mask = 4
 	query.collide_with_areas = true
 	query.exclude = [get_rid()]
@@ -266,11 +311,27 @@ func _sword_query() -> void:
 			continue
 		struck.append(target)
 		if target.has_method("take_damage"):
-			target.take_damage(1, Vector2(facing * 100, -50))
+			var away := signf((target as Node2D).global_position.x - global_position.x)
+			target.take_damage(sword_damage, Vector2((away if away != 0 else facing) * 100, -50))
 		sword_hit.emit(target)
 		impact.emit(1.4)
 
-func take_damage(_amount: int = 1, knockback: Vector2 = Vector2.ZERO) -> void:
+func receive_pushback(impulse: Vector2, duration: float = 0.38) -> void:
+	# Physical repulsion is independent of damage immunity and costs no health.
+	if not control_enabled:
+		return
+	attack_left = 0
+	recovering = false
+	combo_queued = false
+	jump_buffer = 0
+	coyote = 0
+	velocity = impulse
+	hurt_motion = duration
+	impact_pause = 0.025
+	sprite.play("Hit")
+	impact.emit(1.8)
+
+func take_damage(amount: int = 1, knockback: Vector2 = Vector2.ZERO) -> void:
 	if invulnerability > 0:
 		return
 	invulnerability = 1.0
@@ -279,10 +340,21 @@ func take_damage(_amount: int = 1, knockback: Vector2 = Vector2.ZERO) -> void:
 	combo_queued = false
 	_clear_skid()
 	velocity = knockback
+	hurt_motion = 0.44 if amount >= 2 else 0.28
+	jump_buffer = 0
+	coyote = 0
+	if amount >= 2 and absf(velocity.x) > 0:
+		velocity.x = signf(velocity.x) * maxf(absf(velocity.x), 310.0)
+	sprite.play("Hit")
+	damaged.emit(amount)
 	impact.emit(2.0)
 
 func respawn() -> void:
+<<<<<<< Updated upstream
 	_clear_skid()
+=======
+	fell.emit()
+>>>>>>> Stashed changes
 	global_position = spawn_point
 	velocity = Vector2.ZERO
 	attack_left = 0
@@ -291,6 +363,8 @@ func respawn() -> void:
 	coyote = 0
 	combo_queued = false
 	invulnerability = 0.8
+	hurt_motion = 0.0
+	impact_pause = 0.0
 	impact.emit(1.0)
 
 func _align_feet() -> void:
@@ -299,11 +373,11 @@ func _align_feet() -> void:
 	if sprite.animation == &"Run":
 		bottom = [101.0, 100.0, 101.0, 101.0, 101.0, 101.0, 99.0, 101.0][sprite.frame]
 	sprite.position.y = -bottom
-	if attack_left > 0 and not recovering and not hit_done and sprite.animation == StringName("Attack%d" % attack_index):
-		var contact_frame := 4 if attack_index == 1 else 2
+	if attack_left > 0 and not recovering and sprite.animation == StringName("Attack%d" % attack_index):
+		var contact_frame := 1 if attack_index == 1 else 2
 		if sprite.frame >= contact_frame:
 			hit_done = true
-			_sword_query()
+			_sword_query(sword_sweep_rect())
 
 func _on_animation_finished() -> void:
 	if carrying_betal:

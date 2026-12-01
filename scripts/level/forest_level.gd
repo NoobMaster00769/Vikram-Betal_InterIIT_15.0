@@ -2,6 +2,8 @@ extends Node2D
 ## Playable forest: keyboard movement, mouse sword, and authored walking surfaces.
 const PLAYER = preload("res://scenes/player/Vikram.tscn")
 @export_file("*.tscn") var pabuji_next_level_scene: String = ""
+@export var boss_test_mode: bool = false
+var boss_fight: Node2D
 var player: CharacterBody2D
 var camera: Camera2D
 var left_edge: float
@@ -45,6 +47,11 @@ func _ready() -> void:
 	for action: StringName in InputMap.get_actions():
 		if String(action).begins_with("vikram_"):
 			Input.action_release(action)
+	boss_fight = preload("res://scripts/level/jungle_boss_fight.gd").new()
+	boss_fight.name = "JungleBossFight"
+	add_child(boss_fight)
+	if boss_test_mode:
+		return
 	var encounter: Node = preload("res://scripts/level/betal_tree_encounter.gd").new()
 	encounter.name = "BetalTreeEncounter"
 	encounter.next_level_scene = pabuji_next_level_scene
@@ -70,11 +77,11 @@ func _build_terrain() -> void:
 	for cell: Vector2i in terrain.get_used_cells():
 		var source := terrain.get_cell_source_id(cell)
 		var atlas := terrain.get_cell_atlas_coords(cell)
-		var solid := (source == 7 and atlas.x >= 2 and atlas.x <= 4 and atlas.y >= 1 and atlas.y <= 2) or (source == 1 and atlas.x == 3 and atlas.y >= 2 and atlas.y <= 3)
+		var solid := (source == 7 and atlas.x >= 2 and atlas.x <= 4 and atlas.y >= 1 and atlas.y <= 3) or (source == 1 and atlas.x == 3 and atlas.y >= 1 and atlas.y <= 3)
 		if not solid:
 			continue
-		# Jungle grass has transparent padding; cremation earth starts at pixel zero.
-		var inset := 14 if source == 7 and atlas.y == 1 else 0
+		# Match the visible grass: both atlas top rows contain transparent padding.
+		var inset := (14 if source == 7 else 12) if atlas.y == 1 else 0
 		var key := Vector2i(cell.y, inset)
 		if not rows.has(key):
 			rows[key] = []
@@ -129,6 +136,12 @@ func _update_pixel_zoom() -> void:
 	# at 720p, 1080p and after resizing, without changing menu/cinematic rendering.
 	var stretch := get_viewport().get_stretch_transform().get_scale().x
 	var desired_pixels := 4.0 * stretch
+	if boss_fight != null and boss_fight.started:
+		# Frame the complete arena so the summoner and Widow stay visible together.
+		desired_pixels = minf(desired_pixels, get_viewport_rect().size.x * stretch / (boss_fight.arena_right - boss_fight.arena_left + 64.0))
+		pixel_scale = desired_pixels
+		camera.zoom = Vector2.ONE * pixel_scale / maxf(stretch, 0.01)
+		return
 	# Extremely small previews cannot fit even one source pixel at native zoom.
 	pixel_scale = roundf(desired_pixels) if desired_pixels >= 1.0 else desired_pixels
 	camera.zoom = Vector2.ONE * pixel_scale / maxf(stretch, 0.01)
@@ -137,6 +150,8 @@ func _physics_process(delta: float) -> void:
 	_update_pixel_zoom()
 	var look: float = player.facing * 25
 	var target := Vector2(player.position.x + look, CAMERA_Y)
+	if boss_fight != null and boss_fight.started:
+		target.x = (boss_fight.arena_left + boss_fight.arena_right) * 0.5
 	camera_position.x = lerpf(camera_position.x, target.x, 1.0 - exp(-delta * 7.0))
 	camera_position.y = CAMERA_Y
 	camera.position = Vector2(roundf(camera_position.x * pixel_scale) / pixel_scale, CAMERA_Y)

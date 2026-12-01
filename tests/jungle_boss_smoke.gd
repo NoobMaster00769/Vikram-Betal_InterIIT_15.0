@@ -1,0 +1,372 @@
+extends SceneTree
+var failures: int = 0
+
+func _initialize() -> void:
+	call_deferred("run_checks")
+
+func frames(count: int) -> void:
+	for i: int in range(count):
+		await physics_frame
+		await process_frame
+
+func check(ok: bool, label: String) -> void:
+	print(("PASS: " if ok else "FAIL: ") + label)
+	if not ok:
+		failures += 1
+
+func run_checks() -> void:
+	change_scene_to_file("res://scenes/levels/JungleBossTest.tscn")
+	await scene_changed
+	await frames(30)
+	var level: Node = current_scene
+	var f: Node = level.boss_fight
+	var p: CharacterBody2D = level.player
+	var b: CharacterBody2D = f.boss
+	check(f.active and f.phase == 1, "Play boots directly into phase one")
+	check(f.player_health == 24 and p.sword_damage == 2 and b.health == 16, "Tuned balance keeps Vikram health and damage while increasing boss health")
+	check(f.player_bar.max_value == 24 and f.boss_bar.max_value == 16, "Health bars match the easier balance")
+	check(f.boss_title.text == "ASCETIC" and f.phase_label.text == "", "HUD uses Ascetic and omits guard-wave text")
+	check(f.hud.find_children("*", "Button", true, false).is_empty(), "Combat HUD has no restart button")
+	var scene_before_restart_key := current_scene.get_instance_id()
+	var restart_key := InputEventKey.new()
+	restart_key.keycode = KEY_R
+	restart_key.pressed = true
+	Input.parse_input_event(restart_key)
+	await frames(2)
+	restart_key.pressed = false
+	Input.parse_input_event(restart_key)
+	check(current_scene.get_instance_id() == scene_before_restart_key, "R no longer restarts the encounter")
+	check(f.hud.find_children("*", "Label", true, false).all(func(label): return not "LMB" in label.text and not "Retry" in label.text), "Top-right control instructions are removed")
+	check(f.player_bar.player_style and not f.boss_bar.player_style and not f.player_card.visible and not f.boss_card.visible, "Player and boss use distinct framed health bars without the old UI boxes")
+	check(p.is_on_floor() and absf(p.position.y + 4) < 0.2, "Changed top ground row has matching collision")
+	check(p.collision_mask == 5 and b.collision_mask == 7, "Actors collide with terrain and one another")
+	p.invulnerability = 100
+	b.set_physics_process(false)
+	f.summon_pair()
+	check(f.basic_count() == 4, "Wave contains four goons")
+	var melee_count := 0
+	var ranged_count := 0
+	for actor: Node in get_nodes_in_group("jungle_enemies"):
+		if actor.kind == "skeleton": melee_count += 1
+		if actor.kind == "archer": ranged_count += 1
+	check(melee_count == 3 and ranged_count == 1, "Larger waves add a melee goon without stacking archers")
+	var formation_ok := true
+	for actor: Node in get_nodes_in_group("jungle_enemies"):
+		if actor.kind in ["skeleton", "archer"]:
+			formation_ok = formation_ok and actor.position.x > p.position.x + 40 and actor.position.x < b.position.x - 25 and absf(actor.position.x - b.position.x) <= 148
+	check(formation_ok, "All goons spawn near the staff, on Vikram's side of the summoner")
+	check(b.sprite.scale.x >= 1.3, "Boss art is visibly larger than Vikram")
+	f.summon_pair()
+	check(f.basic_count() == 4, "A live wave prevents stacking summons")
+	var skeleton: CharacterBody2D
+	var archer: CharacterBody2D
+	for actor: Node in get_nodes_in_group("jungle_enemies"):
+		if actor.kind == "skeleton": skeleton = actor
+		if actor.kind == "archer": archer = actor
+	var rear_x := b.position.x
+	b.set_physics_process(true)
+	await frames(110)
+	check(b.position.x >= rear_x - 1, "Boss stays behind the living summons instead of charging Vikram")
+	b.set_physics_process(false)
+	archer.position = p.position + Vector2(250, 0)
+	archer._idle(0)
+	await frames(30)
+	check(archer.state == "idle", "Archer approaches instead of firing outside its short range")
+	check(f.boss_bar.get_global_rect().end.x <= root.get_visible_rect().size.x, "Boss HUD stays inside the viewport")
+	skeleton.set_physics_process(false)
+	archer.set_physics_process(false)
+	skeleton.global_position = p.global_position + Vector2(30, 0)
+	skeleton._idle(5)
+	skeleton.hurt = 0
+	await frames(2) # Let PhysicsServer2D publish the teleported hurtbox.
+	p.facing = 1
+	p.struck.clear()
+	p._sword_query()
+	check(skeleton.health == 0 and skeleton.state == "dead", "Vikram defeats a goon with one stronger sword hit")
+	archer._idle(1)
+	archer.take_damage(p.sword_damage)
+	check(archer.state == "dead", "Archer is also defeated by the stronger sword damage")
+	for actor: Node in get_nodes_in_group("jungle_enemies"):
+		if actor.kind in ["skeleton", "archer"] and actor.state != "dead":
+			actor.die()
+	check(f.guard_waves_cleared == 1, "Only a completely cleared wave advances the phase requirement")
+	check(f.wave_rest_left >= 3.4, "The shorter wave cooldown starts when the last goon dies")
+	f.summon_pair()
+	check(f.basic_count() == 0, "Killing a wave cannot immediately spawn another")
+	await frames(120)
+	f.summon_pair()
+	check(f.basic_count() == 0 and f.wave_rest_left > 1, "The 3.5-second wave cooldown still provides a breathing window")
+	p.invulnerability = 0
+	p.global_position = f.ground_point(f.arena_left + 200)
+	b.global_position = p.global_position + Vector2(48, 0)
+	b.facing = -1
+	await frames(2)
+	var heavy_start := p.position.x
+	var heavy_hp: int = f.player_health
+	b._attack("attack")
+	b.sprite.frame = 9
+	check(f.player_health == heavy_hp - 2 and absf(p.velocity.x) >= 310, "Boss contact applies heavy damage and a strong knockback impulse")
+	check(f.shake >= 4 and p.impact_pause > 0, "Boss damage produces a strong camera impulse and local hit stop")
+	Input.action_press("vikram_right")
+	Input.action_press("vikram_attack")
+	await frames(12)
+	Input.action_release("vikram_right")
+	Input.action_release("vikram_attack")
+	check(p.position.x < heavy_start - 25 and p.attack_left == 0, "Movement and attack inputs cannot cancel heavy hit recoil")
+	await frames(60)
+	p.invulnerability = 0
+	var old_x := p.position.x
+	p.take_damage(1, Vector2(-150, -50))
+	await frames(5)
+	check(p.position.x < old_x - 5, "Knockback survives controller input braking")
+	var hp: int = f.player_health
+	p.take_damage(2)
+	check(f.player_health == hp, "Invulnerability blocks duplicate damage")
+	await frames(2)
+	check(f.player_bar.displayed > float(f.player_health) / 24.0, "Player health eases toward its new value instead of stepping between blocks")
+	await frames(45)
+	check(absf(f.player_bar.displayed - float(f.player_health) / 24.0) < 0.01, "Fluid health fill settles accurately on the real health")
+	p.invulnerability = 0
+	p.hurt_motion = 0
+	p.velocity = Vector2.ZERO
+	b.position = f.ground_point(f.arena_right - 60)
+	var rear: CharacterBody2D = f.spawn_enemy("skeleton", p.position + Vector2(-38, 0))
+	rear.set_physics_process(false)
+	rear._idle(10)
+	rear.health = 6
+	await frames(2)
+	p.facing = 1
+	p._start_attack(1)
+	check(rear.health == 6, "Sword windup does not damage an enemy before the blade arrives")
+	p.sprite.frame = 1
+	check(rear.health == 4, "The first attack hits an enemy behind Vikram during its visible backswing")
+	p._sword_query(p.sword_sweep_rect())
+	p.sprite.frame = 2
+	check(rear.health == 4, "An enemy is hit only once across multiple frames of the same swing")
+	rear.position = p.position + Vector2(38, 0)
+	rear.hurt = 0
+	await frames(2)
+	p.facing = -1
+	p._start_attack(2)
+	p.sprite.frame = 3
+	check(rear.health == 2, "The combo's backswing mirrors correctly when Vikram faces left")
+	rear.die()
+	p.attack_left = 0
+	p.recovering = false
+	p.facing = 1
+	await frames(45)
+	p.impact_pause = 0
+	b.global_position = p.global_position + Vector2(30, 0)
+	p.facing = 1
+	await frames(2)
+	Input.action_press("vikram_attack")
+	await frames(1)
+	Input.action_release("vikram_attack")
+	await frames(55)
+	check(b.health == 14 and p.attack_left == 0, "Live sword animation hits the boss and returns to idle")
+	p.invulnerability = 100
+	b.health = 9
+	b.hurt = 0
+	b.take_damage(100)
+	check(f.phase == 1 and b.health == 8 and not f.transitioning, "Rushing boss damage cannot skip the two guard waves or kill the boss early")
+	f.begin_phase_two()
+	check(f.phase == 1, "Phase two refuses to start before two waves are cleared")
+	f.wave_rest_left = 0
+	f.summon_pair()
+	check(f.basic_count() == 4 and f.guard_waves_cleared == 1, "A second full guard wave must be fought before the Widow")
+	for actor: Node in get_nodes_in_group("jungle_enemies"):
+		if actor.kind in ["skeleton", "archer"] and actor.state != "dead":
+			actor.die()
+	check(f.guard_waves_cleared == 2, "The second clear unlocks the phase change")
+	check(f.phase == 2 and f.transitioning and not is_instance_valid(f.special), "Half health begins a phase transition before revealing the special summon")
+	check(not p.control_enabled and not f.entrance_name.visible and f.entrance_cover.color.a == 0, "Transition starts with a clear view and no premature title or blackout")
+	var transition_hp: int = f.player_health
+	await frames(45)
+	check(not f.transition_push_started and f.entrance_cover.color.a == 0, "The summoner visibly winds up before the shove, with no screen dimming")
+	await frames(60)
+	check(f.entrance_cover.color.a == 0, "Knockback and landing remain completely visible")
+	check(f.transition_push_finished and absf(p.position.x - b.position.x) >= 230 and not is_instance_valid(f.special), "Phase attack knocks Vikram far away before the Widow appears")
+	check(f.player_health == transition_hp and p.position.x > f.arena_left and p.position.x < f.arena_right, "Transition knockback stays inside the arena without unavoidable damage")
+	await frames(35)
+	check(f.transition_ritual_started and f.entrance_cover.color.a > 0 and f.entrance_cover.color.a < 0.18 and not is_instance_valid(f.special), "The summoning buildup fades in gently before the reveal")
+	await frames(45)
+	check(is_instance_valid(f.special) and f.special.state == "entrance" and f.special.collision_layer == 0, "The Widow emerges gradually before becoming an active combatant")
+	check(f.special.sprite.animation == &"vanish" and f.special.art_offset == Vector2.ZERO, "Widow materializes using her authored animation without sliding out of the floor")
+	await frames(80)
+	check(f.entrance_name.visible and f.entrance_name.modulate.a > 0.9, "The phase title appears after the Widow arrives")
+	await frames(100)
+	check(not f.transitioning and p.control_enabled and f.special.collision_layer == 4, "The heavy entrance completes and restores combat")
+	check(f.basic_count() == 0, "Ordinary summons stop at phase two")
+	f.summon_pair()
+	check(f.basic_count() == 0, "Phase two rejects late ordinary summon callbacks")
+	var s: CharacterBody2D = f.special
+	check(s.max_health == 10, "Widow health is increased slightly")
+	await frames(80)
+	s.set_physics_process(false)
+	s.global_position = p.global_position + Vector2(48, 0)
+	s._idle(20)
+	s.hurt = 0
+	p.invulnerability = 0
+	p.hurt_motion = 0
+	p.facing = 1
+	await frames(2)
+	var special_hp: int = s.health
+	p.struck.clear()
+	p._sword_query()
+	check(s.health == special_hp - 2 and s.state == "hurt", "Vikram's sword damages and staggers the special summon at melee range")
+	check(s.knockback_x > 100 and s.impact_pause > 0, "Special summon visibly recoils and holds a hit pose")
+	s.impact_pause = 0
+	s.hurt = 0
+	s.begin_charge()
+	s.take_damage(100, Vector2(100, 0))
+	check(s.health == special_hp - 2 and s.state == "charge" and s.knockback_x == 0 and s.impact_pause == 0 and s.hurt == 0, "Widow charge is invulnerable even to lethal damage and ignores hit reactions")
+	p.struck.clear()
+	p._sword_query()
+	check(s.health == special_hp - 2, "Sword collision cannot damage the Widow during charge")
+	p.invulnerability = 100
+	var repel_hp: int = f.player_health
+	check(p.velocity.x < -300 and p.attack_left == 0, "Charge immediately repels a nearby player and interrupts sword spam")
+	var repel_from := p.position.x
+	await frames(12)
+	var available_recoil := minf(25, repel_from - (f.arena_left + 12)) - 1
+	check(p.position.x < repel_from - available_recoil and f.player_health == repel_hp, "Charge knockback creates distance up to the arena wall without dealing health damage")
+	p.position = s.position + Vector2(45, 0)
+	p.hurt_motion = 0
+	p.impact_pause = 0
+	s.charge_repel_clock = 0
+	s._repel_nearby_player()
+	check(p.velocity.x > 300 and s.state == "charge", "Charge repels from either side without moving the Widow")
+	p.position = s.position + Vector2(120, 0)
+	p.velocity = Vector2.ZERO
+	p.hurt_motion = 0
+	p.impact_pause = 0
+	s.charge_repel_clock = 0
+	s._repel_nearby_player()
+	check(p.velocity == Vector2.ZERO, "Staying outside charge range causes no knockback")
+	p.position = s.position + Vector2(-48, 0)
+	p.facing = 1
+	s.impact_pause = 0
+	s.hurt = 0
+	s._attack("forward attack")
+	var armored_hp: int = s.health
+	s.take_damage(1, Vector2(100, 0))
+	check(s.health == armored_hp - 1 and s.state == "attack" and s.knockback_x == 0 and s.impact_pause == 0, "Committed Widow attacks take damage without being knocked back or cancelled")
+	var saved_widow_health: int = s.health
+	s.health = 30 # Keep this stress check alive long enough to observe a full attack.
+	s.set_physics_process(true)
+	p.invulnerability = 100
+	var widow_struck := false
+	for tick: int in range(90):
+		if tick % 12 == 0:
+			s.take_damage(1, Vector2(100, 0))
+		if s.hit_done and s.state == "attack":
+			widow_struck = true
+		await frames(1)
+	check(widow_struck and s.health < 30, "Repeated attack pressure cannot stun-lock the Widow out of performing her attack")
+	s.set_physics_process(false)
+	s.health = saved_widow_health
+	s.impact_pause = 0
+	s.hurt = 0
+	p.impact_pause = 0
+	p.invulnerability = 0
+	p.hurt_motion = 0
+	s.facing = -1
+	var special_hit_hp: int = f.player_health
+	s._attack("forward attack")
+	s.sprite.frame = 8
+	check(f.player_health == special_hit_hp - 2 and p.velocity.x <= -310, "Special forward attack delivers the same heavy knockback as the boss")
+	await frames(60)
+	s.set_physics_process(true)
+	await frames(35)
+	p.invulnerability = 100
+	s.special_turn = false
+	s._idle(20)
+	s.begin_charge()
+	check(s.sprite.animation == &"charge" and f.rings.all(func(ring): return ring.cue != "charge"), "Authored charge animation remains without the added purple charge effect")
+	await frames(70)
+	check(s.state == "charge" and not f.landing_warning, "Special holds a readable charge before vanishing")
+	for i: int in range(100):
+		if s.state == "vanishing": break
+		await frames(1)
+	var marked: Vector2 = s.landing_point
+	check(s.state == "vanishing" and not f.landing_warning, "Vanish snapshots the old player position without a purple ground marker")
+	p.global_position.x = clampf(marked.x + 120, f.arena_left + 30, f.arena_right - 30)
+	for i: int in range(180):
+		if s.state == "landing": break
+		await frames(1)
+	check(s.state == "landing" and absf(s.position.x - marked.x) < 2, "Vanish lands at the old player position")
+	check(absf(s.position.x - p.position.x) > 50, "Moving after the mark dodges the landing")
+	await frames(70)
+	check(not f.landing_warning, "Landing clears its warning")
+	s._attack("forward attack")
+	await frames(100)
+	check(s.state != "attack", "Forward attack completes and recovers")
+	s.set_physics_process(false)
+	s._idle(50)
+	# A frontal arrow is cut during the active swing; an arrow behind Vikram is not.
+	p.invulnerability = 0
+	p.facing = 1
+	p._start_attack(1)
+	p.sprite.frame = 3
+	hp = f.player_health
+	f.fire_arrow(p.position + Vector2(40, -18), p.position + Vector2(0, -18))
+	await frames(30)
+	check(f.player_health == hp, "A timed frontal sword swing destroys an incoming arrow")
+	await frames(50)
+	p.invulnerability = 0
+	p._start_attack(1)
+	p.sprite.frame = 3
+	f.fire_arrow(p.position + Vector2(-24, -18), p.position + Vector2(0, -18))
+	await frames(12)
+	check(f.player_health == hp - 1, "Sword parry does not protect Vikram from behind")
+	await frames(60)
+	p.attack_left = 0
+	p.recovering = false
+	# An arrow launched too far away expires before it can hit.
+	p.invulnerability = 0
+	hp = f.player_health
+	f.fire_arrow(p.position + Vector2(-220, -18), p.position + Vector2(0, -18))
+	await frames(75)
+	check(f.player_health == hp, "Arrows expire at their short maximum range")
+	# A swept arrow hits the player's body and respects the same damage gate.
+	p.invulnerability = 0
+	p.velocity = Vector2.ZERO
+	hp = f.player_health
+	f.fire_arrow(p.position + Vector2(-65, -18), p.position + Vector2(0, -18))
+	await frames(28)
+	check(f.player_health == hp - 1, "Aimed arrow hits the player through a swept collision query")
+	b.hurt = 0
+	b.take_damage(100)
+	check(not f.active and f.victory_pending and not f.result_label.visible , "Final blow begins the defeat sequence before showing victory UI")
+	check(s.state == "dead", "Victory clears the special summon")
+	await frames(75)
+	check(f.victory_pending and is_instance_valid(b) and not f.result_label.visible, "Summoner's full death animation remains visible before the victory payoff")
+	await frames(105)
+	check(not f.victory_pending and f.result_label.visible  and f.phase_label.text == "THE FOREST IS FREE", "Victory follows the collapse with a reward banner")
+	await frames(120)
+	check(f.get_child_count() < 15, "Temporary combat particles clean themselves up")
+	change_scene_to_file("res://scenes/levels/JungleBossTest.tscn")
+	await scene_changed
+	await frames(10)
+	f = current_scene.boss_fight
+	check(f.phase == 1 and f.player_health == 24 and f.boss.health == 16, "Restart resets boss health, phase, and player health")
+	f.player.invulnerability = 0
+	f.player.take_damage(24)
+	check(not f.active and not f.player.control_enabled , "Player defeat ends combat without a restart button")
+	change_scene_to_file("res://scenes/levels/JungleBossTest.tscn")
+	await scene_changed
+	await frames(5)
+	f = current_scene.boss_fight
+	f.player.position = f.ground_point(f.arena_left + 38)
+	f.boss.position = f.ground_point(f.arena_left + 100)
+	f.guard_waves_cleared = 2
+	f.boss.health = 8
+	f.begin_phase_two()
+	await frames(110)
+	check(absf(f.player.position.x - f.boss.position.x) >= 230, "Phase transition makes room even when Vikram is already against a wall")
+	check(f.player.position.x > f.arena_left and f.boss.position.x < f.arena_right, "Wall fallback keeps both actors within arena bounds")
+	print("JUNGLE BOSS CHECKS: %d failure(s)" % failures)
+	current_scene.queue_free()
+	await frames(2)
+	quit(1 if failures else 0)
+
