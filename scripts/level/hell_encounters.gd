@@ -60,6 +60,7 @@ var boat_rest_position: Vector2
 var boat_clock: float = 0.0
 var last_liquid_check := Vector2.INF
 @onready var player: CharacterBody2D = $Vikram
+@onready var boat_deck: Marker2D = $Ship/PassengerDeck
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -100,17 +101,10 @@ func _ready() -> void:
 	_setup_exit_door()
 
 func _setup_boat() -> void:
-	for node: Node in find_children("*", "AnimatedSprite2D", true, false):
-		var sprite: AnimatedSprite2D = node as AnimatedSprite2D
-		if sprite.sprite_frames == null or sprite.sprite_frames.get_frame_count(sprite.animation) == 0:
-			continue
-		var texture: Texture2D = sprite.sprite_frames.get_frame_texture(sprite.animation, 0)
-		var source: Texture2D = (texture as AtlasTexture).atlas if texture is AtlasTexture else texture
-		if source != null and source.resource_path.get_file() == "ships_col1.png":
-			boat = sprite
-			break
+	boat = get_node_or_null("Ship") as AnimatedSprite2D
 	if boat == null:
 		return
+	boat.play(&"idle")
 	boat_anchor = Node2D.new()
 	add_child(boat_anchor)
 	boat_prompt = PROMPT.new()
@@ -155,7 +149,7 @@ func _update_boat_prompt() -> void:
 	boat_prompt.follow_world(boat_anchor)
 
 func _boat_deck_position() -> Vector2:
-	return boat.global_position + Vector2(-3, 18).rotated(boat.global_rotation)
+	return boat_deck.global_position
 
 func _physics_process(delta: float) -> void:
 	if get_tree().paused or busy:
@@ -386,6 +380,7 @@ func _board_and_depart() -> void:
 	atmosphere.boat_landing()
 	player.sprite.play("Idle")
 	phase = "sailing"
+	boat.play(&"row_left")
 	voyage_from = boat.global_position
 	var bank: CollisionPolygon2D = get_node("TerrainCollision/BottomLeftBank")
 	var bank_right: float = -INF
@@ -402,6 +397,7 @@ func _board_and_depart() -> void:
 	boat_rest_position = dock_position
 	atmosphere.boat_splash(0.3)
 	boat.rotation = 0
+	boat.play(&"idle")
 	phase = "disembarking"
 	boarding_from = player.global_position
 	player.sprite.play("Jump")

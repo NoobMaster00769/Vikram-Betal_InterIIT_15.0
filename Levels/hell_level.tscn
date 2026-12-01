@@ -6,6 +6,7 @@
 [ext_resource type="Texture2D" uid="uid://noyouuhk7fwx" path="res://assets/TileSets/Cremation Tileset/Tileset1.png" id="4_prd1v"]
 [ext_resource type="Texture2D" uid="uid://iduq041t0w1p" path="res://assets/TileSets/Hell Tileset/ships_col1.png" id="5_00pjn"]
 [ext_resource type="PackedScene" uid="uid://bqmqvc55cfk7v" path="res://Levels/Level Sprites/hell_door.tscn" id="6_qm3aw"]
+[ext_resource type="SpriteFrames" uid="uid://m4reod8myrvm" path="res://assets/nachiketa/ferry_frames.tres" id="7_fdcwv"]
 [ext_resource type="PackedScene" uid="uid://ch5u5lrfdjlxi" path="res://Levels/Level Sprites/waterfall_b.tscn" id="7_iewm2"]
 [ext_resource type="PackedScene" uid="uid://u0eilgjv1u7f" path="res://Levels/Level Sprites/water_1.tscn" id="9_b7k4c"]
 [ext_resource type="Texture2D" uid="uid://cjjdx4k7bctoh" path="res://assets/TileSets/Jungle Tileset/Deco Sheet.png" id="9_djawx"]
@@ -10090,8 +10091,15 @@ tile_map_data = PackedByteArray("AAAcABIAAAANABkAAAAcABMAAAANABoAAAAcABQAAAANABs
 tile_set = SubResource("TileSet_tprd0")
 
 [node name="Ship" parent="." unique_id=1867348390 instance=ExtResource("10_n83fm")]
+texture_filter = 1
 position = Vector2(646, 439)
-scale = Vector2(0.875, 0.7941176)
+scale = Vector2(0.75, 0.75)
+sprite_frames = ExtResource("7_fdcwv")
+animation = &"idle"
+offset = Vector2(0, 30)
+
+[node name="PassengerDeck" type="Marker2D" parent="Ship" unique_id=1476820707]
+position = Vector2(33, 36)
 
 [node name="Water1" parent="." unique_id=849732182 instance=ExtResource("9_b7k4c")]
 visible = false
