@@ -13,6 +13,7 @@ func run() -> void:
 	var level = load("res://Levels/hell_level.tscn").instantiate()
 	root.add_child(level)
 	current_scene = level
+	level.tutorial.close_book()
 	await process_frame
 	level.guardians[0].allow_passage()
 	level.active_index = 1
@@ -46,7 +47,7 @@ func run() -> void:
 	check(level.death_count == deaths + 1 and level.atmosphere.splash_count == splashes + 1, "The fall reaches visible lava and makes one splash death")
 	var pool: Rect2 = level.get_node("LavaPools/LeftRecess").bounds()
 	check(player.position.x >= pool.position.x and player.position.x <= pool.end.x and player.position.y >= pool.position.y, "The landing occurs inside the pit behind the player")
-	await create_timer(0.95).timeout
+	await create_timer(1.85).timeout
 	check(not level.busy and player.control_enabled and player.guardian_knockback_left == 0 and not level.physical_guardian_knockback, "Respawn clears the impulse and restores controls")
 	check(level.active_index == 1 and level.guardians[0].cleared and not guardian.cleared, "Falling preserves the current guardian trial and earlier progress")
 	level.queue_free()

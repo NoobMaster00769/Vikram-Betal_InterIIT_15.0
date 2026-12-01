@@ -31,7 +31,7 @@ func _physics_process(delta: float) -> void:
 		return
 	broken = true
 	velocity = Vector2.ZERO
-	$BodyCollision.disabled = true
+	$BodyCollision.set_deferred("disabled", true)
 	var body := impact.get_collider()
 	if body is CharacterBody2D and body in level.guards:
 		body.knock_down()
@@ -66,7 +66,7 @@ func reset_box() -> void:
 	velocity = Vector2.ZERO
 	released = false
 	broken = false
-	$BodyCollision.disabled = false
+	$BodyCollision.set_deferred("disabled", false)
 	$Animation.show()
 	$BarrelGlow.show()
 	queue_redraw()

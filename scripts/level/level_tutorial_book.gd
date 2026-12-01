@@ -124,6 +124,10 @@ func _navigation_button(caption: String, bounds: Rect2, action: Callable) -> But
 	button.add_theme_color_override("font_focus_color", Color("853c2c"))
 	button.add_theme_color_override("font_hover_color", Color("853c2c"))
 	button.add_theme_color_override("font_disabled_color", Color(INK, 0.35))
+	button.mouse_entered.connect(func():
+		if not button.disabled:
+			select_sound.play()
+	)
 	button.pressed.connect(action)
 	add_child(button)
 	return button
@@ -181,6 +185,7 @@ func close_book() -> void:
 		return
 	if entrance != null:
 		entrance.kill()
+	paper_sound.play()
 	hide()
 	_restore_pause()
 	closed.emit()

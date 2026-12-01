@@ -9,46 +9,71 @@
 			"sound": "sa"
 		},
 		{
-			"beat": 1.5,
+			"beat": 1.0,
+			"lane": "down",
+			"symbol": "quarter",
+			"sound": "ga"
+		},
+		{
+			"beat": 2.0,
 			"lane": "down",
 			"symbol": "quarter",
 			"sound": "ga"
 		},
 		{
 			"beat": 3.0,
-			"lane": "down",
-			"symbol": "quarter",
-			"sound": "ga"
-		},
-		{
-			"beat": 4.5,
 			"lane": "right",
 			"symbol": "quarter",
 			"sound": "pa"
+		},
+		{
+			"beat": 4.0,
+			"lane": "right",
+			"symbol": "quarter",
+			"sound": "pa"
+		},
+		{
+			"beat": 5.0,
+			"lane": "down",
+			"symbol": "quarter",
+			"sound": "ga"
 		},
 		{
 			"beat": 6.0,
-			"lane": "right",
-			"symbol": "quarter",
-			"sound": "pa"
-		},
-		{
-			"beat": 7.5,
-			"lane": "down",
-			"symbol": "quarter",
-			"sound": "ga"
-		},
-		{
-			"beat": 9.0,
 			"lane": "up",
 			"symbol": "quarter",
 			"sound": "sa"
 		},
 		{
-			"beat": 10.5,
+			"beat": 7.0,
 			"lane": "left",
 			"symbol": "eighth",
 			"sound": "re"
+		},
+		{
+			"lane": "up",
+			"symbol": "quarter",
+			"sound": "ma",
+			"beat": 8.0
+		},
+		{
+			"lane": "left",
+			"symbol": "quarter",
+			"sound": "re",
+			"beat": 9.0
+		},
+		{
+			"lane": "down",
+			"symbol": "quarter",
+			"sound": "dhin",
+			"beat": 10.0
+		},
+		{
+			"lane": "right",
+			"symbol": "quarter",
+			"sound": "pa",
+			"beat": 11.0
 		}
-	]
+	],
+	"beats": 12.0
 }

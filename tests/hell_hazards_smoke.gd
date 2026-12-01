@@ -18,13 +18,23 @@ func verify_death(surface: Vector2) -> void:
 	var splashes: int = level.atmosphere.splash_count
 	var index: int = level.active_index
 	level._physics_process(0.016)
+	if not level.atmosphere.is_muddy(surface):
+		check(level.death_count == deaths and level.atmosphere.splash_count == splashes + 1, "Lava warns on contact and gives a short grace window")
+		level.player.position = surface - Vector2(0, 1)
+		level._physics_process(0.016)
+		check(level.lava_contact_time == 0.0 and level.death_count == deaths, "Leaving lava clears the lethal timer")
+		level.player.position = surface + Vector2(0, 1)
+		level._physics_process(level.LAVA_GRACE_SECONDS)
+		splashes += 1
 	check(level.phase == "death" and level.player.sprite.visible and not level.player.control_enabled, "Death begins visibly at the fluid surface")
 	check(level.atmosphere.splash_count == splashes + 1 and level.player.sprite.material != null, "Contact creates a splash and surface clipping")
 	level._physics_process(0.016)
 	check(level.death_count == deaths + 1, "Contact triggers only one death")
-	await create_timer(0.16).timeout
+	await create_timer(0.46).timeout
 	check(level.player.position.y > surface.y and level.death_cover.color.a == 0, "Player sinks into the fluid before fading")
-	await create_timer(0.85).timeout
+	await create_timer(0.65).timeout
+	check(level.phase == "death" and level.death_cover.color.a == 0, "The lava scene stays visible before fading")
+	await create_timer(1.0).timeout
 	check(level.player.position.is_equal_approx(level.checkpoint_position) and level.player.control_enabled and level.player.sprite.visible, "Respawn returns the visible player to the checkpoint")
 	check(level.player.sprite.material == null and not level.player.get_node("Camera2D").is_set_as_top_level(), "Respawn restores the sprite material and camera attachment")
 	check(not paused and not level.busy and level.active_index == index, "Death preserves guardian progression")
@@ -64,7 +74,7 @@ func run() -> void:
 		if level.death_count > before:
 			break
 	check(level.death_count == before + 1 and level.player.position.y >= left.position.y, "A real fall reaches the lava before death")
-	await create_timer(0.9).timeout
+	await create_timer(3.0).timeout
 	level.set_physics_process(false)
 	level.player.set_physics_process(false)
 	level.phase = "sailing"

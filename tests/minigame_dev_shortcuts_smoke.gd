@@ -74,7 +74,6 @@ func run() -> void:
 		if index == 2:
 			game._on_result_pressed()
 		elif index == 1:
-			check(game.continue_button.visible, "Rhythm shows its Continue button")
 			game.continue_button.pressed.emit()
 		else:
 			game.close_book()

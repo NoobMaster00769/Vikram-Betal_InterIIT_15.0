@@ -927,10 +927,9 @@ func _draw_ancient_board(rect: Rect2) -> void:
 
 
 func _draw_board_page() -> void:
-	_line("NACHIKETA / THE STRATEGY PAGE", 250, 170, 600, 23, MUTED)
-	_line("The Guardian's Board", 230, 240, 640, 48, INK, true)
-	_ornament(300, 263, 500)
-	_line("REACH ANY SAFE SQUARE ON THE FAR EDGE", 255, 295, 590, 20, GREEN)
+	_line("The Guardian's Board", 230, 215, 640, 48, INK, true)
+	_ornament(300, 240, 500)
+	_line("Move your king to the opposite end", 230, 290, 640, 32, GREEN)
 	var rect := Rect2(BOARD_LEFT, 315, 530, 530)
 	var cell := 106.0
 	_draw_ancient_board(rect)

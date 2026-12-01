@@ -34,6 +34,10 @@ func _run() -> void:
 	for path in pause.PLAYABLE.slice(1, 5):
 		change_scene_to_file(path)
 		await frames(5)
+		if current_scene.get("tutorial") != null:
+			escape()
+			await frames()
+			check(not paused and not current_scene.tutorial.visible, "Escape closes the entry guide before pausing " + path)
 		escape()
 		await frames()
 		check(paused and is_instance_valid(pause.menu), "Escape pauses " + path)
