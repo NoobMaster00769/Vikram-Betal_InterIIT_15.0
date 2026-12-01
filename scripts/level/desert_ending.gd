@@ -2,11 +2,14 @@
 extends Node2D
 signal finished
 @export var rise_duration: float = 0.9
-@export_range(32.0,70.0,1.0) var gate_lift: float = 40.0
+const CAGE_ART = preload("res://assets/desert_ending/cattle_cage_round_hinge.svg")
+const HINGE_POSITION := Vector2(8,6)
+const OPEN_ANGLE := 90.0
 var active: bool = false
 var completed: bool = false
 var cage_window: Control
 var cage: TextureRect
+var hinge_pin: TextureRect
 var sequence: Tween
 var cows_remaining: int = 0
 var escaped_cows: int = 0
@@ -15,36 +18,34 @@ func _ready() -> void:
  texture_filter = TEXTURE_FILTER_NEAREST
  cage_window = Control.new()
  cage_window.name = "CageRiseWindow"
- cage_window.position = Vector2(-96,-60)
+ # The lower beam starts at texture row 50, three pixels above the floor.
+ cage_window.position = Vector2(-96,-53)
  cage_window.size = Vector2(192,60)
  cage_window.clip_contents = false
  cage_window.mouse_filter = Control.MOUSE_FILTER_IGNORE
  cage_window.z_index = 12
  add_child(cage_window)
- var fixed_frame := TextureRect.new()
- fixed_frame.name = "FixedCageBody"
- var fixed_image := AtlasTexture.new()
- fixed_image.atlas = preload("res://assets/desert_ending/cattle_cage_oak_iron.svg")
- fixed_image.region = Rect2(16,0,176,60)
- fixed_frame.texture = fixed_image
- fixed_frame.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
- fixed_frame.position = Vector2(16,0)
- fixed_frame.size = Vector2(176,60)
- fixed_frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
- cage_window.add_child(fixed_frame)
- cage = TextureRect.new()
- cage.name = "Cage"
+ _add_cage_piece("FixedCageBody",Rect2(16,0,176,60),Vector2(16,0))
+ cage = _add_cage_piece("Cage",Rect2(0,0,16,60),Vector2.ZERO)
+ cage.pivot_offset = HINGE_POSITION
+ _add_cage_piece("RoundHinge",Rect2(192,0,18,15),HINGE_POSITION-Vector2(7,7))
+ hinge_pin = _add_cage_piece("HingePin",Rect2(210,0,7,7),HINGE_POSITION-Vector2(3.5,3.5))
+ hinge_pin.pivot_offset = Vector2(3.5,3.5)
+
+func _add_cage_piece(piece_name: String, region: Rect2, origin: Vector2) -> TextureRect:
  var image := AtlasTexture.new()
- image.atlas = preload("res://assets/desert_ending/cattle_cage_oak_iron.svg")
- image.region = Rect2(0,0,16,60)
- cage.texture = image
- cage.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
- cage.size = Vector2(16,60)
- cage.mouse_filter = Control.MOUSE_FILTER_IGNORE
- cage_window.add_child(cage)
- cage.position.y = 0.0
- cage_window.visible = true
- cage_window.modulate.a = 1.0
+ image.atlas = CAGE_ART
+ image.region = region
+ image.filter_clip = true
+ var piece := TextureRect.new()
+ piece.name = piece_name
+ piece.texture = image
+ piece.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+ piece.position = origin
+ piece.size = region.size
+ piece.mouse_filter = Control.MOUSE_FILTER_IGNORE
+ cage_window.add_child(piece)
+ return piece
 
 func activate(player: CharacterBody2D) -> bool:
  if active or completed or player.dying:
@@ -61,7 +62,9 @@ func activate(player: CharacterBody2D) -> bool:
   level.camera.position = global_position+Vector2(-40,-70)
  else:
   sequence.tween_property(level.camera,"position",global_position+Vector2(-40,-70),0.35).set_trans(Tween.TRANS_SINE)
- sequence.tween_property(cage,"position:y",-gate_lift,0.25 if reduced else rise_duration).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+ var swing_time := 0.25 if reduced else rise_duration
+ sequence.tween_property(cage,"rotation_degrees",OPEN_ANGLE,swing_time).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
+ sequence.parallel().tween_property(hinge_pin,"rotation_degrees",OPEN_ANGLE,swing_time).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
  sequence.tween_callback(_settle)
  sequence.tween_callback(_free_cows)
  return true

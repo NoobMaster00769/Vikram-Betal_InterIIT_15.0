@@ -37,7 +37,7 @@ func run() -> void:
 	var preferences = root.get_node("Preferences")
 	var reduced: bool = preferences.values.reduced_motion
 	preferences.values.reduced_motion = false
-	check(ending.cage_window.visible and ending.cage.position.y == 0 and not level.completed, "Cows begin inside the closed cage")
+	check(ending.cage_window.visible and is_zero_approx(ending.cage.rotation_degrees) and not level.completed, "Cows begin inside the closed cage")
 	var cows: int = 0
 	var coats: Dictionary = {}
 	for cow in ending.get_children():
@@ -71,9 +71,11 @@ func run() -> void:
 	check(not level.completed and not player.control_enabled, "Controls lock during the reveal and completion waits for it")
 	check(lever.art.is_playing(), "Pulling the lever starts the animation")
 	await frames(35)
-	check(ending.cage_window.visible and ending.cage.position.y < 0 and ending.cage.position.y > -ending.gate_lift, "Front gate lifts while the rest of the cage stays in place")
+	check(ending.cage_window.visible and ending.cage.rotation_degrees > 0 and ending.cage.rotation_degrees < 90, "Front gate swings outward and up")
+	var pivot: Vector2 = ending.cage.pivot_offset
+	check((ending.cage.get_transform() * pivot).is_equal_approx(pivot) and is_equal_approx(ending.hinge_pin.rotation_degrees, ending.cage.rotation_degrees), "Hinge stays anchored and its pin turns with the gate")
 	await frames(240)
-	check(level.completed and ending.completed and ending.cage.position.y == -ending.gate_lift and ending.escaped_cows == 3, "All cows leave the open cage before the level completes")
+	check(level.completed and ending.completed and is_equal_approx(ending.cage.rotation_degrees, 90.0) and ending.escaped_cows == 3, "All cows leave the open cage before the level completes")
 	check(lever.art.frame == 14 and not lever.art.is_playing(), "Lever holds the fully pulled pose")
 	check(completion_events[0] == 1 and not lever.try_pull(player), "Ending is one-shot and cannot replay")
 	await capture("desert_ending_after")
