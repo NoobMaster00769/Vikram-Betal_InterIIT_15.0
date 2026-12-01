@@ -50,6 +50,7 @@ var clue_drop_left := 0.0
 var clue_release_left := CLUE_PICKUP_RELEASE_TIME
 var clue_drop_tween: Tween
 var elemental_keys: Array[int] = []
+var lock_sequence: Array[int] = []
 
 func _ready() -> void:
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
@@ -69,6 +70,8 @@ func _ready() -> void:
 	$Hide.z_index = 6
 	$Hide.collision_enabled = false
 	_find_cover()
+	lock_sequence.assign(Keys.Element.values())
+	lock_sequence.shuffle()
 	add_child(camera)
 	camera.zoom = Vector2.ONE*3
 	camera.limit_left = 0
@@ -331,10 +334,10 @@ func _open_lock() -> void:
 	modal_open = true
 	_update_hud_icons()
 	prompt.set_available(false)
-	key_book.present(false,clue_page_collected,elemental_keys)
+	key_book.present(false,clue_page_collected,lock_sequence,elemental_keys)
 
 func open_clue_page() -> void:
-	if not clue_page_collected or clue_in_flight or retrying or finished or clue_viewer.visible or tutorial.visible or not is_zero_approx(veil.modulate.a):
+	if not clue_page_collected or clue_in_flight or retrying or finished or clue_viewer.visible or tutorial.visible or key_book.locked or not is_zero_approx(veil.modulate.a):
 		return
 	modal_open = true
 	_update_hud_icons()
@@ -342,7 +345,7 @@ func open_clue_page() -> void:
 	key_book.set_process_input(false)
 	var first_view := not clue_seen
 	clue_seen = true
-	clue_viewer.present(true,true,elemental_keys,first_view)
+	clue_viewer.present(true,true,lock_sequence,elemental_keys,first_view)
 
 func _on_book_closed() -> void:
 	key_book.set_process_input(not clue_viewer.visible)
