@@ -16,6 +16,9 @@ var reduced_motion := false
 var artwork: TextureRect
 var health_material: ShaderMaterial
 
+static func player_hud_size(viewport_width: float) -> Vector2:
+	return Vector2(minf(340.0, viewport_width * 0.34), 80.0)
+
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST

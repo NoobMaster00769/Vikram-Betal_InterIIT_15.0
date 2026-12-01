@@ -92,7 +92,7 @@ func _build_tutorial(layer: CanvasLayer) -> void:
 	BOOK_HUD.add_slot(slots, tutorial_button)
 	tutorial = TUTORIAL.new()
 	layer.add_child(tutorial)
-	tutorial.preview.configure(player)
+	tutorial.preview.configure(self)
 	tutorial.closed.connect(_on_tutorial_closed)
 	tutorial.open_book()
 

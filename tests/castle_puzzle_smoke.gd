@@ -30,9 +30,16 @@ func run_checks() -> void:
 	level.tutorial.flip(1)
 	await create_timer(0.54).timeout
 	check(level.tutorial.page == 2 and level.tutorial.counter.text == "3 / 4", "Third page presents cover and detection")
+	var gallery: Control = level.tutorial.cover_gallery
+	check(gallery.is_visible_in_tree() and gallery.get_child_count() == 5 and gallery.get_child_count() == level.wells.size(), "The hiding page shows all five authored cover objects")
+	var hide_layer: TileMapLayer = level.get_node("Hide")
+	for index in gallery.get_child_count():
+		var art := gallery.get_child(index) as TileMapLayer
+		check(art.tile_set == hide_layer.tile_set and art.get_used_cells().size() == level.cover_cells[index].size() and not art.collision_enabled, "Cover image %d uses the level's original tiles" % (index + 1))
 	level.tutorial.flip(1)
 	await create_timer(0.54).timeout
 	check(level.tutorial.page == 3 and level.tutorial.heading.text == "Levers & Barrels", "Fourth page introduces the lever and barrel trap")
+	check(not gallery.visible, "The cover gallery appears only on the hiding page")
 	level.tutorial.previous_button.pressed.emit()
 	check(level.tutorial.locked and level.tutorial.book_art.texture == level.tutorial.flip_right[0] and not level.tutorial.page_content.visible, "Back starts the bundled right-flip frames without showing stale content")
 	await create_timer(0.54).timeout
@@ -178,9 +185,15 @@ func run_checks() -> void:
 	encounter._release_question_pause()
 	# Verify story-hosted return preserves the existing forest, rather than restarting.
 	var forest: Node2D = current_scene
-	encounter.phase="story"
-	encounter.story_index=1
-	encounter.marvi_castle_completed=false
+	encounter.busy = false
+	encounter.marvi_castle_completed = false
+	encounter._start_story()
+	await create_timer(0.7).timeout
+	check(encounter.phase == "story_invitation" and paused and not encounter.cutscene.playing, "Betal introduces the second tale before the cutscene")
+	encounter.question_panel.finish_verdict()
+	await create_timer(1.1).timeout
+	check(encounter.cutscene.playing and encounter.cutscene.sequence_id == "marvi_intro", "Marvi's cutscene follows Betal's dialogue")
+	encounter.cutscene.stop()
 	encounter._on_sequence_finished("marvi_intro")
 	await frames(5)
 	check(current_scene.scene_file_path=="res://Levels/Castle_Level.tscn" and root.has_node("MarviJourney"),"Finishing the hosted Marvi intro enters the castle")

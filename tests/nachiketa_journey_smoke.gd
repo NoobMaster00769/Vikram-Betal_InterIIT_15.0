@@ -31,6 +31,8 @@ func run() -> void:
 	forest.player.global_position = encounter.shrine_point
 	encounter._start_story()
 	await create_timer(0.7).timeout
+	encounter.question_panel.finish_verdict()
+	await create_timer(1.1).timeout
 	check(encounter.cutscene.sequence_id == "nachiketa_intro", "First shrine visit starts the existing Nachiketa intro")
 	finish_sequence("nachiketa_intro")
 	await create_timer(0.15).timeout

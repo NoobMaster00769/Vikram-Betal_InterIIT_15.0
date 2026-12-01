@@ -638,9 +638,8 @@ func _layout_hud() -> void:
 	var boss_x := (w - boss_width) * 0.5
 	boss_bar.position = Vector2(boss_x, h - 148)
 	boss_bar.size = Vector2(boss_width, 124)
-	var player_width := minf(260, w * 0.28)
 	player_bar.position = Vector2(margin, margin)
-	player_bar.size = Vector2(player_width, 64)
+	player_bar.size = HEALTH_BAR.player_hud_size(w)
 	var card_width := minf(w - 48, 580)
 	result_card.position = Vector2((w - card_width) * 0.5, h * 0.38)
 	result_card.size = Vector2(card_width, 112)

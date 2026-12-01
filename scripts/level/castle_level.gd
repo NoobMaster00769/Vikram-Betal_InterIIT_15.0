@@ -16,6 +16,7 @@ var levers: Array[Node2D] = []
 var trap_auras: Array[Sprite2D] = []
 var wells: Array[Rect2] = []
 var cover_names: Array[String] = []
+var cover_cells: Array[Array] = []
 var camera := Camera2D.new()
 var prompt: Control
 var status: Label
@@ -95,10 +96,12 @@ func _find_cover() -> void:
 	while not remaining.is_empty():
 		var first: Vector2i = remaining.keys()[0]
 		var pending: Array[Vector2i] = [first]
+		var cells: Array[Vector2i] = []
 		var bounds := Rect2i(first,Vector2i.ONE)
 		remaining.erase(first)
 		while not pending.is_empty():
 			var cell: Vector2i = pending.pop_back()
+			cells.append(cell)
 			bounds = bounds.merge(Rect2i(cell,Vector2i.ONE))
 			for step: Vector2i in [Vector2i.LEFT,Vector2i.RIGHT,Vector2i.UP,Vector2i.DOWN]:
 				var adjacent := cell+step
@@ -108,11 +111,13 @@ func _find_cover() -> void:
 		var source_id := layer.get_cell_source_id(first)
 		var atlas := layer.get_cell_atlas_coords(first)
 		if source_id == 0 and atlas.y >= 61:
-			wells.append(Rect2(Vector2(bounds.position)*16,Vector2(bounds.size)*16))
 			cover_names.append("well")
 		elif source_id == 2 and ((atlas.x >= 20 and atlas.x <= 27) or (atlas.x >= 42 and atlas.x <= 45)):
-			wells.append(Rect2(Vector2(bounds.position)*16,Vector2(bounds.size)*16))
 			cover_names.append("bundles")
+		else:
+			continue
+		wells.append(Rect2(Vector2(bounds.position)*16,Vector2(bounds.size)*16))
+		cover_cells.append(cells)
 
 func _ui() -> void:
 	var layer := CanvasLayer.new()
@@ -146,6 +151,7 @@ func _ui() -> void:
 	clue_viewer.closed.connect(_on_book_closed)
 	tutorial = TUTORIAL.new()
 	layer.add_child(tutorial)
+	tutorial.configure_cover($Hide, cover_cells)
 	tutorial.preview.configure(player.sprite, $Guards/DoorWatchman.sprite, $Guards/StairPatrol.sprite)
 	tutorial.closed.connect(_on_tutorial_closed)
 

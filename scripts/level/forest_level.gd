@@ -2,6 +2,7 @@ extends Node2D
 ## Playable forest: keyboard movement, mouse sword, and authored walking surfaces.
 const PLAYER = preload("res://scenes/player/Vikram.tscn")
 const TUTORIAL_HUD = preload("res://scripts/level/forest_tutorial_hud.gd")
+const HEALTH_BAR = preload("res://scripts/level/jungle_health_bar.gd")
 @export_file("*.tscn") var pabuji_next_level_scene: String = ""
 @export var boss_test_mode: bool = false
 @export var boss_story_entry: bool = false
@@ -96,7 +97,7 @@ func _build_travel_health_hud() -> void:
 	health_hud.name = "VikramHealthHUD"
 	health_hud.layer = 40
 	add_child(health_hud)
-	travel_health_bar = preload("res://scripts/level/jungle_health_bar.gd").new()
+	travel_health_bar = HEALTH_BAR.new()
 	travel_health_bar.player_style = true
 	# Forest travel precedes combat; the arena begins with the same full vitality.
 	travel_health_bar.max_value = 24
@@ -107,7 +108,7 @@ func _build_travel_health_hud() -> void:
 
 func _layout_travel_health_hud() -> void:
 	travel_health_bar.position = Vector2(32, 32)
-	travel_health_bar.size = Vector2(minf(260, get_viewport_rect().size.x * 0.28), 64)
+	travel_health_bar.size = HEALTH_BAR.player_hud_size(get_viewport_rect().size.x)
 
 func _starting_position() -> Vector2:
 	var marker: Marker2D = get_node_or_null("ForestSpawn") as Marker2D

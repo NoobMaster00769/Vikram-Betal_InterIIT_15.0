@@ -98,7 +98,7 @@
       },
       "carry_scene": "res://scenes/intro/CarryLoop.tscn",
       "advance_at": 3.2,
-      "fade_in": 0.25,
+      "fade_in": 1.25,
       "score_time": 0
     },
     {

@@ -105,7 +105,10 @@ func _held_frame(sheet: Image, region: Rect2i, grip: Vector2i) -> Dictionary:
 func _sync_frame() -> void:
 	_drawing = {}
 	if _sprite.sprite_frames == _mounted_frames and _frames.has(_sprite.animation):
-		_drawing = _frames[_sprite.animation][_sprite.frame]
+		var poses: Array[Dictionary] = _frames[_sprite.animation]
+		# Godot can emit animation_changed before resetting the previous clip's frame.
+		if _sprite.frame < poses.size():
+			_drawing = poses[_sprite.frame]
 	(_sprite.material as ShaderMaterial).set_shader_parameter("hide_spearhead", not _drawing.is_empty() and DIRECTIONS.has(_sprite.animation))
 	queue_redraw()
 

@@ -9,6 +9,7 @@ const FINALE = preload("res://scripts/finale/finale_flow.gd")
 const FOREST_BED = preload("res://assets/audio/intro/forest_story_bed.ogg")
 const JOURNEY = preload("res://scripts/level/nachiketa_journey.gd")
 const JUDGMENT = preload("res://scripts/level/betal_judgment.gd")
+const STORY_FADE_OUT := 1.0
 @export var interaction_radius: float = 80
 @export_file("*.tscn") var next_level_scene: String = ""
 var player: CharacterBody2D
@@ -202,13 +203,7 @@ func _invite_question() -> void:
 	_stop_player()
 	cover.show()
 	phase = "question_invitation"
-	if question_panel == null:
-		question_panel = QUESTION.new()
-		ui.add_child(question_panel)
-		question_panel.answered.connect(_on_answer)
-	previous_pause = get_tree().paused
-	question_pause_owned = true
-	get_tree().paused = true
+	_prepare_question_panel()
 	cover.color.a = 1
 	_fade_cover(0.0,.4)
 	_start_atmosphere()
@@ -231,23 +226,36 @@ func resume_nachiketa_from_hell() -> void:
 	cutscene.play(stories[story_index].sequences[sequence_index])
 
 func _start_story() -> void:
-	if story_index >= stories.size():
+	if busy or story_index >= stories.size():
 		return
 	busy = true
-	phase = "story_fade"
+	phase = "story_invitation"
 	pabuji_started = pabuji_started or str(stories[story_index].id) == "pabuji"
 	previous_controls = player.control_enabled
-	_fade_atmosphere()
-	# Keep walking through the visible fade. Stop only behind black.
-	await _fade_cover(1.0,.55).finished
 	question_checkpoint = player.global_position
 	_stop_player()
+	_prepare_question_panel()
+	question_panel.present_dialogue("Betal", "Let me tell you a story, King Vikram.")
+	await question_panel.verdict_finished
+	if not is_inside_tree() or phase != "story_invitation":
+		return
+	phase = "story_fade"
+	_fade_atmosphere(STORY_FADE_OUT)
+	await _fade_cover(1.0, STORY_FADE_OUT).finished
+	_release_question_pause()
 	sequence_index = 0
 	phase = "story"
 	cutscene.play(stories[story_index].sequences[0])
 
 func _present_question(retry: bool = false) -> void:
 	phase = "question"
+	_prepare_question_panel()
+	question_panel.present(stories[story_index],retry)
+	cover.color.a = 1
+	_fade_cover(0.0,.4)
+	_start_atmosphere()
+
+func _prepare_question_panel() -> void:
 	if question_panel == null:
 		question_panel = QUESTION.new()
 		ui.add_child(question_panel)
@@ -255,10 +263,6 @@ func _present_question(retry: bool = false) -> void:
 	previous_pause = get_tree().paused
 	question_pause_owned = true
 	get_tree().paused = true
-	question_panel.present(stories[story_index],retry)
-	cover.color.a = 1
-	_fade_cover(0.0,.4)
-	_start_atmosphere()
 
 func _on_answer(choice: int) -> void:
 	if phase != "question":
@@ -350,11 +354,11 @@ func _fade_cover(alpha: float, duration: float) -> Tween:
 		return_fade.tween_callback(cover.hide)
 	return return_fade
 
-func _fade_atmosphere() -> void:
+func _fade_atmosphere(duration: float = 0.55) -> void:
 	if music_fade != null:
 		music_fade.kill()
 	music_fade = create_tween()
-	music_fade.tween_property(atmosphere,"volume_db",-65.0,.55)
+	music_fade.tween_property(atmosphere,"volume_db",-65.0,duration)
 	music_fade.tween_callback(atmosphere.stop)
 
 func _start_atmosphere() -> void:
