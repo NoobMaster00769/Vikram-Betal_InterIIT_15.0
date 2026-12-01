@@ -31,8 +31,10 @@ func run_checks() -> void:
 	authored.get_node("Marvi").sound.free()
 	authored.free()
 	change_scene_to_file("res://scenes/levels/Level2_Marvi.tscn")
-	await frames(30)
+	await scene_changed
 	level = current_scene
+	level.tutorial.close_book()
+	await frames(30)
 	player = level.player
 	check(player.is_on_floor() and absf(player.position.y+723)<2 and absf(player.position.x-400)<1,"Top spawn stands on the painted floor without sideways ejection")
 	check(player.run_speed==115 and player.jump_speed==250,"Original movement speeds remain")

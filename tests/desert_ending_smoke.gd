@@ -29,6 +29,7 @@ func run() -> void:
 		marker.enabled = false
 	root.add_child(level)
 	current_scene = level
+	level.tutorial.close_book()
 	await frames(20)
 	var player = level.player
 	var ending = level.ending

@@ -35,6 +35,34 @@ func _ready() -> void:
 	add_child(dim)
 	book_art = _image(self, "", Rect2(153.6,-105.8,1612.8,1296))
 	book_art.texture = BOOK_OPENING.FRAMES.back()
+	_build_pages()
+	question_page = Control.new()
+	question_page.name = "QuestionBook"
+	question_page.size = size
+	question_page.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var book_nodes: Array[Node] = get_children()
+	add_child(question_page)
+	page_content = Control.new()
+	page_content.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	book_art.reparent(question_page)
+	question_page.add_child(page_content)
+	for child: Node in book_nodes:
+		if child != dim and child != book_art:
+			child.reparent(page_content)
+	dim.reparent(question_page)
+	question_page.move_child(dim, 0)
+	_build_dialogue_box()
+	paper_sound = AudioStreamPlayer.new()
+	paper_sound.stream = preload("res://assets/menu/sounds/paper.wav")
+	paper_sound.volume_db = -8
+	add_child(paper_sound)
+	select_sound = AudioStreamPlayer.new()
+	select_sound.stream = preload("res://assets/menu/sounds/select.wav")
+	select_sound.volume_db = -15
+	add_child(select_sound)
+	hide()
+
+func _build_pages() -> void:
 	chapter = _label("",Rect2(442,270,440,90),47,true)
 	_ornament(Vector2(465,374),395)
 	_label("Betal asks…",Rect2(445,404,430,55),35,true)
@@ -79,31 +107,6 @@ func _ready() -> void:
 	_label("—  II  —",Rect2(1020,852,450,30),20)
 	note = _label("",Rect2(440,990,1040,42),24)
 	note.add_theme_color_override("font_color",Color("c9af85"))
-	question_page = Control.new()
-	question_page.name = "QuestionBook"
-	question_page.size = size
-	question_page.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var book_nodes: Array[Node] = get_children()
-	add_child(question_page)
-	page_content = Control.new()
-	page_content.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	book_art.reparent(question_page)
-	question_page.add_child(page_content)
-	for child: Node in book_nodes:
-		if child != dim and child != book_art:
-			child.reparent(page_content)
-	dim.reparent(question_page)
-	question_page.move_child(dim, 0)
-	_build_dialogue_box()
-	paper_sound = AudioStreamPlayer.new()
-	paper_sound.stream = preload("res://assets/menu/sounds/paper.wav")
-	paper_sound.volume_db = -8
-	add_child(paper_sound)
-	select_sound = AudioStreamPlayer.new()
-	select_sound.stream = preload("res://assets/menu/sounds/select.wav")
-	select_sound.volume_db = -15
-	add_child(select_sound)
-	hide()
 
 func _build_dialogue_box() -> void:
 	dialogue_box = Control.new()
@@ -213,13 +216,15 @@ func present(story: Dictionary, retry: bool = false) -> void:
 		buttons[index].disabled = false
 		buttons[index].show()
 	note.text = "The same question awaits. Consider the choice made in the tale." if retry else "Press 1 or 2 to answer, or use ↑ ↓ and Enter."
+	_play_opening()
+
+func _play_opening() -> void:
 	show()
 	paper_sound.play()
 	if entrance != null:
 		entrance.kill()
 	modulate.a = 1.0
-	var preferences := get_node_or_null("/root/Preferences")
-	if preferences != null and bool(preferences.values.get("reduced_motion", false)):
+	if _reduced_motion():
 		_finish_opening()
 		return
 	locked = true
@@ -230,6 +235,10 @@ func present(story: Dictionary, retry: bool = false) -> void:
 		entrance.tween_interval(0.12)
 		entrance.tween_callback(book_art.set_texture.bind(BOOK_OPENING.FRAMES[index]))
 	entrance.tween_callback(_finish_opening)
+
+func _reduced_motion() -> bool:
+	var preferences := get_node_or_null("/root/Preferences")
+	return preferences != null and bool(preferences.values.get("reduced_motion", false))
 
 func _finish_opening() -> void:
 	book_art.texture = BOOK_OPENING.FRAMES.back()

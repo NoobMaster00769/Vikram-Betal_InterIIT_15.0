@@ -15,6 +15,7 @@ func run_checks() -> void:
 	change_scene_to_file("res://Levels/Castle_Level.tscn")
 	await scene_changed
 	var level := current_scene
+	level.tutorial.close_book()
 	var middle: CharacterBody2D = level.get_node("Guards/MiddleHelmet")
 	var stairs: CharacterBody2D = level.get_node("Guards/StairPatrol")
 	var sentry: CharacterBody2D = level.get_node("Guards/BarrelSentry")

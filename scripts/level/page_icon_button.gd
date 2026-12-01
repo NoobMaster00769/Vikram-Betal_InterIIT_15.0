@@ -2,9 +2,14 @@ extends Button
 
 const PAGE_TEXTURE = preload("res://assets/castle/clue_page.svg")
 
+var icon_art: Texture2D = PAGE_TEXTURE
+var icon_scale := 0.72
+var icon_caption := "Read clue page (Tab)"
+var icon_accessibility := "Read clue page"
+
 func _ready() -> void:
-	tooltip_text = "Read clue page (Tab)"
-	accessibility_name = "Read clue page"
+	tooltip_text = icon_caption
+	accessibility_name = icon_accessibility
 	mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	for state: String in ["normal","hover","pressed","focus","disabled"]:
 		add_theme_stylebox_override(state,StyleBoxEmpty.new())
@@ -14,7 +19,7 @@ func _ready() -> void:
 
 func _draw() -> void:
 	var center := size*0.5
-	var paper_size := PAGE_TEXTURE.get_size()*0.72
-	draw_texture_rect(PAGE_TEXTURE,Rect2(center-paper_size*0.5,paper_size),false)
+	var paper_size := icon_art.get_size()*icon_scale
+	draw_texture_rect(icon_art,Rect2(center-paper_size*0.5,paper_size),false)
 	if is_hovered() or has_focus():
 		draw_arc(center,31,0,TAU,40,Color("c9a36d"),1.5,true)

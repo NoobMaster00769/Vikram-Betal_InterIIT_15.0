@@ -31,6 +31,7 @@ func run() -> void:
 	chosen.scale = Vector2(1.2,1)
 	root.add_child(authored)
 	current_scene = authored
+	authored.tutorial.close_book()
 	check(authored.bandits.size() == 5, "Marker counts create the exact requested enemy total")
 	var positions_match: bool = true
 	for i in authored.bandits.size():
@@ -52,6 +53,7 @@ func run() -> void:
 		marker.foot_count = 0
 	root.add_child(empty)
 	current_scene = empty
+	empty.tutorial.close_book()
 	check(empty.bandits.is_empty(), "Zero counts create an empty desert without fallback enemies")
 	await frames(20)
 	var player = empty.player

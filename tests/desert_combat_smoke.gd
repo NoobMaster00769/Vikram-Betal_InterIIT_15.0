@@ -27,6 +27,7 @@ func run() -> void:
 	markers[0].position = Vector2(700,-2)
 	root.add_child(level)
 	current_scene = level
+	level.tutorial.close_book()
 	await frames(90)
 	var player = level.player
 	check(level.get_node("Background").get_child_count() == 0, "Decorative water sprites removed")

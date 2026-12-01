@@ -1,5 +1,8 @@
 extends Node2D
 const Prompt = preload("res://scripts/level/book_interaction_prompt.gd")
+const TUTORIAL = preload("res://scripts/level/castle_tutorial_book.gd")
+const BOOK_HUD = preload("res://scripts/level/tutorial_book_hud.gd")
+const ICON_BUTTON = preload("res://scripts/level/page_icon_button.gd")
 const Keys = preload("res://scripts/level/castle_elemental_keys.gd")
 const LOWER_FLOOR_LOOKOUT := Rect2(285,-438,495,75)
 const LOOKOUT_VIEW_HEIGHT := 440.0
@@ -31,7 +34,10 @@ var effects_layer := Node2D.new()
 var key_book: Control
 var clue_viewer: Control
 var clue_button: Button
-var clue_hint: Label
+var tutorial: Control
+var tutorial_button: Button
+var tutorial_collected := false
+var tutorial_in_flight := false
 var modal_open: bool = false
 var clue_page_collected: bool = false
 var clue_in_flight: bool = false
@@ -72,6 +78,7 @@ func _ready() -> void:
 	effects_layer.draw.connect(_draw_effects)
 	_ui()
 	$Guards/DoorWatchman.knocked_down.connect(_drop_clue_page)
+	open_tutorial()
 
 func _find_cover() -> void:
 	# Group only connected pieces of the authored Hide layer. No new props.
@@ -131,42 +138,47 @@ func _ui() -> void:
 	clue_viewer = preload("res://scripts/level/castle_key_book.gd").new()
 	layer.add_child(clue_viewer)
 	clue_viewer.closed.connect(_on_book_closed)
-	clue_button = preload("res://scripts/level/page_icon_button.gd").new()
+	tutorial = TUTORIAL.new()
+	layer.add_child(tutorial)
+	tutorial.preview.configure(player.sprite, $Guards/DoorWatchman.sprite, $Guards/StairPatrol.sprite)
+	tutorial.closed.connect(_on_tutorial_closed)
+
+	var slots := BOOK_HUD.make_row(layer, "CastleHUDIcons")
+	tutorial_button = BOOK_HUD.make_tome_button("Castle stealth guide", open_tutorial)
+	clue_button = ICON_BUTTON.new()
 	clue_button.name = "OpenCluePage"
+	clue_button.icon_caption = "Read clue page"
 	clue_button.pressed.connect(open_clue_page)
-	clue_button.hide()
-	layer.add_child(clue_button)
-	clue_button.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
-	clue_button.offset_left = -120
-	clue_button.offset_top = 26
-	clue_button.offset_right = -48
-	clue_button.offset_bottom = 106
-	clue_button.pivot_offset = clue_button.size*0.5
-	clue_hint = Label.new()
-	clue_hint.name = "PasskeyShortcutHint"
-	clue_hint.text = "Press Tab to open"
-	clue_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	clue_hint.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	clue_hint.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	clue_hint.add_theme_font_override("font",preload("res://assets/menu/fonts/PixelifySans.ttf"))
-	clue_hint.add_theme_font_size_override("font_size",24)
-	clue_hint.add_theme_color_override("font_color",Color("f2dfb8"))
-	clue_hint.add_theme_color_override("font_outline_color",Color("17131b"))
-	clue_hint.add_theme_constant_override("outline_size",5)
-	clue_hint.hide()
-	layer.add_child(clue_hint)
-	clue_hint.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
-	clue_hint.offset_left = -370
-	clue_hint.offset_top = 43
-	clue_hint.offset_right = -108
-	clue_hint.offset_bottom = 89
-	clue_button.visibility_changed.connect(func(): clue_hint.visible = clue_button.visible)
+	BOOK_HUD.add_slot(slots, clue_button)
+	BOOK_HUD.add_key_hint(clue_button, "Tab", "PasskeyShortcutHint")
+	BOOK_HUD.add_slot(slots, tutorial_button)
 	veil = ColorRect.new()
 	veil.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	veil.color = Color("17131b")
 	veil.modulate.a = 0
 	veil.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	layer.add_child(veil)
+
+func open_tutorial() -> void:
+	if modal_open or retrying or finished or clue_in_flight or tutorial_in_flight:
+		return
+	modal_open = true
+	_update_hud_icons()
+	prompt.set_available(false)
+	tutorial.open_book()
+
+func _on_tutorial_closed() -> void:
+	if not tutorial_collected:
+		tutorial_in_flight = true
+		BOOK_HUD.fly_tome(self, veil.get_parent(), tutorial_button, func():
+			tutorial_collected = true
+			_update_hud_icons()
+		, func(): tutorial_in_flight = false)
+	_on_book_closed()
+
+func _update_hud_icons() -> void:
+	tutorial_button.visible = tutorial_collected and not modal_open and not finished
+	clue_button.visible = clue_page_collected and not modal_open and not finished
 
 func _physics_process(delta: float) -> void:
 	elapsed += delta
@@ -267,29 +279,14 @@ func _collect_clue_page() -> void:
 	var proxy := Sprite2D.new()
 	proxy.name = "FlyingCluePage"
 	proxy.texture = paper.texture
-	proxy.z_index = 1
-	clue_button.get_parent().add_child(proxy)
+	veil.get_parent().add_child(proxy)
 	proxy.transform = proxy.get_canvas_transform().affine_inverse() * paper.get_global_transform_with_canvas()
-	var start := proxy.position
 	$CluePage.hide()
-
-	var flight := create_tween().set_parallel().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
-	flight.tween_method(func(progress: float):
-		var destination := clue_button.get_global_transform() * (clue_button.size*0.5)
-		proxy.position = start.lerp(destination,progress)
-	,0.0,1.0,0.65)
-	flight.tween_property(proxy,"scale",Vector2.ONE*0.72,0.65)
-	flight.chain().tween_callback(func():
-		proxy.queue_free()
+	BOOK_HUD.fly_to_slot(self, proxy, clue_button, clue_button.icon_scale, func():
 		clue_page_collected = true
 		elemental_keys.assign(Keys.Element.values())
-		clue_button.show()
-		clue_button.scale = Vector2.ONE*1.2
-		clue_button.modulate = Color(1.35,1.24,1.08)
-	)
-	flight.chain().tween_property(clue_button,"scale",Vector2.ONE,0.2)
-	flight.parallel().tween_property(clue_button,"modulate",Color.WHITE,0.2)
-	flight.chain().tween_callback(func(): clue_in_flight = false)
+		_update_hud_icons()
+	, func(): clue_in_flight = false)
 
 func _near_door() -> bool:
 	return player.is_on_floor() and not player.hidden_in_cover and absf(player.global_position.y-$CastleDoor.global_position.y)<18 and absf(player.global_position.x-$CastleDoor.global_position.x)<38
@@ -298,15 +295,15 @@ func _open_lock() -> void:
 	if retrying or finished or modal_open or clue_in_flight or not _near_door():
 		return
 	modal_open = true
-	clue_button.hide()
+	_update_hud_icons()
 	prompt.set_available(false)
 	key_book.present(false,clue_page_collected,elemental_keys)
 
 func open_clue_page() -> void:
-	if not clue_page_collected or clue_in_flight or retrying or finished or clue_viewer.visible or not is_zero_approx(veil.modulate.a):
+	if not clue_page_collected or clue_in_flight or retrying or finished or clue_viewer.visible or tutorial.visible or not is_zero_approx(veil.modulate.a):
 		return
 	modal_open = true
-	clue_button.hide()
+	_update_hud_icons()
 	prompt.set_available(false)
 	key_book.set_process_input(false)
 	var first_view := not clue_seen
@@ -315,10 +312,10 @@ func open_clue_page() -> void:
 
 func _on_book_closed() -> void:
 	key_book.set_process_input(not clue_viewer.visible)
-	modal_open = key_book.visible or clue_viewer.visible
-	clue_button.visible = clue_page_collected and not modal_open and not finished
+	modal_open = key_book.visible or clue_viewer.visible or tutorial.visible
+	_update_hud_icons()
 
-func _unhandled_input(event: InputEvent) -> void:
+func _input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo and event.keycode==KEY_TAB and clue_page_collected:
 		open_clue_page()
 		get_viewport().set_input_as_handled()
