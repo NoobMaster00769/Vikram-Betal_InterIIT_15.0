@@ -28,6 +28,10 @@ var modal: Control
 func _ready() -> void:
 	if not pause_mode:
 		ResourceLoader.load_threaded_request(INTRO_PATH, "PackedScene")
+	if has_node("MenuCanvas"):
+		await _ready_baked()
+		return
+	# The gameplay pause book still uses the shared procedural builder.
 	canvas = Control.new()
 	canvas.name = "MenuCanvas"
 	canvas.size = Vector2(1920, 1080)
@@ -73,6 +77,97 @@ func _ready() -> void:
 	for tab in tabs: tab.show()
 	busy = false
 	_focus_page()
+
+func _ready_baked() -> void:
+	canvas = $MenuCanvas
+	book = $MenuCanvas/AnimatedBook
+	page = $MenuCanvas/BookContent
+	paper_sound = $PaperSound
+	for button: Button in canvas.find_children("*", "Button", true, false):
+		if not button.has_meta("menu_action"):
+			continue
+		var action: String = button.get_meta("menu_action")
+		if action.is_empty():
+			continue
+		_wire_button(button, button.get_child(0) as TextureRect, _baked_action.bind(action))
+		if action.begins_with("toggle:"):
+			button.toggled.connect(_set_baked_toggle.bind(button, action.trim_prefix("toggle:")))
+	var slider: HSlider = page.get_node("SettingsAudio/MasterVolume")
+	slider.value_changed.connect(_set_baked_volume)
+	var resolution: OptionButton = page.get_node("SettingsDisplay/Resolution")
+	var popup := resolution.get_popup()
+	popup.transparent_bg = true
+	popup.add_theme_font_override("font", pixel)
+	popup.add_theme_font_size_override("font_size", 26)
+	popup.add_theme_color_override("font_color", INK)
+	popup.add_theme_color_override("font_hover_color", Color("853c2c"))
+	popup.add_theme_color_override("font_accelerator_color", MUTED)
+	var parchment := _style(Color("b99a74"), GOLD, 2)
+	parchment.content_margin_top = 10
+	parchment.content_margin_bottom = 10
+	popup.add_theme_stylebox_override("panel", parchment)
+	popup.add_theme_stylebox_override("hover", _style(Color("d0ae85"), Color("a17b54")))
+	popup.add_theme_constant_override("v_separation", 16)
+	resolution.item_selected.connect(func(index: int):
+		Preferences.set_value("resolution", resolution.get_item_metadata(index))
+	)
+	resized.connect(_fit)
+	_fit()
+	_render("Journey")
+	page.hide()
+	for tab in tabs: tab.hide()
+	await _book_animation("Book Open and Close/Style 2/Open", 4)
+	page.show()
+	for tab in tabs: tab.show()
+	busy = false
+	_focus_page()
+
+func _baked_action(action: String) -> void:
+	var value := action.get_slice(":", 1)
+	match action.get_slice(":", 0):
+		"begin": _begin()
+		"quit": _quit_animated()
+		"section": _show(value)
+		"settings":
+			settings_tab = value
+			_show("Settings")
+		"controls":
+			controls_tale = value
+			_show("Controls")
+
+func _set_baked_toggle(enabled: bool, button: Button, key: String) -> void:
+	Preferences.set_value(key, enabled)
+	button.text = "ON" if enabled else "OFF"
+
+func _set_baked_volume(value: float) -> void:
+	Preferences.set_value("volume", value)
+	page.get_node("SettingsAudio/VolumeAmount").text = str(int(value)) + "%"
+
+func _render_baked(which: String) -> void:
+	var key := which
+	if which == "Settings": key += settings_tab
+	elif which == "Controls": key += controls_tale
+	for spread: Control in page.get_children():
+		spread.visible = spread.name == key
+	var active := page.get_node(NodePath(key))
+	for button: Button in active.find_children("*", "Button", true, false):
+		var action: String = button.get_meta("menu_action", "")
+		if action.begins_with("toggle:"):
+			var enabled: bool = Preferences.values[action.trim_prefix("toggle:")]
+			button.set_pressed_no_signal(enabled)
+			button.text = "ON" if enabled else "OFF"
+	if key == "SettingsAudio":
+		active.get_node("MasterVolume").set_value_no_signal(Preferences.values.volume)
+		active.get_node("VolumeAmount").text = str(int(Preferences.values.volume)) + "%"
+	elif key == "SettingsDisplay":
+		var resolution: OptionButton = active.get_node("Resolution")
+		resolution.clear()
+		for dimensions: Vector2i in Preferences.available_resolutions():
+			var index := resolution.item_count
+			resolution.add_item("%d × %d" % [dimensions.x, dimensions.y])
+			resolution.set_item_metadata(index, dimensions)
+			resolution.get_popup().set_item_as_radio_checkable(index, false)
+			if dimensions == Preferences.values.resolution: resolution.select(index)
 
 func _fit() -> void:
 	if canvas == null:
@@ -583,6 +678,10 @@ func _button(parent: Node, title: String, bounds: Rect2, action: Callable, _prim
 	parent.add_child(button)
 	var marker := _image(button, PACK + "Paper Pack/Sprites/Content/Bookmarks/16.png", Rect2(-27, (bounds.size.y - 35) / 2, 54, 35), Color(0.79, 0.75, 0.7))
 	marker.hide()
+	_wire_button(button, marker, action)
+	return button
+
+func _wire_button(button: Button, marker: TextureRect, action: Callable) -> void:
 	button.focus_entered.connect(marker.show)
 	button.focus_exited.connect(func():
 		if not button.is_hovered(): marker.hide()
@@ -596,7 +695,6 @@ func _button(parent: Node, title: String, bounds: Rect2, action: Callable, _prim
 	button.pressed.connect(func():
 		if not busy: action.call()
 	)
-	return button
 
 func _image(parent: Node, path: String, bounds: Rect2, tint: Color) -> TextureRect:
 	var image := TextureRect.new()
@@ -619,6 +717,9 @@ func _image(parent: Node, path: String, bounds: Rect2, tint: Color) -> TextureRe
 
 func _render(which: String) -> void:
 	section = which
+	if page.has_node("Journey"):
+		_render_baked(which)
+		return
 	for child in page.get_children():
 		page.remove_child(child)
 		child.queue_free()
@@ -633,6 +734,7 @@ func _render(which: String) -> void:
 
 func _focus_page() -> void:
 	var first := page.find_children("*", "Button", true, false)
+	first = first.filter(func(button: Button): return button.is_visible_in_tree())
 	if section == "Controls":
 		for button in first:
 			if button.text == controls_tale:
