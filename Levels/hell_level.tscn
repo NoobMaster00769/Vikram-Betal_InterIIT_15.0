@@ -9592,7 +9592,7 @@ size = Vector2(31, 32)
 size = Vector2(48, 48)
 
 [sub_resource type="RectangleShape2D" id="HellShape_UpperRightLedge"]
-size = Vector2(45, 8)
+size = Vector2(156, 17)
 
 [sub_resource type="RectangleShape2D" id="HellShape_FirstSteppingBox"]
 size = Vector2(32, 32)
@@ -10258,7 +10258,7 @@ position = Vector2(296, -88)
 shape = SubResource("HellShape_LargeUpperBox")
 
 [node name="UpperRightLedge2" type="CollisionShape2D" parent="TerrainCollision" unique_id=968467774]
-position = Vector2(655.5, 232.5)
+position = Vector2(656, 231.5)
 shape = SubResource("HellShape_UpperRightLedge")
 
 [node name="FirstSteppingBox" type="CollisionShape2D" parent="TerrainCollision" unique_id=1070287934]

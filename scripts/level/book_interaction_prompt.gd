@@ -68,8 +68,8 @@ func _fit_content() -> void:
 		paper_pieces[index].position = Vector2(0.0 if index == 0 else (24.0 if index == 1 else size.x-24.0),0)
 		paper_pieces[index].size = Vector2(size.x-48.0 if index == 1 else 24.0,size.y)
 
-func follow_world(target: Node2D) -> void:
-	var screen_position: Vector2 = target.get_global_transform_with_canvas() * Vector2(45,-46)
+func follow_world(target: Node2D, offset: Vector2 = Vector2(45,-46)) -> void:
+	var screen_position: Vector2 = target.get_global_transform_with_canvas() * offset
 	var bounds: Vector2 = get_viewport_rect().size
 	position = (screen_position-Vector2(size.x*.5,size.y)).clamp(Vector2(24,24),bounds-size-Vector2(24,24)).round()
 

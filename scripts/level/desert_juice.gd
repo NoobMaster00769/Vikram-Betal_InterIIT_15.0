@@ -18,8 +18,9 @@ func _ready() -> void:
 	player.landed.connect(_on_land)
 	player.died.connect(_on_death)
 	player.fell.connect(clear_feedback)
-	sound_bank["swing"] = _make_sound(false)
-	sound_bank["hit"] = _make_sound(true)
+	sound_bank["swing"] = _make_sound(&"swing")
+	sound_bank["hit"] = _make_sound(&"hit")
+	sound_bank["sword_ready"] = _make_sound(&"sword_ready")
 
 func reduced_motion() -> bool:
 	var preferences := get_node_or_null("/root/Preferences")
@@ -115,6 +116,9 @@ func sword_swing(actor: CharacterBody2D) -> void:
 		combat_effects.append({"kind":"slash","at":actor.global_position+Vector2(actor.facing*6,-28 if actor.mounted else -23),"facing":actor.facing,"radius":33.0 if actor.mounted else 25.0,"age":0.0,"life":0.14})
 	_play_sound("swing",actor.global_position,-20.0)
 
+func sword_ready(at: Vector2) -> void:
+	_play_sound("sword_ready", at, -17.0)
+
 func combat_hit(at: Vector2, direction: float, player_hurt: bool) -> void:
 	if combat_effects.size() < 24:
 		combat_effects.append({"kind":"hit","at":at,"facing":direction,"radius":12.0,"age":0.0,"life":0.19})
@@ -147,9 +151,13 @@ func _draw() -> void:
 				draw_line(at+Vector2(-4,0),at+Vector2(4,0),color,2.0,false)
 				draw_line(at+Vector2(0,-4),at+Vector2(0,4),color,2.0,false)
 
-func _make_sound(impact: bool) -> AudioStreamWAV:
+func _make_sound(kind: StringName) -> AudioStreamWAV:
+	var impact := kind == &"hit"
+	var blade_cue := kind == &"sword_ready"
 	var rate: int = 22050
 	var duration: float = 0.11 if impact else 0.13
+	if blade_cue:
+		duration = 0.07
 	var count: int = int(rate*duration)
 	var bytes := PackedByteArray()
 	bytes.resize(count*2)
@@ -160,7 +168,10 @@ func _make_sound(impact: bool) -> AudioStreamWAV:
 		var t: float = float(i)/rate
 		filtered = lerpf(filtered,random.randf_range(-1.0,1.0),0.5)
 		var value: float
-		if impact:
+		if blade_cue:
+			var ring := sin(TAU * 1730.0 * t) * 0.46 + sin(TAU * 2680.0 * t) * 0.27 + sin(TAU * 3970.0 * t) * 0.16
+			value = (ring + filtered * exp(-t * 260.0) * 0.20) * exp(-t * 67.0)
+		elif impact:
 			value = (sin(TAU*(150.0*t-380.0*t*t))*0.65+filtered*0.7)*exp(-t*42.0)
 		else:
 			value = filtered*pow(sin(PI*t/duration),2.0)*0.7

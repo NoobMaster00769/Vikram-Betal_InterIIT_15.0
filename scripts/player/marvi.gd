@@ -10,6 +10,7 @@ var takedown_target: CharacterBody2D
 var takedown_contact: bool = false
 
 func _ready() -> void:
+	_skid_enabled = false
 	spawn_point = global_position
 	add_to_group("player")
 	# Visuals, collision and animation resources are authored in Marvi.tscn.

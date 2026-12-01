@@ -31,6 +31,7 @@ func _physics_process(delta: float) -> void:
 	sprite.play("Block" if is_on_floor() else "Fall")
 
 func _ready() -> void:
+	_skid_enabled = false
 	super._ready()
 	var frames: SpriteFrames = SpriteFrames.new()
 	frames.remove_animation("default")

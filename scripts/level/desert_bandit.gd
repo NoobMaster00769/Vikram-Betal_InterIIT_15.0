@@ -2,6 +2,14 @@ extends CharacterBody2D
 ## Mounted swordsmen guard the approaches with a readable windup before each hit.
 const GROUND = preload("res://scripts/level/desert_grounding.gd")
 const FRAMES = preload("res://scripts/level/desert_animation_frames.gd")
+const MOUNTED_COMMITMENT_FRAME := 2
+const MOUNTED_CONTACT_FRAME := 3
+const MOUNTED_COMMITMENT_SECONDS := 0.12
+const MOUNTED_CUE_LEAD_SECONDS := 0.07
+const MOUNTED_BANK_CLEARANCE := 16.0
+const MOUNTED_FOOTING_LOOKAHEAD := 8.0
+const MOUNTED_MAX_STEP_DOWN := 16.0
+
 @export var skin: String = "Short-Hair"
 @export var coat: String = "Deep-Brown"
 @export var mounted: bool = true
@@ -18,13 +26,13 @@ var facing: float = -1.0
 var swing: float = 0.0
 var cooldown: float = 0.7
 var hit_done: bool = false
+var _blade_cued := false
 var defeated: bool = false
 var hurt_left: float = 0.0
 var death_settled: bool = false
 var body_shape: CollisionShape2D
-var fallen_horse: AnimatedSprite2D
+var loose_horse: AnimatedSprite2D
 var fallen_rider: AnimatedSprite2D
-var death_tween: Tween
 var knockback_x: float = 0.0
 var hit_pause: float = 0.0
 var hit_material: ShaderMaterial
@@ -53,6 +61,8 @@ func _ready() -> void:
 	sprite.position.y = -32 if mounted else -23
 	sprite.texture_filter = TEXTURE_FILTER_NEAREST
 	sprite.sprite_frames = FRAMES.mounted("res://assets/Pabuji-Mounted-Animations/Bandits/%s/%s" % [skin,coat]) if mounted else FRAMES.foot_bandit(skin)
+	if mounted:
+		_time_mounted_windup()
 	hit_material = ShaderMaterial.new()
 	hit_material.shader = preload("res://shaders/desert_hit_flash.gdshader")
 	sprite.material = hit_material
@@ -61,6 +71,16 @@ func _ready() -> void:
 	sprite.flip_h = true
 	sprite.animation_finished.connect(_on_animation_finished)
 
+func _time_mounted_windup() -> void:
+	var frames := sprite.sprite_frames
+	var commitment_weight := frames.get_animation_speed(&"attack") * MOUNTED_COMMITMENT_SECONDS
+	# Move time from the first two poses into the raised blade, preserving contact timing.
+	var setup_weight := (float(MOUNTED_CONTACT_FRAME) - commitment_weight) / MOUNTED_COMMITMENT_FRAME
+	for frame in MOUNTED_COMMITMENT_FRAME:
+		frames.set_frame(&"attack", frame, frames.get_frame_texture(&"attack", frame), setup_weight)
+	var pose := frames.get_frame_texture(&"attack", MOUNTED_COMMITMENT_FRAME)
+	frames.set_frame(&"attack", MOUNTED_COMMITMENT_FRAME, pose, commitment_weight)
+
 func _physics_process(delta: float) -> void:
 	if defeated:
 		if not death_settled:
@@ -68,6 +88,9 @@ func _physics_process(delta: float) -> void:
 			move_and_slide()
 			if is_on_floor():
 				death_settled = true
+				if mounted:
+					var horse_sprite := loose_horse if is_instance_valid(loose_horse) else sprite
+					GROUND.pose(self, horse_sprite, true, -23.0, 1.0)
 				collision_mask = 0
 				body_shape.set_deferred("disabled",true)
 		return
@@ -98,7 +121,12 @@ func _physics_process(delta: float) -> void:
 	elif swing > 0.0:
 		swing = maxf(0.0, swing - delta)
 		velocity.x = 0.0
-		if not hit_done and sprite.frame >= (3 if mounted else 2):
+		if mounted and not _blade_cued and sprite.frame == MOUNTED_COMMITMENT_FRAME:
+			var remaining := (1.0 - sprite.frame_progress) * MOUNTED_COMMITMENT_SECONDS
+			if remaining <= MOUNTED_CUE_LEAD_SECONDS:
+				_blade_cued = true
+				get_parent().juice.sword_ready(global_position)
+		if not hit_done and sprite.frame >= (MOUNTED_CONTACT_FRAME if mounted else 2):
 			hit_done = true
 			get_parent().juice.sword_swing(self)
 			if active and absf(offset.x) < (50 if mounted else 45) and absf(offset.y) < 40 and offset.x * facing > -8:
@@ -120,19 +148,38 @@ func _physics_process(delta: float) -> void:
 					swing = float(sprite.sprite_frames.get_frame_count("attack")) / sprite.sprite_frames.get_animation_speed("attack")
 					cooldown = 1.25
 					hit_done = false
+					_blade_cued = false
 					sprite.play("attack")
 				elif absf(offset.x) > (42 if mounted else 37) and absf(position.x - spawn_point.x) < chase_distance:
-					var ahead := global_position + Vector2(facing * 24, -20)
-					var floor_query := PhysicsRayQueryParameters2D.create(ahead, ahead + Vector2(0,56),17)
-					if not get_world_2d().direct_space_state.intersect_ray(floor_query).is_empty():
-						velocity.x = facing * (88.0 if mounted else 70.0)
-			if swing <= 0.0:
-				sprite.play("run" if absf(velocity.x) > 1 else "idle")
+					if mounted:
+						velocity.x = facing * 88.0
+					else:
+						var ahead := global_position + Vector2(facing * 24, -20)
+						var floor_query := PhysicsRayQueryParameters2D.create(ahead, ahead + Vector2(0,56),17)
+						if not get_world_2d().direct_space_state.intersect_ray(floor_query).is_empty():
+							velocity.x = facing * 70.0
 	sprite.flip_h = facing < 0.0
 	if hurt_left <= 0.0 and absf(offset.y) < 28.0 and absf(offset.x) < (38.0 if mounted else 28.0) and velocity.x * offset.x > 0.0:
 		velocity.x = 0.0
+	if mounted and not is_zero_approx(velocity.x) and not _has_mounted_footing(velocity.x * delta):
+		velocity.x = 0.0
+		knockback_x = 0.0
+	if swing <= 0.0 and stop_left <= 0.0 and hurt_left <= 0.0:
+		sprite.play("run" if absf(velocity.x) > 1 else "idle")
 	move_and_slide()
 	GROUND.pose(self,sprite,mounted,-23.0,delta)
+
+func _has_mounted_footing(travel: float) -> bool:
+	if not is_on_floor():
+		return false
+	for pool in get_tree().get_nodes_in_group(&"desert_quicksand"):
+		if pool.blocks_bank_approach(global_position, travel, MOUNTED_BANK_CLEARANCE):
+			return false
+	# Only solid terrain counts. The wading shelf can catch a fall but is not a route.
+	var ahead := global_position + Vector2(travel + signf(travel) * MOUNTED_FOOTING_LOOKAHEAD, 0.0)
+	var query := PhysicsRayQueryParameters2D.create(ahead + Vector2(0,-24), ahead + Vector2(0,MOUNTED_MAX_STEP_DOWN), 1)
+	var ground := get_world_2d().direct_space_state.intersect_ray(query)
+	return not ground.is_empty() and ground.normal.dot(Vector2.UP) >= cos(floor_max_angle)
 
 func take_damage(amount: int, direction: float = 0.0) -> bool:
 	if defeated:
@@ -158,9 +205,11 @@ func take_damage(amount: int, direction: float = 0.0) -> bool:
 		hit_material.set_shader_parameter("flash",0.0)
 		sprite.rotation = 0
 		sprite.speed_scale = 1.0
+		sprite.play("death")
 		if not mounted:
 			sprite.position = Vector2(0,-31)
-		sprite.play("death")
+		else:
+			GROUND.pose(self, sprite, true, -23.0, 1.0)
 		velocity = Vector2.ZERO
 	return true
 
@@ -172,13 +221,11 @@ func reset() -> void:
 	collision_layer = 4
 	collision_mask = 23
 	body_shape.set_deferred("disabled",false)
-	if death_tween != null:
-		death_tween.kill()
-	if is_instance_valid(fallen_horse):
-		fallen_horse.queue_free()
+	if is_instance_valid(loose_horse):
+		loose_horse.queue_free()
 	if is_instance_valid(fallen_rider):
 		fallen_rider.queue_free()
-	fallen_horse = null
+	loose_horse = null
 	fallen_rider = null
 	sprite.visible = true
 	sprite.scale = Vector2.ONE
@@ -196,18 +243,16 @@ func reset() -> void:
 	sprite.play("idle")
 
 func _on_animation_finished() -> void:
-	if not defeated or sprite.animation != "death" or not mounted or is_instance_valid(fallen_horse):
+	if not defeated or sprite.animation != "death" or not mounted or is_instance_valid(loose_horse):
 		return
-	# The stock mounted death drops the rider but leaves the horse standing.
-	# Finish with the coat-matched rearing strip and an animated collapse.
-	fallen_horse = AnimatedSprite2D.new()
-	fallen_horse.name = "FallenHorse"
-	fallen_horse.texture_filter = TEXTURE_FILTER_NEAREST
-	fallen_horse.sprite_frames = FRAMES.strip("res://assets/Pabuji-Mounted-Animations/Horses/%s" % coat,[["collapse","Raise",18,false]])
-	fallen_horse.position = Vector2(0,-32)
-	fallen_horse.flip_h = facing < 0.0
-	add_child(fallen_horse)
-	fallen_horse.play("collapse")
+	loose_horse = AnimatedSprite2D.new()
+	loose_horse.name = "LooseHorse"
+	loose_horse.texture_filter = TEXTURE_FILTER_NEAREST
+	loose_horse.sprite_frames = FRAMES.strip("res://assets/Pabuji-Mounted-Animations/Horses/%s" % coat,[["idle","Idle",6,true]])
+	loose_horse.flip_h = facing < 0.0
+	add_child(loose_horse)
+	loose_horse.play("idle")
+	GROUND.pose(self, loose_horse, true, -23.0, 1.0)
 	fallen_rider = AnimatedSprite2D.new()
 	fallen_rider.name = "FallenRider"
 	fallen_rider.texture_filter = TEXTURE_FILTER_NEAREST
@@ -220,7 +265,3 @@ func _on_animation_finished() -> void:
 	fallen_rider.set_frame_and_progress(fallen_rider.sprite_frames.get_frame_count("death")-1,0)
 	fallen_rider.pause()
 	sprite.visible = false
-	death_tween = create_tween().set_parallel(true)
-	death_tween.tween_property(fallen_horse,"scale",Vector2(1.05,0.45),0.4).set_delay(0.15).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
-	death_tween.tween_property(fallen_horse,"position:y",-13.0,0.4).set_delay(0.15).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
-	death_tween.tween_property(fallen_horse,"rotation",facing*0.12,0.4).set_delay(0.15)

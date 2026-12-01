@@ -8,6 +8,8 @@ signal health_changed(current: int, maximum: int)
 signal dismounted
 const GROUND = preload("res://scripts/level/desert_grounding.gd")
 const FRAMES = preload("res://scripts/level/desert_animation_frames.gd")
+const QUICKSAND_STOP_DISTANCE := 32.0
+const QUICKSAND_RESCUE_DELAY := 3.5
 @export var max_health: int = 100
 @export var foot_speed: float = 90.0
 var horse_stop_left: float = 0.0
@@ -36,6 +38,8 @@ var hit_pause: float = 0.0
 var attack_buffer: float = 0.0
 var attack_elapsed: float = 0.0
 var hit_material: ShaderMaterial
+var _quicksand_bank_direction := 0.0
+var _quicksand_rescue_left := 0.0
 
 @export var run_speed: float = 145.0
 @export var jump_speed: float = 300.0
@@ -97,6 +101,11 @@ func _physics_process(delta: float) -> void:
 		if dismount_left <= 0.0:
 			_finish_dismount()
 		return
+	if _quicksand_rescue_left > 0.0:
+		_quicksand_rescue_left -= delta
+		if _quicksand_rescue_left <= 0.0:
+			die(true)
+			return
 	if control_enabled and Input.is_action_just_pressed("vikram_attack"):
 		start_attack()
 	if attack_left <= 0.0 and attack_buffer > 0.0:
@@ -163,6 +172,7 @@ func _physics_process(delta: float) -> void:
 	if hurt_left <= 0.0:
 		_keep_combat_space()
 		velocity.x = clampf(velocity.x,-movement_limit,movement_limit)
+	_check_quicksand_bank(direction, delta, was_grounded and not jumped_this_frame)
 	var fall_speed := velocity.y
 	move_and_slide()
 	if was_grounded and not jumped_this_frame and hurt_left <= 0.0 and not is_on_floor():
@@ -180,7 +190,10 @@ func _physics_process(delta: float) -> void:
 	if hurt_left > 0.0:
 		sprite.play("idle")
 	elif attack_left <= 0.0 and not stopping:
-		if not is_on_floor():
+		if _quicksand_bank_direction != 0.0:
+			if sprite.animation != &"raise":
+				sprite.play(&"raise")
+		elif not is_on_floor():
 			if mounted:
 				sprite.play("raise")
 				sprite.set_frame_and_progress(4, 0.0)
@@ -192,6 +205,24 @@ func _physics_process(delta: float) -> void:
 	GROUND.pose(self,sprite,mounted,-23.0,delta)
 	if global_position.y > fall_limit:
 		die()
+
+func _check_quicksand_bank(direction: float, delta: float, grounded: bool) -> void:
+	var previous_bank_direction := _quicksand_bank_direction
+	_quicksand_bank_direction = 0.0
+	if not mounted or not control_enabled or not grounded or hurt_left > 0.0 or not water_zones.is_empty():
+		return
+	var travel := velocity.x * delta
+	if previous_bank_direction != 0.0 and direction * previous_bank_direction >= 0.0:
+		# Stay at the bank with the reins released, leaving time to dismount.
+		travel = previous_bank_direction * run_speed * delta
+	if is_zero_approx(travel):
+		return
+	for pool in get_tree().get_nodes_in_group(&"desert_quicksand"):
+		if pool.blocks_bank_approach(global_position, travel, QUICKSAND_STOP_DISTANCE):
+			velocity.x = 0.0
+			if direction * travel >= 0.0:
+				_quicksand_bank_direction = signf(travel)
+			return
 
 func _touching_spikes() -> bool:
 	for i in get_slide_collision_count():
@@ -209,6 +240,8 @@ func _touching_spikes() -> bool:
 
 func respawn() -> void:
 	mounted = true
+	_quicksand_bank_direction = 0.0
+	_quicksand_rescue_left = 0.0
 	horse_stop_left = 0.0
 	hurt_left = 0.0
 	knockback_x = 0.0
@@ -240,10 +273,11 @@ func respawn() -> void:
 	sprite.position = Vector2(0, -32)
 	fell.emit()
 
-func die() -> void:
+func die(quicksand_failure: bool = false) -> void:
 	if dying or not control_enabled:
 		return
 	dying = true
+	_quicksand_rescue_left = 0.0
 	control_enabled = false
 	velocity = Vector2.ZERO
 	hit_pause = 0.0
@@ -252,13 +286,16 @@ func die() -> void:
 	attack_buffer = 0.0
 	sprite.speed_scale = 1.0
 	hit_material.set_shader_parameter("flash",0.0)
-	if not mounted:
-		sprite.rotation = 0.0
-		sprite.position = Vector2(0,-31)
-	sprite.play("death")
-	died.emit()
+	if quicksand_failure:
+		sprite.play(&"idle")
+	else:
+		if not mounted:
+			sprite.rotation = 0.0
+			sprite.position = Vector2(0,-31)
+		sprite.play(&"death")
+		died.emit()
 	if get_parent().has_method("recover_player"):
-		await get_parent().recover_player(self)
+		await get_parent().recover_player(self, quicksand_failure)
 	else:
 		await get_tree().create_timer(0.35).timeout
 		respawn()
@@ -273,11 +310,19 @@ func enter_water(zone: Area2D) -> void:
 	if not water_zones.has(zone):
 		water_zones.append(zone)
 	if mounted and dismount_left <= 0.0:
+		if zone.mounted_fall_fails_rescue:
+			_quicksand_rescue_left = QUICKSAND_RESCUE_DELAY
 		trapped_surface_y = zone.global_position.y + 2.0
 		_begin_dismount(true)
 
+func can_dismount_at_quicksand() -> bool:
+	return mounted and _quicksand_bank_direction != 0.0 and _can_toggle_mount()
+
+func _can_toggle_mount() -> bool:
+	return not dying and control_enabled and dismount_left <= 0.0 and mount_left <= 0.0 and horse_stop_left <= 0.0 and hurt_left <= 0.0 and attack_left <= 0.0 and is_on_floor()
+
 func toggle_mount() -> void:
-	if dying or not control_enabled or dismount_left > 0.0 or mount_left > 0.0 or horse_stop_left > 0.0 or hurt_left > 0.0 or attack_left > 0.0 or not is_on_floor():
+	if not _can_toggle_mount():
 		return
 	if mounted:
 		_begin_dismount(not water_zones.is_empty())
@@ -294,7 +339,7 @@ func toggle_mount() -> void:
 		facing = -1.0 if trapped_horse.flip_h else 1.0
 		trapped_horse.visible = false
 		sprite.sprite_frames = mounted_frames
-		sprite.position = Vector2(0,-32)
+		sprite.position = Vector2(0, GROUND.MOUNTED_GROUND_OFFSET)
 		sprite.rotation = 0.0
 		sprite.flip_h = facing < 0.0
 		sprite.play("mount")
@@ -302,6 +347,7 @@ func toggle_mount() -> void:
 
 func _begin_dismount(in_daldal: bool) -> void:
 	horse_stop_left = 0.0
+	_quicksand_bank_direction = 0.0
 	horse_trapped = in_daldal
 	attack_left = 0.0
 	jump_buffer = 0.0
@@ -310,7 +356,7 @@ func _begin_dismount(in_daldal: bool) -> void:
 		global_position.y = trapped_surface_y + 10.0
 	dismount_left = 0.6
 	sprite.rotation = 0.0
-	sprite.position = Vector2(0,-32)
+	sprite.position = Vector2(0,-32 if horse_trapped else GROUND.MOUNTED_GROUND_OFFSET)
 	sprite.play("dismount")
 	trapped_horse = AnimatedSprite2D.new()
 	trapped_horse.name = "TrappedHorse" if horse_trapped else "ParkedHorse"
@@ -342,7 +388,7 @@ func _finish_dismount() -> void:
 		trapped_horse.global_position.y = trapped_surface_y + 10.0 - 32.0
 	else:
 		trapped_horse.rotation = get_floor_normal().angle() + PI * 0.5
-		trapped_horse.position += Vector2(0,-32).rotated(trapped_horse.rotation) - Vector2(0,-32)
+		trapped_horse.global_position = global_position + Vector2(0, GROUND.MOUNTED_GROUND_OFFSET).rotated(trapped_horse.rotation)
 	trapped_horse.visible = true
 	sprite.sprite_frames = foot_frames
 	sprite.offset = Vector2.ZERO

@@ -62,11 +62,34 @@ func run() -> void:
 	await press_e()
 	check(player.mounted and player.dismount_left == 0, "E cannot interrupt a sword attack")
 	await frames(45)
-	player.global_position = Vector2(600,-8)
+	var shore := level.get_node("ShallowWater") as Area2D
+	var right_edge: Vector2 = shore.to_global(Vector2(shore.pool_size.x, 0))
+	player.position = right_edge + Vector2(60,-5)
 	player.velocity = Vector2.ZERO
-	await frames(60)
+	await frames(10)
+	Input.action_press("vikram_left")
+	await frames(32)
+	Input.action_release("vikram_left")
+	var bank_x: float = player.position.x
+	check(player.can_dismount_at_quicksand() and player.sprite.animation == &"raise" and player.sprite.frame >= 2 and absf(bank_x - right_edge.x - 32.0) <= 3.0, "Horse stops and rears about two tiles back from the quicksand")
+	await frames(20)
+	var prompt: Control = level.get_node("PabujiHUD/QuicksandDismountPrompt")
+	check(prompt.requested and player.mounted and player.water_zones.is_empty() and is_equal_approx(player.position.x, bank_x), "The horse stays dry and shows E Dismount after releasing the reins")
 	await press_e()
-	check(not player.mounted and player.horse_trapped and player.mount_left == 0, "E cannot remount a horse trapped in daldal")
+	await frames(45)
+	check(not player.mounted and not player.horse_trapped and is_equal_approx(player.parked_horse_feet.x, bank_x), "E parks the horse on the dry bank")
+	Input.action_press("vikram_left")
+	await frames(38)
+	Input.action_release("vikram_left")
+	check(not player.dying and not player.water_zones.is_empty() and is_equal_approx(player.parked_horse_feet.x, bank_x), "Pabuji enters the first pool on foot while his horse stays behind")
+	player.respawn()
+	await frames(8)
+	player.global_position = Vector2(3000,86)
+	player.velocity = Vector2.ZERO
+	await frames(270)
+	await press_e()
+	var failure_notice: Control = level.get_node("DeathTransition/QuicksandFailure")
+	check(not player.mounted and player.horse_trapped and player.mount_left == 0 and not failure_notice.visible, "The final pool traps the horse without a failure screen")
 	player.respawn()
 	await frames(8)
 	await press_e()
@@ -76,5 +99,60 @@ func run() -> void:
 	player.respawn()
 	await frames(45)
 	check(player.mounted and player.mount_left == 0 and player.dismount_left == 0 and player.trapped_horse == null, "Respawn cancels mounting without leaving a duplicate horse")
+	var terrain := level.get_node("Main Layer") as TileMapLayer
+	var stone_corners := terrain.get_used_cells_by_id(1, Vector2i(12,6))
+	check(not stone_corners.is_empty(), "Desert has the square stone platform tiles")
+	if not stone_corners.is_empty():
+		var tile_corner := terrain.to_global(terrain.map_to_local(stone_corners[0]))
+		player.position = tile_corner + Vector2(20,-18)
+		player.velocity = Vector2.ZERO
+		await frames(18)
+		var hooves: float = player.sprite.global_position.y + 31.0
+		check(player.is_on_floor() and absf(player.position.y - (tile_corner.y - 6.0)) < 0.15 and absf(hooves - player.position.y) <= 1.05, "Mounted idle hooves meet the painted stone top")
+	for pool_name: String in ["ShallowWater", "LongWater"]:
+		var pool: Area2D = level.get_node(pool_name)
+		player.global_position = pool.to_global(Vector2(90, -48))
+		player.velocity = Vector2.ZERO
+		for tick in range(40):
+			await frames(1)
+			if player.dismount_left > 0.0:
+				break
+		check(not failure_notice.visible and player.sprite.animation == &"dismount", pool_name + " starts the normal dismount")
+		for tick in range(45):
+			await frames(1)
+			if not player.mounted:
+				break
+		var dismount_x: float = player.position.x
+		Input.action_press("vikram_right")
+		await frames(90)
+		Input.action_release("vikram_right")
+		check(player.position.x > dismount_x + 35.0 and not failure_notice.visible and player.control_enabled and player.horse_trapped, pool_name + " lets Pabuji move on foot while the horse stays behind")
+		await frames(100)
+		check(not failure_notice.visible and not player.dying, pool_name + " gives Pabuji more than three seconds after the dismount")
+		await frames(24)
+		check(failure_notice.visible and player.dying and not player.control_enabled and not player.mounted and player.sprite.animation == &"idle" and player.trapped_horse.animation == &"idle", pool_name + " shows the failure after about 3.5 seconds with both characters idle")
+		var retry: Button = failure_notice.find_child("Retry", true, false)
+		await frames(12)
+		check(failure_notice.modulate.a > 0.0 and failure_notice.modulate.a < 1.0 and level.death_cover.color.a < 0.86 and retry.disabled, "The parchment and backdrop fade in before Retry is enabled")
+		await frames(20)
+		check(retry.has_focus() and failure_notice.modulate.a >= 0.99, "The fully visible Retry button is ready for keyboard input")
+		var respawn_covered := [false]
+		player.fell.connect(func() -> void:
+			respawn_covered[0] = is_equal_approx(level.death_cover.color.a, 1.0)
+		, CONNECT_ONE_SHOT)
+		var enter := InputEventKey.new()
+		enter.keycode = KEY_ENTER
+		enter.pressed = true
+		Input.parse_input_event(enter)
+		await frames(1)
+		var release := enter.duplicate() as InputEventKey
+		release.pressed = false
+		Input.parse_input_event(release)
+		await frames(10)
+		check(failure_notice.visible and failure_notice.modulate.a > 0.0 and failure_notice.modulate.a < 1.0 and retry.disabled and not player.mounted, "Retry fades the parchment out before moving the player")
+		await frames(30)
+		check(respawn_covered[0] and not failure_notice.visible and level.death_cover.color.a > 0.0 and level.death_cover.color.a < 1.0, "Retry resets under the full cover and fades back into the checkpoint")
+		await frames(24)
+		check(not player.dying and player.mounted and player.control_enabled and player.is_on_floor() and player.position.distance_to(player.spawn_point) < 3.0 and is_zero_approx(level.death_cover.color.a), "The checkpoint fade finishes and restores control")
 	print("DESERT MOUNT: %d failure(s)" % failures)
 	quit(1 if failures else 0)

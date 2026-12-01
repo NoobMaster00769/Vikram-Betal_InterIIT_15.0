@@ -1,7 +1,10 @@
 @tool
 extends Area2D
 ## Surface and detection bounds share one editable pool size.
+const BANK_HEIGHT_TOLERANCE := 18.0
+
 @export var pool_size := Vector2(196, 43)
+@export var mounted_fall_fails_rescue := false
 var surface: ColorRect
 var ripple_age: float = 8.0
 var ripple_clock: float = 0.0
@@ -38,8 +41,18 @@ func _ready() -> void:
  surface.z_index = 10
  add_child(surface)
  if not Engine.is_editor_hint():
+  add_to_group("desert_quicksand")
   body_entered.connect(_enter)
   body_exited.connect(_exit)
+
+func blocks_bank_approach(feet: Vector2, travel: float, clearance: float) -> bool:
+ var shore := to_local(feet)
+ if absf(shore.y) > BANK_HEIGHT_TOLERANCE:
+  return false
+ var leading_x := to_local(feet + Vector2(travel + signf(travel) * clearance, 0.0)).x
+ if travel > 0.0:
+  return shore.x <= 0.0 and leading_x >= 0.0
+ return shore.x >= pool_size.x and leading_x <= pool_size.x
 
 func _process(delta: float) -> void:
  if surface == null:

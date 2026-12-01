@@ -3,6 +3,10 @@ extends CharacterBody2D
 signal impact(strength: float)
 signal sword_hit(target: Node)
 
+const SKID_MIN_SPEED_RATIO := 0.6
+const SKID_PLANT_WINDOW := 0.05
+const SKID_CONTACT_X := 10.0
+
 @export var run_speed: float = 115.0
 @export var acceleration: float = 1050.0
 @export var braking: float = 1450.0
@@ -32,6 +36,9 @@ var struck: Array[Node] = []
 var sprite := AnimatedSprite2D.new()
 var sound := AudioStreamPlayer.new()
 var rng := RandomNumberGenerator.new()
+var _skid_enabled := true
+var _skid_direction := 0.0
+var _skid_frame := -1
 
 func _ready() -> void:
 	spawn_point = global_position
@@ -120,6 +127,7 @@ func _physics_process(delta: float) -> void:
 	invulnerability = maxf(0, invulnerability - delta)
 	if not control_enabled:
 		velocity = Vector2.ZERO
+		_clear_skid()
 		return
 	var grounded := is_on_floor()
 	coyote = coyote_time if grounded else maxf(0, coyote - delta)
@@ -144,6 +152,7 @@ func _physics_process(delta: float) -> void:
 		velocity.y *= 0.48
 	var speed := run_speed
 	var rate := acceleration if absf(direction) > 0.05 else braking
+	var previous_speed := velocity.x
 	if attack_left > 0:
 		# Plant the feet through the swing, queued combo, and recovery.
 		velocity.x = 0.0
@@ -155,6 +164,8 @@ func _physics_process(delta: float) -> void:
 	velocity.y = minf(velocity.y + gravity * fall_multiplier * apex * delta, 470)
 	var fall_speed := velocity.y
 	move_and_slide()
+	if _skid_enabled:
+		_update_skid(direction, previous_speed, grounded)
 	if is_on_floor() and not grounded and fall_speed > 90:
 		burst(clampi(int(fall_speed / 28), 5, 15), Color("b0ad8d"))
 		impact.emit(clampf(fall_speed / 170, 0.5, 2.3))
@@ -163,12 +174,35 @@ func _physics_process(delta: float) -> void:
 		# Animation completion owns the state, never a competing duration timer.
 		attack_left = maxf(0.001, attack_left - delta)
 	dust_clock -= delta
-	if is_on_floor() and absf(velocity.x) > 70 and dust_clock <= 0:
+	if _skid_direction == 0.0 and is_on_floor() and absf(velocity.x) > 70 and dust_clock <= 0:
 		dust_clock = 0.13
 		burst(2, Color("8d977f"))
 	_update_animation()
 	if global_position.y > respawn_y:
 		respawn()
+
+func _update_skid(direction: float, previous_speed: float, was_grounded: bool) -> void:
+	if not was_grounded or not is_on_floor() or absf(direction) <= 0.1 or attack_left > 0 or invulnerability > 0.72 or betal_transition:
+		_clear_skid()
+		return
+	if _skid_direction * direction > 0.0:
+		_clear_skid()
+	if _skid_direction == 0.0:
+		if previous_speed * direction >= 0.0 or absf(previous_speed) <= run_speed * SKID_MIN_SPEED_RATIO:
+			return
+		_skid_direction = signf(previous_speed)
+	var outgoing_speed := velocity.x * _skid_direction
+	# Start the contact pose near zero so the hold ends with the natural reversal.
+	if _skid_frame < 0 and outgoing_speed > 0.0 and outgoing_speed <= acceleration * SKID_PLANT_WINDOW:
+		_skid_frame = 2 if sprite.frame < 4 else 6
+		dust_clock = 0.13
+		burst(2, Color("b0ad8d"), _skid_direction)
+
+func _clear_skid() -> void:
+	if _skid_frame >= 0:
+		sprite.speed_scale = 1.0
+	_skid_direction = 0.0
+	_skid_frame = -1
 
 func _update_animation() -> void:
 	if betal_transition:
@@ -181,15 +215,27 @@ func _update_animation() -> void:
 		animation = ("Recover%d" if recovering else "Attack%d") % attack_index
 	elif not is_on_floor():
 		animation = "Jump" if velocity.y < 0 else "Fall"
+	elif _skid_direction != 0.0:
+		animation = "Run"
+		if velocity.x * _skid_direction <= 0.0:
+			_clear_skid()
+			sprite.stop()
+		else:
+			sprite.flip_h = _skid_direction < 0.0
 	elif absf(velocity.x) > 8:
 		animation = "Run"
 	sprite.speed_scale = clampf(absf(velocity.x) / run_speed, 0.7, 1.5) if animation == "Run" else 1.0
+	if _skid_frame >= 0:
+		sprite.speed_scale = 0.0
 	sprite.play(animation)
+	if _skid_frame >= 0:
+		sprite.set_frame_and_progress(_skid_frame, 0.0)
 	sprite.modulate.a = 0.55 if invulnerability > 0 and sin(invulnerability * 55) > 0 else 1.0
 
 func _start_attack(index: int) -> void:
 	if carrying_betal or betal_transition:
 		return
+	_clear_skid()
 	attack_index = index
 	attack_left = 7.0 / (16.0 if index == 1 else 17.0)
 	recovering = false
@@ -231,10 +277,12 @@ func take_damage(_amount: int = 1, knockback: Vector2 = Vector2.ZERO) -> void:
 	attack_left = 0
 	recovering = false
 	combo_queued = false
+	_clear_skid()
 	velocity = knockback
 	impact.emit(2.0)
 
 func respawn() -> void:
+	_clear_skid()
 	global_position = spawn_point
 	velocity = Vector2.ZERO
 	attack_left = 0
@@ -278,6 +326,7 @@ func _on_animation_finished() -> void:
 func set_carrying_betal(enabled: bool) -> void:
 	if carrying_betal == enabled:
 		return
+	_clear_skid()
 	attack_left = 0
 	attack_index = 0
 	recovering = false
@@ -301,6 +350,7 @@ func play_betal_transition(mounting: bool) -> void:
 	var restore_controls: bool = control_enabled
 	control_enabled = false
 	velocity = Vector2.ZERO
+	_clear_skid()
 	set_carrying_betal(true)
 	betal_transition = true
 	sprite.flip_h = facing < 0
@@ -320,10 +370,17 @@ func snap_visual_to_pixels(pixel_scale: float) -> void:
 	sprite.position.x = roundf(global_position.x * pixel_scale) / pixel_scale - global_position.x
 	sprite.position.y = roundf((global_position.y + foot_offset) * pixel_scale) / pixel_scale - global_position.y
 
-func burst(count: int, tint: Color) -> void:
+func burst(count: int, tint: Color, skid_direction: float = 0.0) -> void:
 	for i: int in range(count):
 		var lifetime := rng.randf_range(0.18, 0.38)
-		effects.append({"kind": "dust", "pos": global_position + Vector2(rng.randf_range(-5, 5), -2), "vel": Vector2(rng.randf_range(-35, 35) - velocity.x * 0.1, rng.randf_range(-38, -12)), "life": lifetime, "max": lifetime, "color": tint})
+		var offset_x := rng.randf_range(-5, 5)
+		var speed_x := rng.randf_range(-35, 35) - velocity.x * 0.1
+		var speed_y := rng.randf_range(-38, -12)
+		if skid_direction != 0.0:
+			offset_x = SKID_CONTACT_X * skid_direction + offset_x * 0.4
+			speed_x = (24.0 + absf(speed_x) * 0.6) * skid_direction
+			speed_y *= 0.55
+		effects.append({"kind": "dust", "pos": global_position + Vector2(offset_x, -2), "vel": Vector2(speed_x, speed_y), "life": lifetime, "max": lifetime, "color": tint})
 
 func _update_effects(delta: float) -> void:
 	for i: int in range(effects.size() - 1, -1, -1):

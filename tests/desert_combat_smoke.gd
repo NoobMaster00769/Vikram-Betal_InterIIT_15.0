@@ -40,17 +40,17 @@ func run() -> void:
 	player.velocity = Vector2.ZERO
 	await frames(2)
 	check(player.mounted and player.water_zones.is_empty(), "Passing above water does not dismount the rider")
-	player.position = Vector2(600,-8)
+	player.position = Vector2(3000,86)
 	player.velocity = Vector2.ZERO
 	await frames(12)
-	check(player.dismount_left > 0 and player.sprite.animation == "dismount", "Entering actual water plays imported dismount")
+	check(player.dismount_left > 0 and player.sprite.animation == "dismount", "Falling into the final pool plays the imported dismount")
 	await frames(50)
 	check(not player.mounted and player.trapped_horse.visible, "Rider separates from trapped standalone horse")
-	check(absf(player.trapped_horse.global_position.y + 32.0 - (level.get_node("ShallowWater").global_position.y + 12.0)) < 0.1, "Trapped horse floats near the daldal surface")
+	check(absf(player.trapped_horse.global_position.y + 32.0 - (level.get_node("FarWater").global_position.y + 12.0)) < 0.1, "Trapped horse floats near the final pool's surface")
 	check(player.sprite.sprite_frames.get_frame_texture("idle",0).atlas.resource_path == "res://assets/pabuji/updated/on_foot/Idle.png", "Unmounted Pabuji uses supplied saffron stock")
 	check(player.sprite.sprite_frames.get_frame_texture("idle",0).region.size == Vector2(64,48), "Saffron stock frames preserve 64x48 cells")
 	check(level.health_hud.frame.size == Vector2(280,53) and level.health_hud.health_bar.size == Vector2(225,16) and not level.health_hud.health_bar.show_percentage, "Supplied pixel health bar stays compact and has no percentage text")
-	check(player.is_on_floor() and player.global_position.y < 18.0, "Thick daldal supports Pabuji at wading depth")
+	check(player.is_on_floor() and player.global_position.y < level.get_node("FarWater").global_position.y + 18.0, "Thick daldal supports Pabuji at wading depth")
 	var horse_position: Vector2 = player.trapped_horse.global_position
 	Input.action_press("vikram_right")
 	await frames(20)
@@ -118,7 +118,7 @@ func run() -> void:
 	check(player.health == 72, "Mounted bandit winds up and attacks Pabuji")
 	enemy.take_damage(100)
 	await frames(90)
-	check(enemy.defeated and enemy.visible and enemy.collision_layer == 0 and is_instance_valid(enemy.fallen_horse), "Defeated mounted bandit leaves a visible non-blocking horse and rider")
+	check(enemy.defeated and enemy.visible and enemy.collision_layer == 0 and is_instance_valid(enemy.loose_horse), "Defeated mounted bandit leaves a visible non-blocking horse and rider")
 	player.invulnerability = 0
 	player.take_damage(100)
 	await frames(105)

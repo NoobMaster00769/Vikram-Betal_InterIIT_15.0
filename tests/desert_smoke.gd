@@ -37,7 +37,8 @@ func run() -> void:
 	preferences.values.reduced_motion = false
 	var jump_events := [0]
 	rider.jumped.connect(func() -> void: jump_events[0] += 1)
-	check(level.has_node("PabujiHUD/HealthBar") and level.find_children("*", "Button", true, false).is_empty(), "Desert has the requested health HUD without buttons")
+	var visible_buttons: Array = level.find_children("*", "Button", true, false).filter(func(button: Control) -> bool: return button.is_visible_in_tree())
+	check(level.has_node("PabujiHUD/HealthBar") and visible_buttons.is_empty(), "Desert has the requested health HUD without buttons during play")
 	check(rider.is_on_floor(), "Mounted Pabuji spawns on solid terrain")
 	rider.position = Vector2(138, -2)
 	rider.velocity = Vector2.ZERO
