@@ -21,13 +21,15 @@ func _init(combat: bool = false) -> void:
 	else:
 		name = "ForestTutorial"
 		location_title = "Betal’s Three Tales"
-		titles.assign(["Find Betal", "Carry Him Back", "Return for the Three"])
+		titles.assign(["Follow the Wind", "Find Betal", "Carry Him Back", "Return for the Three"])
 		lessons.assign([
+			"The wind guides you in the correct direction. Follow the breeze to find your way through the jungle.",
 			"Cross the bridge and seek Betal at the hanging tree. When the prompt appears, press E to hear him and take him along.",
 			"Carry Betal back to the shrine. Complete his tale, then answer his question.",
 			"After each of the first two correct answers, return to the tree and carry Betal to the shrine again."
 		])
 		lesson_details.assign([
+			"Watch the breeze to find your way.\nA / D · Move    Space · Jump",
 			"A / D · Move    Space · Jump",
 			"Keep Betal on your shoulder. Wrong answers retry the question.",
 			"Nachiketa in the Underworld\nMarvi in the castle\nPabuji in the desert"

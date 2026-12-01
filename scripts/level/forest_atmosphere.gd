@@ -3,10 +3,27 @@ extends Node2D
 var clock: float = 0.0
 var motes: Array[Dictionary] = []
 var mist: ShaderMaterial
+var wind_direction: float = 1.0
+var wind_offset: float = 0.0
+const WIND_SPEED := 28.0
+
+func _guidance_direction() -> float:
+	var level: Node2D = get_parent()
+	var target: Node2D = level.get_node_or_null("BetalTreeAnchor")
+	if target == null or level.player == null:
+		return 1.0
+	var target_x: float = target.global_position.x
+	var encounter: Node = level.get_node_or_null("BetalTreeEncounter")
+	if level.player.carrying_betal and encounter != null:
+		target_x = encounter.shrine_point.x
+	var distance: float = target_x - level.player.global_position.x
+	# Hold the breeze at the destination instead of flipping on tiny movements.
+	return wind_direction if absf(distance) < 12.0 else signf(distance)
 
 func _ready() -> void:
 	name = "TreeAtmosphere"
 	z_index = 3
+	wind_direction = _guidance_direction()
 	mist = ShaderMaterial.new()
 	mist.shader = preload("res://shaders/forest_mist.gdshader")
 	var fog := ColorRect.new()
@@ -17,6 +34,7 @@ func _ready() -> void:
 	fog.size = Vector2(right - left, 145)
 	mist.set_shader_parameter("field_size", fog.size)
 	mist.set_shader_parameter("world_left", left)
+	mist.set_shader_parameter("wind_direction", wind_direction)
 	fog.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	fog.material = mist
 	add_child(fog)
@@ -27,13 +45,19 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	var reduced: bool = bool(Preferences.values.get("reduced_motion", false))
-	mist.set_shader_parameter("wind_rate", 0.0 if reduced else 1.0)
 	if not reduced:
 		clock += delta
+		wind_direction = move_toward(wind_direction, _guidance_direction(), delta * 2.0)
+		wind_offset += wind_direction * WIND_SPEED * delta
+	# Integrate travel rather than multiplying TIME: reversing never jumps the fog.
+	mist.set_shader_parameter("wind_offset", wind_offset)
+	mist.set_shader_parameter("wind_direction", wind_direction)
+	mist.set_shader_parameter("motion_time", clock)
+	mist.set_shader_parameter("guidance_strength", 0.0 if reduced else absf(wind_direction))
 	queue_redraw()
 
 func _draw() -> void:
 	for mote: Dictionary in motes:
-		var at := Vector2(610 + fposmod(mote.x - 610 + clock * mote.speed, 390), mote.y + sin(clock * 0.7 + mote.phase) * 4)
+		var at := Vector2(610 + fposmod(mote.x - 610 + wind_offset * mote.speed * 0.35, 390), mote.y + sin(clock * 0.7 + mote.phase) * 4)
 		var alpha := 0.12 + 0.18 * pow(sin(clock * 0.9 + mote.phase) * 0.5 + 0.5, 2)
 		draw_rect(Rect2(at.round(), Vector2.ONE * mote.size), Color(0.85, 0.77, 0.53, alpha))

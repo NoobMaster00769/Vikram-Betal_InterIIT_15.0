@@ -33,6 +33,8 @@ var tree_ground: float
 var shrine_ground: float
 var arena_ground: float
 var ground: float
+var wind_preview: ColorRect
+var background: Node2D
 
 func configure(level: Node2D, combat_guide: bool) -> void:
 	combat = combat_guide
@@ -49,6 +51,10 @@ func configure(level: Node2D, combat_guide: bool) -> void:
 	image.size = Vector2(viewport.size)
 	image.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(image)
+	background = preload("res://scenes/levels/ForestBackground.tscn").instantiate()
+	viewport.add_child(background)
+	# The tutorial frames its own world view rather than following the game camera.
+	background.set_process(false)
 
 	for layer: TileMapLayer in [level.get_node("BG L3"), level.get_node("BG L2"),
 			level.get_node("BG L1"), level.get_node("Main Layer"), level.get_node("TreeLayer")]:
@@ -57,6 +63,8 @@ func configure(level: Node2D, combat_guide: bool) -> void:
 		scenery.tile_map_data = layer.tile_map_data
 		scenery.transform = layer.global_transform
 		scenery.modulate = layer.modulate
+		scenery.visible = layer.visible
+		scenery.z_index = layer.z_index
 		scenery.collision_enabled = false
 		scenery.navigation_enabled = false
 		viewport.add_child(scenery)
@@ -91,6 +99,15 @@ func configure(level: Node2D, combat_guide: bool) -> void:
 		hanging.offset = source.offset
 		hanging.scale = source.global_scale
 		hanging.position = source.global_position
+		wind_preview = ColorRect.new()
+		wind_preview.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		wind_preview.z_index = 3
+		wind_preview.size = Vector2(size.x / ZOOM, 145)
+		var wind_material := ShaderMaterial.new()
+		wind_material.shader = preload("res://shaders/forest_mist.gdshader")
+		wind_material.set_shader_parameter("field_size", wind_preview.size)
+		wind_preview.material = wind_material
+		viewport.add_child(wind_preview)
 		action_prompt = PROMPT.new()
 		action_prompt.scale = Vector2.ONE * 0.8
 		add_child(action_prompt)
@@ -122,7 +139,7 @@ func _label(at: Vector2) -> Label:
 func show_lesson(index: int, reduced_motion: bool) -> void:
 	page = index
 	reduced = reduced_motion
-	var still_times := [1.5, 2.3, 4.38, 3.5] if combat else [2.0, 2.4, 3.3]
+	var still_times := [1.5, 2.3, 4.38, 3.5] if combat else [1.5, 2.0, 2.4, 3.3]
 	elapsed = still_times[index] if reduced else 0.0
 	_pose()
 
@@ -137,18 +154,48 @@ func _pose() -> void:
 		ground = arena_ground
 		_pose_combat(elapsed)
 	else:
-		ground = shrine_ground if page == 1 else tree_ground
-		_pose_story(elapsed)
+		wind_preview.visible = page == 0
+		if page == 0:
+			_pose_wind(elapsed)
+		else:
+			ground = shrine_ground if page == 2 else tree_ground
+			_pose_story(elapsed, page - 1)
 	viewport.canvas_transform = Transform2D(0.0, Vector2.ONE * ZOOM, 0.0, Vector2(-view_x * ZOOM, 192 - ground * ZOOM))
+	var extent := Vector2(viewport.size) / ZOOM
+	var center := viewport.canvas_transform.affine_inverse() * (Vector2(viewport.size) * 0.5)
+	background.align_to_view(extent, center)
+	for sway: ShaderMaterial in background.sway_materials:
+		sway.set_shader_parameter("motion_scale", 0.0 if reduced else 1.0)
 
-func _pose_story(t: float) -> void:
+func _pose_wind(t: float) -> void:
+	var carrying := t >= 2.8
+	var travel_time := t - 2.8 if carrying else t
+	ground = shrine_ground if carrying else tree_ground
+	view_x = shrine_x - 92 if carrying else tree_x - 170
+	var progress := smoothstep(0.15, 2.6, travel_time)
+	var x := shrine_x + 105 - 85 * progress if carrying else tree_x - 140 + 90 * progress
+	hero.sprite_frames = carry_frames if carrying else normal_frames
+	_place_hero(x, &"Run" if travel_time < 2.6 else &"Idle", travel_time, carrying)
+	hanging.visible = not carrying
+	_frame(hanging, &"hanging", t)
+	action_prompt.set_available(false)
+	controls.text = "A / D · Follow the wind"
+	caption.text = "The wind guides your direction"
+	wind_preview.position = Vector2(view_x, ground - 90)
+	var wind_material := wind_preview.material as ShaderMaterial
+	wind_material.set_shader_parameter("world_left", view_x)
+	wind_material.set_shader_parameter("wind_direction", -1.0 if carrying else 1.0)
+	wind_material.set_shader_parameter("wind_offset", travel_time * (-28.0 if carrying else 28.0))
+	wind_material.set_shader_parameter("motion_time", t)
+
+func _pose_story(t: float, lesson: int) -> void:
 	var x: float
 	var moving: bool
-	var carrying := page == 1 or (page == 2 and t >= 2.25)
+	var carrying := lesson == 1 or (lesson == 2 and t >= 2.25)
 	var action := ""
-	hanging.visible = page != 1 and not carrying
+	hanging.visible = lesson != 1 and not carrying
 	_frame(hanging, &"hanging", t)
-	if page == 1:
+	if lesson == 1:
 		view_x = shrine_x - 92
 		x = shrine_x + 105 * (1.0 - smoothstep(0.3, 3.1, t))
 		moving = t < 3.1
@@ -159,16 +206,16 @@ func _pose_story(t: float) -> void:
 		x = tree_x - 140 + 106 * smoothstep(0.1, 1.55, t) - 75 * smoothstep(2.4, 4.6, t) * float(carrying)
 		moving = t < 1.55 or (carrying and t >= 2.4 and t < 4.6)
 		if t >= 1.55 and not carrying:
-			action = "Hear Betal" if page == 0 else "Take Betal"
+			action = "Hear Betal" if lesson == 0 else "Take Betal"
 		controls.text = "A / D · Move    E · Interact"
-		caption.text = "Approach the hanging tree" if page == 0 else ""
+		caption.text = "Approach the hanging tree" if lesson == 0 else ""
 	hero.sprite_frames = carry_frames if carrying else normal_frames
 	var clip := &"Run" if moving else &"Idle"
 	var clip_time := t
-	if page == 2 and carrying and t < 3.17:
+	if lesson == 2 and carrying and t < 3.17:
 		clip = &"Mount"
 		clip_time = t - 2.25
-	_place_hero(x, clip, clip_time, page == 1 or carrying)
+	_place_hero(x, clip, clip_time, lesson == 1 or carrying)
 	action_prompt.position = Vector2(clampf((x - view_x) * ZOOM - 76, 8, 222), 45)
 	if not action.is_empty():
 		action_prompt.set_caption(action)

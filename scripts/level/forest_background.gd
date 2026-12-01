@@ -32,6 +32,9 @@ func _process(_delta: float) -> void:
 func align_to_camera(camera: Camera2D) -> void:
 	var extent := get_viewport_rect().size / camera.zoom
 	var center := camera.get_screen_center_position()
+	align_to_view(extent, center)
+
+func align_to_view(extent: Vector2, center: Vector2) -> void:
 	var left := center.x - extent.x * 0.5
 	var top := center.y - extent.y * 0.5
 	for i: int in range(get_child_count()):
