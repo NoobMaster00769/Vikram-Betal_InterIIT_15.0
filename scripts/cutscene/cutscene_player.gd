@@ -9,6 +9,7 @@ const PabujiRenderer = preload("res://scripts/intro/pabuji_intro.gd")
 const MarviRenderer = preload("res://scripts/intro/marvi_intro.gd")
 const RevealRenderer = preload("res://scripts/finale/betal_reveal_renderer.gd")
 const BowRenderer = preload("res://scripts/finale/bow_trap_renderer.gd")
+const EndingRenderer = preload("res://scripts/finale/ending_renderer.gd")
 var renderer: Node2D
 var playing: bool = false
 var sequence_id: String = ""
@@ -22,7 +23,7 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	visible = false
 
-func play(json_path: String) -> void:
+func play(json_path: String, start_data: Dictionary = {}) -> void:
 	stop()
 	var file: FileAccess = FileAccess.open(json_path, FileAccess.READ)
 	var data: Variant = JSON.parse_string(file.get_as_text()) if file != null else null
@@ -51,11 +52,14 @@ func play(json_path: String) -> void:
 		"marvi": renderer = MarviRenderer.new()
 		"betal_reveal": renderer = RevealRenderer.new()
 		"bow_trap": renderer = BowRenderer.new()
+		"ending": renderer = EndingRenderer.new()
 		_: renderer = Renderer.new()
 	renderer.name = "SequenceRenderer"
 	renderer.autoplay = false
 	renderer.next_scene_path = ""
 	renderer.sequence_path = json_path
+	if renderer.has_method("configure_start_data"):
+		renderer.configure_start_data(start_data)
 	add_child(renderer)
 	renderer.world_layer.layer = layer + 1
 	renderer.hud.layer = layer + 2

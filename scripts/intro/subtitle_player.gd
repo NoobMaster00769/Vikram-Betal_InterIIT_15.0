@@ -54,7 +54,7 @@ func update_time(time: float) -> void:
 		var next_line: Dictionary = lines[cursor]
 		var content: String = str(next_line.get("text", ""))
 		var speaker: String = str(next_line.get("speaker", "narrator"))
-		var character: bool = speaker in ["character", "umar", "marvi", "nachiketa", "father", "yama", "vikram", "sorcerer", "betal_whisper"]
+		var character: bool = speaker in ["character", "umar", "marvi", "nachiketa", "father", "yama", "vikram", "sorcerer", "ascetic", "betal_whisper"]
 		var font_size: int = int(next_line.get("font_size", default_font_size)) + accessibility_size_offset
 		add_theme_font_size_override("normal_font_size", font_size)
 		add_theme_font_size_override("italics_font_size", font_size)

@@ -10,6 +10,10 @@ var boss_transitioning := false
 var return_previous_x := 0.0
 var betal_companion: Node2D
 var flow_cover: ColorRect
+var ending_started: bool = false
+var ending_player: CanvasLayer
+var ending_flow: Node
+signal game_complete
 signal boss_transition_started
 var boss_fight: Node2D
 var player: CharacterBody2D
@@ -19,7 +23,6 @@ var right_edge: float
 var camera_position: Vector2
 const CAMERA_Y := -78.0
 var pixel_scale: float = 4.0
-var bridge_specs: Array[Dictionary] = []
 var bridges: Array[Node2D] = []
 
 func _ready() -> void:
@@ -31,11 +34,9 @@ func _ready() -> void:
 	player.position = _starting_position()
 	player.z_index = 5
 	add_child(player)
-	for spec: Dictionary in bridge_specs:
-		var bridge := preload("res://scripts/level/reactive_bridge.gd").new()
-		bridge.name = spec.name
-		add_child(bridge)
-		bridge.configure(get_node(spec.art), spec.points, player, spec.weight)
+	for pair: Array in [["RopeBridgeMotion", "RopeBridge"], ["ShortBridgeMotion", "ShortBridge"]]:
+		var bridge: Node2D = get_node(pair[0])
+		bridge.configure(get_node(pair[1]), bridge.deck_points, player, bridge.max_sag)
 		bridges.append(bridge)
 	add_child(preload("res://scripts/level/forest_atmosphere.gd").new())
 	camera = $Camera2D
@@ -64,6 +65,7 @@ func _ready() -> void:
 		boss_fight = preload("res://scripts/level/jungle_boss_fight.gd").new()
 		boss_fight.name = "JungleBossFight"
 		add_child(boss_fight)
+		boss_fight.boss_defeated.connect(_on_boss_defeated)
 		_add_betal_companion(false)
 		if boss_story_entry:
 			_reveal_boss_arena()
@@ -74,79 +76,45 @@ func _ready() -> void:
 	add_child(encounter)
 
 func _starting_position() -> Vector2:
-	# Follow the authored starting bank when the level is shortened or moved.
-	var marker := get_node_or_null("ForestSpawn") as Marker2D
-	var spawn_x := marker.position.x if marker != null else left_edge + 48.0
-	var floor_y := INF
-	for collider: CollisionShape2D in $TerrainCollision.get_children():
-		var rectangle := collider.shape as RectangleShape2D
-		if rectangle == null or rectangle.size.x <= 16:
-			continue
-		var half_size := rectangle.size * 0.5
-		if spawn_x >= collider.position.x-half_size.x and spawn_x <= collider.position.x+half_size.x:
-			floor_y = minf(floor_y,collider.position.y-half_size.y)
-	return Vector2(spawn_x,floor_y-0.02)
+	var marker: Marker2D = get_node_or_null("ForestSpawn") as Marker2D
+	var spawn_x: float = marker.position.x if marker != null else left_edge + 48.0
+	var floor_y: float = terrain_surface_at(spawn_x)
+	if not is_finite(floor_y):
+		floor_y = marker.position.y if marker != null else 0.0
+	return Vector2(spawn_x, floor_y - 0.02)
+
+func terrain_collider_rect(collider: CollisionShape2D) -> Rect2:
+	var rectangle: RectangleShape2D = collider.shape as RectangleShape2D
+	if rectangle == null: return Rect2()
+	var half_size: Vector2 = rectangle.size * .5
+	var result: Rect2 = Rect2(to_local(collider.to_global(-half_size)), Vector2.ZERO)
+	for corner: Vector2 in [Vector2(half_size.x,-half_size.y), half_size, Vector2(-half_size.x,half_size.y)]:
+		result = result.expand(to_local(collider.to_global(corner)))
+	return result
+
+func terrain_surface_at(x: float) -> float:
+	var floor_y: float = INF
+	for child: Node in $TerrainCollision.get_children():
+		if not child is CollisionShape2D or child.disabled or child.get_meta("level_boundary", false): continue
+		var bounds: Rect2 = terrain_collider_rect(child)
+		if bounds.has_area() and x >= bounds.position.x and x <= bounds.end.x:
+			floor_y = minf(floor_y, bounds.position.y)
+	return floor_y
 
 func _build_terrain() -> void:
-	var terrain: TileMapLayer = get_node("Main Layer")
-	var size := Vector2(terrain.tile_set.tile_size)
-	var rows: Dictionary = {}
-	for cell: Vector2i in terrain.get_used_cells():
-		var source := terrain.get_cell_source_id(cell)
-		var atlas := terrain.get_cell_atlas_coords(cell)
-		var solid := (source == 7 and atlas.x >= 2 and atlas.x <= 4 and atlas.y >= 1 and atlas.y <= 3) or (source == 1 and atlas.x == 3 and atlas.y >= 1 and atlas.y <= 3)
-		if not solid:
-			continue
-		# Match the visible grass: both atlas top rows contain transparent padding.
-		var inset := (14 if source == 7 else 12) if atlas.y == 1 else 0
-		var key := Vector2i(cell.y, inset)
-		if not rows.has(key):
-			rows[key] = []
-		rows[key].append(cell.x)
-	var body := StaticBody2D.new()
-	body.name = "TerrainCollision"
-	body.collision_layer = 1
-	body.collision_mask = 2
-	add_child(body)
+	# Collision nodes are authored in the scene. Never regenerate over editor changes.
 	left_edge = INF
 	right_edge = -INF
-	for row: Vector2i in rows:
-		var columns: Array = rows[row]
-		columns.sort()
-		var start: int = columns[0]
-		var previous := start
-		for i: int in range(1, columns.size() + 1):
-			if i < columns.size() and columns[i] == previous + 1:
-				previous = columns[i]
-				continue
-			var shape := CollisionShape2D.new()
-			var rectangle := RectangleShape2D.new()
-			rectangle.size = Vector2((previous - start + 1) * size.x, size.y - row.y)
-			shape.shape = rectangle
-			shape.position = Vector2((start + previous + 1) * 0.5 * size.x, row.x * size.y + (row.y + size.y) * 0.5)
-			body.add_child(shape)
-			left_edge = minf(left_edge, start * size.x)
-			right_edge = maxf(right_edge, (previous + 1) * size.x)
-			if i < columns.size():
-				start = columns[i]
-				previous = start
-	# RopeBridge artwork is raised 16 pixels so its ends meet the two banks.
-	# Follow the visible deck, including the shallow sag, rather than the railing.
-	bridge_specs.append({"name": "RopeBridgeMotion", "art": "RopeBridge", "weight": 5.5, "points": PackedVector2Array([
-		Vector2(-288, -2), Vector2(-272, -1), Vector2(-256, 3),
-		Vector2(-240, 6), Vector2(-224, 10), Vector2(-208, 13),
-		Vector2(-192, 14), Vector2(-176, 14), Vector2(-160, 13),
-		Vector2(-144, 11), Vector2(-128, 9), Vector2(-112, 5),
-		Vector2(-96, 1), Vector2(-80, 0)])})
-	# Short wooden crossing between the two earth banks.
-	bridge_specs.append({"name": "ShortBridgeMotion", "art": "ShortBridge", "weight": 1.5, "points": PackedVector2Array([Vector2(288, 0), Vector2(320, 0), Vector2(352, 16)])})
-	for x: float in [left_edge - 8, right_edge + 8]:
-		var wall := CollisionShape2D.new()
-		var rectangle := RectangleShape2D.new()
-		rectangle.size = Vector2(16, 1000)
-		wall.shape = rectangle
-		wall.position = Vector2(x, -250)
-		body.add_child(wall)
+	for child: Node in $TerrainCollision.get_children():
+		if not child is CollisionShape2D or child.disabled or child.get_meta("level_boundary", false): continue
+		var bounds: Rect2 = terrain_collider_rect(child)
+		if bounds.has_area():
+			left_edge = minf(left_edge,bounds.position.x)
+			right_edge = maxf(right_edge,bounds.end.x)
+	if not is_finite(left_edge) or not is_finite(right_edge):
+		left_edge = -1120.0
+		right_edge = 1024.0
+		push_warning("Jungle TerrainCollision contains no enabled rectangular ground shapes.")
 
 func _update_pixel_zoom() -> void:
 	# canvas_items stretches 1920 to the actual window. Keep source pixels whole
@@ -255,3 +223,29 @@ func _reveal_boss_arena() -> void:
 	cinematic.queue_free()
 	finale.queue_free()
 	flow_cover.get_parent().queue_free()
+
+func _on_boss_defeated() -> void:
+	if ending_started: return
+	ending_started = true
+	# Only the presentation changes: preserve the existing combat's victory result.
+	boss_fight.victory_pending = false
+	boss_fight.hud.hide()
+	flow_cover = _make_flow_cover(0)
+	var fade: Tween = create_tween()
+	fade.tween_property(flow_cover,"color:a",1.0,.65)
+	await fade.finished
+	ending_player = preload("res://scenes/cutscene/CutscenePlayer.tscn").instantiate()
+	ending_player.name = "EndingCutscenePlayer"
+	add_child(ending_player)
+	ending_flow = preload("res://scripts/finale/finale_flow.gd").new()
+	ending_flow.name = "EndingFlow"
+	ending_flow.cutscene_player = ending_player
+	add_child(ending_flow)
+	ending_flow.game_complete.connect(_on_game_complete)
+	ending_flow.on_boss_defeated()
+	flow_cover.hide()
+
+func _on_game_complete() -> void:
+	flow_cover.show()
+	game_complete.emit()
+	get_tree().change_scene_to_file.call_deferred("res://scenes/menu/MainMenu.tscn")

@@ -1,0 +1,241 @@
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+TextServer: Added interface "Dummy"
+TextServer: Added interface "ICU / HarfBuzz / Graphite (Built-in)"
+Using "default" pen tablet driver...
+
+TextServer: Primary interface set to: "ICU / HarfBuzz / Graphite (Built-in)".
+.NET: Initializing module...
+Found hostfxr: C:/Program Files/dotnet/host/fxr/10.0.12/hostfxr.dll
+.NET: hostfxr initialized
+.NET: GodotPlugins initialized
+.NET: Failed to load project assembly
+CORE API HASH: 3677103882
+EDITOR API HASH: 1629494564
+Loading resource: res://tests/jungle_baked_collision_smoke.gd remapped: res://tests/jungle_baked_collision_smoke.gd
+Completed load for: 'res://tests/jungle_baked_collision_smoke.gd' remapped 'res://tests/jungle_baked_collision_smoke.gd' at thread -1
+SceneTreeFTI: traversal method DEFAULT
+Loading resource: res://scripts/menu/preferences.gd remapped: res://scripts/menu/preferences.gd
+Completed load for: 'res://scripts/menu/preferences.gd' remapped 'res://scripts/menu/preferences.gd' at thread -1
+Loading resource: res://addons/godot_ai/runtime/game_helper.gd remapped: res://addons/godot_ai/runtime/game_helper.gd
+Completed load for: 'res://addons/godot_ai/runtime/game_helper.gd' remapped 'res://addons/godot_ai/runtime/game_helper.gd' at thread -1
+Loaded system CA certificates
+[godot_ai game_helper] registered mcp capture (debugger active=false, logger=true)
+Loading resource: res://Levels/vikram_main_level.tscn remapped: res://Levels/vikram_main_level.tscn
+Loading resource: res://assets/TileSets/Cremation Tileset/Tileset Add on.png remapped: res://assets/TileSets/Cremation Tileset/Tileset Add on.png
+Loading resource: res://.godot/imported/Tileset Add on.png-118422195e6e7bbb5d88f4025a2e5c6c.ctex remapped: res://.godot/imported/Tileset Add on.png-118422195e6e7bbb5d88f4025a2e5c6c.ctex
+Completed load for: 'res://assets/TileSets/Cremation Tileset/Tileset Add on.png' remapped 'res://assets/TileSets/Cremation Tileset/Tileset Add on.png' at thread -1
+Loading resource: res://assets/TileSets/Cremation Tileset/Tileset.png remapped: res://assets/TileSets/Cremation Tileset/Tileset.png
+Loading resource: res://.godot/imported/Tileset.png-4761bfd81112f76e805f351a65c52e9d.ctex remapped: res://.godot/imported/Tileset.png-4761bfd81112f76e805f351a65c52e9d.ctex
+Completed load for: 'res://assets/TileSets/Cremation Tileset/Tileset.png' remapped 'res://assets/TileSets/Cremation Tileset/Tileset.png' at thread -1
+Loading resource: res://assets/TileSets/Cremation Tileset/tileset 64x64.png remapped: res://assets/TileSets/Cremation Tileset/tileset 64x64.png
+Loading resource: res://.godot/imported/tileset 64x64.png-86200987697f30b9c7d0c759f35ef955.ctex remapped: res://.godot/imported/tileset 64x64.png-86200987697f30b9c7d0c759f35ef955.ctex
+Completed load for: 'res://assets/TileSets/Cremation Tileset/tileset 64x64.png' remapped 'res://assets/TileSets/Cremation Tileset/tileset 64x64.png' at thread -1
+Loading resource: res://assets/TileSets/Cremation Tileset/Tileset1.png remapped: res://assets/TileSets/Cremation Tileset/Tileset1.png
+Loading resource: res://.godot/imported/Tileset1.png-12aefa53539f4069b3de97e69694c8a2.ctex remapped: res://.godot/imported/Tileset1.png-12aefa53539f4069b3de97e69694c8a2.ctex
+Completed load for: 'res://assets/TileSets/Cremation Tileset/Tileset1.png' remapped 'res://assets/TileSets/Cremation Tileset/Tileset1.png' at thread -1
+Loading resource: res://assets/TileSets/Jungle Tileset/mainlev_build_c2.png remapped: res://assets/TileSets/Jungle Tileset/mainlev_build_c2.png
+Loading resource: res://.godot/imported/mainlev_build_c2.png-46fac6dd0ae8e38825b6388ce28ff3ff.ctex remapped: res://.godot/imported/mainlev_build_c2.png-46fac6dd0ae8e38825b6388ce28ff3ff.ctex
+Completed load for: 'res://assets/TileSets/Jungle Tileset/mainlev_build_c2.png' remapped 'res://assets/TileSets/Jungle Tileset/mainlev_build_c2.png' at thread -1
+Loading resource: res://assets/TileSets/Jungle Tileset/Deco Sheet.png remapped: res://assets/TileSets/Jungle Tileset/Deco Sheet.png
+Loading resource: res://.godot/imported/Deco Sheet.png-29295b1f48204ccd52f849ec331caed5.ctex remapped: res://.godot/imported/Deco Sheet.png-29295b1f48204ccd52f849ec331caed5.ctex
+Completed load for: 'res://assets/TileSets/Jungle Tileset/Deco Sheet.png' remapped 'res://assets/TileSets/Jungle Tileset/Deco Sheet.png' at thread -1
+Loading resource: res://assets/TileSets/Jungle Tileset/mainlev_build_layerA.png remapped: res://assets/TileSets/Jungle Tileset/mainlev_build_layerA.png
+Loading resource: res://.godot/imported/mainlev_build_layerA.png-a1c01f5ed0b9b41ac9e15ee4b502cc3d.ctex remapped: res://.godot/imported/mainlev_build_layerA.png-a1c01f5ed0b9b41ac9e15ee4b502cc3d.ctex
+Completed load for: 'res://assets/TileSets/Jungle Tileset/mainlev_build_layerA.png' remapped 'res://assets/TileSets/Jungle Tileset/mainlev_build_layerA.png' at thread -1
+Loading resource: res://assets/TileSets/Cremation Tileset/bloody dirt.png remapped: res://assets/TileSets/Cremation Tileset/bloody dirt.png
+Loading resource: res://.godot/imported/bloody dirt.png-dfe36f4f8ad7c0edff4e9e5ea0ba77fc.ctex remapped: res://.godot/imported/bloody dirt.png-dfe36f4f8ad7c0edff4e9e5ea0ba77fc.ctex
+Completed load for: 'res://assets/TileSets/Cremation Tileset/bloody dirt.png' remapped 'res://assets/TileSets/Cremation Tileset/bloody dirt.png' at thread -1
+Loading resource: res://assets/TileSets/Jungle Tileset/Tileset(changed_interIIT).png remapped: res://assets/TileSets/Jungle Tileset/Tileset(changed_interIIT).png
+Loading resource: res://.godot/imported/Tileset(changed_interIIT).png-8e89291ff4aa1d22cac0dfb8e9b0dccd.ctex remapped: res://.godot/imported/Tileset(changed_interIIT).png-8e89291ff4aa1d22cac0dfb8e9b0dccd.ctex
+Completed load for: 'res://assets/TileSets/Jungle Tileset/Tileset(changed_interIIT).png' remapped 'res://assets/TileSets/Jungle Tileset/Tileset(changed_interIIT).png' at thread -1
+Loading resource: res://scenes/levels/ForestBackground.tscn remapped: res://scenes/levels/ForestBackground.tscn
+Loading resource: res://scripts/level/forest_background.gd remapped: res://scripts/level/forest_background.gd
+Loading resource: res://shaders/forest_sway.gdshader remapped: res://shaders/forest_sway.gdshader
+Completed load for: 'res://shaders/forest_sway.gdshader' remapped 'res://shaders/forest_sway.gdshader' at thread -1
+Completed load for: 'res://scripts/level/forest_background.gd' remapped 'res://scripts/level/forest_background.gd' at thread -1
+Loading resource: res://assets/level_background/Background/BackgroundA1.png remapped: res://assets/level_background/Background/BackgroundA1.png
+Loading resource: res://.godot/imported/BackgroundA1.png-bedf7abe3eaf39ee4cbabe71335512af.ctex remapped: res://.godot/imported/BackgroundA1.png-bedf7abe3eaf39ee4cbabe71335512af.ctex
+Completed load for: 'res://assets/level_background/Background/BackgroundA1.png' remapped 'res://assets/level_background/Background/BackgroundA1.png' at thread -1
+Loading resource: res://assets/level_background/Background/BackgroundA2.png remapped: res://assets/level_background/Background/BackgroundA2.png
+Loading resource: res://.godot/imported/BackgroundA2.png-ff477e6fae46c550090d457fc5be1637.ctex remapped: res://.godot/imported/BackgroundA2.png-ff477e6fae46c550090d457fc5be1637.ctex
+Completed load for: 'res://assets/level_background/Background/BackgroundA2.png' remapped 'res://assets/level_background/Background/BackgroundA2.png' at thread -1
+Loading resource: res://assets/level_background/Background/BackgroundA3.png remapped: res://assets/level_background/Background/BackgroundA3.png
+Loading resource: res://.godot/imported/BackgroundA3.png-42f19a0a64301f6e47e6a1ed4929ad36.ctex remapped: res://.godot/imported/BackgroundA3.png-42f19a0a64301f6e47e6a1ed4929ad36.ctex
+Completed load for: 'res://assets/level_background/Background/BackgroundA3.png' remapped 'res://assets/level_background/Background/BackgroundA3.png' at thread -1
+Loading resource: res://assets/level_background/Background/BackgroundA4.png remapped: res://assets/level_background/Background/BackgroundA4.png
+Loading resource: res://.godot/imported/BackgroundA4.png-742542d1c795bbde5dd4958b62ccc90c.ctex remapped: res://.godot/imported/BackgroundA4.png-742542d1c795bbde5dd4958b62ccc90c.ctex
+Completed load for: 'res://assets/level_background/Background/BackgroundA4.png' remapped 'res://assets/level_background/Background/BackgroundA4.png' at thread -1
+Completed load for: 'res://scenes/levels/ForestBackground.tscn' remapped 'res://scenes/levels/ForestBackground.tscn' at thread -1
+Loading resource: res://assets/TileSets/Desert Tileset/Furnace and Sawmill.png remapped: res://assets/TileSets/Desert Tileset/Furnace and Sawmill.png
+Loading resource: res://.godot/imported/Furnace and Sawmill.png-41521f8e1b356ccb1afa18a1f335193f.ctex remapped: res://.godot/imported/Furnace and Sawmill.png-41521f8e1b356ccb1afa18a1f335193f.ctex
+Completed load for: 'res://assets/TileSets/Desert Tileset/Furnace and Sawmill.png' remapped 'res://assets/TileSets/Desert Tileset/Furnace and Sawmill.png' at thread -1
+Loading resource: res://assets/TileSets/Desert Tileset/Decor.png remapped: res://assets/TileSets/Desert Tileset/Decor.png
+Loading resource: res://.godot/imported/Decor.png-7723b5f731b8e94d16bee5ebe6982aed.ctex remapped: res://.godot/imported/Decor.png-7723b5f731b8e94d16bee5ebe6982aed.ctex
+Completed load for: 'res://assets/TileSets/Desert Tileset/Decor.png' remapped 'res://assets/TileSets/Desert Tileset/Decor.png' at thread -1
+Loading resource: res://scripts/level/forest_level.gd remapped: res://scripts/level/forest_level.gd
+Loading resource: res://scenes/player/Vikram.tscn remapped: res://scenes/player/Vikram.tscn
+Loading resource: res://scripts/player/vikram.gd remapped: res://scripts/player/vikram.gd
+Completed load for: 'res://scripts/player/vikram.gd' remapped 'res://scripts/player/vikram.gd' at thread -1
+Completed load for: 'res://scenes/player/Vikram.tscn' remapped 'res://scenes/player/Vikram.tscn' at thread -1
+Loading resource: res://scenes/cutscene/CutscenePlayer.tscn remapped: res://scenes/cutscene/CutscenePlayer.tscn
+Loading resource: res://scripts/cutscene/cutscene_player.gd remapped: res://scripts/cutscene/cutscene_player.gd
+Loading resource: res://shaders/paper_grain.gdshader remapped: res://shaders/paper_grain.gdshader
+Completed load for: 'res://shaders/paper_grain.gdshader' remapped 'res://shaders/paper_grain.gdshader' at thread -1
+Loading resource: res://shaders/vignette.gdshader remapped: res://shaders/vignette.gdshader
+Completed load for: 'res://shaders/vignette.gdshader' remapped 'res://shaders/vignette.gdshader' at thread -1
+Loading resource: res://shaders/lamp_reveal.gdshader remapped: res://shaders/lamp_reveal.gdshader
+Completed load for: 'res://shaders/lamp_reveal.gdshader' remapped 'res://shaders/lamp_reveal.gdshader' at thread -1
+Loading resource: res://shaders/silhouette_cutout.gdshader remapped: res://shaders/silhouette_cutout.gdshader
+Completed load for: 'res://shaders/silhouette_cutout.gdshader' remapped 'res://shaders/silhouette_cutout.gdshader' at thread -1
+Loading resource: res://shaders/fog.gdshader remapped: res://shaders/fog.gdshader
+Completed load for: 'res://shaders/fog.gdshader' remapped 'res://shaders/fog.gdshader' at thread -1
+Loading resource: res://shaders/circle_mask.gdshader remapped: res://shaders/circle_mask.gdshader
+Completed load for: 'res://shaders/circle_mask.gdshader' remapped 'res://shaders/circle_mask.gdshader' at thread -1
+Loading resource: res://shaders/eye_reveal.gdshader remapped: res://shaders/eye_reveal.gdshader
+Completed load for: 'res://shaders/eye_reveal.gdshader' remapped 'res://shaders/eye_reveal.gdshader' at thread -1
+Completed load for: 'res://scripts/cutscene/cutscene_player.gd' remapped 'res://scripts/cutscene/cutscene_player.gd' at thread -1
+Completed load for: 'res://scenes/cutscene/CutscenePlayer.tscn' remapped 'res://scenes/cutscene/CutscenePlayer.tscn' at thread -1
+Loading resource: res://shaders/forest_mist.gdshader remapped: res://shaders/forest_mist.gdshader
+Completed load for: 'res://shaders/forest_mist.gdshader' remapped 'res://shaders/forest_mist.gdshader' at thread -1
+Loading resource: res://assets/menu/fonts/PixelifySans.ttf remapped: res://assets/menu/fonts/PixelifySans.ttf
+Loading resource: res://.godot/imported/PixelifySans.ttf-b595dd2a445d0692b34a42565cb17ef1.fontdata remapped: res://.godot/imported/PixelifySans.ttf-b595dd2a445d0692b34a42565cb17ef1.fontdata
+Completed load for: 'res://assets/menu/fonts/PixelifySans.ttf' remapped 'res://assets/menu/fonts/PixelifySans.ttf' at thread -1
+Loading resource: res://assets/menu/fonts/GrenzeGotisch.ttf remapped: res://assets/menu/fonts/GrenzeGotisch.ttf
+Loading resource: res://.godot/imported/GrenzeGotisch.ttf-150c61bc45c028c8f1d632c53eb45537.fontdata remapped: res://.godot/imported/GrenzeGotisch.ttf-150c61bc45c028c8f1d632c53eb45537.fontdata
+Completed load for: 'res://assets/menu/fonts/GrenzeGotisch.ttf' remapped 'res://assets/menu/fonts/GrenzeGotisch.ttf' at thread -1
+Loading resource: res://assets/demons/heavy_slicer/slash.wav remapped: res://assets/demons/heavy_slicer/slash.wav
+Loading resource: res://.godot/imported/slash.wav-66ff11c2f075c56c47de57bd6f530c74.sample remapped: res://.godot/imported/slash.wav-66ff11c2f075c56c47de57bd6f530c74.sample
+Completed load for: 'res://assets/demons/heavy_slicer/slash.wav' remapped 'res://assets/demons/heavy_slicer/slash.wav' at thread -1
+Loading resource: res://Levels/Level Sprites/Final Boss/final_boss.tscn remapped: res://Levels/Level Sprites/Final Boss/final_boss.tscn
+Loading resource: res://assets/TileSets/Cremation Tileset/skeleton summoner/Skeleton Summoner-Attack.png remapped: res://assets/TileSets/Cremation Tileset/skeleton summoner/Skeleton Summoner-Attack.png
+Loading resource: res://.godot/imported/Skeleton Summoner-Attack.png-3c094cbd6d68620852239dbb425bd94b.ctex remapped: res://.godot/imported/Skeleton Summoner-Attack.png-3c094cbd6d68620852239dbb425bd94b.ctex
+Completed load for: 'res://assets/TileSets/Cremation Tileset/skeleton summoner/Skeleton Summoner-Attack.png' remapped 'res://assets/TileSets/Cremation Tileset/skeleton summoner/Skeleton Summoner-Attack.png' at thread -1
+Loading resource: res://assets/TileSets/Cremation Tileset/skeleton summoner/Skeleton Summoner-Death.png remapped: res://assets/TileSets/Cremation Tileset/skeleton summoner/Skeleton Summoner-Death.png
+Loading resource: res://.godot/imported/Skeleton Summoner-Death.png-607fe7a85b6ff1d743af02d520fda07e.ctex remapped: res://.godot/imported/Skeleton Summoner-Death.png-607fe7a85b6ff1d743af02d520fda07e.ctex
+Completed load for: 'res://assets/TileSets/Cremation Tileset/skeleton summoner/Skeleton Summoner-Death.png' remapped 'res://assets/TileSets/Cremation Tileset/skeleton summoner/Skeleton Summoner-Death.png' at thread -1
+Loading resource: res://assets/TileSets/Cremation Tileset/skeleton summoner/Skeleton Summoner-Idle.png remapped: res://assets/TileSets/Cremation Tileset/skeleton summoner/Skeleton Summoner-Idle.png
+Loading resource: res://.godot/imported/Skeleton Summoner-Idle.png-22a86191888837f296f500ca08f9c8d3.ctex remapped: res://.godot/imported/Skeleton Summoner-Idle.png-22a86191888837f296f500ca08f9c8d3.ctex
+Completed load for: 'res://assets/TileSets/Cremation Tileset/skeleton summoner/Skeleton Summoner-Idle.png' remapped 'res://assets/TileSets/Cremation Tileset/skeleton summoner/Skeleton Summoner-Idle.png' at thread -1
+Loading resource: res://assets/TileSets/Cremation Tileset/skeleton summoner/Skeleton Summoner-Summon.png remapped: res://assets/TileSets/Cremation Tileset/skeleton summoner/Skeleton Summoner-Summon.png
+Loading resource: res://.godot/imported/Skeleton Summoner-Summon.png-348c12680b9fc1af25c41a7831ceaed1.ctex remapped: res://.godot/imported/Skeleton Summoner-Summon.png-348c12680b9fc1af25c41a7831ceaed1.ctex
+Completed load for: 'res://assets/TileSets/Cremation Tileset/skeleton summoner/Skeleton Summoner-Summon.png' remapped 'res://assets/TileSets/Cremation Tileset/skeleton summoner/Skeleton Summoner-Summon.png' at thread -1
+Loading resource: res://assets/TileSets/Cremation Tileset/skeleton summoner/Skeleton Summoner-Walk.png remapped: res://assets/TileSets/Cremation Tileset/skeleton summoner/Skeleton Summoner-Walk.png
+Loading resource: res://.godot/imported/Skeleton Summoner-Walk.png-f091a7e2405b235738049e063f58a081.ctex remapped: res://.godot/imported/Skeleton Summoner-Walk.png-f091a7e2405b235738049e063f58a081.ctex
+Completed load for: 'res://assets/TileSets/Cremation Tileset/skeleton summoner/Skeleton Summoner-Walk.png' remapped 'res://assets/TileSets/Cremation Tileset/skeleton summoner/Skeleton Summoner-Walk.png' at thread -1
+Completed load for: 'res://Levels/Level Sprites/Final Boss/final_boss.tscn' remapped 'res://Levels/Level Sprites/Final Boss/final_boss.tscn' at thread -1
+Loading resource: res://Levels/Level Sprites/Final Boss/skeleton_summon.tscn remapped: res://Levels/Level Sprites/Final Boss/skeleton_summon.tscn
+Loading resource: res://assets/TileSets/Cremation Tileset/skeleton/Skeleton - Armored Swordsman-Attack.png remapped: res://assets/TileSets/Cremation Tileset/skeleton/Skeleton - Armored Swordsman-Attack.png
+Loading resource: res://.godot/imported/Skeleton - Armored Swordsman-Attack.png-76b6fbc1582618db7c22efc69a2239f5.ctex remapped: res://.godot/imported/Skeleton - Armored Swordsman-Attack.png-76b6fbc1582618db7c22efc69a2239f5.ctex
+Completed load for: 'res://assets/TileSets/Cremation Tileset/skeleton/Skeleton - Armored Swordsman-Attack.png' remapped 'res://assets/TileSets/Cremation Tileset/skeleton/Skeleton - Armored Swordsman-Attack.png' at thread -1
+Loading resource: res://assets/TileSets/Cremation Tileset/skeleton/Skeleton - Armored Swordsman-Death.png remapped: res://assets/TileSets/Cremation Tileset/skeleton/Skeleton - Armored Swordsman-Death.png
+Loading resource: res://.godot/imported/Skeleton - Armored Swordsman-Death.png-9497a91b5d7201d477f23ac64a01ef00.ctex remapped: res://.godot/imported/Skeleton - Armored Swordsman-Death.png-9497a91b5d7201d477f23ac64a01ef00.ctex
+Completed load for: 'res://assets/TileSets/Cremation Tileset/skeleton/Skeleton - Armored Swordsman-Death.png' remapped 'res://assets/TileSets/Cremation Tileset/skeleton/Skeleton - Armored Swordsman-Death.png' at thread -1
+Loading resource: res://assets/TileSets/Cremation Tileset/skeleton/Skeleton - Armored Swordsman-Idle.png remapped: res://assets/TileSets/Cremation Tileset/skeleton/Skeleton - Armored Swordsman-Idle.png
+Loading resource: res://.godot/imported/Skeleton - Armored Swordsman-Idle.png-e2f3f763cc4cbcf22548fee928d80c36.ctex remapped: res://.godot/imported/Skeleton - Armored Swordsman-Idle.png-e2f3f763cc4cbcf22548fee928d80c36.ctex
+Completed load for: 'res://assets/TileSets/Cremation Tileset/skeleton/Skeleton - Armored Swordsman-Idle.png' remapped 'res://assets/TileSets/Cremation Tileset/skeleton/Skeleton - Armored Swordsman-Idle.png' at thread -1
+Loading resource: res://assets/TileSets/Cremation Tileset/skeleton/Skeleton - Armored Swordsman-Run.png remapped: res://assets/TileSets/Cremation Tileset/skeleton/Skeleton - Armored Swordsman-Run.png
+Loading resource: res://.godot/imported/Skeleton - Armored Swordsman-Run.png-902e221fbad5801756361962155ee670.ctex remapped: res://.godot/imported/Skeleton - Armored Swordsman-Run.png-902e221fbad5801756361962155ee670.ctex
+Completed load for: 'res://assets/TileSets/Cremation Tileset/skeleton/Skeleton - Armored Swordsman-Run.png' remapped 'res://assets/TileSets/Cremation Tileset/skeleton/Skeleton - Armored Swordsman-Run.png' at thread -1
+Loading resource: res://assets/TileSets/Cremation Tileset/skeleton/Skeleton - Armored Swordsman-Summonned.png remapped: res://assets/TileSets/Cremation Tileset/skeleton/Skeleton - Armored Swordsman-Summonned.png
+Loading resource: res://.godot/imported/Skeleton - Armored Swordsman-Summonned.png-22c838743c5e5d5d49294c13e9972f64.ctex remapped: res://.godot/imported/Skeleton - Armored Swordsman-Summonned.png-22c838743c5e5d5d49294c13e9972f64.ctex
+Completed load for: 'res://assets/TileSets/Cremation Tileset/skeleton/Skeleton - Armored Swordsman-Summonned.png' remapped 'res://assets/TileSets/Cremation Tileset/skeleton/Skeleton - Armored Swordsman-Summonned.png' at thread -1
+Completed load for: 'res://Levels/Level Sprites/Final Boss/skeleton_summon.tscn' remapped 'res://Levels/Level Sprites/Final Boss/skeleton_summon.tscn' at thread -1
+Loading resource: res://Levels/Level Sprites/Final Boss/skeleton_archer.tscn remapped: res://Levels/Level Sprites/Final Boss/skeleton_archer.tscn
+Loading resource: res://assets/TileSets/Cremation Tileset/Skeleton Archer/Skeleton Archer-Attack.png remapped: res://assets/TileSets/Cremation Tileset/Skeleton Archer/Skeleton Archer-Attack.png
+Loading resource: res://.godot/imported/Skeleton Archer-Attack.png-3879f829e9e3eabbd65669503d65dc75.ctex remapped: res://.godot/imported/Skeleton Archer-Attack.png-3879f829e9e3eabbd65669503d65dc75.ctex
+Completed load for: 'res://assets/TileSets/Cremation Tileset/Skeleton Archer/Skeleton Archer-Attack.png' remapped 'res://assets/TileSets/Cremation Tileset/Skeleton Archer/Skeleton Archer-Attack.png' at thread -1
+Loading resource: res://assets/TileSets/Cremation Tileset/Skeleton Archer/Skeleton Archer-Death.png remapped: res://assets/TileSets/Cremation Tileset/Skeleton Archer/Skeleton Archer-Death.png
+Loading resource: res://.godot/imported/Skeleton Archer-Death.png-d3a6e0a9afff965ecec909a3b03526b5.ctex remapped: res://.godot/imported/Skeleton Archer-Death.png-d3a6e0a9afff965ecec909a3b03526b5.ctex
+Completed load for: 'res://assets/TileSets/Cremation Tileset/Skeleton Archer/Skeleton Archer-Death.png' remapped 'res://assets/TileSets/Cremation Tileset/Skeleton Archer/Skeleton Archer-Death.png' at thread -1
+Loading resource: res://assets/TileSets/Cremation Tileset/Skeleton Archer/Skeleton Archer-Idle.png remapped: res://assets/TileSets/Cremation Tileset/Skeleton Archer/Skeleton Archer-Idle.png
+Loading resource: res://.godot/imported/Skeleton Archer-Idle.png-d08d7e9ad0e42263996ba827c963b273.ctex remapped: res://.godot/imported/Skeleton Archer-Idle.png-d08d7e9ad0e42263996ba827c963b273.ctex
+Completed load for: 'res://assets/TileSets/Cremation Tileset/Skeleton Archer/Skeleton Archer-Idle.png' remapped 'res://assets/TileSets/Cremation Tileset/Skeleton Archer/Skeleton Archer-Idle.png' at thread -1
+Loading resource: res://assets/TileSets/Cremation Tileset/Skeleton Archer/Skeleton Archer-Run.png remapped: res://assets/TileSets/Cremation Tileset/Skeleton Archer/Skeleton Archer-Run.png
+Loading resource: res://.godot/imported/Skeleton Archer-Run.png-15af4ebd486d96095b9fc512270a9037.ctex remapped: res://.godot/imported/Skeleton Archer-Run.png-15af4ebd486d96095b9fc512270a9037.ctex
+Completed load for: 'res://assets/TileSets/Cremation Tileset/Skeleton Archer/Skeleton Archer-Run.png' remapped 'res://assets/TileSets/Cremation Tileset/Skeleton Archer/Skeleton Archer-Run.png' at thread -1
+Loading resource: res://assets/TileSets/Cremation Tileset/Skeleton Archer/Skeleton Archer-Summonned.png remapped: res://assets/TileSets/Cremation Tileset/Skeleton Archer/Skeleton Archer-Summonned.png
+Loading resource: res://.godot/imported/Skeleton Archer-Summonned.png-293607956bca749a89bf6f5834cbba2a.ctex remapped: res://.godot/imported/Skeleton Archer-Summonned.png-293607956bca749a89bf6f5834cbba2a.ctex
+Completed load for: 'res://assets/TileSets/Cremation Tileset/Skeleton Archer/Skeleton Archer-Summonned.png' remapped 'res://assets/TileSets/Cremation Tileset/Skeleton Archer/Skeleton Archer-Summonned.png' at thread -1
+Completed load for: 'res://Levels/Level Sprites/Final Boss/skeleton_archer.tscn' remapped 'res://Levels/Level Sprites/Final Boss/skeleton_archer.tscn' at thread -1
+Loading resource: res://Levels/Level Sprites/Final Boss/special_summon.tscn remapped: res://Levels/Level Sprites/Final Boss/special_summon.tscn
+Loading resource: res://assets/TileSets/Cremation Tileset/Special Summon/The Tarnished Widow 188x90.png remapped: res://assets/TileSets/Cremation Tileset/Special Summon/The Tarnished Widow 188x90.png
+Loading resource: res://.godot/imported/The Tarnished Widow 188x90.png-27b4d76dffddd99010a36e64588fcb2d.ctex remapped: res://.godot/imported/The Tarnished Widow 188x90.png-27b4d76dffddd99010a36e64588fcb2d.ctex
+Completed load for: 'res://assets/TileSets/Cremation Tileset/Special Summon/The Tarnished Widow 188x90.png' remapped 'res://assets/TileSets/Cremation Tileset/Special Summon/The Tarnished Widow 188x90.png' at thread -1
+Completed load for: 'res://Levels/Level Sprites/Final Boss/special_summon.tscn' remapped 'res://Levels/Level Sprites/Final Boss/special_summon.tscn' at thread -1
+Loading resource: res://shaders/desert_hit_flash.gdshader remapped: res://shaders/desert_hit_flash.gdshader
+Completed load for: 'res://shaders/desert_hit_flash.gdshader' remapped 'res://shaders/desert_hit_flash.gdshader' at thread -1
+Loading resource: res://assets/audio/intro/forest_story_bed.ogg remapped: res://assets/audio/intro/forest_story_bed.ogg
+Loading resource: res://.godot/imported/forest_story_bed.ogg-818f439a890bca7e0879f526eb6aaae9.oggvorbisstr remapped: res://.godot/imported/forest_story_bed.ogg-818f439a890bca7e0879f526eb6aaae9.oggvorbisstr
+Completed load for: 'res://assets/audio/intro/forest_story_bed.ogg' remapped 'res://assets/audio/intro/forest_story_bed.ogg' at thread -1
+Loading resource: res://assets/menu/sounds/paper.wav remapped: res://assets/menu/sounds/paper.wav
+Loading resource: res://.godot/imported/paper.wav-ca2d815b52998a0e83bfc4e1a5ca90ed.sample remapped: res://.godot/imported/paper.wav-ca2d815b52998a0e83bfc4e1a5ca90ed.sample
+Completed load for: 'res://assets/menu/sounds/paper.wav' remapped 'res://assets/menu/sounds/paper.wav' at thread -1
+Loading resource: res://assets/menu/sounds/select.wav remapped: res://assets/menu/sounds/select.wav
+Loading resource: res://.godot/imported/select.wav-06352f828283d78583d390dcc100623d.sample remapped: res://.godot/imported/select.wav-06352f828283d78583d390dcc100623d.sample
+Completed load for: 'res://assets/menu/sounds/select.wav' remapped 'res://assets/menu/sounds/select.wav' at thread -1
+Loading resource: res://assets/betal/Betaal-Flying-Away.png remapped: res://assets/betal/Betaal-Flying-Away.png
+Loading resource: res://.godot/imported/Betaal-Flying-Away.png-b0923cbdf672466c91d49bc8f6162bfa.ctex remapped: res://.godot/imported/Betaal-Flying-Away.png-b0923cbdf672466c91d49bc8f6162bfa.ctex
+Completed load for: 'res://assets/betal/Betaal-Flying-Away.png' remapped 'res://assets/betal/Betaal-Flying-Away.png' at thread -1
+Completed load for: 'res://scripts/level/forest_level.gd' remapped 'res://scripts/level/forest_level.gd' at thread -1
+Loading resource: res://scenes/levels/HangingBetal.tscn remapped: res://scenes/levels/HangingBetal.tscn
+Loading resource: res://scripts/level/hanging_betal.gd remapped: res://scripts/level/hanging_betal.gd
+Completed load for: 'res://scripts/level/hanging_betal.gd' remapped 'res://scripts/level/hanging_betal.gd' at thread -1
+Loading resource: res://assets/betal/Betaal-Hanging.png remapped: res://assets/betal/Betaal-Hanging.png
+Loading resource: res://.godot/imported/Betaal-Hanging.png-6473d91e7650778ff94d2ed7411339e6.ctex remapped: res://.godot/imported/Betaal-Hanging.png-6473d91e7650778ff94d2ed7411339e6.ctex
+Completed load for: 'res://assets/betal/Betaal-Hanging.png' remapped 'res://assets/betal/Betaal-Hanging.png' at thread -1
+Completed load for: 'res://scenes/levels/HangingBetal.tscn' remapped 'res://scenes/levels/HangingBetal.tscn' at thread -1
+Loading resource: res://scripts/level/reactive_bridge.gd remapped: res://scripts/level/reactive_bridge.gd
+Completed load for: 'res://scripts/level/reactive_bridge.gd' remapped 'res://scripts/level/reactive_bridge.gd' at thread -1
+Completed load for: 'res://Levels/vikram_main_level.tscn' remapped 'res://Levels/vikram_main_level.tscn' at thread -1
+PASS: Terrain and boundary colliders exist before runtime
+PASS: Both bridge decks are saved as editable polygons
+Loading resource: res://assets/vikram/rajput/Idle.png remapped: res://assets/vikram/rajput/Idle.png
+Loading resource: res://.godot/imported/Idle.png-cc8699f732203e75ef3a00e13d5a9699.ctex remapped: res://.godot/imported/Idle.png-cc8699f732203e75ef3a00e13d5a9699.ctex
+Completed load for: 'res://assets/vikram/rajput/Idle.png' remapped 'res://assets/vikram/rajput/Idle.png' at thread -1
+Loading resource: res://assets/vikram/rajput/Run.png remapped: res://assets/vikram/rajput/Run.png
+Loading resource: res://.godot/imported/Run.png-80a0d1262c7c868032f4c5a5ac8e7dd8.ctex remapped: res://.godot/imported/Run.png-80a0d1262c7c868032f4c5a5ac8e7dd8.ctex
+Completed load for: 'res://assets/vikram/rajput/Run.png' remapped 'res://assets/vikram/rajput/Run.png' at thread -1
+Loading resource: res://assets/vikram/rajput/Jump.png remapped: res://assets/vikram/rajput/Jump.png
+Loading resource: res://.godot/imported/Jump.png-5e44fb3612cf5abb8a2509d388f22c28.ctex remapped: res://.godot/imported/Jump.png-5e44fb3612cf5abb8a2509d388f22c28.ctex
+Completed load for: 'res://assets/vikram/rajput/Jump.png' remapped 'res://assets/vikram/rajput/Jump.png' at thread -1
+Loading resource: res://assets/vikram/rajput/Fall.png remapped: res://assets/vikram/rajput/Fall.png
+Loading resource: res://.godot/imported/Fall.png-0f454344da480817da749ebb63eebf5e.ctex remapped: res://.godot/imported/Fall.png-0f454344da480817da749ebb63eebf5e.ctex
+Completed load for: 'res://assets/vikram/rajput/Fall.png' remapped 'res://assets/vikram/rajput/Fall.png' at thread -1
+Loading resource: res://assets/vikram/rajput/Attack1.png remapped: res://assets/vikram/rajput/Attack1.png
+Loading resource: res://.godot/imported/Attack1.png-a543a2db653ed2134bb57a145410bf68.ctex remapped: res://.godot/imported/Attack1.png-a543a2db653ed2134bb57a145410bf68.ctex
+Completed load for: 'res://assets/vikram/rajput/Attack1.png' remapped 'res://assets/vikram/rajput/Attack1.png' at thread -1
+Loading resource: res://assets/vikram/rajput/Attack2.png remapped: res://assets/vikram/rajput/Attack2.png
+Loading resource: res://.godot/imported/Attack2.png-67b2df5bc053b70135ad688afcbf7564.ctex remapped: res://.godot/imported/Attack2.png-67b2df5bc053b70135ad688afcbf7564.ctex
+Completed load for: 'res://assets/vikram/rajput/Attack2.png' remapped 'res://assets/vikram/rajput/Attack2.png' at thread -1
+Loading resource: res://assets/vikram/rajput/Take hit.png remapped: res://assets/vikram/rajput/Take hit.png
+Loading resource: res://.godot/imported/Take hit.png-dfb73eb4f9089b53f635ed0610c82c55.ctex remapped: res://.godot/imported/Take hit.png-dfb73eb4f9089b53f635ed0610c82c55.ctex
+Completed load for: 'res://assets/vikram/rajput/Take hit.png' remapped 'res://assets/vikram/rajput/Take hit.png' at thread -1
+Loading resource: res://assets/vikram/carry/Idle.png remapped: res://assets/vikram/carry/Idle.png
+Loading resource: res://.godot/imported/Idle.png-ef4f3b0a1f4bce5cc1c2b67efbbb0369.ctex remapped: res://.godot/imported/Idle.png-ef4f3b0a1f4bce5cc1c2b67efbbb0369.ctex
+Completed load for: 'res://assets/vikram/carry/Idle.png' remapped 'res://assets/vikram/carry/Idle.png' at thread -1
+Loading resource: res://assets/vikram/carry/Run.png remapped: res://assets/vikram/carry/Run.png
+Loading resource: res://.godot/imported/Run.png-94ad3f6ee2f872b2241e7b0ca4f74bdd.ctex remapped: res://.godot/imported/Run.png-94ad3f6ee2f872b2241e7b0ca4f74bdd.ctex
+Completed load for: 'res://assets/vikram/carry/Run.png' remapped 'res://assets/vikram/carry/Run.png' at thread -1
+Loading resource: res://assets/vikram/carry/Jump.png remapped: res://assets/vikram/carry/Jump.png
+Loading resource: res://.godot/imported/Jump.png-7b31bef1d13d0ad17105eaf2bb4fa0b8.ctex remapped: res://.godot/imported/Jump.png-7b31bef1d13d0ad17105eaf2bb4fa0b8.ctex
+Completed load for: 'res://assets/vikram/carry/Jump.png' remapped 'res://assets/vikram/carry/Jump.png' at thread -1
+Loading resource: res://assets/vikram/carry/Fall.png remapped: res://assets/vikram/carry/Fall.png
+Loading resource: res://.godot/imported/Fall.png-d0f3f17ef4f3aa61384fbd6a819e15aa.ctex remapped: res://.godot/imported/Fall.png-d0f3f17ef4f3aa61384fbd6a819e15aa.ctex
+Completed load for: 'res://assets/vikram/carry/Fall.png' remapped 'res://assets/vikram/carry/Fall.png' at thread -1
+Loading resource: res://assets/vikram/carry/Take hit.png remapped: res://assets/vikram/carry/Take hit.png
+Loading resource: res://.godot/imported/Take hit.png-bda6da44a29bbcdb24b20199095ee9b1.ctex remapped: res://.godot/imported/Take hit.png-bda6da44a29bbcdb24b20199095ee9b1.ctex
+Completed load for: 'res://assets/vikram/carry/Take hit.png' remapped 'res://assets/vikram/carry/Take hit.png' at thread -1
+Loading resource: res://assets/vikram/carry/Death.png remapped: res://assets/vikram/carry/Death.png
+Loading resource: res://.godot/imported/Death.png-ddd022fefaaed5bb82cbdf93eb8f949f.ctex remapped: res://.godot/imported/Death.png-ddd022fefaaed5bb82cbdf93eb8f949f.ctex
+Completed load for: 'res://assets/vikram/carry/Death.png' remapped 'res://assets/vikram/carry/Death.png' at thread -1
+Loading resource: res://assets/vikram/carry/Dismount.png remapped: res://assets/vikram/carry/Dismount.png
+Loading resource: res://.godot/imported/Dismount.png-8c0f88c01fdfa345b26febd678250812.ctex remapped: res://.godot/imported/Dismount.png-8c0f88c01fdfa345b26febd678250812.ctex
+Completed load for: 'res://assets/vikram/carry/Dismount.png' remapped 'res://assets/vikram/carry/Dismount.png' at thread -1
+PASS: Runtime reuses authored terrain without adding duplicates
+PASS: Ground edits survive initialization
+PASS: Spawn follows edited ground height
+PASS: Bridge polygon edits and deletions survive initialization
+PASS: Camera bounds match the baked terrain
+PASS: Vikram lands on the edited saved ground
+PASS: Bridge updates do not recreate deleted colliders
+BAKED JUNGLE COLLISION CHECKS: 0 failure(s)

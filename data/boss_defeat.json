@@ -1,0 +1,1809 @@
+{
+  "id": "boss_defeat",
+  "renderer_type": "ending",
+  "pause_game": true,
+  "settings": {
+    "end_mode": "fade_black",
+    "transition_seconds": 0.6,
+    "overscan": 1,
+    "stepped_fps": 12,
+    "skip_hold": 0.6,
+    "bar_height": 90,
+    "grain_opacity": 0.06,
+    "tints": {
+      "far": "#1D2636",
+      "mid": "#0A0508",
+      "subject": "#000000",
+      "fg": "#000000"
+    },
+    "subtitles": {
+      "font_size": 44,
+      "characters_per_second": 38,
+      "fade": 0.3,
+      "speaker_colors": {
+        "ascetic": "#E8A0A0",
+        "vikram": "#E8DCC3",
+        "betal": "#3FD0C9",
+        "caption": "#E8DCC3"
+      }
+    }
+  },
+  "scenes": [
+    {
+      "id": "B1",
+      "duration": 12,
+      "fade_in": 0.45,
+      "finish_fade": 0.6,
+      "enter": {
+        "mode": "cut",
+        "flash_color": "#C42B2B",
+        "flash_duration": 0.1,
+        "shake_strength": 12
+      },
+      "grade": {
+        "from": "#D8A0A0",
+        "to": "#9FB2D0",
+        "t": 6,
+        "duration": 3
+      },
+      "vignette": {
+        "from": 0.5,
+        "to": 0.5
+      },
+      "camera": {
+        "zoom": [
+          1,
+          1.08
+        ],
+        "pivot": [
+          0.5,
+          0.91
+        ]
+      },
+      "layers": [
+        {
+          "id": "r2_bg",
+          "path": "res://assets/finale/r2_bg.png",
+          "type": "opaque",
+          "depth": "backdrop",
+          "z": 0,
+          "brightness": 1
+        },
+        {
+          "id": "r2_mid",
+          "path": "res://assets/finale/r2_mid.png",
+          "type": "cutout",
+          "depth": "mid",
+          "z": 20,
+          "shadow": {
+            "offset_px": [
+              8,
+              10
+            ],
+            "opacity": 0.35
+          },
+          "tint": "#0A0508"
+        },
+        {
+          "id": "g_sigil",
+          "path": "res://assets/intro/g_sigil.png",
+          "type": "glow",
+          "depth": "glow",
+          "z": 26,
+          "anchor": [
+            0.5,
+            0.8
+          ],
+          "size": [
+            580,
+            145
+          ],
+          "brightness": 1.8,
+          "fracture": {
+            "t": 1.2,
+            "flicker_duration": 0.8,
+            "fade": 1
+          }
+        },
+        {
+          "id": "t_pole_betal",
+          "path": "res://assets/finale/t_pole_betal.png",
+          "type": "cutout",
+          "depth": "subject",
+          "z": 24,
+          "anchor_mode": "content_bottom_center",
+          "anchor": [
+            0.86,
+            0.91
+          ],
+          "fit": {
+            "max_w_px": 270,
+            "max_h_px": 700
+          },
+          "shadow": {
+            "offset_px": [
+              8,
+              10
+            ],
+            "opacity": 0.35
+          },
+          "rim": {
+            "color": "#3FD0C9",
+            "offset_px": [
+              -3,
+              -3
+            ]
+          },
+          "show_at": 0,
+          "hide_at": 999,
+          "swap_flash": false
+        },
+        {
+          "id": "s02_vikram",
+          "path": "res://assets/intro/s02_vikram.png",
+          "type": "cutout",
+          "depth": "subject",
+          "z": 32,
+          "anchor_mode": "content_bottom_center",
+          "anchor": [
+            0.27,
+            0.91
+          ],
+          "fit": {
+            "max_w_px": 420,
+            "max_h_px": 650
+          },
+          "shadow": {
+            "offset_px": [
+              8,
+              10
+            ],
+            "opacity": 0.35
+          },
+          "rim": {
+            "color": "#FF6A2B",
+            "offset_px": [
+              -3,
+              -3
+            ]
+          },
+          "show_at": 0,
+          "hide_at": 9.6,
+          "swap_flash": false
+        },
+        {
+          "id": "d_vikram_weary",
+          "path": "res://assets/finale/d_vikram_weary.png",
+          "type": "cutout",
+          "depth": "subject",
+          "z": 32,
+          "anchor_mode": "content_bottom_center",
+          "anchor": [
+            0.27,
+            0.91
+          ],
+          "fit": {
+            "max_w_px": 420,
+            "max_h_px": 650
+          },
+          "shadow": {
+            "offset_px": [
+              8,
+              10
+            ],
+            "opacity": 0.35
+          },
+          "rim": {
+            "color": "#FF6A2B",
+            "offset_px": [
+              -3,
+              -3
+            ]
+          },
+          "show_at": 9.6,
+          "hide_at": 999,
+          "swap_flash": true
+        },
+        {
+          "id": "t_ascetic_rising",
+          "path": "res://assets/finale/t_ascetic_rising.png",
+          "type": "cutout",
+          "depth": "subject",
+          "z": 32,
+          "anchor_mode": "content_bottom_center",
+          "anchor": [
+            0.62,
+            0.91
+          ],
+          "fit": {
+            "max_w_px": 620,
+            "max_h_px": 720
+          },
+          "shadow": {
+            "offset_px": [
+              8,
+              10
+            ],
+            "opacity": 0.35
+          },
+          "rim": {
+            "color": "#C42B2B",
+            "offset_px": [
+              -3,
+              -3
+            ]
+          },
+          "show_at": 0,
+          "hide_at": 1.8,
+          "swap_flash": false
+        },
+        {
+          "id": "d_ascetic_collapse",
+          "path": "res://assets/finale/d_ascetic_collapse.png",
+          "type": "cutout",
+          "depth": "subject",
+          "z": 32,
+          "anchor_mode": "content_bottom_center",
+          "anchor": [
+            0.62,
+            0.91
+          ],
+          "fit": {
+            "max_w_px": 620,
+            "max_h_px": 720
+          },
+          "shadow": {
+            "offset_px": [
+              8,
+              10
+            ],
+            "opacity": 0.35
+          },
+          "rim": {
+            "color": "#C42B2B",
+            "offset_px": [
+              -3,
+              -3
+            ]
+          },
+          "show_at": 1.8,
+          "hide_at": 8.4,
+          "swap_flash": true,
+          "dissolve": {
+            "t": 6,
+            "duration": 2.2
+          }
+        },
+        {
+          "id": "d_robe_heap",
+          "path": "res://assets/finale/d_robe_heap.png",
+          "type": "cutout",
+          "depth": "subject",
+          "z": 32,
+          "anchor_mode": "content_bottom_center",
+          "anchor": [
+            0.62,
+            0.91
+          ],
+          "fit": {
+            "max_w_px": 540,
+            "max_h_px": 170
+          },
+          "shadow": {
+            "offset_px": [
+              8,
+              10
+            ],
+            "opacity": 0.35
+          },
+          "rim": {
+            "color": "#C42B2B",
+            "offset_px": [
+              -3,
+              -3
+            ]
+          },
+          "show_at": 7.8,
+          "hide_at": 999,
+          "swap_flash": true,
+          "fade_in": 0.6
+        }
+      ],
+      "audio": [
+        {
+          "t": 0,
+          "name": "ritual_hum",
+          "path": "res://assets/audio/finale/drone.wav",
+          "type": "bgm",
+          "loop": true,
+          "action": "play",
+          "bus": "Master"
+        },
+        {
+          "t": 1,
+          "name": "lamp_snuff",
+          "path": null,
+          "type": "sfx",
+          "loop": false,
+          "action": "play",
+          "bus": "Master"
+        },
+        {
+          "t": 1.2,
+          "name": "sigil_crack",
+          "path": null,
+          "type": "sfx",
+          "loop": false,
+          "action": "play",
+          "bus": "Master"
+        },
+        {
+          "t": 2,
+          "name": "sigil_shatter",
+          "path": null,
+          "type": "sfx",
+          "loop": false,
+          "action": "play",
+          "bus": "Master"
+        },
+        {
+          "t": 6,
+          "name": "ash_gust",
+          "path": "res://assets/audio/finale/wind.wav",
+          "type": "sfx",
+          "loop": false,
+          "action": "play",
+          "bus": "Master"
+        },
+        {
+          "t": 6,
+          "name": "ritual_hum",
+          "action": "fade_out",
+          "duration": 2,
+          "type": "bgm"
+        }
+      ],
+      "events": [
+        {
+          "t": 0,
+          "type": "hit_stop",
+          "duration": 0.3
+        },
+        {
+          "t": 2,
+          "type": "flash",
+          "color": "#FFD8D2",
+          "duration": 0.15
+        }
+      ],
+      "subtitles": [
+        {
+          "t": 2.2,
+          "text": "No... the fire was meant to burn for me.",
+          "speaker": "ascetic",
+          "hold": 3
+        },
+        {
+          "t": 7,
+          "text": "Greed burns hottest in the one who feeds it.",
+          "speaker": "betal",
+          "hold": 1
+        }
+      ],
+      "cues": [],
+      "fog": [
+        {
+          "id": "fog_low",
+          "anchor": [
+            0.5,
+            0.83
+          ],
+          "size": [
+            2400,
+            400
+          ],
+          "speed": 30,
+          "opacity": 0.2,
+          "color": "#5A1A20"
+        }
+      ],
+      "shake_ramp": {
+        "t": 1.5,
+        "peak": 6,
+        "stop": 8.2,
+        "strength": 24
+      },
+      "auras": [
+        {
+          "id": "collapsing_aura",
+          "anchor": [
+            0.62,
+            0.5
+          ],
+          "size": [
+            700,
+            850
+          ],
+          "t": 0,
+          "duration": 1,
+          "opacity": 0.7,
+          "color": "#C42B2B",
+          "z": 29,
+          "collapse": {
+            "t": 1,
+            "duration": 2
+          }
+        }
+      ],
+      "energy_streams": [
+        {
+          "id": "ritual_backfire",
+          "source": [
+            0.5,
+            0.8
+          ],
+          "target": [
+            0.62,
+            0.42
+          ],
+          "t": 1.5,
+          "until": 6,
+          "speed": 500,
+          "amount": 35,
+          "color": "#C42B2B"
+        }
+      ],
+      "cracks": [
+        {
+          "id": "sigil_cracks",
+          "anchor": [
+            0.5,
+            0.8
+          ],
+          "t": 1.2,
+          "duration": 1.8,
+          "until": 4,
+          "flatten": 0.3
+        },
+        {
+          "id": "ascetic_cracks",
+          "anchor": [
+            0.62,
+            0.5
+          ],
+          "t": 3,
+          "duration": 3,
+          "until": 8.2,
+          "branches": 11
+        }
+      ],
+      "ash": [
+        {
+          "anchor": [
+            0.62,
+            0.56
+          ],
+          "t": 6,
+          "until": 9,
+          "amount": 48
+        }
+      ],
+      "flames": [
+        {
+          "id": "lamp_0",
+          "anchor": [
+            0.18,
+            0.77
+          ],
+          "scale": 0.45,
+          "z": 28,
+          "embers": 12,
+          "colors": [
+            "#C42B2B",
+            "#FF6A2B",
+            "#FFF0A8"
+          ],
+          "glow_color": "#C42B2B",
+          "extinguish_at": 0,
+          "extinguish_duration": 0.01,
+          "ignite_at": 999
+        },
+        {
+          "id": "lamp_1",
+          "anchor": [
+            0.36,
+            0.79
+          ],
+          "scale": 0.45,
+          "z": 28,
+          "embers": 12,
+          "colors": [
+            "#C42B2B",
+            "#FF6A2B",
+            "#FFF0A8"
+          ],
+          "glow_color": "#C42B2B",
+          "extinguish_at": 0,
+          "extinguish_duration": 0.01,
+          "ignite_at": 999
+        },
+        {
+          "id": "lamp_2",
+          "anchor": [
+            0.67,
+            0.79
+          ],
+          "scale": 0.45,
+          "z": 28,
+          "embers": 12,
+          "colors": [
+            "#C42B2B",
+            "#FF6A2B",
+            "#FFF0A8"
+          ],
+          "glow_color": "#C42B2B",
+          "extinguish_at": 0,
+          "extinguish_duration": 0.01,
+          "ignite_at": 999
+        },
+        {
+          "id": "lamp_3",
+          "anchor": [
+            0.82,
+            0.77
+          ],
+          "scale": 0.45,
+          "z": 28,
+          "embers": 12,
+          "colors": [
+            "#C42B2B",
+            "#FF6A2B",
+            "#FFF0A8"
+          ],
+          "glow_color": "#C42B2B",
+          "extinguish_at": 1,
+          "extinguish_duration": 0.6
+        }
+      ],
+      "glows": [
+        {
+          "id": "bound_eye_left",
+          "anchor": [
+            0.851,
+            0.78
+          ],
+          "size": [
+            20,
+            12
+          ],
+          "color": "#3FD0C9"
+        },
+        {
+          "id": "bound_eye_right",
+          "anchor": [
+            0.861,
+            0.78
+          ],
+          "size": [
+            20,
+            12
+          ],
+          "color": "#3FD0C9"
+        }
+      ]
+    },
+    {
+      "id": "B2",
+      "duration": 8,
+      "fade_in": 0.45,
+      "finish_fade": 0.6,
+      "enter": {
+        "mode": "dip",
+        "duration": 0.125
+      },
+      "grade": {
+        "from": "#9FB2D0",
+        "to": "#9FB2D0"
+      },
+      "vignette": {
+        "from": 0.5,
+        "to": 0.5
+      },
+      "camera": {
+        "zoom": [
+          1,
+          1.08
+        ],
+        "pivot": [
+          0.5,
+          0.91
+        ]
+      },
+      "layers": [
+        {
+          "id": "r2_bg",
+          "path": "res://assets/finale/r2_bg.png",
+          "type": "opaque",
+          "depth": "backdrop",
+          "z": 0,
+          "brightness": 0.6
+        },
+        {
+          "id": "r2_mid",
+          "path": "res://assets/finale/r2_mid.png",
+          "type": "cutout",
+          "depth": "mid",
+          "z": 20,
+          "shadow": {
+            "offset_px": [
+              8,
+              10
+            ],
+            "opacity": 0.35
+          },
+          "tint": "#0A0508"
+        },
+        {
+          "id": "s03_vikram",
+          "path": "res://assets/intro/s03_vikram.png",
+          "type": "cutout",
+          "depth": "subject",
+          "z": 32,
+          "anchor_mode": "content_bottom_center",
+          "anchor": [
+            0.18,
+            0.91
+          ],
+          "fit": {
+            "max_w_px": 420,
+            "max_h_px": 650
+          },
+          "shadow": {
+            "offset_px": [
+              8,
+              10
+            ],
+            "opacity": 0.35
+          },
+          "rim": {
+            "color": "#FF6A2B",
+            "offset_px": [
+              -3,
+              -3
+            ]
+          },
+          "show_at": 0,
+          "hide_at": 4,
+          "swap_flash": false,
+          "keyframes": [
+            {
+              "t": 0.2,
+              "x": 0.18,
+              "y": 0.91
+            },
+            {
+              "t": 3.8,
+              "x": 0.64,
+              "y": 0.91
+            }
+          ],
+          "bob": {
+            "px": 5,
+            "hz": 2,
+            "lean": 0.3
+          }
+        },
+        {
+          "id": "s02_vikram",
+          "path": "res://assets/intro/s02_vikram.png",
+          "type": "cutout",
+          "depth": "subject",
+          "z": 32,
+          "anchor_mode": "content_bottom_center",
+          "anchor": [
+            0.64,
+            0.91
+          ],
+          "fit": {
+            "max_w_px": 420,
+            "max_h_px": 650
+          },
+          "shadow": {
+            "offset_px": [
+              8,
+              10
+            ],
+            "opacity": 0.35
+          },
+          "rim": {
+            "color": "#FF6A2B",
+            "offset_px": [
+              -3,
+              -3
+            ]
+          },
+          "show_at": 4,
+          "hide_at": 999,
+          "swap_flash": true
+        },
+        {
+          "id": "t_pole_betal",
+          "path": "res://assets/finale/t_pole_betal.png",
+          "type": "cutout",
+          "depth": "subject",
+          "z": 24,
+          "anchor_mode": "content_bottom_center",
+          "anchor": [
+            0.86,
+            0.91
+          ],
+          "fit": {
+            "max_w_px": 270,
+            "max_h_px": 700
+          },
+          "shadow": {
+            "offset_px": [
+              8,
+              10
+            ],
+            "opacity": 0.35
+          },
+          "rim": {
+            "color": "#3FD0C9",
+            "offset_px": [
+              -3,
+              -3
+            ]
+          },
+          "show_at": 0,
+          "hide_at": 4.6,
+          "swap_flash": false
+        },
+        {
+          "id": "d_pole_empty",
+          "path": "res://assets/finale/d_pole_empty.png",
+          "type": "cutout",
+          "depth": "subject",
+          "z": 24,
+          "anchor_mode": "content_bottom_center",
+          "anchor": [
+            0.86,
+            0.91
+          ],
+          "fit": {
+            "max_w_px": 270,
+            "max_h_px": 700
+          },
+          "shadow": {
+            "offset_px": [
+              8,
+              10
+            ],
+            "opacity": 0.35
+          },
+          "rim": {
+            "color": "#C42B2B",
+            "offset_px": [
+              -3,
+              -3
+            ]
+          },
+          "show_at": 4.6,
+          "hide_at": 999,
+          "swap_flash": true
+        },
+        {
+          "id": "d_betal_free",
+          "path": "res://assets/finale/d_betal_free.png",
+          "type": "cutout",
+          "depth": "subject",
+          "z": 32,
+          "anchor_mode": "content_center",
+          "anchor": [
+            0.9,
+            0.55
+          ],
+          "fit": {
+            "max_w_px": 380,
+            "max_h_px": 420
+          },
+          "shadow": {
+            "offset_px": [
+              8,
+              10
+            ],
+            "opacity": 0.35
+          },
+          "rim": {
+            "color": "#3FD0C9",
+            "offset_px": [
+              -3,
+              -3
+            ]
+          },
+          "show_at": 4.7,
+          "hide_at": 999,
+          "swap_flash": true,
+          "fade_in": 0.4,
+          "keyframes": [
+            {
+              "t": 4.7,
+              "x": 0.9,
+              "y": 0.55
+            },
+            {
+              "t": 6.2,
+              "x": 0.8,
+              "y": 0.5
+            }
+          ],
+          "bob": {
+            "px": 6,
+            "hz": 0.45,
+            "lean": 1
+          }
+        }
+      ],
+      "audio": [
+        {
+          "t": 0,
+          "name": "calm_wind",
+          "path": "res://assets/audio/finale/wind.wav",
+          "type": "bgm",
+          "loop": true,
+          "action": "play",
+          "bus": "Master"
+        },
+        {
+          "t": 4.4,
+          "name": "cord_slash",
+          "path": "res://assets/vikram/sword.wav",
+          "type": "sfx",
+          "loop": false,
+          "action": "play",
+          "bus": "Master"
+        },
+        {
+          "t": 4.6,
+          "name": "cord_snap",
+          "path": null,
+          "type": "sfx",
+          "loop": false,
+          "action": "play",
+          "bus": "Master"
+        },
+        {
+          "t": 4.7,
+          "name": "teal_chime",
+          "path": null,
+          "type": "sfx",
+          "loop": false,
+          "action": "play",
+          "bus": "Master"
+        },
+        {
+          "t": 0.5,
+          "name": "dawn_music",
+          "path": null,
+          "type": "bgm",
+          "loop": true,
+          "action": "play",
+          "bus": "Master"
+        }
+      ],
+      "events": [
+        {
+          "t": 4.6,
+          "type": "flash",
+          "duration": 0.15,
+          "color": "#3FD0C9"
+        }
+      ],
+      "subtitles": [
+        {
+          "t": 5.4,
+          "text": "You kept your word, king. He kept none.",
+          "speaker": "betal",
+          "hold": 1
+        }
+      ],
+      "cues": [
+        {
+          "t": 0.5,
+          "name": "music_victory",
+          "data": {},
+          "required_on_skip": true
+        }
+      ],
+      "fog": [
+        {
+          "id": "fog_low",
+          "anchor": [
+            0.5,
+            0.83
+          ],
+          "size": [
+            2400,
+            400
+          ],
+          "speed": 30,
+          "opacity": 0.2,
+          "color": "#5A1A20"
+        }
+      ],
+      "slashes": [
+        {
+          "t": 4.4,
+          "anchor": [
+            0.88,
+            0.48
+          ],
+          "duration": 0.15,
+          "color": "#C8FFF4"
+        }
+      ],
+      "glows": [
+        {
+          "id": "freedom_burst",
+          "anchor": [
+            0.83,
+            0.51
+          ],
+          "size": [
+            450,
+            450
+          ],
+          "color": "#3FD0C9",
+          "t": 4.7,
+          "fade": 0.12,
+          "opacity": 0.4,
+          "pulse_speed": 4,
+          "until": 5.8
+        },
+        {
+          "id": "free_eye_left",
+          "anchor": [
+            0.914,
+            0.399
+          ],
+          "size": [
+            15,
+            10
+          ],
+          "color": "#3FD0C9",
+          "t": 4.7,
+          "fade": 0.2,
+          "follow": "d_betal_free"
+        },
+        {
+          "id": "free_eye_right",
+          "anchor": [
+            0.923,
+            0.399
+          ],
+          "size": [
+            15,
+            10
+          ],
+          "color": "#3FD0C9",
+          "t": 4.7,
+          "fade": 0.2,
+          "follow": "d_betal_free"
+        }
+      ],
+      "bursts": [
+        {
+          "id": "freedom_sparks",
+          "anchor": [
+            0.88,
+            0.52
+          ],
+          "t": 4.7,
+          "until": 4.9,
+          "amount": 40,
+          "color": "#3FD0C9"
+        }
+      ]
+    },
+    {
+      "id": "B3",
+      "duration": 11,
+      "fade_in": 0.45,
+      "finish_fade": 0.6,
+      "enter": {
+        "mode": "dip",
+        "duration": 0.125
+      },
+      "grade": {
+        "from": "#FFE6C8",
+        "to": "#FFE6C8"
+      },
+      "vignette": {
+        "from": 0.5,
+        "to": 0.5
+      },
+      "camera": {
+        "zoom": [
+          1,
+          1.08
+        ],
+        "pivot": [
+          0.5,
+          0.91
+        ]
+      },
+      "layers": [
+        {
+          "id": "r2_bg",
+          "path": "res://assets/finale/r2_bg.png",
+          "type": "opaque",
+          "depth": "backdrop",
+          "z": 0
+        },
+        {
+          "id": "d_dawn_sky",
+          "path": "res://assets/finale/d_dawn_sky.png",
+          "type": "opaque",
+          "depth": "backdrop",
+          "z": 1,
+          "fade_in": 3,
+          "keyframes": [
+            {
+              "t": 0,
+              "y": 0.1
+            },
+            {
+              "t": 3,
+              "y": 0
+            }
+          ]
+        },
+        {
+          "id": "s03_far",
+          "path": "res://assets/intro/s03_far.png",
+          "type": "cutout",
+          "depth": "far",
+          "z": 10,
+          "tint": "#3A2A34"
+        },
+        {
+          "id": "r2_mid",
+          "path": "res://assets/finale/r2_mid.png",
+          "type": "cutout",
+          "depth": "mid",
+          "z": 20,
+          "tint": "#1A1218",
+          "shadow": {
+            "offset_px": [
+              8,
+              10
+            ],
+            "opacity": 0.35
+          }
+        },
+        {
+          "id": "d_vikram_weary",
+          "path": "res://assets/finale/d_vikram_weary.png",
+          "type": "cutout",
+          "depth": "subject",
+          "z": 32,
+          "anchor_mode": "content_bottom_center",
+          "anchor": [
+            0.3,
+            0.91
+          ],
+          "fit": {
+            "max_w_px": 360,
+            "max_h_px": 560
+          },
+          "shadow": {
+            "offset_px": [
+              8,
+              10
+            ],
+            "opacity": 0.35
+          },
+          "rim": {
+            "color": "#FFD36B",
+            "offset_px": [
+              3,
+              -3
+            ]
+          },
+          "show_at": 0,
+          "hide_at": 999,
+          "swap_flash": false
+        },
+        {
+          "id": "d_betal_free",
+          "path": "res://assets/finale/d_betal_free.png",
+          "type": "cutout",
+          "depth": "subject",
+          "z": 32,
+          "anchor_mode": "content_center",
+          "anchor": [
+            0.46,
+            0.61
+          ],
+          "fit": {
+            "max_w_px": 300,
+            "max_h_px": 340
+          },
+          "shadow": {
+            "offset_px": [
+              8,
+              10
+            ],
+            "opacity": 0.35
+          },
+          "rim": {
+            "color": "#FFD36B",
+            "offset_px": [
+              3,
+              -3
+            ]
+          },
+          "show_at": 0,
+          "hide_at": 999,
+          "swap_flash": false,
+          "bob": {
+            "px": 6,
+            "hz": 0.45
+          }
+        },
+        {
+          "id": "s06a_subject",
+          "path": "res://assets/intro/s06a_subject.png",
+          "type": "cutout",
+          "depth": "subject",
+          "z": 34,
+          "anchor_mode": "content_center",
+          "anchor": [
+            0.2,
+            0.3
+          ],
+          "fit": {
+            "max_w_px": 560,
+            "max_h_px": 300
+          },
+          "rim": {
+            "color": "#FFD36B",
+            "offset_px": [
+              3,
+              -3
+            ]
+          },
+          "show_at": 2.6,
+          "hide_at": 999,
+          "swap_flash": true,
+          "fade_in": 0.6,
+          "keyframes": [
+            {
+              "t": 2.6,
+              "x": 0.2,
+              "y": 0.38
+            },
+            {
+              "t": 4.2,
+              "x": 0.2,
+              "y": 0.3
+            }
+          ]
+        },
+        {
+          "id": "s06b_subject",
+          "path": "res://assets/intro/s06b_subject.png",
+          "type": "cutout",
+          "depth": "subject",
+          "z": 34,
+          "anchor_mode": "content_center",
+          "anchor": [
+            0.5,
+            0.22
+          ],
+          "fit": {
+            "max_w_px": 560,
+            "max_h_px": 300
+          },
+          "rim": {
+            "color": "#FFD36B",
+            "offset_px": [
+              3,
+              -3
+            ]
+          },
+          "show_at": 4.2,
+          "hide_at": 999,
+          "swap_flash": true,
+          "fade_in": 0.6,
+          "keyframes": [
+            {
+              "t": 4.2,
+              "x": 0.5,
+              "y": 0.3
+            },
+            {
+              "t": 5.800000000000001,
+              "x": 0.5,
+              "y": 0.22
+            }
+          ]
+        },
+        {
+          "id": "s06c_subject",
+          "path": "res://assets/intro/s06c_subject.png",
+          "type": "cutout",
+          "depth": "subject",
+          "z": 34,
+          "anchor_mode": "content_center",
+          "anchor": [
+            0.8,
+            0.3
+          ],
+          "fit": {
+            "max_w_px": 560,
+            "max_h_px": 300
+          },
+          "rim": {
+            "color": "#FFD36B",
+            "offset_px": [
+              3,
+              -3
+            ]
+          },
+          "show_at": 5.8,
+          "hide_at": 999,
+          "swap_flash": true,
+          "fade_in": 0.6,
+          "keyframes": [
+            {
+              "t": 5.8,
+              "x": 0.8,
+              "y": 0.38
+            },
+            {
+              "t": 7.4,
+              "x": 0.8,
+              "y": 0.3
+            }
+          ]
+        }
+      ],
+      "audio": [
+        {
+          "t": 0,
+          "name": "dawn_music",
+          "path": null,
+          "type": "bgm",
+          "loop": true,
+          "action": "play",
+          "bus": "Master"
+        },
+        {
+          "t": 3,
+          "name": "birds",
+          "path": null,
+          "type": "sfx",
+          "loop": false,
+          "action": "play",
+          "bus": "Master"
+        },
+        {
+          "t": 6,
+          "name": "teal_chime",
+          "path": null,
+          "type": "sfx",
+          "loop": false,
+          "action": "play",
+          "bus": "Master"
+        }
+      ],
+      "events": [],
+      "subtitles": [
+        {
+          "t": 0.6,
+          "text": "A promise. A homeland. A choice. Stories worth carrying.",
+          "speaker": "betal",
+          "hold": 0.4
+        },
+        {
+          "t": 8,
+          "text": "And none of them belonged to him.",
+          "speaker": "betal",
+          "hold": 0.3
+        }
+      ],
+      "cues": [],
+      "fog": [
+        {
+          "id": "dawn_fog",
+          "anchor": [
+            0.5,
+            0.84
+          ],
+          "size": [
+            2400,
+            400
+          ],
+          "speed": 25,
+          "opacity": 0.15,
+          "color": "#E8C890"
+        }
+      ],
+      "glows": [
+        {
+          "id": "s06a_subject_halo",
+          "anchor": [
+            0.2,
+            0.3
+          ],
+          "size": [
+            620,
+            380
+          ],
+          "color": "#FFD36B",
+          "opacity": 0.5,
+          "t": 2.6,
+          "fade": 0.8,
+          "z": 30
+        },
+        {
+          "id": "s06b_subject_halo",
+          "anchor": [
+            0.5,
+            0.22
+          ],
+          "size": [
+            620,
+            380
+          ],
+          "color": "#FFD36B",
+          "opacity": 0.5,
+          "t": 4.2,
+          "fade": 0.8,
+          "z": 30
+        },
+        {
+          "id": "s06c_subject_halo",
+          "anchor": [
+            0.8,
+            0.3
+          ],
+          "size": [
+            620,
+            380
+          ],
+          "color": "#FFD36B",
+          "opacity": 0.5,
+          "t": 5.8,
+          "fade": 0.8,
+          "z": 30
+        }
+      ],
+      "sparkles": [
+        {
+          "id": "s06a_subject_star_0",
+          "anchor": [
+            0.08000000000000002,
+            0.18
+          ],
+          "t": 2.6,
+          "color": "#FFD36B",
+          "size": 12,
+          "phase": 0
+        },
+        {
+          "id": "s06a_subject_star_1",
+          "anchor": [
+            0.2,
+            0.18
+          ],
+          "t": 2.8000000000000003,
+          "color": "#FFD36B",
+          "size": 12,
+          "phase": 1.3
+        },
+        {
+          "id": "s06a_subject_star_2",
+          "anchor": [
+            0.32,
+            0.18
+          ],
+          "t": 3,
+          "color": "#FFD36B",
+          "size": 12,
+          "phase": 2.6
+        },
+        {
+          "id": "s06b_subject_star_0",
+          "anchor": [
+            0.38,
+            0.1
+          ],
+          "t": 4.2,
+          "color": "#FFD36B",
+          "size": 12,
+          "phase": 0
+        },
+        {
+          "id": "s06b_subject_star_1",
+          "anchor": [
+            0.5,
+            0.1
+          ],
+          "t": 4.4,
+          "color": "#FFD36B",
+          "size": 12,
+          "phase": 1.3
+        },
+        {
+          "id": "s06b_subject_star_2",
+          "anchor": [
+            0.62,
+            0.1
+          ],
+          "t": 4.6000000000000005,
+          "color": "#FFD36B",
+          "size": 12,
+          "phase": 2.6
+        },
+        {
+          "id": "s06c_subject_star_0",
+          "anchor": [
+            0.68,
+            0.18
+          ],
+          "t": 5.8,
+          "color": "#FFD36B",
+          "size": 12,
+          "phase": 0
+        },
+        {
+          "id": "s06c_subject_star_1",
+          "anchor": [
+            0.8,
+            0.18
+          ],
+          "t": 6,
+          "color": "#FFD36B",
+          "size": 12,
+          "phase": 1.3
+        },
+        {
+          "id": "s06c_subject_star_2",
+          "anchor": [
+            0.92,
+            0.18
+          ],
+          "t": 6.2,
+          "color": "#FFD36B",
+          "size": 12,
+          "phase": 2.6
+        }
+      ],
+      "text": [
+        {
+          "t": 3,
+          "text": "A promise.",
+          "anchor": [
+            0.2,
+            0.78
+          ],
+          "font_size": 52,
+          "color": "#E8DCC3",
+          "fade_in": 0.4,
+          "fade_out_at": 4.4,
+          "fade_out": 0.4
+        },
+        {
+          "t": 4.6000000000000005,
+          "text": "A homeland.",
+          "anchor": [
+            0.5,
+            0.78
+          ],
+          "font_size": 52,
+          "color": "#E8DCC3",
+          "fade_in": 0.4,
+          "fade_out_at": 6,
+          "fade_out": 0.4
+        },
+        {
+          "t": 6.2,
+          "text": "A choice.",
+          "anchor": [
+            0.8,
+            0.78
+          ],
+          "font_size": 52,
+          "color": "#E8DCC3",
+          "fade_in": 0.4,
+          "fade_out_at": 7.6,
+          "fade_out": 0.4
+        }
+      ]
+    },
+    {
+      "id": "B4",
+      "duration": 12,
+      "fade_in": 0.45,
+      "finish_fade": 0.6,
+      "enter": {
+        "mode": "dip",
+        "duration": 0.125
+      },
+      "grade": {
+        "from": "#FFE6C8",
+        "to": "#FFE6C8"
+      },
+      "vignette": {
+        "from": 0.5,
+        "to": 0.5
+      },
+      "camera": {
+        "zoom": [
+          1.04,
+          1
+        ],
+        "pivot": [
+          0.5,
+          0.8
+        ]
+      },
+      "layers": [
+        {
+          "id": "d_dawn_sky",
+          "path": "res://assets/finale/d_dawn_sky.png",
+          "type": "opaque",
+          "depth": "backdrop",
+          "z": 0
+        },
+        {
+          "id": "s03_far",
+          "path": "res://assets/intro/s03_far.png",
+          "type": "cutout",
+          "depth": "far",
+          "z": 10,
+          "tint": "#3A2A34"
+        },
+        {
+          "id": "s04_tree",
+          "path": "res://assets/intro/s04_tree.png",
+          "type": "cutout",
+          "depth": "mid",
+          "z": 24,
+          "anchor_mode": "native",
+          "anchor": [
+            0.5,
+            0.5
+          ],
+          "shadow": {
+            "offset_px": [
+              8,
+              10
+            ],
+            "opacity": 0.35
+          },
+          "rim": {
+            "color": "#FFD36B",
+            "offset_px": [
+              3,
+              -3
+            ]
+          },
+          "keyframes": [
+            {
+              "t": 0,
+              "alpha": 1
+            },
+            {
+              "t": 6.2,
+              "alpha": 1
+            },
+            {
+              "t": 7.5,
+              "alpha": 0.6
+            }
+          ]
+        },
+        {
+          "id": "d_vikram_weary",
+          "path": "res://assets/finale/d_vikram_weary.png",
+          "type": "cutout",
+          "depth": "subject",
+          "z": 32,
+          "anchor_mode": "content_bottom_center",
+          "anchor": [
+            0.22,
+            0.91
+          ],
+          "fit": {
+            "max_w_px": 320,
+            "max_h_px": 490
+          },
+          "shadow": {
+            "offset_px": [
+              8,
+              10
+            ],
+            "opacity": 0.35
+          },
+          "rim": {
+            "color": "#FFD36B",
+            "offset_px": [
+              3,
+              -3
+            ]
+          },
+          "show_at": 0,
+          "hide_at": 999,
+          "swap_flash": false
+        },
+        {
+          "id": "d_betal_fly",
+          "path": "res://assets/finale/d_betal_fly.png",
+          "type": "cutout",
+          "depth": "subject",
+          "z": 32,
+          "anchor_mode": "content_center",
+          "anchor": [
+            0.4,
+            0.45
+          ],
+          "fit": {
+            "max_w_px": 420,
+            "max_h_px": 220
+          },
+          "shadow": {
+            "offset_px": [
+              8,
+              10
+            ],
+            "opacity": 0.35
+          },
+          "rim": {
+            "color": "#3FD0C9",
+            "offset_px": [
+              3,
+              -3
+            ]
+          },
+          "show_at": 0,
+          "hide_at": 5.2,
+          "swap_flash": false,
+          "keyframes": [
+            {
+              "t": 0,
+              "x": 0.4,
+              "y": 0.45
+            },
+            {
+              "t": 5.2,
+              "x": 0.78,
+              "y": 0.29
+            }
+          ],
+          "fade_out": 0.4
+        },
+        {
+          "id": "betal_at_home",
+          "path": "res://assets/finale/d_betal_free.png",
+          "type": "cutout",
+          "depth": "subject",
+          "z": 32,
+          "anchor_mode": "content_center",
+          "anchor": [
+            0.76,
+            0.42
+          ],
+          "fit": {
+            "max_w_px": 160,
+            "max_h_px": 300
+          },
+          "shadow": {
+            "offset_px": [
+              8,
+              10
+            ],
+            "opacity": 0.35
+          },
+          "rim": {
+            "color": "#3FD0C9",
+            "offset_px": [
+              3,
+              -3
+            ]
+          },
+          "show_at": 5.2,
+          "hide_at": 999,
+          "swap_flash": true,
+          "fade_in": 0.4
+        }
+      ],
+      "audio": [
+        {
+          "t": 0,
+          "name": "calm_wind",
+          "path": "res://assets/audio/finale/wind.wav",
+          "type": "bgm",
+          "loop": true,
+          "action": "play",
+          "bus": "Master"
+        },
+        {
+          "t": 1,
+          "name": "betal_laugh",
+          "path": null,
+          "type": "sfx",
+          "loop": false,
+          "action": "play",
+          "bus": "Master"
+        },
+        {
+          "t": 6.2,
+          "name": "title_sting",
+          "path": null,
+          "type": "sfx",
+          "loop": false,
+          "action": "play",
+          "bus": "Master"
+        }
+      ],
+      "events": [],
+      "subtitles": [
+        {
+          "t": 0.5,
+          "text": "Every story finds its way home.",
+          "speaker": "betal",
+          "hold": 1
+        },
+        {
+          "t": 3.5,
+          "text": "And every dawn begins another.",
+          "speaker": "vikram",
+          "hold": 0.7
+        }
+      ],
+      "cues": [],
+      "text": [
+        {
+          "t": 6.2,
+          "text": "KATH\u0100 REBORN",
+          "anchor": [
+            0.5,
+            0.45
+          ],
+          "font_size": 104,
+          "color": "#E8DCC3",
+          "fade_in": 0.4,
+          "spacing_from": 12,
+          "spacing_to": 1,
+          "spacing_duration": 1.8,
+          "glow_color": "#FFD36B"
+        },
+        {
+          "t": 7.7,
+          "text": "Tales beyond the night",
+          "anchor": [
+            0.5,
+            0.58
+          ],
+          "font_size": 38,
+          "color": "#E8DCC3",
+          "fade_in": 0.4
+        },
+        {
+          "t": 9.2,
+          "text": "THE END",
+          "anchor": [
+            0.5,
+            0.7
+          ],
+          "font_size": 30,
+          "color": "#E8DCC3",
+          "fade_in": 0.4
+        }
+      ]
+    }
+  ]
+}

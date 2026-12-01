@@ -4,6 +4,9 @@ enum EndSupport { BOTH, FREE_RIGHT, FREE_LEFT }
 
 @export_enum("2 Pixels:2", "4 Pixels:4") var plank_strip_width: int = 4
 @export var end_support := EndSupport.BOTH
+@export var deck_points: PackedVector2Array
+@export var use_baked_collision: bool = false
+@export var max_sag: float = 1.6
 
 var player: CharacterBody2D
 var points: PackedVector2Array
@@ -12,7 +15,6 @@ var strips: Array[Sprite2D] = []
 var bases: Array[Vector2] = []
 var sag: float = 0.0
 var spring_velocity: float = 0.0
-var max_sag: float = 1.6
 var last_frame: int = -1
 var loaded_last_frame: bool = false
 var base_polygons: Array[PackedVector2Array] = []
@@ -32,7 +34,13 @@ func configure(art: TileMapLayer, deck: PackedVector2Array, actor: CharacterBody
 		add_child(body)
 	body.collision_layer = 1
 	body.collision_mask = 2
-	for i: int in range(points.size() - 1):
+	if use_baked_collision:
+		# Keep edited/deleted/added polygons exactly as authored in the scene.
+		for child: Node in body.get_children():
+			if child is CollisionPolygon2D:
+				polygons.append(child)
+				base_polygons.append(child.polygon.duplicate())
+	for i: int in range(0 if use_baked_collision else points.size() - 1):
 		var polygon: CollisionPolygon2D
 		if i < body.get_child_count():
 			polygon = body.get_child(i) as CollisionPolygon2D

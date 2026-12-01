@@ -1,4 +1,5 @@
 extends Node2D
+signal boss_defeated
 ## Jungle arena director. The authored level remains the source of terrain/art.
 const ENEMY = preload("res://scripts/level/jungle_combatant.gd")
 const PIXEL_FONT: Font = preload("res://assets/menu/fonts/PixelifySans.ttf")
@@ -78,10 +79,9 @@ func _ready() -> void:
 	z_index = 15
 	rng.randomize()
 	impact_sound = _make_impact_sound()
-	var preview := level.get_node_or_null("Final Boss") as Node2D
-	var boss_x := preview.global_position.x if preview != null else -741.0
-	arena_left = maxf(level.left_edge + 16, boss_x - 365)
-	arena_right = boss_x + 245
+	walls = level.get_node("ArenaBoundaries") as StaticBody2D
+	arena_left = level.to_local(walls.get_node("LeftBoundary").global_position).x
+	arena_right = level.to_local(walls.get_node("RightBoundary").global_position).x
 	# Keep the artist's preview nodes in the scene for editing, hidden in play.
 	for title: String in ["Final Boss", "Skeleton Summon", "Skeleton Archer", "Special Summon"]:
 		var art := level.get_node_or_null(title) as CanvasItem
@@ -100,12 +100,8 @@ func _ready() -> void:
 
 func ground_point(x: float) -> Vector2:
 	x = clampf(x, arena_left + 24, arena_right - 24)
-	# Read the generated terrain directly: valid even before the first physics tick.
-	var y := INF
-	for collider: CollisionShape2D in level.get_node("TerrainCollision").get_children():
-		var rectangle := collider.shape as RectangleShape2D
-		if rectangle != null and rectangle.size.x > 16 and absf(x - collider.position.x) <= rectangle.size.x * 0.5:
-			y = minf(y, collider.position.y - rectangle.size.y * 0.5)
+	# Use the scene's edited ground shapes for all arena placement.
+	var y: float = level.terrain_surface_at(x)
 	return Vector2(x, (y if is_finite(y) else -16.0) - 0.05)
 
 func start() -> void:
@@ -116,18 +112,9 @@ func start() -> void:
 	player.collision_mask = 5
 	player_health = PLAYER_MAX_HEALTH
 	player.sword_damage = PLAYER_SWORD_DAMAGE
-	walls = StaticBody2D.new()
-	walls.name = "ArenaBoundaries"
-	walls.collision_layer = 1
-	walls.collision_mask = 6
-	add_child(walls)
-	for x: float in [arena_left, arena_right]:
-		var collision := CollisionShape2D.new()
-		var rectangle := RectangleShape2D.new()
-		rectangle.size = Vector2(12, 400)
-		collision.shape = rectangle
-		collision.position = Vector2(x, -150)
-		walls.add_child(collision)
+	# Enable the scene's saved arena walls without replacing editor changes.
+	for collision: CollisionShape2D in walls.get_children():
+		collision.set_deferred("disabled",false)
 	level.camera.limit_left = int(arena_left - 32)
 	level.camera.limit_right = int(arena_right + 32)
 	hud.show()
@@ -407,7 +394,8 @@ func finish(won: bool) -> void:
 		event_burst(death_origin + Vector2(0, -32), "heavy_hit")
 		_play_impact(death_origin, true)
 		shake = 6.5
-		phase_label.text = "THE ASCETIC FALLS"
+		phase_label.text = ""
+		boss_defeated.emit()
 		return
 	result_label.text = "THE FOREST CLAIMS YOU"
 	result_card.show()
@@ -429,15 +417,7 @@ func _update_victory(delta: float) -> void:
 			boss.queue_free()
 	if victory_elapsed >= 2.4 and boss_death_finished:
 		victory_pending = false
-		result_label.text = "ASCETIC VANQUISHED"
-		phase_label.text = "THE FOREST IS FREE"
-		for item: CanvasItem in [result_card, result_label]:
-			item.modulate.a = 0
-			item.show()
-			create_tween().tween_property(item, "modulate:a", 1.0, 0.45)
-		_play_victory_chime()
-		if not level.boss_test_mode:
-			_resume_forest()
+		# Victory presentation is owned by the ending cutscene flow.
 
 func _play_victory_chime() -> void:
 	var stream := AudioStreamWAV.new()
@@ -465,7 +445,8 @@ func _play_victory_chime() -> void:
 
 func _resume_forest() -> void:
 	await get_tree().create_timer(2.0).timeout
-	walls.queue_free()
+	for collision: CollisionShape2D in walls.get_children():
+		collision.set_deferred("disabled",true)
 	player.collision_mask = 1
 	player.control_enabled = true
 	started = false

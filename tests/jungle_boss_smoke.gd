@@ -338,14 +338,14 @@ func run_checks() -> void:
 	check(f.player_health == hp - 1, "Aimed arrow hits the player through a swept collision query")
 	b.hurt = 0
 	b.take_damage(100)
-	check(not f.active and f.victory_pending and not f.result_label.visible , "Final blow begins the defeat sequence before showing victory UI")
+	check(not f.active and current_scene.ending_started and not f.result_label.visible , "Final blow begins the ending flow without a victory banner")
 	check(s.state == "dead", "Victory clears the special summon")
 	await frames(75)
-	check(f.victory_pending and is_instance_valid(b) and not f.result_label.visible, "Summoner's full death animation remains visible before the victory payoff")
+	check(current_scene.ending_player.playing and not f.result_label.visible, "Victory fades directly into the ending cutscene")
 	await frames(105)
-	check(not f.victory_pending and f.result_label.visible  and f.phase_label.text == "THE FOREST IS FREE", "Victory follows the collapse with a reward banner")
+	check(not f.victory_pending and not f.result_label.visible and f.phase_label.text == "", "Ending replaces the old victory text")
 	await frames(120)
-	check(f.get_child_count() < 15, "Temporary combat particles clean themselves up")
+	check(not f.hud.visible, "Combat HUD stays hidden during the ending")
 	change_scene_to_file("res://scenes/levels/JungleBossTest.tscn")
 	await scene_changed
 	await frames(10)

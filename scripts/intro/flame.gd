@@ -12,6 +12,8 @@ var ignited: bool = true
 var flare_start: float = -100.0
 var flare_duration: float = 1.0
 var flare_strength: float = 1.0
+var extinguish_start: float = -1.0
+var extinguish_duration: float = 1.0
 
 func configure(config: Dictionary, texture: Texture2D) -> void:
 	data = config
@@ -67,6 +69,7 @@ func configure(config: Dictionary, texture: Texture2D) -> void:
 	add_child(embers)
 
 func ignite(duration: float = 0.8) -> void:
+	extinguish_start = -1.0
 	ignite_start = local_time
 	ignite_duration = maxf(.01, duration)
 	ignited = true
@@ -78,11 +81,20 @@ func flare(strength: float = 1.8, duration: float = .7) -> void:
 	flare_strength = clampf(strength, 1.0, 3.0)
 	flare_duration = maxf(.01, duration)
 
+func extinguish(duration: float = .6) -> void:
+	extinguish_start = local_time
+	extinguish_duration = maxf(.01,duration)
+	embers.emitting = false
+
 func update_time(stepped: float) -> void:
 	local_time = stepped
 	modulate.a = clampf((local_time - ignite_start) / ignite_duration, 0, 1) if ignited and ignite_start >= 0 else (1.0 if ignited else 0.0)
 	var flare_gain: float = 1.0 + sin(clampf((local_time - flare_start) / flare_duration, 0, 1) * PI) * (flare_strength - 1.0)
 	scale = base_scale * flare_gain
+	if extinguish_start >= 0:
+		var remaining: float = 1.0-clampf((local_time-extinguish_start)/extinguish_duration,0,1)
+		modulate.a *= remaining
+		scale *= maxf(.001,remaining)
 	for index: int in range(petals.size()):
 		var noise: float = fposmod(sin(stepped * 83.1 + index * 37.7) * 4375.4, 1.0)
 		var base: float = 1.0 - index * 0.24
