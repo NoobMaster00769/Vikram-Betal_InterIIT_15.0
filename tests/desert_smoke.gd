@@ -50,7 +50,7 @@ func run() -> void:
 	await create_timer(2.62).timeout
 	var halted_at: Vector2 = guide.preview.rider.position
 	await create_timer(0.30).timeout
-	check(guide.page == 2 and guide.preview.rider.position == halted_at and guide.preview.caption.text == "Horse stops at the bank" and guide.preview.controls.text.contains("[E]"), "Quicksand preview holds the horse at the bank")
+	check(guide.page == 2 and guide.preview.rider.position == halted_at and guide.preview.caption.text == "Horse stops at the bank" and guide.preview.action_prompt.caption.text == "Dismount" and guide.preview.action_prompt.visible, "Quicksand preview holds the horse at the bank")
 	guide.close_book()
 	await frames(20)
 	var bank_ray := PhysicsRayQueryParameters2D.create(Vector2(72, -10), Vector2(72, 18), 1)

@@ -11,6 +11,7 @@ var opponent: AnimatedSprite2D
 var fleeing_bandit: AnimatedSprite2D
 var caption: Label
 var controls: Label
+var action_prompt: Control
 var page := 0
 var elapsed := 0.0
 var reduced_motion := false
@@ -37,15 +38,17 @@ func configure(player: CharacterBody2D) -> void:
 	caption.add_theme_color_override("font_color", Color("f6d89d"))
 	add_child(caption)
 	controls = Label.new()
-	controls.position = Vector2(100, 10)
+	controls.position = Vector2(12, 10)
 	controls.size = Vector2(307, 29)
-	controls.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	controls.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 	controls.add_theme_font_override("font", FONT)
 	controls.add_theme_font_size_override("font_size", 19)
 	controls.add_theme_color_override("font_color", Color("fff1bf"))
 	controls.add_theme_color_override("font_outline_color", Color("332635"))
 	controls.add_theme_constant_override("outline_size", 5)
 	add_child(controls)
+	action_prompt = preload("res://scripts/level/book_interaction_prompt.gd").new()
+	add_child(action_prompt)
 
 func _ready() -> void:
 	clip_contents = true
@@ -76,6 +79,9 @@ func _pose() -> void:
 	foot.visible = horse.visible
 	opponent.visible = page == 1
 	fleeing_bandit.visible = page == 0
+	controls.text = ""
+	var action := ""
+	var prompt_position := Vector2(12, 105)
 	match page:
 		0:
 			var progress := minf(elapsed / 3.25, 1.0)
@@ -100,7 +106,10 @@ func _pose() -> void:
 			fleeing_bandit.position = Vector2(321 + fleeing * 134, 174)
 			_set_clip(fleeing_bandit, &"run" if fleeing > 0.0 else &"idle", elapsed)
 			caption.text = "Stay mounted for distance" if elapsed < 3.25 or remounting else "Too late · Bandits escape"
-			controls.text = "[E] Dismount  /  [E] Mount" if reduced_motion else ("[E] Dismount" if elapsed < 1.15 else ("[E] Mount" if elapsed >= 4.6 else ""))
+			if elapsed < 1.15:
+				controls.text = "E · Dismount"
+			elif elapsed >= 4.6 or reduced_motion:
+				action = "Mount"
 		1:
 			var charging := elapsed >= 3.0
 			var time := fposmod(elapsed, 3.0)
@@ -124,8 +133,16 @@ func _pose() -> void:
 			rider.position = Vector2(57 + 171 * approach, MOUNTED_Y)
 			var clip := &"run" if elapsed < 1.12 else (&"stop" if elapsed < 1.85 else &"idle")
 			_set_clip(rider, clip, elapsed - 1.12 if clip == &"stop" else elapsed)
-			controls.text = "[E] Dismount at the bank" if elapsed >= 1.85 else "[D / →] Ride"
+			if elapsed >= 1.85:
+				action = "Dismount"
+				prompt_position = Vector2(133, 47)
+			else:
+				controls.text = "[D / →] Ride"
 			caption.text = "Horse stops at the bank" if elapsed > 1.12 else "Approaching quicksand"
+	action_prompt.position = prompt_position
+	if not action.is_empty():
+		action_prompt.set_caption(action)
+	action_prompt.set_available(not action.is_empty())
 	queue_redraw()
 
 func _set_clip(actor: AnimatedSprite2D, clip: StringName, time: float) -> void:
@@ -141,7 +158,7 @@ func _draw() -> void:
 	draw_rect(Rect2(0, FLOOR, size.x, 27), Color("765044"))
 	if page == 0:
 		draw_rect(Rect2(0, 131, size.x, 8), Color("b78053"))
-		draw_string(FONT, Vector2(12, 27), "Mounted", HORIZONTAL_ALIGNMENT_LEFT, -1, 20, Color("ffe4a9"))
+		draw_string(FONT, Vector2(309, 27), "Mounted", HORIZONTAL_ALIGNMENT_LEFT, -1, 20, Color("ffe4a9"))
 		draw_string(FONT, Vector2(12, 154), "On foot", HORIZONTAL_ALIGNMENT_LEFT, -1, 20, Color("ffe4a9"))
 		draw_line(Vector2(354, 43), Vector2(354, 210), Color("f6ce8b"), 2)
 	elif page == 1:

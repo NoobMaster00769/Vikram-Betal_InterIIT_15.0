@@ -12,6 +12,8 @@ var page := 0
 var elapsed := 0.0
 var reduced_motion := false
 var caption: Label
+var controls: Label
+var action_prompt: Control
 var cover: Node2D
 
 func configure(hero_art: AnimatedSprite2D, pagri_art: AnimatedSprite2D, helmet_art: AnimatedSprite2D) -> void:
@@ -30,6 +32,12 @@ func configure(hero_art: AnimatedSprite2D, pagri_art: AnimatedSprite2D, helmet_a
 	caption.add_theme_font_size_override("font_size", 23)
 	caption.add_theme_color_override("font_color", Color("f5deb1"))
 	add_child(caption)
+	controls = caption.duplicate()
+	controls.position = Vector2(12, 10)
+	controls.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	add_child(controls)
+	action_prompt = preload("res://scripts/level/book_interaction_prompt.gd").new()
+	add_child(action_prompt)
 
 func _actor(source: AnimatedSprite2D) -> AnimatedSprite2D:
 	var actor := AnimatedSprite2D.new()
@@ -72,23 +80,34 @@ func _pose() -> void:
 	marvi.position = Vector2(lerpf(58, 218, approach), FLOOR)
 	var hero_clip := &"run" if time < 1.8 else &"idle"
 	var guard_clip := &"idle"
+	controls.text = ""
+	var action := ""
+	var prompt_position := Vector2(120, 30)
 	match page:
 		0:
 			if time >= 1.8 and time < 2.4:
 				hero_clip = &"back_attack"
 			if time >= 2.1:
 				guard_clip = &"rest"
-			caption.text = "Shift  ·  Sneak behind" if time < 1.8 else "E  ·  Quiet takedown"
+			caption.text = "Sneak behind" if time < 1.8 else "Guard taken down"
+			controls.text = "Shift · Sneak" if time < 1.8 else ""
+			if reduced_motion or (time >= 1.15 and time < 1.8):
+				action = "Quiet takedown"
 		1:
 			if time >= 2.6:
 				marvi.position.x = lerpf(218, 52, smoothstep(2.6, 4.3, time))
 				hero_clip = &"run" if time < 4.3 else &"idle"
-			caption.text = "No takedown prompt" if time < 2.6 else "Stay behind and go around"
+			caption.text = "No takedown prompt" if time < 2.6 else "Go around"
+			controls.text = "A / D · Move"
 		2:
 			marvi.position.x = lerpf(368, 315, approach)
 			if hidden:
 				hero_clip = &"idle"
-			caption.text = "E  ·  Hide behind bundles" if hidden else "Move toward cover"
+			caption.text = "Out of sight" if hidden else "Move toward cover"
+			controls.text = "A / D · Move   Space · Jump" if not hidden else ""
+			if time >= 1.05:
+				action = "Leave cover" if hidden else "Hide behind bundles"
+				prompt_position = Vector2(145, 72)
 		3:
 			marvi.position.x = lerpf(52, 108, approach)
 			guard.position.x = lerpf(358, 266, approach)
@@ -96,7 +115,14 @@ func _pose() -> void:
 			guard_clip = &"walk" if time < 1.8 else (&"rest" if time >= 2.65 else &"idle")
 			if time >= 1.8 and time < 2.3:
 				hero_clip = &"push_start"
-			caption.text = "Wait until the guard is underneath" if time < 1.8 else ("E  ·  Release barrel" if time < 2.65 else "Barrel hits the guard")
+			caption.text = "Wait for the guard" if time < 1.8 else ("Barrel falling" if time < 2.65 else "Guard taken down")
+			if reduced_motion or (time >= 1.1 and time < 1.8):
+				action = "Release hanging barrel"
+				prompt_position = Vector2(20, 76)
+	action_prompt.position = prompt_position
+	if not action.is_empty():
+		action_prompt.set_caption(action)
+	action_prompt.set_available(not action.is_empty())
 	marvi.flip_h = page == 2 or (page == 1 and time >= 2.6)
 	marvi.play(hero_clip, 0.65 if hero_clip == &"run" else 1.0)
 	guard.play(guard_clip)
