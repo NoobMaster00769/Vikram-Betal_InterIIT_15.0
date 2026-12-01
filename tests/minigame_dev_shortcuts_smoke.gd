@@ -77,7 +77,10 @@ func run() -> void:
 			game.continue_button.pressed.emit()
 		else:
 			game.close_book()
-		await create_timer(0.7).timeout
+		for frame in 540:
+			if level.dialogue.visible and not level.dialogue.continue_button.disabled:
+				break
+			await process_frame
 		check(completions[0] == 1 and level.guardians[index].cleared and level.active_index == index + 1, "Trial %d completes once through the normal guardian flow" % index)
 		await create_timer(0.7).timeout
 		level.dialogue.finish_verdict()

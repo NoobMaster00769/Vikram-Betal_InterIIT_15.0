@@ -1,5 +1,7 @@
 extends RefCounted
 ## Shared strip loader. Imported assets keep their original pixel alignment.
+const MOUNTED_TRANSITIONS := [["raise","Raise",12,false],["stop","Stop",12,false],["dismount","MountOff",10,false],["mount","MountOn",10,false],["death","Death",12,false]]
+
 static func strip(folder: String, entries: Array, cell: int = 64, cell_height: int = 0) -> SpriteFrames:
  var frames := SpriteFrames.new()
  frames.remove_animation("default")
@@ -17,16 +19,18 @@ static func strip(folder: String, entries: Array, cell: int = 64, cell_height: i
    frames.add_frame(key, frame)
  return frames
 
-static func mounted(folder: String, idle_attacks: bool = false) -> SpriteFrames:
- var frames := strip(folder, [["idle","Idle",8,true],["run","Run",12,true],["raise","Raise",12,false],["stop","Stop",12,false],["dismount","MountOff",10,false],["mount","MountOn",10,false],["attack","SlashForward",15,false],["attack_down","SlashDown",15,false],["death","Death",12,false]])
- if idle_attacks:
-  var extras := strip(folder,[["attack_idle","SlashForwardIdle",15,false],["attack_down_idle","SlashDownIdle",15,false]])
-  for animation in extras.get_animation_names():
-   frames.add_animation(animation)
-   frames.set_animation_speed(animation,extras.get_animation_speed(animation))
-   frames.set_animation_loop(animation,false)
-   for i in extras.get_frame_count(animation):
-    frames.add_frame(animation,extras.get_frame_texture(animation,i))
+static func mounted(folder: String) -> SpriteFrames:
+ return strip(folder, MOUNTED_TRANSITIONS + [["idle","Idle",8,true],["run","Run",12,true],["attack","SlashForward",15,false],["attack_down","SlashDown",15,false]])
+
+static func pabuji_mounted() -> SpriteFrames:
+ var frames := strip("res://assets/pabuji/updated/mounted", MOUNTED_TRANSITIONS)
+ var spear := strip("res://assets/Pabuji-Mounted-Spear", [["idle","Idle",6,true],["run","Run",12,true],["attack_idle","StabForwardIdle",12,false],["attack","StabForwardRun",12,false]])
+ for animation in spear.get_animation_names():
+  frames.add_animation(animation)
+  frames.set_animation_speed(animation,spear.get_animation_speed(animation))
+  frames.set_animation_loop(animation,spear.get_animation_loop(animation))
+  for i in spear.get_frame_count(animation):
+   frames.add_frame(animation,spear.get_frame_texture(animation,i))
  return frames
 
 static func on_foot() -> SpriteFrames:

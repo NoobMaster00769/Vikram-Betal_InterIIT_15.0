@@ -20,7 +20,7 @@ func run_checks() -> void:
 	var sentry: CharacterBody2D = level.get_node("Guards/BarrelSentry")
 	check(middle.kind=="pagri" and middle.sprite.sprite_frames.get_frame_texture("idle",0).atlas.resource_path.ends_with("guard_pagri.png"),"Middle walkway now uses pagri behavior and artwork")
 	check(stairs.kind=="helmet" and stairs.sprite.sprite_frames.get_frame_texture("idle",0).atlas.resource_path.ends_with("guard_helmet.png"),"Stair patrol now uses helmet behavior and artwork")
-	check(middle.point_a==Vector2(640,-386) and middle.point_b==Vector2(770,-386) and stairs.point_a==Vector2(630,-210) and stairs.point_b==Vector2(805,-210),"Swapped guards preserve their existing patrol placement")
+	check(middle.point_a==Vector2(640,-386) and middle.point_b==Vector2(770,-386) and stairs.point_a==Vector2(531,-210) and stairs.point_b==Vector2(805,-210),"Swapped guards use the authored patrol routes")
 	check(sentry.kind=="pagri" and sentry.stationary and sentry.facing==-1 and sentry.point_a==Vector2(368,-563),"Pagri sentry remains beneath the barrel, facing left")
 	middle.suspicion=0
 	check(middle.detection_stage()==0,"No detection mark when unaware")

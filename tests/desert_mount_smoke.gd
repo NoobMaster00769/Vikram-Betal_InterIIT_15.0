@@ -111,7 +111,7 @@ func run() -> void:
 		check(player.is_on_floor() and absf(player.position.y - (tile_corner.y - 6.0)) < 0.15 and absf(hooves - player.position.y) <= 1.05, "Mounted idle hooves meet the painted stone top")
 	for pool_name: String in ["ShallowWater", "LongWater"]:
 		var pool: Area2D = level.get_node(pool_name)
-		player.global_position = pool.to_global(Vector2(90, -48))
+		player.global_position = pool.to_global(Vector2(90, -10))
 		player.velocity = Vector2.ZERO
 		for tick in range(40):
 			await frames(1)

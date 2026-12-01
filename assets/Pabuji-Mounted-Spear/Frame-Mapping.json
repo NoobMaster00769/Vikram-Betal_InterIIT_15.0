@@ -1,0 +1,131 @@
+{
+  "Idle": {
+    "fps": 6,
+    "loop": true,
+    "horse_frames": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "cell_size": [
+      64,
+      64
+    ],
+    "frames": 5
+  },
+  "StabDownIdle": {
+    "fps": 12,
+    "loop": false,
+    "active_indices": [
+      4,
+      5
+    ],
+    "horse_frames": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "resume_frame": 1,
+    "cell_size": [
+      64,
+      64
+    ],
+    "frames": 8
+  },
+  "StabForwardIdle": {
+    "fps": 12,
+    "loop": false,
+    "active_indices": [
+      4,
+      5
+    ],
+    "horse_frames": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "resume_frame": 1,
+    "cell_size": [
+      64,
+      64
+    ],
+    "frames": 8
+  },
+  "Run": {
+    "fps": 12,
+    "loop": true,
+    "horse_frames": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "cell_size": [
+      64,
+      64
+    ],
+    "frames": 6
+  },
+  "StabDownRun": {
+    "fps": 12,
+    "loop": false,
+    "active_indices": [
+      4,
+      5
+    ],
+    "horse_frames": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      0,
+      1
+    ],
+    "resume_frame": 2,
+    "cell_size": [
+      64,
+      64
+    ],
+    "frames": 8
+  },
+  "StabForwardRun": {
+    "fps": 12,
+    "loop": false,
+    "active_indices": [
+      4,
+      5
+    ],
+    "horse_frames": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      0,
+      1
+    ],
+    "resume_frame": 2,
+    "cell_size": [
+      64,
+      64
+    ],
+    "frames": 8
+  }
+}
