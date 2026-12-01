@@ -1,5 +1,8 @@
 extends Control
 ## Ink-on-paper menu using Humble Pixel's opening and page-turn animations.
+signal resume_requested
+signal main_menu_requested
+@export var pause_mode := false
 const INTRO_PATH := "res://scenes/intro/IntroSequence.tscn"
 const INK := Color("302735")
 const MUTED := Color("655143")
@@ -9,6 +12,7 @@ var page: Control
 var book: TextureRect
 var section := "Journey"
 var settings_tab := "Audio"
+var controls_tale := "Vikram"
 var tabs: Array[Button] = []
 var clock := 0.0
 var serif: Font = preload("res://assets/menu/fonts/GrenzeGotisch.ttf")
@@ -22,7 +26,8 @@ var transition: Tween
 var modal: Control
 
 func _ready() -> void:
-	ResourceLoader.load_threaded_request(INTRO_PATH, "PackedScene")
+	if not pause_mode:
+		ResourceLoader.load_threaded_request(INTRO_PATH, "PackedScene")
 	canvas = Control.new()
 	canvas.name = "MenuCanvas"
 	canvas.size = Vector2(1920, 1080)
@@ -43,11 +48,20 @@ func _ready() -> void:
 		var title: String = ["Journey", "Settings", "Controls"][i]
 		var tab := _button(canvas, ["I", "II", "III"][i], Rect2(1538, 413 + i * 92, 100, 66), func(): _show(title))
 		tab.add_theme_font_override("font", pixel)
+		tab.add_theme_font_size_override("font_size", 32)
+		# Center on the bookmark's main paper face, excluding its binding and tail.
+		for state in ["normal", "hover", "pressed", "focus", "disabled"]:
+			var inset := StyleBoxEmpty.new()
+			inset.content_margin_left = 18
+			inset.content_margin_right = 22
+			inset.content_margin_top = 3
+			inset.content_margin_bottom = 12
+			tab.add_theme_stylebox_override(state, inset)
 		tab.tooltip_text = title
 		var paper := _image(tab, PACK + "Paper Pack/Sprites/Content/Bookmarks/1.png", Rect2(-10, -1, 120, 65), Color(0.79, 0.75, 0.7))
 		paper.show_behind_parent = true
 		tabs.append(tab)
-	_label(canvas, "↑ ↓  Choose     Enter  Select     Esc  Back", Rect2(480, 1016, 960, 36), 24, Color("b8a080"), true)
+	_label(canvas, "↑ ↓ / Tab  Choose     Enter  Select     Esc  " + ("Resume / Back" if pause_mode else "Back"), Rect2(400, 1016, 1120, 36), 24, Color("b8a080"), true)
 	paper_sound = AudioStreamPlayer.new()
 	paper_sound.stream = preload("res://assets/menu/sounds/paper.wav")
 	add_child(paper_sound)
@@ -70,9 +84,11 @@ func _fit() -> void:
 func _build_backdrop() -> void:
 	var base := ColorRect.new()
 	base.size = Vector2(1920, 1080)
-	base.color = Color("0e1423")
+	base.color = Color(0.055, 0.078, 0.137, 0.91) if pause_mode else Color("0e1423")
 	base.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	canvas.add_child(base)
+	if not pause_mode:
+		_build_forest_backdrop()
 	var decor := Control.new()
 	decor.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	canvas.add_child(decor)
@@ -86,6 +102,40 @@ func _build_backdrop() -> void:
 			decor.draw_line(v, v + Vector2(0, d.y * 80), Color("7e674d"), 2)
 			decor.draw_rect(Rect2(v + d * 12 - Vector2(3, 3), Vector2(6, 6)), Color("b09873"))
 	)
+
+func _build_forest_backdrop() -> void:
+	var forest := Control.new()
+	forest.name = "NightForestBackdrop"
+	forest.size = Vector2(1920, 1080)
+	forest.clip_contents = true
+	forest.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	canvas.add_child(forest)
+	# Reuse the playable forest's depth layers with a cool night tint.
+	for i in range(4):
+		var layer := _image(forest, "res://assets/level_background/Background/BackgroundA%d.png" % (i + 1), Rect2(0, -200, 1920, 1536), Color(0.48, 0.58, 0.76) if i == 0 else Color(0.72, 0.82, 1.0))
+		layer.name = "ForestDepth%d" % i
+	var blue := ColorRect.new()
+	blue.size = forest.size
+	blue.color = Color(0.035, 0.055, 0.12, 0.3)
+	blue.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	forest.add_child(blue)
+	var gradient := Gradient.new()
+	gradient.colors = PackedColorArray([Color(0.025, 0.035, 0.075, 0), Color(0.025, 0.035, 0.075, 0.78)])
+	gradient.offsets = PackedFloat32Array([0.15, 1.0])
+	var texture := GradientTexture2D.new()
+	texture.gradient = gradient
+	texture.fill = GradientTexture2D.FILL_RADIAL
+	texture.fill_from = Vector2(0.5, 0.46)
+	texture.fill_to = Vector2(1.0, 1.0)
+	texture.width = 512
+	texture.height = 288
+	var vignette := TextureRect.new()
+	vignette.texture = texture
+	vignette.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	vignette.size = forest.size
+	vignette.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	vignette.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	forest.add_child(vignette)
 
 func _process(delta: float) -> void:
 	if not Preferences.values.reduced_motion:
@@ -107,7 +157,7 @@ func _show(which: String) -> void:
 	_focus_page()
 
 func _left_page() -> void:
-	_label(page, "Chapter I", Rect2(437, 260, 450, 90), 60, INK, true, true)
+	_label(page, "A quiet moment" if pause_mode else "The chronicle", Rect2(437, 260, 450, 90), 53, INK, true, true)
 	_ornament(page, Vector2(465, 357), 395)
 	_label(page, "Vikram & Betal", Rect2(440, 389, 445, 65), 43, INK, true, true)
 	var art := Control.new()
@@ -119,9 +169,51 @@ func _left_page() -> void:
 	_image(art, "res://assets/intro/s04_tree.png", Rect2(-15, -15, 470, 265), Color.WHITE)
 	_image(art, "res://assets/intro/s04_vikram.png", Rect2(32, 18, 375, 225), Color.WHITE)
 	_ornament(page, Vector2(475, 735), 375)
-	_label(page, "A king bound by a promise.\nA spirit with a story to tell.", Rect2(440, 763, 445, 80), 28, INK, true)
-	_label(page, "The ancient banyan awaits.", Rect2(440, 853, 445, 38), 24, MUTED, true)
-	_label(page, "—  I  —", Rect2(440, 891, 445, 30), 23, MUTED, true)
+	_label(page, "The tale can wait a little." if pause_mode else "A king bound by a promise.", Rect2(440, 763, 445, 38), 28, INK, true)
+	_label(page, "Return when you are ready." if pause_mode else "A spirit with a story to tell.", Rect2(440, 809, 445, 38), 28, INK, true)
+	_label(page, "Your journey will continue." if pause_mode else "The ancient banyan awaits.", Rect2(440, 863, 445, 38), 24, MUTED, true)
+
+func _settings_left_page() -> void:
+	_label(page, "Make it yours", Rect2(437, 260, 450, 90), 56, INK, true, true)
+	_ornament(page, Vector2(465, 357), 395)
+	var titles := {"Audio": "Sound & silence", "Display": "A window into the tale", "Comfort": "At your own pace"}
+	_label(page, titles[settings_tab], Rect2(440, 389, 445, 65), 39, INK, true, true)
+	var emblem := Control.new()
+	emblem.position = Vector2(455, 470)
+	emblem.size = Vector2(420, 240)
+	emblem.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	page.add_child(emblem)
+	var kind := settings_tab
+	emblem.draw.connect(func():
+		var center := Vector2(210, 120)
+		emblem.draw_arc(center, 100, 0, TAU, 96, GOLD, 2)
+		emblem.draw_arc(center, 92, 0, TAU, 96, GOLD, 1)
+		match kind:
+			"Audio":
+				emblem.draw_colored_polygon(PackedVector2Array([Vector2(163, 99), Vector2(182, 99), Vector2(207, 77), Vector2(207, 163), Vector2(182, 141), Vector2(163, 141)]), INK)
+				emblem.draw_arc(Vector2(201, 120), 38, -0.9, 0.9, 24, INK, 3)
+				emblem.draw_arc(Vector2(201, 120), 58, -0.9, 0.9, 24, INK, 3)
+			"Display":
+				emblem.draw_rect(Rect2(145, 74, 130, 85), INK, false, 3)
+				emblem.draw_rect(Rect2(154, 83, 112, 67), GOLD, false, 2)
+				emblem.draw_line(Vector2(210, 159), Vector2(210, 178), INK, 3)
+				emblem.draw_line(Vector2(181, 180), Vector2(239, 180), INK, 3)
+			"Comfort":
+				emblem.draw_arc(Vector2(210, 106), 42, 0.2, PI - 0.2, 40, INK, 3)
+				emblem.draw_line(Vector2(154, 110), Vector2(172, 118), INK, 3)
+				emblem.draw_line(Vector2(266, 110), Vector2(248, 118), INK, 3)
+				emblem.draw_line(Vector2(181, 144), Vector2(174, 155), INK, 3)
+				emblem.draw_line(Vector2(239, 144), Vector2(246, 155), INK, 3)
+				emblem.draw_line(Vector2(210, 150), Vector2(210, 164), INK, 3)
+	)
+	_ornament(page, Vector2(475, 735), 375)
+	var lines: Array = {
+		"Audio": ["Let every tale be heard.", "Set the volume to suit your space.", "Or enjoy a moment of silence."],
+		"Display": ["Find your view of the chronicle.", "Choose a window or fill the screen.", "The book keeps its proportions."],
+		"Comfort": ["Settle into the story.", "Choose less motion or larger subtitles.", "Read and explore at your own pace."],
+	}[settings_tab]
+	for i in range(lines.size()):
+		_label(page, lines[i], Rect2(440, 768 + i * 48, 445, 38), 24, INK if i == 0 else MUTED, true)
 
 func _heading(title: String, subtitle: String) -> void:
 	_label(page, title, Rect2(1018, 260, 455, 90), 60, INK, true, true)
@@ -129,12 +221,18 @@ func _heading(title: String, subtitle: String) -> void:
 	_label(page, subtitle, Rect2(1020, 389, 455, 50), 23, MUTED, true)
 
 func _journey() -> void:
+	if pause_mode:
+		_heading("Tale paused", "Your place in the story is held.")
+		_button(page, "Resume the tale", Rect2(1040, 484, 405, 78), _resume_tale, true)
+		_button(page, "Settings", Rect2(1040, 584, 405, 78), func(): _show("Settings"))
+		_button(page, "Controls", Rect2(1040, 684, 405, 78), func(): _show("Controls"))
+		_button(page, "Main menu", Rect2(1040, 784, 405, 78), _confirm_quit)
+		return
 	_heading("Main menu", "Where shall the story take you?")
 	_button(page, "Begin the tale", Rect2(1040, 484, 405, 78), _begin, true)
 	_button(page, "Settings", Rect2(1040, 584, 405, 78), func(): _show("Settings"))
 	_button(page, "Controls", Rect2(1040, 684, 405, 78), func(): _show("Controls"))
 	_button(page, "Close the book", Rect2(1040, 784, 405, 78), _quit_animated)
-	_label(page, "—  II  —", Rect2(1020, 891, 450, 30), 23, MUTED, true)
 
 func _settings() -> void:
 	_heading("Settings", "Preferences are saved automatically.")
@@ -238,13 +336,82 @@ func _toggle(title: String, key: String, y: float) -> void:
 	)
 
 func _controls() -> void:
-	_heading("Controls", "Find your way through the chronicle.")
-	_label(page, "Menus", Rect2(1030, 463, 410, 48), 36, INK, true, true)
-	_label(page, "Arrow keys / Tab    Navigate\nEnter / Space        Select\nEsc                  Back", Rect2(1035, 520, 420, 115), 24, INK)
-	_ornament(page, Vector2(1050, 664), 380)
-	_label(page, "Story introductions", Rect2(1030, 691, 410, 48), 34, INK, true, true)
-	_label(page, "Hold Space / Enter to skip.\nClick menu entries to select them.", Rect2(1035, 751, 420, 70), 23, MUTED, true)
+	_label(page, "Controls", Rect2(437, 260, 450, 90), 60, INK, true, true)
+	_ornament(page, Vector2(465, 357), 395)
+	_label(page, "Choose a tale", Rect2(440, 389, 445, 42), 25, MUTED, true)
+	var tales := ["Vikram", "Nachiketa", "Marvi", "Pabuji"]
+	for i in range(tales.size()):
+		var tale: String = tales[i]
+		var entry := _button(page, tale, Rect2(470, 443 + i * 73, 370, 62), func():
+			controls_tale = tale
+			_show("Controls")
+		)
+		if controls_tale == tale:
+			entry.add_theme_color_override("font_color", Color("853c2c"))
+	_ornament(page, Vector2(475, 736), 375)
+	_label(page, "All tales", Rect2(450, 748, 420, 38), 30, INK, true, true)
+	var shared := ["Esc  Pause / back", "Arrows / Tab  Navigate menus", "Enter / Space  Select", "Hold Space / Enter  Skip intro"]
+	for i in range(shared.size()):
+		_label(page, shared[i], Rect2(455, 790 + i * 24, 420, 26), 22, MUTED)
+	var subtitle: String = {"Vikram": "The forest · Movement & combat", "Nachiketa": "The underworld · Trials & puzzles", "Marvi": "The castle · Stealth & clues", "Pabuji": "The desert · Riding & rescue"}[controls_tale]
+	_heading(controls_tale, subtitle)
+	var bindings: Array = []
+	match controls_tale:
+		"Vikram":
+			bindings = [
+				["A / D  or  ← / →", "Move left / right"],
+				["Space / W / ↑", "Jump; release for a shorter leap"],
+				["Left mouse", "Attack; click again to chain strikes"],
+				["E", "Hear or take Betal at the tree"],
+				["Carry Betal to the shrine", "Walk back to continue the tale"],
+			]
+		"Nachiketa":
+			bindings = [
+				["A / D · Space / W / ↑", "Move and jump"],
+				["Left mouse · E", "Attack · interact with a guardian"],
+				["Mandala · Arrow keys", "Select tile; E / Space turn, Q reverse"],
+				["Rhythm · WASD / Arrows", "Match notes; R restarts the phrase"],
+				["Chess · Left mouse", "Choose a piece, then its destination"],
+				["Esc inside a puzzle", "Close the book and return to the tale"],
+			]
+		"Marvi":
+			bindings = [
+				["A / D  or  ← / →", "Move left / right"],
+				["Space / W / ↑", "Jump over obstacles"],
+				["Hold Shift", "Sneak past the guards"],
+				["E", "Use the nearby interaction prompt"],
+				["Tab", "Read your collected clue page"],
+			]
+		"Pabuji":
+			bindings = [
+				["A / D  or  ← / →", "Walk or ride left / right"],
+				["Space / W / ↑", "Jump on foot or on horseback"],
+				["Left mouse", "Attack with sword or mounted spear"],
+				["E beside your horse", "Mount / dismount"],
+				["E at an interaction prompt", "Use the nearby object"],
+			]
+	var spacing := 62 if bindings.size() > 5 else 74
+	for i in range(bindings.size()):
+		_control_row(1030, 456 + i * spacing, bindings[i][0], bindings[i][1])
 	_button(page, "Return", Rect2(1040, 844, 405, 55), func(): _show("Journey"))
+
+func _control_row(x: float, y: float, keys: String, description: String) -> void:
+	var key := _label(page, keys, Rect2(x, y, 420, 32), 26, INK)
+	key.name = "ControlBinding"
+	_label(page, description, Rect2(x, y + 32, 420, 30), 22, MUTED)
+
+func _resume_tale() -> void:
+	if busy:
+		return
+	busy = true
+	if is_instance_valid(transition):
+		transition.kill()
+	page.hide()
+	for tab in tabs:
+		tab.hide()
+	paper_sound.play()
+	await _book_animation("Book Open and Close/Style 2/Close", 4)
+	resume_requested.emit()
 
 func _begin() -> void:
 	if busy: return
@@ -314,14 +481,33 @@ func _confirm_quit() -> void:
 	veil.color = Color(0, 0, 0, 0.8)
 	veil.size = Vector2(1920, 1080)
 	modal.add_child(veil)
-	var panel := Panel.new()
-	panel.position = Vector2(630, 380)
-	panel.size = Vector2(660, 300)
-	panel.add_theme_stylebox_override("panel", _style(Color("b99a74"), GOLD))
+	# Reuse the book's actual page, preserving its pixel border and corner motifs.
+	var parchment := AtlasTexture.new()
+	parchment.atlas = load(ANIM + "Book Open and Close/Style 2/Open/4.png")
+	parchment.region = Rect2(124, 182, 318, 386)
+	var panel := NinePatchRect.new()
+	panel.name = "ConfirmationParchment"
+	panel.texture = parchment
+	panel.patch_margin_left = 32
+	panel.patch_margin_top = 32
+	panel.patch_margin_right = 32
+	panel.patch_margin_bottom = 32
+	panel.position = Vector2(610, 370)
+	panel.size = Vector2(700, 320)
+	panel.modulate = Color(0.79, 0.75, 0.7)
+	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	modal.add_child(panel)
-	_label(modal, "Close the chronicle?", Rect2(660, 419, 600, 60), 38, INK, true, true)
+	_ornament(modal, Vector2(730, 465), 460)
+	_label(modal, "Return to the main menu?" if pause_mode else "Close the chronicle?", Rect2(650, 400, 620, 60), 38, INK, true, true)
+	if pause_mode:
+		_label(modal, "Leaving ends this journey. Progress is not saved.", Rect2(650, 470, 620, 45), 22, MUTED, true)
 	var stay := _button(modal, "Keep reading", Rect2(680, 545, 260, 65), _close_modal, true)
-	var leave := _button(modal, "Quit game", Rect2(980, 545, 260, 65), _quit_animated)
+	var leave := _button(modal, "Main menu" if pause_mode else "Quit game", Rect2(980, 545, 260, 65), func():
+		if pause_mode:
+			main_menu_requested.emit()
+		else:
+			_quit_animated()
+	)
 	stay.focus_next = stay.get_path_to(leave)
 	stay.focus_previous = stay.get_path_to(leave)
 	leave.focus_next = leave.get_path_to(stay)
@@ -336,17 +522,20 @@ func _close_modal() -> void:
 		for button in canvas.find_children("*", "BaseButton", true, false):
 			if button.has_meta("previous_focus_mode"):
 				button.focus_mode = button.get_meta("previous_focus_mode")
-		tabs[0].grab_focus()
+		_focus_page()
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_pressed("ui_cancel") and not busy:
+	if event.is_action_pressed("ui_cancel") and not event.is_echo() and not busy:
+		# Resuming detaches this book, so consume the event before emitting.
+		get_viewport().set_input_as_handled()
 		if is_instance_valid(modal):
 			_close_modal()
 		elif section != "Journey":
 			_show("Journey")
+		elif pause_mode:
+			_resume_tale()
 		else:
 			_confirm_quit()
-		get_viewport().set_input_as_handled()
 
 func _label(parent: Node, content: String, bounds: Rect2, font_size: int, color: Color, centered := false, use_serif := false) -> Label:
 	var label := Label.new()
@@ -433,7 +622,10 @@ func _render(which: String) -> void:
 	for child in page.get_children():
 		page.remove_child(child)
 		child.queue_free()
-	_left_page()
+	if which == "Settings":
+		_settings_left_page()
+	elif which == "Journey":
+		_left_page()
 	match which:
 		"Journey": _journey()
 		"Settings": _settings()
@@ -441,15 +633,25 @@ func _render(which: String) -> void:
 
 func _focus_page() -> void:
 	var first := page.find_children("*", "Button", true, false)
+	if section == "Controls":
+		for button in first:
+			if button.text == controls_tale:
+				_grab_page_focus.call_deferred(button)
+				return
 	# Rebuilding a settings page must preserve its active tab's focus.
 	# Focusing the first button always selected Audio after every page turn.
 	if section == "Settings":
 		for button in first:
 			if button.text == settings_tab:
-				button.grab_focus.call_deferred()
+				_grab_page_focus.call_deferred(button)
 				return
 	if not first.is_empty():
-		first[0].grab_focus.call_deferred()
+		_grab_page_focus.call_deferred(first[0])
+
+func _grab_page_focus(button: Control) -> void:
+	# A quick page change or resume can remove the queued focus target.
+	if is_instance_valid(button) and button.is_inside_tree() and button.is_visible_in_tree():
+		button.grab_focus()
 
 func _book_animation(path: String, count: int) -> void:
 	if not frame_cache.has(path):
