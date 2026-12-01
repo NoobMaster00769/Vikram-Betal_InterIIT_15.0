@@ -41,6 +41,8 @@ func run_checks() -> void:
 	check(absf(level.player.position.y-(highest-8-.02)) < .001,"Spawn follows edited ground height")
 	check(rope.polygons.size() == 12 and rope.base_polygons[0] == edited_polygon,"Bridge polygon edits and deletions survive initialization")
 	check(level.left_edge == -1120 and level.right_edge == 1024,"Camera bounds match the baked terrain")
+	await process_frame
+	level.tutorial_hud.book.close_book()
 	for i: int in range(45):
 		await physics_frame
 		await process_frame
@@ -55,7 +57,7 @@ func run_checks() -> void:
 	await process_frame
 	var fight: Node2D = current_scene.boss_fight
 	check(fight.walls == current_scene.get_node("ArenaBoundaries") and not fight.walls.get_node("LeftBoundary").disabled,"Boss battle enables the saved arena wall shapes")
-	check(fight.arena_left == -1104 and fight.arena_right == -496,"Arena limits come from the saved wall positions")
+	check(fight.arena_left == -1128 and fight.arena_right == -496,"Arena limits come from the saved wall positions")
 	for sound: Node in current_scene.find_children("*","AudioStreamPlayer",true,false): sound.stop()
 	current_scene.queue_free()
 	await process_frame

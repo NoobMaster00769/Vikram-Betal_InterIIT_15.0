@@ -24,6 +24,12 @@ func wait_for_scene(path: String) -> bool:
 		await frames(1)
 	return false
 
+func send_key(key: Key, pressed: bool) -> void:
+	var event := InputEventKey.new()
+	event.keycode = key
+	event.pressed = pressed
+	Input.parse_input_event(event)
+
 func run_checks() -> void:
 	change_scene_to_file("res://scenes/menu/MainMenu.tscn")
 	await scene_changed
@@ -41,8 +47,26 @@ func run_checks() -> void:
 		check(false,"Opening intro loads the playable forest")
 		quit(1)
 		return
-	await frames(90)
 	var level: Node2D = current_scene
+	var guide: CanvasLayer = level.tutorial_hud
+	check(paused and guide.book.visible, "Entering the forest automatically opens the story guide")
+	await frames(85)
+	guide.book.flip(1)
+	await frames(35)
+	check(guide.book.page == 1 and guide.book.preview.hero.sprite_frames == level.player.carry_frames, "The shared page turn reveals the carry preview")
+	guide.book.close_book()
+	await frames(90)
+	check(not paused and guide.tome.visible, "Closing the guide flies it into the HUD and resumes gameplay")
+	check(guide.get_node("ForestHUDIcons").get_child_count() == 1 and is_equal_approx(guide.tome.get_global_rect().end.x, root.get_visible_rect().end.x - 48), "Only the tome occupies the rightmost HUD slot")
+	send_key(KEY_ALT, true)
+	await frames(1)
+	check(paused and guide.book.visible and guide.book.page == 1, "Alt reopens the story guide on the retained page")
+	send_key(KEY_ALT, false)
+	await frames(85)
+	guide.book.flip(1)
+	await frames(35)
+	check(guide.book.page == 2 and guide.book.preview.caption.text.is_empty(), "The return preview has no tale-name caption")
+	guide.book.close_book()
 	var player: CharacterBody2D = level.player
 	check(player.is_on_floor() and player.position.x > level.left_edge and player.position.x < level.right_edge,"Menu and intro spawn Vikram on the current starting bank")
 	check(player.is_visible_in_tree() and player.sprite.is_visible_in_tree() and player.control_enabled,"Vikram is visible and controllable")
@@ -58,5 +82,7 @@ func run_checks() -> void:
 	player.global_position = encounter.shrine_point
 	await frames(60)
 	check(encounter.busy and encounter.cutscene.sequence_id == "nachiketa_intro","Story trigger still starts Nachiketa without shrine artwork")
+	current_scene.queue_free()
+	await process_frame
 	print("FOREST START CHECKS: %d failure(s)" % failures)
 	quit(1 if failures else 0)

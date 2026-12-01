@@ -25,8 +25,10 @@ func run_checks() -> void:
 	check(ProjectSettings.get_setting("application/run/main_scene") == "res://scenes/menu/MainMenu.tscn", "Normal Play starts at the menu instead of the boss test")
 	change_scene_to_file("res://Levels/vikram_main_level.tscn")
 	await scene_changed
-	await frames(60)
+	await frames(1)
 	var level: Node2D = current_scene
+	level.tutorial_hud.book.close_book()
+	await frames(60)
 	var player: CharacterBody2D = level.player
 	var encounter: Node = level.get_node("BetalTreeEncounter")
 	check(absf(player.position.x + 352) < 1 and player.is_on_floor(), "Forest starts on the marked bank immediately before the rope bridge")
@@ -135,7 +137,28 @@ func run_checks() -> void:
 		if level.boss_transitioning:
 			break
 		await frames(1)
-	check(level.boss_transitioning and not player.control_enabled and is_instance_valid(level.flow_cover), "Returning across the bridge starts a single fade to the boss")
+	check(level.boss_transitioning and not player.control_enabled and paused and level.boss_fight == null, "Returning across the bridge pauses at the boss guide before combat")
+	var tutorial: CanvasLayer = level.tutorial_hud
+	check(tutorial.book.visible and tutorial.book.titles == ["The Ascetic", "Skeleton Guards", "Skeleton Archers", "Tarnished Widow"], "The threshold opens four lessons with no separate phase page")
+	await frames(85)
+	for page: int in range(1, tutorial.book.titles.size()):
+		tutorial.book.flip(1)
+		await frames(35)
+		check(tutorial.book.page == page and tutorial.book.preview.page == page, "Combat page %d advances with its preview" % (page + 1))
+		if page == 2:
+			var preview: Control = tutorial.book.preview
+			preview.elapsed = 1.7
+			preview._pose()
+			check(preview.hero.animation == &"Jump" and preview.arrow.visible, "The archer preview shows Vikram jumping over the first arrow")
+			preview.elapsed = 4.26
+			preview._pose()
+			check(preview.hero.animation == &"Attack1" and preview.arrow.visible and not preview.parry_spark.visible, "Vikram faces the second arrow and begins his parry")
+			preview.show_lesson(page, true)
+			check(preview.hero.animation == &"Attack1" and not preview.hero.flip_h and not preview.arrow.visible and preview.parry_spark.visible, "The sword intercepts the arrow, including in the reduced-motion pose")
+	tutorial.book.flip(1)
+	check(not paused and not player.control_enabled, "Done releases the book pause while the handoff holds movement")
+	await frames(55)
+	check(is_instance_valid(level.flow_cover), "The closed tome lands before the arena fade")
 	for index: int in range(180):
 		if current_scene != null and current_scene.scene_file_path == "res://scenes/levels/JungleBossArena.tscn":
 			break
@@ -156,6 +179,11 @@ func run_checks() -> void:
 		arrival.renderer.finish()
 	await frames(30)
 	check(arena.boss_fight.active and arena.player.control_enabled, "The boss fight begins after its introduction finishes")
+	check(arena.boss_fight.hud.visible and arena.tutorial_hud.tome.visible, "Combat and the guide HUD appear together")
+	arena.tutorial_hud.tome.pressed.emit()
+	check(paused and arena.tutorial_hud.book.visible and arena.tutorial_hud.book.page == 3, "The arena reopens the last combat lesson")
+	arena.tutorial_hud.book.close_book()
+	check(not paused and arena.boss_fight.active and arena.player.control_enabled, "Closing a reopened lesson resumes the same fight")
 	check(is_instance_valid(arena.betal_companion) and arena.betal_companion.follow_target == null, "Betal hovers beside the arena starting position during the battle")
 	var anchor: Vector2 = arena.betal_companion.hover_anchor
 	check(anchor.distance_to(arena.player.spawn_point + Vector2(-28, -64)) < 0.1, "Betal's battle perch is beside Vikram's original spawn")

@@ -13,6 +13,7 @@ func run_checks() -> void:
 	root.add_child(forest)
 	current_scene = forest
 	await process_frame
+	forest.tutorial_hud.book.close_book()
 	var encounter: Node = forest.get_node("BetalTreeEncounter")
 	encounter.set_physics_process(false)
 	var player: CharacterBody2D = forest.player

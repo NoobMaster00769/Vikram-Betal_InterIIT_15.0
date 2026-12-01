@@ -22,6 +22,7 @@ func run() -> void:
 	root.add_child(forest)
 	current_scene = forest
 	await process_frame
+	forest.tutorial_hud.book.close_book()
 	forest.set_physics_process(false)
 	encounter = forest.get_node("BetalTreeEncounter")
 	encounter.set_physics_process(false)

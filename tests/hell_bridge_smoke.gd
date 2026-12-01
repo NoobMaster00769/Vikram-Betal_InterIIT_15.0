@@ -103,6 +103,7 @@ func run() -> void:
 	root.add_child(forest)
 	current_scene = forest
 	await frames(3)
+	forest.tutorial_hud.book.close_book()
 	check(forest.bridges.size() == 2 and forest.bridges[0].polygons.size() > 0, "Current jungle scene still builds both original bridges")
 	forest.player.position = Vector2(-184, -10)
 	forest.player.velocity = Vector2.ZERO

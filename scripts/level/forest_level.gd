@@ -1,6 +1,7 @@
 extends Node2D
 ## Playable forest: keyboard movement, mouse sword, and authored walking surfaces.
 const PLAYER = preload("res://scenes/player/Vikram.tscn")
+const TUTORIAL_HUD = preload("res://scripts/level/forest_tutorial_hud.gd")
 @export_file("*.tscn") var pabuji_next_level_scene: String = ""
 @export var boss_test_mode: bool = false
 @export var boss_story_entry: bool = false
@@ -16,6 +17,8 @@ var ending_flow: Node
 signal game_complete
 signal boss_transition_started
 var boss_fight: Node2D
+var tutorial_hud: CanvasLayer
+var boss_guide_page := 0
 var travel_health_bar: Control
 var player: CharacterBody2D
 var camera: Camera2D
@@ -76,6 +79,17 @@ func _ready() -> void:
 	encounter.name = "BetalTreeEncounter"
 	encounter.next_level_scene = pabuji_next_level_scene
 	add_child(encounter)
+	tutorial_hud = TUTORIAL_HUD.new()
+	add_child(tutorial_hud)
+	tutorial_hud.set_chapter(false)
+	_open_starting_guide.call_deferred()
+
+func _open_starting_guide() -> void:
+	# Standalone tale returns may reconstruct this scene and resume a question.
+	if not tutorial_hud.encounter.busy:
+		tutorial_hud.introduce_chapter()
+	else:
+		tutorial_hud.tome.show()
 
 func _build_travel_health_hud() -> void:
 	var health_hud := CanvasLayer.new()
@@ -221,15 +235,21 @@ func _enter_boss_arena() -> void:
 	player.combo_queued = false
 	player.sprite.play("Idle")
 	boss_transition_started.emit()
+	tutorial_hud.set_chapter(true)
+	tutorial_hud.introduce_chapter()
+	await tutorial_hud.tome_landed
 	flow_cover = _make_flow_cover(0)
 	var fade := create_tween()
 	fade.tween_property(flow_cover, "color:a", 1.0, 0.75).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	await fade.finished
 	# The arena hosts the cinematic behind this completed fade, ready for impact cut.
-	get_tree().change_scene_to_file(BOSS_ARENA)
+	var arena: Node2D = load(BOSS_ARENA).instantiate()
+	arena.boss_guide_page = tutorial_hud.book.page
+	get_tree().change_scene_to_node(arena)
 
 func _reveal_boss_arena() -> void:
 	boss_fight.active = false
+	boss_fight.hud.hide()
 	player.control_enabled = false
 	flow_cover = _make_flow_cover(1)
 	var cinematic: CanvasLayer = preload("res://scenes/cutscene/CutscenePlayer.tscn").instantiate()
@@ -240,8 +260,13 @@ func _reveal_boss_arena() -> void:
 	finale.on_boss_trigger_reached()
 	flow_cover.hide()
 	await finale.boss_intro_finished
+	tutorial_hud = TUTORIAL_HUD.new()
+	add_child(tutorial_hud)
+	tutorial_hud.set_chapter(true, boss_guide_page)
+	tutorial_hud.tome.show()
 	player.control_enabled = true
 	boss_fight.active = true
+	boss_fight.hud.show()
 	cinematic.queue_free()
 	finale.queue_free()
 	flow_cover.get_parent().queue_free()
@@ -252,6 +277,8 @@ func _on_boss_defeated() -> void:
 	# Only the presentation changes: preserve the existing combat's victory result.
 	boss_fight.victory_pending = false
 	boss_fight.hud.hide()
+	if tutorial_hud != null:
+		tutorial_hud.hide()
 	flow_cover = _make_flow_cover(0)
 	var fade: Tween = create_tween()
 	fade.tween_property(flow_cover,"color:a",1.0,.65)
