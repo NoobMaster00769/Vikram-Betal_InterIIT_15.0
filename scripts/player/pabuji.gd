@@ -22,6 +22,8 @@ const SPEAR_GALLOP_DAMAGE := 48
 const MAX_CHAINED_ATTACKS := 3
 const ATTACK_CHAIN_GRACE := 0.25
 const ATTACK_RECOVERY := 0.5
+const LEDGE_BACKSTEP_DURATION := 0.45
+const LEDGE_BACKSTEP_SPEED := 70.0
 @export var max_health: int = 100
 @export var foot_speed: float = 90.0
 var horse_stop_left: float = 0.0
@@ -58,7 +60,8 @@ var _quicksand_rescue_left := 0.0
 var _mounted_jump_shape := RectangleShape2D.new()
 var _foot_upper_shape := RectangleShape2D.new()
 var _spear_thrust_started := false
-var _ledge_release_active := false
+var _ledge_release_left := 0.0
+var _ledge_release_direction := 0.0
 var _spear_art: Node2D
 
 @export var run_speed: float = 145.0
@@ -103,6 +106,7 @@ func _physics_process(delta: float) -> void:
 		sprite.speed_scale = 0.0
 		return
 	sprite.speed_scale = 1.0
+	_ledge_release_left = maxf(0.0, _ledge_release_left - delta)
 	hurt_left = maxf(0.0,hurt_left-delta)
 	attack_buffer = maxf(0.0,attack_buffer-delta)
 	if attack_left <= 0.0:
@@ -159,17 +163,20 @@ func _physics_process(delta: float) -> void:
 			get_parent().juice.sword_swing(self)
 			_strike()
 	var supported := not mounted or GROUND.has_support(self)
-	var was_grounded := is_on_floor() and supported
+	if mounted and is_on_floor() and not supported and velocity.y >= 0.0 and hurt_left <= 0.0 and _ledge_release_left <= 0.0:
+		_release_caught_ledge()
+	var was_grounded := is_on_floor() and supported and _ledge_release_left <= 0.0
 	# Rounded edge contacts must not cancel gravity or snap us back to a ledge.
 	floor_stop_on_slope = true
-	floor_snap_length = 14.0 if supported else 0.0
-	if supported or not is_on_floor():
-		_ledge_release_active = false
+	floor_snap_length = 14.0 if supported and _ledge_release_left <= 0.0 else 0.0
 	coyote_time = 0.1 if was_grounded else maxf(0.0, coyote_time - delta)
 	jump_buffer = maxf(0.0, jump_buffer - delta)
 	if control_enabled and Input.is_action_just_pressed("vikram_jump"):
 		jump_buffer = 0.12
 	var direction := Input.get_axis("vikram_left", "vikram_right") if control_enabled else 0.0
+	if _ledge_release_left > 0.0:
+		direction = 0.0
+		jump_buffer = 0.0
 	if mounted and attack_left > 0.0 and direction * facing < 0.0:
 		direction = 0.0
 	if mounted and attack_left > 0.0:
@@ -194,6 +201,10 @@ func _physics_process(delta: float) -> void:
 		velocity.x = knockback_x
 		knockback_x = move_toward(knockback_x,0.0,400.0*delta)
 		jump_buffer = 0.0
+	elif _ledge_release_left > 0.0:
+		var elapsed := LEDGE_BACKSTEP_DURATION - _ledge_release_left
+		var ease := smoothstep(0.0, 0.12, elapsed) * smoothstep(0.0, 0.12, _ledge_release_left)
+		velocity.x = _ledge_release_direction * LEDGE_BACKSTEP_SPEED * ease
 	elif stopping:
 		velocity.x = move_toward(velocity.x,0.0,700.0*delta)
 		jump_buffer = 0.0
@@ -216,15 +227,9 @@ func _physics_process(delta: float) -> void:
 			jumped.emit()
 	if Input.is_action_just_released("vikram_jump") and velocity.y < -125.0:
 		velocity.y = -125.0
-	if hurt_left <= 0.0:
+	if hurt_left <= 0.0 and _ledge_release_left <= 0.0:
 		_keep_combat_space()
 		velocity.x = clampf(velocity.x,-movement_limit,movement_limit)
-	if mounted and is_on_floor() and not supported and not jumped_this_frame and hurt_left <= 0.0 and not _ledge_release_active:
-		# One swept correction clears the lip; never add ongoing sideways speed.
-		_ledge_release_active = true
-		move_and_collide(Vector2(facing * 16.0, 0.0))
-		if is_zero_approx(direction):
-			velocity.x = 0.0
 	_check_quicksand_bank(direction, delta, was_grounded and not jumped_this_frame)
 	_update_mounted_upper_body(jumped_this_frame or not was_grounded)
 	var fall_speed := velocity.y
@@ -245,7 +250,14 @@ func _physics_process(delta: float) -> void:
 	if hurt_left > 0.0:
 		sprite.play("idle")
 	elif attack_left <= 0.0 and not stopping:
-		if _quicksand_bank_direction != 0.0:
+		if _ledge_release_left > 0.0 and is_on_floor():
+			# Keep facing the ledge and step away with a slow reversed gait.
+			sprite.speed_scale = 0.55
+			if _ledge_release_direction * facing < 0.0:
+				sprite.play_backwards("run")
+			else:
+				sprite.play("run")
+		elif _quicksand_bank_direction != 0.0:
 			if sprite.animation != &"raise":
 				sprite.play(&"raise")
 		elif not grounded:
@@ -264,6 +276,39 @@ func _physics_process(delta: float) -> void:
 	GROUND.pose(self,sprite,mounted,-23.0,delta)
 	if global_position.y > fall_limit:
 		die()
+
+func _release_caught_ledge() -> void:
+	# Clear the terrain we caught, even when facing into it after a short jump.
+	var away := 0.0
+	for i in get_slide_collision_count():
+		var contact := get_slide_collision(i)
+		if contact.get_normal().y < -0.2:
+			var offset := global_position.x - contact.get_position().x
+			# A checkpoint move may leave the previous frame's contacts cached.
+			var height := contact.get_position().y - global_position.y
+			if absf(offset) > 16.0 or height < -60.0 or height > 4.0:
+				continue
+			# Rounded bodies also touch real ramps off-center; those are safe footing.
+			var surface_point := contact.get_position() + Vector2(-signf(offset) * 0.5, 0.0)
+			var ray := PhysicsRayQueryParameters2D.create(surface_point + Vector2.UP * 4.0, surface_point + Vector2.DOWN * 4.0, 17)
+			ray.exclude = [get_rid()]
+			var surface := get_world_2d().direct_space_state.intersect_ray(ray)
+			if not surface.is_empty() and absf(surface.normal.x) > 0.05 and surface.normal.dot(Vector2.UP) >= cos(floor_max_angle):
+				continue
+			away = -facing
+			if absf(offset) > 0.1:
+				away = signf(offset)
+			elif absf(contact.get_normal().x) > 0.1:
+				away = signf(contact.get_normal().x)
+			break
+	if is_zero_approx(away):
+		return
+	# Normal collision movement performs an eased backstep over several frames.
+	_ledge_release_direction = away
+	_ledge_release_left = LEDGE_BACKSTEP_DURATION
+	coyote_time = 0.0
+	jump_buffer = 0.0
+	floor_snap_length = 0.0
 
 func _update_mounted_upper_body(airborne: bool) -> void:
 	if not mounted:
@@ -337,6 +382,8 @@ func _touching_spikes() -> bool:
 
 func respawn() -> void:
 	mounted = true
+	_ledge_release_left = 0.0
+	_ledge_release_direction = 0.0
 	_set_upper_body(_mounted_upper_shape, _mounted_upper_center)
 	_quicksand_bank_direction = 0.0
 	_quicksand_rescue_left = 0.0
@@ -420,7 +467,7 @@ func can_dismount_at_quicksand() -> bool:
 	return mounted and _quicksand_bank_direction != 0.0 and _can_toggle_mount()
 
 func _can_toggle_mount() -> bool:
-	return not dying and control_enabled and dismount_left <= 0.0 and mount_left <= 0.0 and horse_stop_left <= 0.0 and hurt_left <= 0.0 and attack_left <= 0.0 and is_on_floor()
+	return not dying and control_enabled and dismount_left <= 0.0 and mount_left <= 0.0 and horse_stop_left <= 0.0 and hurt_left <= 0.0 and attack_left <= 0.0 and is_on_floor() and (not mounted or (GROUND.has_support(self) and _ledge_release_left <= 0.0))
 
 func can_mount() -> bool:
 	if mounted or not _can_toggle_mount() or not is_instance_valid(trapped_horse) or horse_trapped or not water_zones.is_empty():

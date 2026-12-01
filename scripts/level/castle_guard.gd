@@ -202,9 +202,9 @@ func _draw() -> void:
 		draw_string(ThemeDB.fallback_font,z,"z",HORIZONTAL_ALIGNMENT_LEFT,-1,10,Color(0.8,0.77,0.62,0.65))
 		return
 	# Draw the same wall-clipped polygon used by detection, including node scale.
-	var tint := Color(0.83,0.69,0.36,0.045+suspicion*0.13)
+	var tint := Color(0.83,0.69,0.36,0.09+suspicion*0.13)
 	if suspicion>0.4:
-		tint = Color(0.94,0.39,0.19,0.10+suspicion*0.1)
+		tint = Color(0.94,0.39,0.19,0.14+suspicion*0.1)
 	if vision_polygon.size() >= 3:
 		draw_colored_polygon(vision_polygon,tint)
 	var marks := detection_stage()
