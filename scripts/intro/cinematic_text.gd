@@ -38,9 +38,8 @@ func configure(data: Array, fallback_font: Font) -> void:
 				glow.material = blend
 				glow.modulate.a = 0.25
 				glow_glyphs.append(glow)
-			var label: Label = glyph(group, character, font, font_size, Color(item.get("color", "#E8DCC3")))
-			if not item.get("shadow", true):
-				label.add_theme_color_override("font_shadow_color", Color.TRANSPARENT)
+			# Bright parchment lettering remains readable over fire, sky and silhouettes.
+			var label: Label = glyph(group, character, font, font_size, Color("fff1d6"))
 			glyphs.append(label)
 		var anchor: Array = item.get("anchor", [0.5, 0.5])
 		group.position = Vector2(float(anchor[0]) * 1920, float(anchor[1]) * 1080 - font.get_height(font_size) * 0.5)
@@ -54,6 +53,8 @@ func glyph(parent: Control, character: String, font: Font, font_size: int, color
 	label.add_theme_font_override("font", font)
 	label.add_theme_font_size_override("font_size", font_size)
 	label.add_theme_color_override("font_color", color)
+	label.add_theme_color_override("font_outline_color", Color("121019"))
+	label.add_theme_constant_override("outline_size", 4)
 	label.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.9))
 	label.add_theme_constant_override("shadow_offset_x", 2)
 	label.add_theme_constant_override("shadow_offset_y", 4)

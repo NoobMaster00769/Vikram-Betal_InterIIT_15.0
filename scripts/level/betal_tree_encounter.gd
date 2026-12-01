@@ -8,6 +8,7 @@ const FLIGHT = preload("res://scripts/level/betal_flight.gd")
 const FINALE = preload("res://scripts/finale/finale_flow.gd")
 const FOREST_BED = preload("res://assets/audio/intro/forest_story_bed.ogg")
 const JOURNEY = preload("res://scripts/level/nachiketa_journey.gd")
+const JUDGMENT = preload("res://scripts/level/betal_judgment.gd")
 @export var interaction_radius: float = 80
 @export_file("*.tscn") var next_level_scene: String = ""
 var player: CharacterBody2D
@@ -272,11 +273,13 @@ func _on_answer(choice: int) -> void:
 	_release_question_pause()
 	if not correct:
 		phase = "wrong_answer"
-		player.sprite.speed_scale = 1
-		player.sprite.modulate.a = 1
-		player.sprite.play("Death")
-		await get_tree().create_timer(.85).timeout
+		var judgment: Node2D = JUDGMENT.new()
+		judgment.name = "BetalJudgment"
+		get_parent().add_child(judgment)
+		judgment.play(player)
+		await judgment.finished
 		await _fade_cover(1.0,.35).finished
+		judgment.queue_free()
 		player.respawn()
 		player.global_position = question_checkpoint
 		player.invulnerability = 0

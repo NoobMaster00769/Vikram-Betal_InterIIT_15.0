@@ -1,0 +1,5 @@
+SCRIPT ERROR: Invalid access to property or key 'position' on a base object of type 'Nil'.
+   at: run_checks (res://tests/ending_smoke.gd:71)
+   GDScript backtrace (most recent call first):
+       [0] run_checks (res://tests/ending_smoke.gd:71)
+       [1] wait_seconds (res://tests/ending_smoke.gd:15)

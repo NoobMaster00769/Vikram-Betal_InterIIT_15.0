@@ -33,7 +33,9 @@ func build_credits() -> void:
 		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 		label.add_theme_font_size_override("font_size",int(block.get("font_size",42)))
-		label.add_theme_color_override("font_color",Color(block.get("color","#E8DCC3")))
+		label.add_theme_color_override("font_color",Color("fff1d6"))
+		label.add_theme_color_override("font_outline_color",Color("121019"))
+		label.add_theme_constant_override("outline_size",3)
 		label.add_theme_font_override("font",subtitle.get_theme_font("normal_font"))
 		credit_roll.add_child(label)
 		y += float(block.get("height",170))+float(block.get("gap",65))
