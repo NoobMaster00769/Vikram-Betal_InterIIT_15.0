@@ -12,11 +12,8 @@ void vertex() {
 	frame_uv = (local_uv - 0.5) * (atlas_rect.zw + 4.0) + atlas_rect.zw * 0.5;
 }
 
-float sprite_alpha(sampler2D atlas, vec2 texel, vec2 pixel) {
-	if (pixel.x < 0.0 || pixel.y < 0.0 || pixel.x >= atlas_rect.z || pixel.y >= atlas_rect.w) {
-		return 0.0;
-	}
-	return texture(atlas, (atlas_rect.xy + pixel) * texel).a;
+bool inside_frame(vec2 pixel) {
+	return pixel.x >= 0.0 && pixel.y >= 0.0 && pixel.x < atlas_rect.z && pixel.y < atlas_rect.w;
 }
 
 void fragment() {
@@ -24,7 +21,8 @@ void fragment() {
 	float halo = 0.0;
 	for (int x = -2; x <= 2; x++) {
 		for (int y = -2; y <= 2; y++) {
-			float neighbor = sprite_alpha(TEXTURE, TEXTURE_PIXEL_SIZE, frame_uv + vec2(float(x), float(y)));
+			vec2 pixel = frame_uv + vec2(float(x), float(y));
+			float neighbor = inside_frame(pixel) ? texture(TEXTURE, (atlas_rect.xy + pixel) * TEXTURE_PIXEL_SIZE).a : 0.0;
 			float distance_squared = float(x * x + y * y);
 			if (distance_squared <= 1.0) {
 				rim = max(rim, neighbor);
@@ -32,7 +30,8 @@ void fragment() {
 			halo = max(halo, neighbor * exp(-distance_squared * 0.2));
 		}
 	}
-	float outside = 1.0 - sprite_alpha(TEXTURE, TEXTURE_PIXEL_SIZE, frame_uv);
+	float center_alpha = inside_frame(frame_uv) ? texture(TEXTURE, (atlas_rect.xy + frame_uv) * TEXTURE_PIXEL_SIZE).a : 0.0;
+	float outside = 1.0 - center_alpha;
 	float breath = 0.95 + 0.05 * sin(TIME * 2.0);
 	COLOR = vec4(glow_color.rgb, outside * max(rim * 0.5, halo * 0.18) * breath);
 }

@@ -20,6 +20,11 @@ func run() -> void:
 	editable_scene.return_to_betal_on_completion = false
 	var ground: TileMapLayer = editable_scene.get_node("Main Layer")
 	check(ground.tile_set.get_physics_layers_count() == 1 and ground.tile_set.resource_path.ends_with("DesertTerrain.tres") and not ground.has_node("TerrainCollision") and not ground.has_node("Ramps"), "Desert uses native TileSet collision without separate terrain bodies")
+	var collision_complete := true
+	for cell: Vector2i in ground.get_used_cells():
+		var data := ground.get_cell_tile_data(cell)
+		collision_complete = collision_complete and data != null and data.get_collision_polygons_count(0) > 0
+	check(collision_complete, "Every painted tile on the solid terrain layer has collision")
 	var tile := ground.get_cell_tile_data(Vector2i.ZERO)
 	var original: PackedVector2Array = tile.get_collision_polygon_points(0, 0).duplicate()
 	var edited: PackedVector2Array = original.duplicate()
@@ -64,7 +69,9 @@ func run() -> void:
 		if ground.get_cell_tile_data(cell).get_custom_data("lethal"):
 			spikes.append(cell)
 	check(not spikes.is_empty(), "Spike tiles carry lethal custom data")
-	var spike_position := ground.to_global(ground.map_to_local(spikes[0]))
+	# This spike has room above it for the mounted body without intersecting a ledge.
+	var spike_position := ground.to_global(ground.map_to_local(Vector2i(71,-1)))
+	check(Vector2i(71,-1) in spikes, "The exposed test spike is lethal")
 	var contacts := [0]
 	rider.died.connect(func() -> void: contacts[0] += 1)
 	rider.global_position = spike_position + Vector2(0, -48)
@@ -89,6 +96,36 @@ func run() -> void:
 	await frames(2)
 	check(level.camera.offset == Vector2.ZERO and level.juice.shake == 0.0, "Reduced motion disables camera shake")
 	preferences.values.reduced_motion = saved_motion
+	rider.position = Vector2(702,-2)
+	rider.velocity = Vector2.ZERO
+	await frames(10)
+	Input.action_press("vikram_right")
+	await frames(45)
+	Input.action_release("vikram_right")
+	await frames(10)
+	check(rider.mounted and rider.is_on_floor() and rider.position.x > 785.0 and rider.position.x < 834.0, "The mounted horse can ride under the low overhang")
+	var lowest_y: float = rider.position.y
+	var bumped_ceiling := false
+	Input.action_press("vikram_jump")
+	for tick in range(12):
+		await frames(1)
+		lowest_y = minf(lowest_y, rider.position.y)
+		bumped_ceiling = bumped_ceiling or rider.is_on_ceiling()
+	Input.action_release("vikram_jump")
+	check(bumped_ceiling and lowest_y > -1.0, "The mounted rider hits the overhang before clipping into it")
+	await frames(12)
+	rider.toggle_mount()
+	await frames(44)
+	lowest_y = rider.position.y
+	bumped_ceiling = false
+	Input.action_press("vikram_jump")
+	for tick in range(12):
+		await frames(1)
+		lowest_y = minf(lowest_y, rider.position.y)
+		bumped_ceiling = bumped_ceiling or rider.is_on_ceiling()
+	Input.action_release("vikram_jump")
+	check(not rider.mounted and bumped_ceiling and lowest_y > -2.0, "On-foot Pabuji also hits the underside with his upper body")
+	rider.respawn()
 	# Check the endpoint trigger independently of the platforming route.
 	rider.position = Vector2(level.finish_x - 24, -98)
 	rider.velocity = Vector2.ZERO
