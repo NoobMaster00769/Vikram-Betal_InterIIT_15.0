@@ -236,7 +236,7 @@ func _build_page_tabs() -> void:
 	navigation.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	canvas.add_child(navigation)
 	for i in 2:
-		var reference := i == 1
+		var reference := i == 0
 		var tab := Button.new()
 		tab.name = "ReferenceBookmark" if reference else "MandalaBookmark"
 		tab.tooltip_text = "Reference & how to play (F1)" if reference else "Mandala & heritage"
@@ -319,7 +319,7 @@ func _apply_reference_page(value: bool) -> void:
 	reference_page.visible = value
 	heritage_page.visible = not value
 	for i in page_tabs.size():
-		var active := (i == 1) == value
+		var active := (i == 0) == value
 		page_tabs[i].add_theme_color_override("font_color", RED if active else INK)
 		page_tabs[i].get_node("Paper").modulate = Color.WHITE if active else Color(0.88,0.83,0.77)
 		page_tabs[i].queue_redraw()

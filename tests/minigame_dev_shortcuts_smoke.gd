@@ -44,7 +44,7 @@ func run() -> void:
 			game.completed.connect(func() -> void: completions[0] += 1)
 			game._rotate_tile(0, 1)
 		elif index == 1:
-			game.completed.connect(func(_accuracy: float) -> void: completions[0] += 1)
+			game.completed.connect(func() -> void: completions[0] += 1)
 			game._start_round()
 		else:
 			game.trial_completed.connect(func() -> void: completions[0] += 1)
@@ -63,7 +63,7 @@ func run() -> void:
 		if index == 0:
 			check(game.solved and game.tile_steps.all(func(v): return v == 0) and game.tile_nodes.all(func(t): return is_zero_approx(t.rotation)), "F2 restores every mandala tile, including an active turn")
 		elif index == 1:
-			check(game.phase == game.Phase.COMPLETE and game._accuracy() == 1.0 and game.round_index == game.chart.size() - 1, "F2 completes all rhythm phrases with full accuracy")
+			check(game.phase == game.Phase.COMPLETE and game.correct == game.notes.size(), "F2 completes the melody with every note matched")
 			check(game.hit_audio.values().all(func(audio): return not audio.playing) and not game.timeline.playing, "Rhythm completion stops demonstration audio")
 		else:
 			await create_timer(0.6).timeout
@@ -74,7 +74,7 @@ func run() -> void:
 		if index == 2:
 			game._on_result_pressed()
 		elif index == 1:
-			check(game.result_panel.visible, "Rhythm shows its completion popup")
+			check(game.continue_button.visible, "Rhythm shows its Continue button")
 			game.continue_button.pressed.emit()
 		else:
 			game.close_book()

@@ -164,15 +164,9 @@ func run() -> void:
 	check(not level.atmosphere.liquid_contact(Vector2(450, 240)).is_finite(), "Air below the middle platform has no invisible death plane")
 	await open_guardian()
 	check(level.minigame.has_method("_press_lane"), "Second challenge is rhythm")
-	for phrase in level.minigame.chart:
-		level.minigame._start_round()
-		for note in phrase.notes:
-			level.minigame._advance(note.time)
-			level.minigame._judge(note.lane)
-		level.minigame._advance(float(phrase.notes.back().time) + 0.60)
-		if level.minigame.phase == level.minigame.Phase.RESULT:
-			level.minigame._primary_action()
-	check(level.minigame.result_panel.visible, "Rhythm victory shows Continue popup")
+	level.minigame._start_round()
+	level.minigame._advance(float(level.minigame.notes.back().time) + 0.60)
+	check(level.minigame.continue_button.visible, "Rhythm completion shows Continue on the book page")
 	level.minigame.continue_button.pressed.emit()
 	await create_timer(0.7).timeout
 	check(level.active_index == 2 and level.guardians[1].cleared, "Rhythm victory unlocks second guardian")

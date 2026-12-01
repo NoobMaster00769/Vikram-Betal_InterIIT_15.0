@@ -780,8 +780,8 @@ func _build_navigation() -> void:
 	_navigation.z_index = 2
 	_navigation.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_navigation)
-	_board_button = _paper_tab("Board", Vector2(1764, 350), false)
-	_rules_button = _paper_tab("How to play", Vector2(1764, 450), true)
+	_rules_button = _paper_tab("How to play", Vector2(1764, 350), true)
+	_board_button = _paper_tab("Board", Vector2(1764, 450), false)
 	_update_tabs()
 
 
@@ -978,24 +978,16 @@ func _draw_board_page() -> void:
 
 
 func _draw_rules() -> void:
-	_line("THE GUARDIAN'S BOARD", 250, 175, 600, 23)
-	_line("Our 5x5 trial is a creative adaptation.", 250, 310, 600, 22, MUTED)
-	_line("How to play", 250, 250, 600, 54, INK, true)
-	_ornament(300, 280, 500)
-	var steps := [
-		["I. Find the far edge", "You are the ivory Raja, marked YOU.", "Reach any safe square in the top row."],
-		["II. Follow the green", "Click a green dot to move one square.", "A green ring lets you capture a guardian."],
-		["III. Watch the reply", "One guardian moves after your step.", "Bronze outlines show where it moved."],
-		["IV. Keep a route open", "Red hatching marks watched squares.", "Blocked clicks never cost you a turn."],
-	]
-	for i in steps.size():
-		var y := 350.0 + i * 132
-		_line(steps[i][0], 250, y, 600, 35, INK, true)
-		_line(steps[i][1], 250, y + 39, 600, 25)
-		_line(steps[i][2], 250, y + 71, 600, 25)
-	_ornament(300, 865, 500)
-	_line("No safe moves left? The board resets.", 245, 908, 610, 26, RED)
-	_line("Three repeats of a position also lose.", 245, 944, 610, 24, RED)
+	_line("How to play", 250, 218, 600, 54, INK, true)
+	_ornament(300, 258, 500)
+	_line("Reach the other side", 220, 345, 660, 52, GREEN, true)
+	_line("Move your Raja (YOU) to any safe", 245, 395, 610, 27)
+	_line("square in the top row to win.", 245, 431, 610, 27)
+	_ornament(345, 474, 410)
+	_line("Green dot: move one square.", 245, 540, 610, 27)
+	_line("Green ring: capture a guardian.", 245, 597, 610, 27)
+	_line("Red hatching: avoid that square.", 245, 654, 610, 27, RED)
+	_line("A guardian moves after each turn.", 245, 735, 610, 24, MUTED)
 	_line("Know the guardians", 1060, 220, 550, 49, INK, true)
 	_ornament(1100, 250, 470)
 	var types := [Piece.RATHA, Piece.ASHVA, Piece.GAJA, Piece.PADATI]

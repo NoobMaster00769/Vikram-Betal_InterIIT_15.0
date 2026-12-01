@@ -514,16 +514,12 @@ func _open_trial() -> void:
 		minigame.trial_completed.connect(_mark_trial_won)
 		minigame.close_requested.connect(_on_trial_closed)
 	else:
-		minigame.completed.connect(_rhythm_won if active_index == 1 else _mark_trial_won)
+		minigame.completed.connect(_mark_trial_won)
 		minigame.exit_requested.connect(_on_trial_closed)
 	ui.add_child(minigame)
 
 func _mark_trial_won() -> void:
 	trial_won = true
-
-func _rhythm_won(_accuracy: float) -> void:
-	trial_won = true
-
 
 func _on_trial_closed() -> void:
 	if phase != "trial":

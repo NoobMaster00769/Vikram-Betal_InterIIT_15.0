@@ -26,66 +26,52 @@ func run() -> void:
 	game.get_node("BookCanvas/HelpTab").pressed.emit()
 	check(game.get_node("BookCanvas/HowToPlay").is_visible_in_tree(), "Original How to Play tab opens")
 	game.get_node("BookCanvas/InstrumentsTab").pressed.emit()
-	game.get_node("BookCanvas/RightPage/Bansuri/SaButton").pressed.emit()
+	game.get_node("BookCanvas/RightPage/Bansuri/Row/Sounds/SaButton").pressed.emit()
 	check(game.hit_audio["sa"].playing, "Original instrument button still previews its sound")
-	check(game.chart.size() == 3 and game.notes.size() == 7, "Playable phrases load from the authored chart")
-	check(game.LANES == ["up", "down", "left", "right"], "Four lanes follow the requested order")
+	await process_frame
+	await process_frame
+	var instruments: Control = game.get_node("BookCanvas/RightPage")
+	var last_bottom: float = instruments.get_node("Heading").get_global_rect().end.y
+	check(game.correct_bar.get_global_rect().end.y < instruments.get_node("Heading").get_global_rect().position.y, "Progress bar sits above the page title")
+	for instrument in ["Bansuri", "Sitar", "Tabla"]:
+		var section: Control = instruments.get_node(instrument)
+		var art: Control = section.get_node("Row/Artwork")
+		var sounds: Control = section.get_node("Row/Sounds")
+		check(last_bottom < section.get_global_rect().position.y and not art.get_global_rect().intersects(sounds.get_global_rect()), "%s artwork and sounds have separate space" % instrument)
+		last_bottom = section.get_global_rect().end.y
+	check(game.notes.size() == 8, "One authored sequence contains eight notes")
+	var duration: float = game.lead_in + game.notes.back().time + 0.55
+	check(duration >= 10.0 and duration <= 12.0, "Countdown and melody fit the requested duration")
+	for index in range(1, game.notes.size()):
+		check(game.notes[index].time - game.notes[index - 1].time >= 1.2, "Notes are spaced at least 1.2 seconds apart")
+	check(game.LETTERS == ["W", "A", "S", "D"], "WASD matches Up, Left, Down, Right")
 	game.primary.pressed.emit()
-	check(game.phase == game.Phase.COUNTDOWN and game.timeline.playing, "Start begins a three-beat audio countdown")
+	check(game.phase == game.Phase.COUNTDOWN and game.timeline.playing, "Start begins the audio countdown")
 	game._advance(0.0)
+	press(KEY_UP)
+	await process_frame
+	await process_frame
+	check(game.correct == 0, "Arrow keys do not match chart notes")
 	press(KEY_W)
 	await process_frame
 	await process_frame
-	check(game.perfect == 1 and game.combo == 1 and game.flash_text[0] == "Perfect", "W matches the first Up note and gives immediate feedback")
-	game._advance(float(game.notes[1].time) + 0.10)
-	press(KEY_DOWN)
+	check(game.correct == 1 and game.flash_color[0] == game.GREEN, "W hits Up and flashes green")
+	game._advance(float(game.notes[1].time) + 0.12)
+	press(KEY_S)
 	await process_frame
 	await process_frame
-	check(game.good == 1 and game.combo == 2, "Arrow input inside the outer window gives Good")
-	press(KEY_LEFT)
-	await process_frame
-	await process_frame
-	check(game.strays == 1 and game.combo == 0 and game.flash_text[2] == "Off beat", "An off-beat press resets combo without consuming a different lane")
-	game._advance(float(game.notes[2].time) + game._hit_window() + 0.01)
-	check(game.misses == 1 and game.judgments[2] == game.Judgment.MISS, "A note that passes the window registers Miss")
-	game._advance(float(game.notes.back().time) + 0.65)
-	check(game.phase == game.Phase.RESULT and not game.passed and game.primary.text == "Retry phrase", "A failed run can retry")
+	check(game.correct == 2 and game.flash_color[2] == game.GREEN, "A valid S hit also flashes green")
+	game._advance(float(game.notes.back().time) + 0.60)
+	check(game.phase == game.Phase.COMPLETE and game.primary.text == "Replay" and game.continue_button.visible, "The melody finishes even with missed notes")
+	check(game.correct_count.text == "Correct notes   2 / 8", "The book retains only the correct-note progress")
 	game.primary.pressed.emit()
-	check(game.perfect == 0 and game.misses == 0 and game.strays == 0, "Retry resets the attempt")
-
-	# Override a single attempt to exercise overlapping windows and a same-time chord.
-	var overlap: Array[Dictionary] = [
-		{"time": 0.0, "lane": 0, "symbol": "quarter", "sound": "sa"},
-		{"time": 0.18, "lane": 0, "symbol": "eighth", "sound": "sa"},
-		{"time": 0.18, "lane": 1, "symbol": "half", "sound": "ga"},
-	]
-	game.notes = overlap
-	var overlap_lanes: Array[Array] = [[0, 1], [2], [], []]
-	game.lane_notes = overlap_lanes
-	game._reset_attempt()
-	game._advance(0.12)
-	game._judge(0)
-	game._judge(1)
-	check(game.judgments == [game.Judgment.PENDING, game.Judgment.PERFECT, game.Judgment.PERFECT], "Closest pending note wins and simultaneous lanes resolve independently")
-
-	game._prepare_round()
-	for round_number in game.chart.size():
-		game._start_round()
-		for note in game.notes:
-			game._advance(note.time)
-			game._judge(note.lane)
-		game._advance(float(game.notes.back().time) + 0.6)
-		if round_number < game.chart.size() - 1:
-			check(game.primary.text == "Next phrase", "A cleared phrase offers the next chart")
-			game._primary_action()
-	check(game.phase == game.Phase.COMPLETE and game.result_panel.visible and game.continue_button.has_focus(), "Final result presents centered Continue")
-	var accuracy := [-1.0]
+	check(game.phase == game.Phase.COUNTDOWN and game.correct == 0, "Replay resets the note progress")
+	var completions := [0]
 	var exits := [0]
-	game.completed.connect(func(value: float): accuracy[0] = value)
+	game.completed.connect(func(): completions[0] += 1)
 	game.exit_requested.connect(func(): exits[0] += 1)
-	game.continue_button.pressed.emit()
-	game.continue_button.pressed.emit()
-	await create_timer(0.70).timeout
-	check(accuracy[0] == 1.0 and exits[0] == 1, "Continue commits perfect accuracy and exits once")
+	press(KEY_ESCAPE)
+	await create_timer(0.75).timeout
+	check(completions[0] == 1 and exits[0] == 1, "Esc closes once and preserves the finished trial after replay")
 	print("RHYTHM CHECKS: %d failure(s)" % failures)
 	quit(1 if failures else 0)

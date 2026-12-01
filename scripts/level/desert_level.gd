@@ -4,8 +4,6 @@ signal level_completed
 
 const TUTORIAL = preload("res://scripts/level/desert_tutorial_book.gd")
 const BOOK_HUD = preload("res://scripts/level/tutorial_book_hud.gd")
-const PASSKEY = preload("res://scripts/level/castle_key_book.gd")
-const KEYS = preload("res://scripts/level/castle_elemental_keys.gd")
 const JUICE = preload("res://scripts/level/desert_juice.gd")
 const INTERACTION_PROMPT = preload("res://scripts/level/book_interaction_prompt.gd")
 const PAPER_TEXT_BUTTON = preload("res://scripts/level/paper_text_button.gd")
@@ -31,8 +29,6 @@ var ending: Node2D
 var tutorial: Control
 var tutorial_button: Button
 var tutorial_collected := false
-var passkey_viewer: Control
-var passkey_button: Button
 var _tutorial_hud: CanvasLayer
 
 func _ready() -> void:
@@ -88,19 +84,7 @@ func _build_combat() -> void:
 func _build_tutorial(layer: CanvasLayer) -> void:
 	_tutorial_hud = layer
 	var slots := BOOK_HUD.make_row(layer, "DesertHUDIcons")
-	var journey := get_tree().root.get_node_or_null("PabujiJourney")
-	if journey != null and is_instance_valid(journey.return_encounter) and journey.return_encounter.marvi_castle_completed:
-		passkey_viewer = PASSKEY.new()
-		layer.add_child(passkey_viewer)
-		passkey_viewer.closed.connect(_update_book_icons)
-		passkey_button = BOOK_HUD.ICON_BUTTON.new()
-		passkey_button.name = "OpenCluePage"
-		passkey_button.icon_caption = "Read clue page"
-		passkey_button.pressed.connect(open_passkey)
-		BOOK_HUD.add_slot(slots, passkey_button)
-		BOOK_HUD.add_key_hint(passkey_button, "Tab", "PasskeyShortcutHint")
-	else:
-		slots.offset_left = -120
+	slots.offset_left = -120
 	tutorial_button = BOOK_HUD.make_tome_button("Desert travel guide", open_tutorial)
 	tutorial_button.name = "OpenDesertTutorial"
 	BOOK_HUD.add_slot(slots, tutorial_button)
@@ -118,16 +102,6 @@ func open_tutorial() -> void:
 	tutorial.open_book()
 	_update_book_icons()
 
-func open_passkey() -> void:
-	if passkey_viewer == null or not _can_open_book():
-		return
-	var keys: Array[int] = []
-	keys.assign(KEYS.Element.values())
-	_dismount_prompt.set_available(false)
-	_mount_prompt.set_available(false)
-	passkey_viewer.present(true, true, keys)
-	_update_book_icons()
-
 func _can_open_book() -> bool:
 	return not recovering and not completed and not ending.active and not player.dying and not get_tree().paused
 
@@ -142,13 +116,6 @@ func _on_tutorial_closed() -> void:
 func _update_book_icons() -> void:
 	var available := _can_open_book()
 	tutorial_button.visible = tutorial_collected and available
-	if passkey_button != null:
-		passkey_button.visible = available
-
-func _input(event: InputEvent) -> void:
-	if passkey_viewer != null and event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_TAB and _can_open_book():
-		open_passkey()
-		get_viewport().set_input_as_handled()
 
 func reset_bandits() -> void:
 	for enemy in bandits:

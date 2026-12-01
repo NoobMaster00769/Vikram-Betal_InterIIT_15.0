@@ -29,7 +29,7 @@ func run() -> void:
 	root.add_child(editable_scene)
 	current_scene = editable_scene
 	var guide = editable_scene.tutorial
-	check(paused and guide.visible and editable_scene.passkey_button == null, "Standalone Desert opens its guide without an unearned Castle passkey")
+	check(paused and guide.visible and editable_scene.find_children("OpenCluePage", "Button", true, false).is_empty(), "Standalone Desert opens its guide without an unearned Castle passkey")
 	await create_timer(0.43).timeout
 	guide.next_button.pressed.emit()
 	guide.next_button.pressed.emit()

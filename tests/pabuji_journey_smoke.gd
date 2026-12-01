@@ -43,16 +43,13 @@ func run() -> void:
 		return
 	desert.tutorial.close_book()
 	await create_timer(0.9).timeout
-	check(desert.passkey_button.visible and desert.tutorial_button.visible and desert.passkey_button.get_global_rect().end.x < desert.tutorial_button.get_global_rect().position.x, "The earned Castle passkey sits left of the Desert tome")
+	check(desert.tutorial_button.visible and desert.find_children("OpenCluePage", "Button", true, false).is_empty(), "Desert shows its guide and keeps the earned passkey in Castle")
 	var tab := InputEventKey.new()
 	tab.keycode = KEY_TAB
 	tab.pressed = true
 	Input.parse_input_event(tab)
 	await process_frame
-	check(paused and desert.passkey_viewer.visible, "Tab opens the earned passkey in the Desert")
-	Input.parse_input_event(tab)
-	await process_frame
-	check(not paused and not desert.passkey_viewer.visible, "Tab closes the Desert passkey")
+	check(not paused, "Tab does not open the Castle passkey in Desert")
 	check(not forest.is_inside_tree() and is_instance_valid(forest), "Desert retains the exact forest and its story progress")
 	check(desert.ending.cage_window.visible and desert.ending.cage.position.y == 0, "Cows are trapped before the lever is used")
 	for enemy in desert.bandits:
