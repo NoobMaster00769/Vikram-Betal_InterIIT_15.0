@@ -1,6 +1,7 @@
 extends Control
 signal answered(choice: int)
 signal verdict_finished
+const BOOK_OPENING = preload("res://scripts/minigames/book_opening.gd")
 const INK: Color = Color("302735")
 const MUTED: Color = Color("655143")
 const FONT: Font = preload("res://assets/menu/fonts/PixelifySans.ttf")
@@ -14,6 +15,8 @@ var locked: bool = false
 var paper_sound: AudioStreamPlayer
 var select_sound: AudioStreamPlayer
 var entrance: Tween
+var book_art: TextureRect
+var page_content: Control
 var question_page: Control
 var dialogue_box: Control
 var response: Label
@@ -30,14 +33,15 @@ func _ready() -> void:
 	dim.size = size
 	dim.color = Color(.025,.025,.04,.78)
 	add_child(dim)
-	_image(self,PACK+"Updated Paper Book/Sprites/Inventory Book/Book Open and Close/Style 2/Open/4.png",Rect2(153.6,-105.8,1612.8,1296))
+	book_art = _image(self, "", Rect2(153.6,-105.8,1612.8,1296))
+	book_art.texture = BOOK_OPENING.FRAMES.back()
 	chapter = _label("",Rect2(442,270,440,90),47,true)
 	_ornament(Vector2(465,374),395)
 	_label("Betal asks…",Rect2(445,404,430,55),35,true)
 	question = _label("",Rect2(452,485,420,280),32)
 	question.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_label("Consider the heart of the tale.",Rect2(450,805,425,70),25)
-	_label("—  I  —",Rect2(440,891,445,30),23)
+	_label("Consider the heart of the tale.",Rect2(450,792,425,50),25)
+	_label("—  I  —",Rect2(440,852,445,30),20)
 	_label("Your answer",Rect2(1020,270,455,90),52,true)
 	_ornament(Vector2(1045,374),395)
 	_label("What does the story teach?",Rect2(1030,404,425,55),25)
@@ -72,7 +76,7 @@ func _ready() -> void:
 		button.pressed.connect(choose.bind(index))
 		buttons.append(button)
 
-	_label("—  II  —",Rect2(1020,891,450,30),23)
+	_label("—  II  —",Rect2(1020,852,450,30),20)
 	note = _label("",Rect2(440,990,1040,42),24)
 	note.add_theme_color_override("font_color",Color("c9af85"))
 	question_page = Control.new()
@@ -81,8 +85,15 @@ func _ready() -> void:
 	question_page.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var book_nodes: Array[Node] = get_children()
 	add_child(question_page)
+	page_content = Control.new()
+	page_content.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	book_art.reparent(question_page)
+	question_page.add_child(page_content)
 	for child: Node in book_nodes:
-		child.reparent(question_page)
+		if child != dim and child != book_art:
+			child.reparent(page_content)
+	dim.reparent(question_page)
+	question_page.move_child(dim, 0)
 	_build_dialogue_box()
 	paper_sound = AudioStreamPlayer.new()
 	paper_sound.stream = preload("res://assets/menu/sounds/paper.wav")
@@ -168,7 +179,8 @@ func _label(value: String, bounds: Rect2, font_size: int, heading: bool = false)
 
 func _image(parent: Node, path: String, bounds: Rect2) -> TextureRect:
 	var art: TextureRect = TextureRect.new()
-	art.texture = load(path)
+	if not path.is_empty():
+		art.texture = load(path)
 	art.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	art.position = bounds.position
 	art.size = bounds.size
@@ -200,14 +212,30 @@ func present(story: Dictionary, retry: bool = false) -> void:
 		buttons[index].text = "%d.  %s" % [index+1,story.choices[index]]
 		buttons[index].disabled = false
 		buttons[index].show()
-	note.text = "The same question awaits. Consider the choice made in the tale." if retry else "1 / 2  Choose     ↑ ↓  Navigate     Enter  Answer"
+	note.text = "The same question awaits. Consider the choice made in the tale." if retry else "Press 1 or 2 to answer, or use ↑ ↓ and Enter."
 	show()
 	paper_sound.play()
-	if entrance != null: entrance.kill()
-	modulate.a = 0
+	if entrance != null:
+		entrance.kill()
+	modulate.a = 1.0
+	var preferences := get_node_or_null("/root/Preferences")
+	if preferences != null and bool(preferences.values.get("reduced_motion", false)):
+		_finish_opening()
+		return
+	locked = true
+	page_content.hide()
+	book_art.texture = BOOK_OPENING.FRAMES[0]
 	entrance = create_tween()
-	entrance.tween_property(self,"modulate:a",1.0,.25)
-	buttons[0].grab_focus.call_deferred()
+	for index in range(1, BOOK_OPENING.FRAMES.size()):
+		entrance.tween_interval(0.12)
+		entrance.tween_callback(book_art.set_texture.bind(BOOK_OPENING.FRAMES[index]))
+	entrance.tween_callback(_finish_opening)
+
+func _finish_opening() -> void:
+	book_art.texture = BOOK_OPENING.FRAMES.back()
+	page_content.show()
+	locked = false
+	buttons[0].grab_focus()
 
 func choose(index: int) -> void:
 	if locked or not visible or index < 0 or index >= buttons.size():

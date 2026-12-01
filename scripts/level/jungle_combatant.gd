@@ -5,6 +5,8 @@ const ART := {
 	"skeleton": preload("res://Levels/Level Sprites/Final Boss/skeleton_summon.tscn"),
 	"archer": preload("res://Levels/Level Sprites/Final Boss/skeleton_archer.tscn"),
 	"special": preload("res://Levels/Level Sprites/Final Boss/special_summon.tscn")}
+const HEALTH_BAR = preload("res://scripts/level/jungle_health_bar.gd")
+var summon_bar: Control
 var kind: String = "skeleton"
 var fight: Node2D
 var sprite: AnimatedSprite2D
@@ -70,6 +72,13 @@ func _ready() -> void:
 		_play("idle" if kind == "special" else "summoned")
 		if kind == "special":
 			timer = 1.2
+			summon_bar = HEALTH_BAR.new()
+			summon_bar.summon_style = true
+			summon_bar.position = Vector2(-25, -74)
+			summon_bar.size = Vector2(50, 8)
+			summon_bar.max_value = max_health
+			summon_bar.value = health
+			add_child(summon_bar)
 
 func _play(clip: String) -> void:
 	sprite.play(clip)
@@ -204,7 +213,6 @@ func _physics_process(delta: float) -> void:
 	move_and_slide()
 	global_position.x = clampf(global_position.x, fight.arena_left + radius, fight.arena_right - radius)
 	_align_art()
-	queue_redraw()
 
 func _play_movement() -> void:
 	if state != "idle":
@@ -346,7 +354,7 @@ func die() -> void:
 	elif kind == "special":
 		fight.landing_warning = false
 
-func _draw() -> void:
-	if kind == "special" and state != "dead" and state != "hidden":
-		draw_rect(Rect2(-20, -70, 40, 3), Color("281e31"))
-		draw_rect(Rect2(-20, -70, 40.0 * health / max_health, 3), Color("d1b275"))
+func _process(_delta: float) -> void:
+	if summon_bar != null:
+		summon_bar.visible = state not in ["dead", "hidden"]
+		summon_bar.value = health

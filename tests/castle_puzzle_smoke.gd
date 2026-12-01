@@ -133,6 +133,10 @@ func run_checks() -> void:
 	await frames(2)
 	check(encounter.phase=="question" and encounter.question_panel.question_page.visible,"Continuing Betal's dialogue opens the second question page")
 	check(encounter.question_panel.visible and current_scene.player.carrying_betal,"Question book and carried Betal are restored")
+	var panel: Control = encounter.question_panel
+	check(panel.locked and not panel.page_content.visible and panel.book_art.texture == panel.BOOK_OPENING.FRAMES[0], "The question starts with the closed book")
+	await create_timer(0.45).timeout
+	check(not panel.locked and panel.page_content.visible and panel.book_art.texture == panel.BOOK_OPENING.FRAMES.back() and panel.buttons[0].has_focus(), "The book opens and focuses the first answer while gameplay is paused")
 	encounter._release_question_pause()
 	# Verify story-hosted return preserves the existing forest, rather than restarting.
 	var forest: Node2D = current_scene
