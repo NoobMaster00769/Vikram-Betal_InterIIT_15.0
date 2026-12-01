@@ -1,9 +1,20 @@
 extends Control
-## Loops use the live level's sprite sheets without instantiating fighters or advancing the world.
+## Render copies of the authored desert and pose actors without running gameplay.
 const ART = preload("res://scripts/level/desert_animation_frames.gd")
+const GROUND = preload("res://scripts/level/desert_grounding.gd")
+const SPEAR_ART = preload("res://scripts/player/pabuji_spear.gd")
+const PROMPT = preload("res://scripts/level/book_interaction_prompt.gd")
 const FONT = preload("res://assets/menu/fonts/PixelifySans.ttf")
-const MOUNTED_Y := 174.0
-const FLOOR := 211.0
+# Frame the open track near the mounted bandits and the ridge near the foot bandits.
+const CHASE_FLOOR := Vector2(2450, 96)
+const COMBAT_FLOOR := Vector2(3648, -96)
+const BANK_CLEARANCE := 32.0
+const ZOOM := 1.6
+
+var viewport: SubViewport
+var camera: Camera2D
+var shore: Vector2
+var pool_materials: Array[ShaderMaterial] = []
 var rider: AnimatedSprite2D
 var foot: AnimatedSprite2D
 var horse: AnimatedSprite2D
@@ -11,167 +22,250 @@ var opponent: AnimatedSprite2D
 var fleeing_bandit: AnimatedSprite2D
 var caption: Label
 var controls: Label
+var damage_number: Label
 var action_prompt: Control
 var page := 0
 var elapsed := 0.0
 var reduced_motion := false
-var parked_frames: SpriteFrames
 var standing_damage: int
 var charge_damage: int
-
-func configure(player: CharacterBody2D) -> void:
-	standing_damage = player.SPEAR_STANDING_DAMAGE
-	charge_damage = player.SPEAR_GALLOP_DAMAGE
-	rider = _sprite(player.mounted_frames)
-	parked_frames = ART.strip("res://assets/pabuji/updated/horse", [["idle", "Idle", 6, true]])
-	horse = _sprite(parked_frames)
-	foot = _sprite(player.foot_frames)
-	opponent = _sprite(ART.foot_bandit())
-	opponent.flip_h = true
-	fleeing_bandit = _sprite(ART.mounted("res://assets/Pabuji-Mounted-Animations/Bandits/Short-Hair/Deep-Brown"))
-	caption = Label.new()
-	caption.position = Vector2(8, 246)
-	caption.size = Vector2(size.x - 16, 38)
-	caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	caption.add_theme_font_override("font", FONT)
-	caption.add_theme_font_size_override("font_size", 23)
-	caption.add_theme_color_override("font_color", Color("f6d89d"))
-	add_child(caption)
-	controls = Label.new()
-	controls.position = Vector2(12, 10)
-	controls.size = Vector2(307, 29)
-	controls.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
-	controls.add_theme_font_override("font", FONT)
-	controls.add_theme_font_size_override("font_size", 19)
-	controls.add_theme_color_override("font_color", Color("fff1bf"))
-	controls.add_theme_color_override("font_outline_color", Color("332635"))
-	controls.add_theme_constant_override("outline_size", 5)
-	add_child(controls)
-	action_prompt = preload("res://scripts/level/book_interaction_prompt.gd").new()
-	add_child(action_prompt)
+var contact_time: float
 
 func _ready() -> void:
 	clip_contents = true
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 
-func _sprite(frames: SpriteFrames) -> AnimatedSprite2D:
+func configure(level: Node2D) -> void:
+	var player: CharacterBody2D = level.player
+	standing_damage = player.SPEAR_STANDING_DAMAGE
+	charge_damage = player.SPEAR_GALLOP_DAMAGE
+	contact_time = float(player.SPEAR_CONTACT_FIRST) / player.mounted_frames.get_animation_speed(&"attack")
+	viewport = SubViewport.new()
+	viewport.size = Vector2i(int(size.x), 239)
+	viewport.transparent_bg = true
+	viewport.canvas_item_default_texture_filter = Viewport.DEFAULT_CANVAS_ITEM_TEXTURE_FILTER_NEAREST
+	viewport.render_target_update_mode = SubViewport.UPDATE_WHEN_VISIBLE
+	add_child(viewport)
+	var image := TextureRect.new()
+	image.texture = viewport.get_texture()
+	image.size = Vector2(viewport.size)
+	image.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	image.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(image)
+
+	for path in ["Background", "Main Layer", "Decoration"]:
+		_copy_tiles(level.get_node(path))
+	for path in ["Main Layer/DesertBackground", "DesertBackground"]:
+		var source := level.get_node(path) as Node2D
+		var backdrop := source.duplicate(0) as Node2D
+		backdrop.transform = source.global_transform
+		viewport.add_child(backdrop)
+	for path in ["ShallowWater", "LongWater", "FarWater"]:
+		var pool := level.get_node(path)
+		_copy_water(pool.surface)
+	var shallow_water := level.get_node("ShallowWater")
+	shore = shallow_water.to_global(Vector2(shallow_water.pool_size.x, 0))
+	camera = Camera2D.new()
+	camera.zoom = Vector2.ONE * ZOOM
+	viewport.add_child(camera)
+	camera.make_current()
+
+	rider = _sprite(player.mounted_frames, player.sprite)
+	rider.material = player.sprite.material.duplicate()
+	var spear := SPEAR_ART.new()
+	rider.add_child(spear)
+	spear.bind(rider, player.mounted_frames)
+	horse = _sprite(ART.strip("res://assets/pabuji/updated/horse", [["idle", "Idle", 6, true]]), player.sprite)
+	foot = _sprite(player.foot_frames, player.sprite)
+	opponent = _bandit(level.bandits, false)
+	fleeing_bandit = _bandit(level.bandits, true)
+
+	controls = _label(Vector2(12, 8))
+	caption = _label(Vector2(12, 244))
+	caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	damage_number = _label(Vector2.ZERO)
+	damage_number.size.x = 54
+	damage_number.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	damage_number.add_theme_font_size_override("font_size", 26)
+	action_prompt = PROMPT.new()
+	action_prompt.scale = Vector2.ONE * 0.8
+	add_child(action_prompt)
+
+func _copy_tiles(source: TileMapLayer) -> void:
+	var layer := TileMapLayer.new()
+	layer.name = source.name
+	layer.tile_set = source.tile_set
+	layer.tile_map_data = source.tile_map_data
+	layer.transform = source.global_transform
+	layer.modulate = source.modulate
+	layer.z_index = source.z_index
+	layer.collision_enabled = false
+	layer.navigation_enabled = false
+	viewport.add_child(layer)
+
+func _copy_water(source: ColorRect) -> void:
+	var surface := ColorRect.new()
+	var transform := source.get_global_transform()
+	surface.position = source.global_position
+	surface.rotation = transform.get_rotation()
+	surface.scale = transform.get_scale()
+	surface.size = source.size
+	surface.color = source.color
+	surface.z_index = source.z_index
+	surface.material = source.material.duplicate()
+	surface.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	surface.material.set_shader_parameter("disturbance_age", 8.0)
+	viewport.add_child(surface)
+	pool_materials.append(surface.material)
+
+func _sprite(frames: SpriteFrames, source: AnimatedSprite2D = null) -> AnimatedSprite2D:
 	var actor := AnimatedSprite2D.new()
 	actor.sprite_frames = frames
-	actor.scale = Vector2.ONE * 1.6
-	actor.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	add_child(actor)
+	if source != null:
+		actor.centered = source.centered
+		actor.offset = source.offset
+		actor.scale = source.global_scale.abs()
+	actor.z_index = 8
+	viewport.add_child(actor)
 	return actor
+
+func _bandit(bandits: Array[CharacterBody2D], mounted: bool) -> AnimatedSprite2D:
+	for bandit in bandits:
+		if bandit.mounted == mounted:
+			return _sprite(bandit.sprite.sprite_frames, bandit.sprite)
+	# The lessons remain available in authored versions with fewer enemies.
+	var frames := ART.mounted("res://assets/Pabuji-Mounted-Animations/Bandits/Short-Hair/Deep-Brown") if mounted else ART.foot_bandit()
+	return _sprite(frames)
+
+func _label(at: Vector2) -> Label:
+	var label := Label.new()
+	label.position = at
+	label.size = Vector2(size.x - 24, 40)
+	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	label.add_theme_font_override("font", FONT)
+	label.add_theme_font_size_override("font_size", 21)
+	label.add_theme_color_override("font_color", Color("f8dfae"))
+	label.add_theme_color_override("font_outline_color", Color("332635"))
+	label.add_theme_constant_override("outline_size", 5)
+	add_child(label)
+	return label
 
 func show_lesson(index: int, reduced: bool) -> void:
 	page = index
 	reduced_motion = reduced
-	elapsed = (5.0 if page == 1 else 3.5) if reduced else 0.0
+	elapsed = [1.75, 4.42, 2.65][page] if reduced else 0.0
+	for material in pool_materials:
+		material.set_shader_parameter("motion", 0.0 if reduced else 1.0)
 	_pose()
 
 func _process(delta: float) -> void:
 	if not is_visible_in_tree() or reduced_motion:
 		return
-	elapsed = fposmod(elapsed + delta, 6.0 if page in [0, 1] else 4.0)
+	elapsed = fposmod(elapsed + delta, [6.6, 6.0, 4.0][page])
 	_pose()
 
 func _pose() -> void:
-	horse.visible = page == 0 and elapsed >= 0.6
-	foot.visible = horse.visible
-	opponent.visible = page == 1
-	fleeing_bandit.visible = page == 0
-	controls.text = ""
-	var action := ""
-	var prompt_position := Vector2(12, 105)
+	rider.show()
+	horse.hide()
+	foot.hide()
+	opponent.hide()
+	fleeing_bandit.hide()
+	damage_number.hide()
+	var focus := CHASE_FLOOR if page == 0 else (COMBAT_FLOOR if page == 1 else shore + Vector2(-13, 0))
+	camera.position = focus - Vector2(0, 48)
+	camera.force_update_scroll()
 	match page:
-		0:
-			var progress := minf(elapsed / 3.25, 1.0)
-			rider.position = Vector2(55 + 299 * progress, 84)
-			_set_clip(rider, &"run" if progress < 1.0 else &"idle", elapsed)
-			horse.show()
-			horse.position = Vector2(66, 174)
-			var remounting := elapsed >= 4.85
-			var horse_frames := rider.sprite_frames if elapsed < 0.6 or remounting else parked_frames
-			if horse.sprite_frames != horse_frames:
-				horse.sprite_frames = horse_frames
-			if remounting:
-				_set_clip(horse, &"mount" if elapsed < 5.45 else &"idle", elapsed - 4.85)
-			else:
-				_set_clip(horse, &"dismount" if elapsed < 0.6 else &"idle", elapsed)
-			var retreat := clampf((elapsed - 3.5) / 1.35, 0.0, 1.0)
-			foot.position = Vector2(lerpf(93 + clampf(elapsed - 0.6, 0.0, 2.9) * 37, 93, retreat), 183)
-			foot.flip_h = elapsed >= 3.5
-			foot.visible = elapsed >= 0.6 and not remounting
-			_set_clip(foot, &"run", elapsed)
-			var fleeing := maxf(elapsed - 2.7, 0.0)
-			fleeing_bandit.position = Vector2(321 + fleeing * 134, 174)
-			_set_clip(fleeing_bandit, &"run" if fleeing > 0.0 else &"idle", elapsed)
-			caption.text = "Stay mounted for distance" if elapsed < 3.25 or remounting else "Too late · Bandits escape"
-			if elapsed < 1.15:
-				controls.text = "E · Dismount"
-			elif elapsed >= 4.6 or reduced_motion:
-				action = "Mount"
-		1:
-			var charging := elapsed >= 3.0
-			var time := fposmod(elapsed, 3.0)
-			var strike_time := 1.0 if charging else 0.65
-			var hit := time >= strike_time + 4.0 / 12.0
-			var attack_clip := &"attack" if charging else &"attack_idle"
-			var approach := clampf(time / (strike_time + 0.35), 0.0, 1.0)
-			rider.position = Vector2(lerpf(57, 247, approach) if charging else 247.0, MOUNTED_Y)
-			var in_swing := time >= strike_time and time < strike_time + 0.68
-			var idle_clip := &"run" if charging and time < strike_time else &"idle"
-			_set_clip(rider, attack_clip if in_swing else idle_clip, time - strike_time if in_swing else time)
-			opponent.position = Vector2(310 + (16 if hit else 0), 177)
-			opponent.modulate = Color("ffbf98") if hit and time < strike_time + 0.48 else Color.WHITE
-			_set_clip(opponent, &"idle", time)
-			controls.text = "[Left click] Thrust"
-			if charging and time < strike_time and not reduced_motion:
-				controls.text = "[D / →] Gallop"
-			caption.text = "%d standing  /  %d at a gallop" % [standing_damage, charge_damage] if reduced_motion else ("Galloping charge" if charging else "Standing thrust")
-		2:
-			var approach := 1.0 - pow(1.0 - clampf(elapsed / 1.75, 0.0, 1.0), 2)
-			rider.position = Vector2(57 + 171 * approach, MOUNTED_Y)
-			var clip := &"run" if elapsed < 1.12 else (&"stop" if elapsed < 1.85 else &"idle")
-			_set_clip(rider, clip, elapsed - 1.12 if clip == &"stop" else elapsed)
-			if elapsed >= 1.85:
-				action = "Dismount"
-				prompt_position = Vector2(133, 47)
-			else:
-				controls.text = "[D / →] Ride"
-			caption.text = "Horse stops at the bank" if elapsed > 1.12 else "Approaching quicksand"
-	action_prompt.position = prompt_position
+		0: _pose_chase()
+		1: _pose_thrust()
+		2: _pose_bank()
+
+func _pose_chase() -> void:
+	var start := CHASE_FLOOR - Vector2(89, 0)
+	var mounted_run := elapsed < 2.6
+	var bandit_distance := 68 + 119 * smoothstep(0.25, 2.5, elapsed) if mounted_run else 68 + 190 * smoothstep(3.18, 5.5, elapsed)
+	_pose_actor(fleeing_bandit, start + Vector2(bandit_distance, 0), &"run", elapsed, true)
+	fleeing_bandit.show()
+	if mounted_run:
+		var distance := 143 * smoothstep(0.14, 2.4, elapsed)
+		_pose_actor(rider, start + Vector2(distance, 0), &"run", elapsed, true)
+		controls.text = "D / → · Gallop"
+		caption.text = "Stay mounted to keep up"
+		action_prompt.set_available(false)
+		return
+
+	var time := elapsed - 2.6
+	controls.text = "E · Dismount" if time < 0.65 else "D / → · Run"
+	caption.text = "On foot, the bandit gets away"
+	if time >= 3.25:
+		var mount_time := time - 3.25
+		_pose_actor(rider, start, &"mount" if mount_time < 0.65 else &"idle", mount_time, true)
+	elif time >= 0.65:
+		rider.hide()
+		_pose_actor(horse, start, &"idle", time, true)
+		var distance := 61 * (smoothstep(0.65, 1.92, time) - smoothstep(2.18, 3.0, time))
+		var walking := time < 3.0
+		_pose_actor(foot, start + Vector2(distance, 0), &"run" if walking else &"idle", time, false, time >= 2.18)
+		horse.show()
+		foot.show()
+	else:
+		_pose_actor(rider, start, &"dismount", time, true)
+	_show_prompt("Mount" if time >= 3.0 and time < 3.25 else "", start)
+
+func _pose_thrust() -> void:
+	var charging := elapsed >= 3.0
+	var time := fposmod(elapsed, 3.0)
+	var strike_time := 1.0 if charging else 0.65
+	var hit_age := time - strike_time - contact_time
+	var enemy_feet := COMBAT_FLOOR + Vector2(36, 0)
+	var shove := 16 * smoothstep(0.0, 0.26, hit_age)
+	_pose_actor(opponent, enemy_feet + Vector2(shove, 0), &"idle", time, false, true)
+	opponent.modulate = Color("ffbf98") if hit_age >= 0.0 and hit_age < 0.16 else Color.WHITE
+	opponent.show()
+
+	var approach := smoothstep(0.0, strike_time + contact_time, time)
+	var rider_x := lerpf(-86.0, -17.0, approach) if charging else -17.0
+	var in_swing := time >= strike_time and time < strike_time + 0.68
+	var attack_clip := &"attack" if charging else &"attack_idle"
+	var travel_clip := &"run" if charging and time < strike_time else &"idle"
+	_pose_actor(rider, COMBAT_FLOOR + Vector2(rider_x, 0), attack_clip if in_swing else travel_clip,
+			time - strike_time if in_swing else time, true)
+	controls.text = "D / → · Gallop" if charging and time < strike_time else "Left click · Thrust"
+	caption.text = "%d standing  /  %d at a gallop" % [standing_damage, charge_damage] if reduced_motion else ("Galloping charge" if charging else "Standing thrust")
+	if hit_age >= 0.0 and hit_age < 0.92:
+		damage_number.text = "−%d" % (charge_damage if charging else standing_damage)
+		damage_number.position = viewport.canvas_transform * (enemy_feet + Vector2(shove, -58 - hit_age * 14)) - Vector2(27, 20)
+		damage_number.show()
+	action_prompt.set_available(false)
+
+func _pose_bank() -> void:
+	var safe_feet := shore + Vector2(BANK_CLEARANCE, 0)
+	var approach := 1.0 - pow(1.0 - clampf(elapsed / 1.75, 0.0, 1.0), 2)
+	var feet := safe_feet + Vector2(77 * (1.0 - approach), 0)
+	var clip := &"run" if elapsed < 1.12 else (&"stop" if elapsed < 1.75 else &"raise")
+	var clip_start := 0.0 if clip == &"run" else (1.12 if clip == &"stop" else 1.75)
+	_pose_actor(rider, feet, clip, elapsed - clip_start, true, true)
+	controls.text = "A / ← · Ride" if elapsed < 1.75 else ""
+	caption.text = "Horse stops at the bank" if elapsed >= 1.75 else "Approaching quicksand"
+	_show_prompt("Dismount" if elapsed >= 1.85 else "", feet)
+
+func _show_prompt(action: String, feet: Vector2) -> void:
 	if not action.is_empty():
+		var panel_at := viewport.canvas_transform * feet
+		action_prompt.position = Vector2(clampf(panel_at.x - 76, 8, size.x - 150), clampf(panel_at.y - 151, 8, 150))
 		action_prompt.set_caption(action)
 	action_prompt.set_available(not action.is_empty())
-	queue_redraw()
 
-func _set_clip(actor: AnimatedSprite2D, clip: StringName, time: float) -> void:
+func _pose_actor(actor: AnimatedSprite2D, feet: Vector2, clip: StringName, time: float, mounted: bool, face_left: bool = false) -> void:
+	actor.flip_h = face_left
 	actor.animation = clip
-	var count := actor.sprite_frames.get_frame_count(clip)
-	var index := int(maxf(time, 0.0) * actor.sprite_frames.get_animation_speed(clip))
-	actor.frame = index % count if actor.sprite_frames.get_animation_loop(clip) else mini(index, count - 1)
+	var frames := actor.sprite_frames
+	var count := frames.get_frame_count(clip)
+	var index := int(maxf(time, 0.0) * frames.get_animation_speed(clip))
+	actor.frame = index % count if frames.get_animation_loop(clip) else mini(index, count - 1)
+	var offset := GROUND.MOUNTED_GROUND_OFFSET if mounted else -23.0
+	if mounted and actor.frame == 2 and clip in [&"run", &"attack"]:
+		offset += 2.0
+	actor.position = feet + Vector2(0, offset)
 
 func _draw() -> void:
-	draw_rect(Rect2(Vector2.ZERO, size), Color("4b3538"))
-	draw_circle(Vector2(340, 54), 25, Color("f2ad56"))
-	draw_colored_polygon(PackedVector2Array([Vector2(0, 147), Vector2(73, 103), Vector2(164, 130), Vector2(308, 88), Vector2(size.x, 126), Vector2(size.x, FLOOR), Vector2(0, FLOOR)]), Color("996046"))
-	draw_rect(Rect2(0, FLOOR, size.x, 27), Color("765044"))
-	if page == 0:
-		draw_rect(Rect2(0, 131, size.x, 8), Color("b78053"))
-		draw_string(FONT, Vector2(309, 27), "Mounted", HORIZONTAL_ALIGNMENT_LEFT, -1, 20, Color("ffe4a9"))
-		draw_string(FONT, Vector2(12, 154), "On foot", HORIZONTAL_ALIGNMENT_LEFT, -1, 20, Color("ffe4a9"))
-		draw_line(Vector2(354, 43), Vector2(354, 210), Color("f6ce8b"), 2)
-	elif page == 1:
-		var charging := elapsed >= 3.0
-		var hit := fposmod(elapsed, 3.0) >= (1.0 if charging else 0.65) + 4.0 / 12.0
-		var damage := charge_damage if charging else standing_damage
-		draw_rect(Rect2(283, 106, 91, 10), Color("442b2f"))
-		draw_rect(Rect2(285, 108, 87 * (1.0 - (damage / 65.0 if hit else 0.0)), 6), Color("d66c55"))
-		if hit:
-			draw_string(FONT, Vector2(300, 97), "-%d" % damage, HORIZONTAL_ALIGNMENT_LEFT, -1, 27, Color("ffd374"))
-	else:
-		draw_rect(Rect2(281, FLOOR - 9, size.x - 281, 36), Color("ae7847"))
-		for index in range(4):
-			var at := Vector2(289 + index * 29 + sin(elapsed * 3.0 + index) * 5, FLOOR + 4 + index % 2 * 9)
-			draw_line(at, at + Vector2(18, 0), Color("e3b86a"), 2)
-		draw_string(FONT, Vector2(286, 132), "Quicksand", HORIZONTAL_ALIGNMENT_LEFT, -1, 20, Color("ffe4a9"))
+	draw_rect(Rect2(Vector2.ZERO, size), Color("241822"))

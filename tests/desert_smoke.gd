@@ -30,6 +30,10 @@ func run() -> void:
 	current_scene = editable_scene
 	var guide = editable_scene.tutorial
 	check(paused and guide.visible and editable_scene.find_children("OpenCluePage", "Button", true, false).is_empty(), "Standalone Desert opens its guide without an unearned Castle passkey")
+	var preview_ground := guide.preview.viewport.get_node("Main Layer") as TileMapLayer
+	check(preview_ground.tile_map_data == ground.tile_map_data and preview_ground.tile_set == ground.tile_set and not preview_ground.collision_enabled, "Desert preview uses the authored terrain without its collisions")
+	var pool_material: ShaderMaterial = editable_scene.get_node("ShallowWater").surface.material
+	check(guide.preview.pool_materials[0] != pool_material and guide.preview.pool_materials[0].shader == pool_material.shader, "The preview uses a private copy of the real quicksand material")
 	await create_timer(0.43).timeout
 	guide.next_button.pressed.emit()
 	guide.next_button.pressed.emit()
@@ -51,6 +55,17 @@ func run() -> void:
 	var halted_at: Vector2 = guide.preview.rider.position
 	await create_timer(0.30).timeout
 	check(guide.page == 2 and guide.preview.rider.position == halted_at and guide.preview.caption.text == "Horse stops at the bank" and guide.preview.action_prompt.caption.text == "Dismount" and guide.preview.action_prompt.visible, "Quicksand preview holds the horse at the bank")
+	var pool = editable_scene.get_node("ShallowWater")
+	var right_bank: Vector2 = pool.to_global(Vector2(pool.pool_size.x, 0))
+	check(is_equal_approx(halted_at.x, right_bank.x + 32.0) and guide.preview.rider.flip_h, "The preview reins in on the authored right bank facing the pool")
+	var preview: Control = guide.preview
+	var spear: Node2D = preview.rider.get_child(0)
+	preview.elapsed = 2.4
+	preview._pose()
+	check(preview.rider.animation == &"raise" and preview.rider.frame >= preview.rider.sprite_frames.get_frame_count(&"run"), "Quicksand preview reaches a rearing frame outside the run clip")
+	preview.elapsed = 0.0
+	preview._pose()
+	check(preview.rider.animation == &"run" and preview.rider.frame == 0 and spear._drawing == spear._frames[&"run"][0], "Looping from the rear into the run resyncs the mounted spear")
 	guide.close_book()
 	await frames(20)
 	var bank_ray := PhysicsRayQueryParameters2D.create(Vector2(72, -10), Vector2(72, 18), 1)
