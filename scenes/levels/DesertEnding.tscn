@@ -4,12 +4,37 @@
 [node name="DesertEnding" type="Node2D"]
 script = ExtResource("1")
 [node name="BrownCow" parent="." instance=ExtResource("2")]
-position = Vector2(-55,0)
+position = Vector2(-219,0)
 phase = 0.4
 [node name="SpottedCow" parent="." instance=ExtResource("2")]
+position = Vector2(-186,0)
 coat = "Spotted"
-phase = 2.2
+phase = 1.5
 [node name="BrownCow2" parent="." instance=ExtResource("2")]
-position = Vector2(55,0)
+position = Vector2(-153,0)
 face_left = true
+phase = 2.2
+[node name="SpottedCow2" parent="." instance=ExtResource("2")]
+position = Vector2(-120,0)
+coat = "Spotted"
+phase = 0.9
+[node name="BrownCow3" parent="." instance=ExtResource("2")]
+position = Vector2(-87,0)
+face_left = true
+phase = 3.1
+[node name="SpottedCow3" parent="." instance=ExtResource("2")]
+position = Vector2(-54,0)
+coat = "Spotted"
 phase = 4.0
+[node name="BrownCow4" parent="." instance=ExtResource("2")]
+position = Vector2(-21,0)
+phase = 2.8
+[node name="SpottedCow4" parent="." instance=ExtResource("2")]
+position = Vector2(12,0)
+coat = "Spotted"
+face_left = true
+phase = 5.3
+[node name="BrownCow5" parent="." instance=ExtResource("2")]
+position = Vector2(45,0)
+face_left = true
+phase = 4.7

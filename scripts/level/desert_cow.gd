@@ -11,6 +11,7 @@ var cycle: float = 0.0
 var walking_out: bool = false
 var freed: bool = false
 var escape_target: Vector2
+var escape_gate_x: float
 
 func _ready() -> void:
  texture_filter = TEXTURE_FILTER_NEAREST
@@ -39,8 +40,8 @@ func _process(delta: float) -> void:
  if Engine.is_editor_hint() or sprite == null:
   return
  if walking_out:
-  position = position.move_toward(escape_target,72.0*delta)
-  if position.x < -100.0:
+  position = position.move_toward(escape_target,88.0*delta)
+  if position.x < escape_gate_x:
    z_index = 13
   if position.distance_to(escape_target) < 0.1:
    walking_out = false
@@ -55,10 +56,11 @@ func _process(delta: float) -> void:
   cycle = 4.5+phase*0.3 if grazing else 2.0+phase*0.4
   sprite.play("eat" if grazing else "idle")
 
-func release_to(target: Vector2) -> void:
+func release_to(target: Vector2, gate_x: float) -> void:
  if freed or walking_out:
   return
  escape_target = target
+ escape_gate_x = gate_x
  grazing = false
  walking_out = true
  sprite.flip_h = true

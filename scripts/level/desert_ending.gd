@@ -5,6 +5,9 @@ signal finished
 const CAGE_ART = preload("res://assets/desert_ending/cattle_cage_round_hinge.svg")
 const HINGE_POSITION := Vector2(8,6)
 const OPEN_ANGLE := 90.0
+const BAR_SECTION_WIDTH := 21
+const EXTRA_BAR_SECTIONS := 7
+const CAGE_EXTENSION := BAR_SECTION_WIDTH * EXTRA_BAR_SECTIONS
 var active: bool = false
 var completed: bool = false
 var cage_window: Control
@@ -13,19 +16,28 @@ var hinge_pin: TextureRect
 var sequence: Tween
 var cows_remaining: int = 0
 var escaped_cows: int = 0
+var cows: Array[Node] = []
 
 func _ready() -> void:
  texture_filter = TEXTURE_FILTER_NEAREST
+ for child in get_children():
+  if child.has_method("release_to"):
+   cows.append(child)
+ cows_remaining = cows.size()
  cage_window = Control.new()
  cage_window.name = "CageRiseWindow"
  # The lower beam starts at texture row 50, three pixels above the floor.
- cage_window.position = Vector2(-96,-53)
- cage_window.size = Vector2(192,60)
+ cage_window.position = Vector2(-96-CAGE_EXTENSION,-53)
+ cage_window.size = Vector2(192+CAGE_EXTENSION,60)
  cage_window.clip_contents = false
  cage_window.mouse_filter = Control.MOUSE_FILTER_IGNORE
  cage_window.z_index = 12
  add_child(cage_window)
- _add_cage_piece("FixedCageBody",Rect2(16,0,176,60),Vector2(16,0))
+ _add_cage_piece("GateFrame",Rect2(16,0,38,60),Vector2(16,0))
+ for section in EXTRA_BAR_SECTIONS:
+  _add_cage_piece("HerdCageBar%d" % section,Rect2(54,0,BAR_SECTION_WIDTH,60),
+   Vector2(54+section*BAR_SECTION_WIDTH,0))
+ _add_cage_piece("FixedCageBody",Rect2(54,0,138,60),Vector2(54+CAGE_EXTENSION,0))
  cage = _add_cage_piece("Cage",Rect2(0,0,16,60),Vector2.ZERO)
  cage.pivot_offset = HINGE_POSITION
  _add_cage_piece("RoundHinge",Rect2(192,0,18,15),HINGE_POSITION-Vector2(7,7))
@@ -48,20 +60,21 @@ func _add_cage_piece(piece_name: String, region: Rect2, origin: Vector2) -> Text
  return piece
 
 func activate(player: CharacterBody2D) -> bool:
- if active or completed or player.dying:
+ var level = get_parent()
+ if active or completed or player.dying or not player.control_enabled:
   return false
  active = true
  player.control_enabled = false
  player.velocity = Vector2.ZERO
  player.sprite.play("idle")
- var level = get_parent()
  cage_window.show()
  sequence = create_tween()
  var reduced: bool = level.juice.reduced_motion()
+ var camera_focus := global_position + Vector2(cage_window.position.x + cage_window.size.x * 0.5 - 55.0, -70)
  if reduced:
-  level.camera.position = global_position+Vector2(-40,-70)
+  level.camera.position = camera_focus
  else:
-  sequence.tween_property(level.camera,"position",global_position+Vector2(-40,-70),0.35).set_trans(Tween.TRANS_SINE)
+  sequence.tween_property(level.camera,"position",camera_focus,0.35).set_trans(Tween.TRANS_SINE)
  var swing_time := 0.25 if reduced else rise_duration
  sequence.tween_property(cage,"rotation_degrees",OPEN_ANGLE,swing_time).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
  sequence.parallel().tween_property(hinge_pin,"rotation_degrees",OPEN_ANGLE,swing_time).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
@@ -72,15 +85,10 @@ func activate(player: CharacterBody2D) -> bool:
 func _settle() -> void:
  var level = get_parent()
  level.juice.add_shake(1.6)
- level.juice.emit_dust(position+Vector2(-86,0),9,32)
+ level.juice.emit_dust(position+Vector2(cage_window.position.x+10,0),9,32)
  level.juice.emit_dust(position+Vector2(86,0),9,32)
 
 func _free_cows() -> void:
- var cows: Array[Node] = []
- for child in get_children():
-  if child.has_method("release_to"):
-   cows.append(child)
- cows_remaining = cows.size()
  if cows_remaining == 0:
   _complete()
   return
@@ -89,7 +97,9 @@ func _free_cows() -> void:
   cow.escaped.connect(_on_cow_escaped,CONNECT_ONE_SHOT)
   var release := create_tween()
   release.tween_interval(float(i)*0.12)
-  release.tween_callback(cow.release_to.bind(Vector2(-240+float(i)*56,0)))
+  var gate_x := cage_window.position.x
+  var exit_x := gate_x - 32.0 - (cows.size() - 1 - i) * 28.0
+  release.tween_callback(cow.release_to.bind(Vector2(exit_x,0), gate_x))
 
 func _on_cow_escaped() -> void:
  cows_remaining -= 1

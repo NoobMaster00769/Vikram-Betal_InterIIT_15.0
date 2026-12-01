@@ -3062,7 +3062,7 @@ position = Vector2(1432, -40)
 polygon = PackedVector2Array(-7, -8, 7, -8, 7, 0, -7, 0)
 
 [node name="Lever" parent="." unique_id=1823144575 instance=ExtResource("4_kao0t")]
-position = Vector2(4057, -112)
+position = Vector2(3982, -112)
 collision_layer = 0
 collision_mask = 0
 monitoring = false

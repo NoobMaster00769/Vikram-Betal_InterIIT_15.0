@@ -580,6 +580,8 @@ func _keep_combat_space() -> void:
 			continue
 		var offset: Vector2 = enemy.global_position-global_position
 		var gap := 36.0 if mounted or enemy.mounted else 25.0
+		if enemy.grouped_on_foot:
+			gap = enemy.FOOT_GROUP_FRONT
 		if absf(offset.y) < 25.0 and absf(offset.x) < gap:
 			var away := -signf(offset.x) if absf(offset.x) > 0.1 else -facing
 			if velocity.x * away < 0.0:

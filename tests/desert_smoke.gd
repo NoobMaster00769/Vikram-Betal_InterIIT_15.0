@@ -172,7 +172,7 @@ func run() -> void:
 	Input.action_press("vikram_interact")
 	await frames(3)
 	Input.action_release("vikram_interact")
-	await frames(320)
+	await frames(440)
 	check(level.completed and not rider.control_enabled and not rider.dying, "Lever and cage sequence complete the level")
 	print("DESERT CHECKS: %d failure(s), final position %s" % [failures, rider.position])
 	quit(1 if failures else 0)

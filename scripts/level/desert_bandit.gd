@@ -12,6 +12,11 @@ const MOUNTED_MAX_STEP_DOWN := 16.0
 const MOUNTED_CHASE_SPEED := 116.0
 const FOOT_CHASE_SPEED := 85.0
 const RETREAT_SPEED := 55.0
+const GROUP_SPACING := 36.0
+const FOOT_GROUP_LIMIT := 3
+const FOOT_GROUP_FRONT := 20.0
+const FOOT_GROUP_SPACING := 14.0
+const FOOT_GROUP_REACH := 53.0
 
 @export var skin: String = "Short-Hair"
 @export var coat: String = "Deep-Brown"
@@ -39,6 +44,8 @@ var fallen_rider: AnimatedSprite2D
 var knockback_x: float = 0.0
 var hit_pause: float = 0.0
 var hit_material: ShaderMaterial
+var grouped_on_foot := false
+var swing_reach := 0.0
 
 func _ready() -> void:
 	add_to_group("desert_bandits")
@@ -108,6 +115,8 @@ func _physics_process(delta: float) -> void:
 	velocity.y = minf(600.0, velocity.y + 1100 * delta)
 	var offset: Vector2 = target.global_position - global_position
 	var active: bool = not target.dying and target.control_enabled and absf(offset.x) < detection_range and absf(offset.y) < 75
+	var foot_rank := _foot_group_rank(offset) if active and not mounted else -1
+	grouped_on_foot = foot_rank >= 0
 	if hurt_left > 0.0:
 		velocity.x = knockback_x
 		knockback_x = move_toward(knockback_x,0.0,450.0*delta)
@@ -132,7 +141,7 @@ func _physics_process(delta: float) -> void:
 		if not hit_done and sprite.frame >= (MOUNTED_CONTACT_FRAME if mounted else 2):
 			hit_done = true
 			get_parent().juice.sword_swing(self)
-			if active and absf(offset.x) < (50 if mounted else 45) and absf(offset.y) < 40 and offset.x * facing > -8 and _has_clear_strike():
+			if active and absf(offset.x) < swing_reach and absf(offset.y) < 40 and offset.x * facing > -8 and _has_clear_strike():
 				target.take_damage(14 if mounted else 10, facing)
 	else:
 		var desired_facing := -1.0 if offset.x < 0 else 1.0
@@ -146,20 +155,32 @@ func _physics_process(delta: float) -> void:
 			if active:
 				facing = desired_facing
 				var within_leash := absf(position.x - spawn_point.x) < chase_distance
-				var in_strike_range := absf(offset.x) <= (45 if mounted else 40) and absf(offset.y) < 32
+				var approach_distance := (42.0 if mounted else 37.0)
+				var start_reach := 45.0 if mounted else 40.0
+				if grouped_on_foot:
+					approach_distance = FOOT_GROUP_FRONT + mini(foot_rank, FOOT_GROUP_LIMIT - 1) * FOOT_GROUP_SPACING
+					start_reach = approach_distance + 3.0
+				var in_strike_range := absf(offset.x) <= start_reach and absf(offset.y) < 32
 				var incoming_attack: bool = target.attack_left > 0.0 and target.facing * offset.x < 0.0
-				if cooldown > 0.0 and incoming_attack and absf(offset.x) < 64 and absf(offset.y) < 30 and within_leash:
+				var waiting_behind := maxi(0, foot_rank - FOOT_GROUP_LIMIT + 1) if grouped_on_foot else _allies_ahead(offset)
+				if waiting_behind > 0:
+					_hold_group_spacing(absf(offset.x), waiting_behind, within_leash)
+				elif cooldown > 0.0 and incoming_attack and absf(offset.x) < 64 and absf(offset.y) < 30 and within_leash:
 					velocity.x = -facing * RETREAT_SPEED
-				elif in_strike_range and cooldown <= 0.0 and _has_clear_strike():
+				elif in_strike_range and cooldown <= 0.0 and _has_clear_strike() and (not grouped_on_foot or _foot_group_can_swing()):
 					swing = float(sprite.sprite_frames.get_frame_count("attack")) / sprite.sprite_frames.get_animation_speed("attack")
+					swing_reach = FOOT_GROUP_REACH if grouped_on_foot else (50.0 if mounted else 45.0)
 					cooldown = swing + (0.22 if mounted else 0.28)
 					hit_done = false
 					_blade_cued = false
 					sprite.play("attack")
-				elif absf(offset.x) > (42 if mounted else 37) and within_leash:
+				elif absf(offset.x) > approach_distance and within_leash:
 					velocity.x = facing * (MOUNTED_CHASE_SPEED if mounted else FOOT_CHASE_SPEED)
+					if grouped_on_foot and foot_rank > 0:
+						velocity.x *= 0.82
 	sprite.flip_h = facing < 0.0
-	if hurt_left <= 0.0 and absf(offset.y) < 28.0 and absf(offset.x) < (38.0 if mounted else 28.0) and velocity.x * offset.x > 0.0:
+	var minimum_gap := FOOT_GROUP_FRONT - 2.0 if grouped_on_foot else (38.0 if mounted else 28.0)
+	if hurt_left <= 0.0 and absf(offset.y) < 28.0 and absf(offset.x) < minimum_gap and velocity.x * offset.x > 0.0:
 		velocity.x = 0.0
 	if mounted and not is_zero_approx(velocity.x) and not _has_mounted_footing(velocity.x * delta):
 		velocity.x = 0.0
@@ -176,6 +197,47 @@ func _physics_process(delta: float) -> void:
 			sprite.play("run" if absf(velocity.x) > 1 else "idle")
 	move_and_slide()
 	GROUND.pose(self,sprite,mounted,-23.0,delta)
+
+func _allies_ahead(offset: Vector2) -> int:
+	# Bandits on the same side take turns. The rear line never tries to pass.
+	var count := 0
+	for ally in get_parent().bandits:
+		if ally == self or ally.defeated or not ally.is_physics_processing():
+			continue
+		var ally_offset: Vector2 = target.global_position - ally.global_position
+		if absf(ally_offset.y) >= 32.0 or ally_offset.x * offset.x <= 0.0:
+			continue
+		if absf(ally_offset.x) < absf(offset.x) or (is_equal_approx(ally_offset.x, offset.x) and ally.get_instance_id() < get_instance_id()):
+			count += 1
+	return count
+
+func _foot_group_rank(offset: Vector2) -> int:
+	var rank := 0
+	var has_partner := false
+	for ally in get_parent().bandits:
+		if ally == self or ally.defeated or ally.mounted or not ally.is_physics_processing():
+			continue
+		var other: Vector2 = target.global_position - ally.global_position
+		if absf(other.y) >= 32.0 or absf(other.x) > 120.0:
+			continue
+		has_partner = true
+		if other.x * offset.x > 0.0 and (absf(other.x) < absf(offset.x) or (is_equal_approx(other.x, offset.x) and ally.get_instance_id() < get_instance_id())):
+			rank += 1
+	return rank if has_partner else -1
+
+func _foot_group_can_swing() -> bool:
+	var attackers := 0
+	for ally in get_parent().bandits:
+		if ally != self and not ally.mounted and not ally.defeated and ally.is_physics_processing() and ally.swing > 0.0:
+			attackers += 1
+	return attackers < FOOT_GROUP_LIMIT
+
+func _hold_group_spacing(gap: float, rank: int, within_leash: bool) -> void:
+	var spacing := 44.0 + rank * GROUP_SPACING
+	if gap > spacing + 6.0 and within_leash:
+		velocity.x = facing * FOOT_CHASE_SPEED * 0.7
+	elif gap < spacing - 6.0:
+		velocity.x = -facing * RETREAT_SPEED
 
 func _has_clear_strike() -> bool:
 	var ray := PhysicsRayQueryParameters2D.create(global_position + Vector2(0,-20), target.global_position + Vector2(0,-20),1)
@@ -229,6 +291,7 @@ func reset() -> void:
 	position = spawn_point
 	velocity = Vector2.ZERO
 	defeated = false
+	grouped_on_foot = false
 	death_settled = false
 	collision_layer = 4
 	collision_mask = 23
