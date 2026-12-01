@@ -1,12 +1,4028 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene format=3 uid="uid://d17waxfumks54"]
 
-[ext_resource type="Script" path="res://scripts/menu/main_menu.gd" id="1"]
+[ext_resource type="Script" uid="uid://jl6724cc7vmm" path="res://scripts/menu/main_menu.gd" id="1_oq8re"]
+[ext_resource type="Texture2D" uid="uid://bnk7icsg7tfiq" path="res://assets/level_background/Background/BackgroundA1.png" id="2_ddky8"]
+[ext_resource type="Texture2D" uid="uid://o1d2bv8vcrwi" path="res://assets/level_background/Background/BackgroundA2.png" id="3_h8wvk"]
+[ext_resource type="Texture2D" uid="uid://dkev4rnr7wxta" path="res://assets/level_background/Background/BackgroundA3.png" id="4_5657p"]
+[ext_resource type="Texture2D" uid="uid://bcm4q0rwmfglf" path="res://assets/level_background/Background/BackgroundA4.png" id="5_t1xqk"]
+[ext_resource type="Texture2D" uid="uid://8amikqat8yhj" path="res://addons/Super Asset Bundle #2 - Adventure Time v1.5/Updated Paper Book/Sprites/Content/5 Holders/19.png" id="6_heq2t"]
+[ext_resource type="Texture2D" uid="uid://ehjajlrw34dy" path="res://addons/Super Asset Bundle #2 - Adventure Time v1.5/Updated Paper Book/Sprites/Content/5 Holders/20.png" id="7_pb5pf"]
+[ext_resource type="Texture2D" uid="uid://bpwcmct1etdqt" path="res://addons/Super Asset Bundle #2 - Adventure Time v1.5/Updated Paper Book/Sprites/Content/5 Holders/21.png" id="8_whx4l"]
+[ext_resource type="FontFile" uid="uid://d3ic5kesj5fju" path="res://assets/menu/fonts/GrenzeGotisch.ttf" id="9_jfl25"]
+[ext_resource type="FontFile" uid="uid://46wuw56adxl3" path="res://assets/menu/fonts/PixelifySans.ttf" id="10_2aa1e"]
+[ext_resource type="Texture2D" uid="uid://dcjwxrj8src71" path="res://addons/Super Asset Bundle #2 - Adventure Time v1.5/Updated Paper Book/Sprites/Inventory Book/Book Open and Close/Style 2/Open/4.png" id="11_h5eu7"]
+[ext_resource type="Shader" uid="uid://cchutuwvoohq4" path="res://shaders/menu_ink.gdshader" id="12_3hocj"]
+[ext_resource type="Texture2D" uid="uid://b026bnngec57h" path="res://assets/intro/s04_tree.png" id="13_lp4m4"]
+[ext_resource type="Texture2D" uid="uid://dybd70ys1spx0" path="res://assets/intro/s04_vikram.png" id="14_w7y08"]
+[ext_resource type="Texture2D" uid="uid://b2fglwh04kdyp" path="res://addons/Super Asset Bundle #2 - Adventure Time v1.5/Paper Pack/Sprites/Content/Bookmarks/16.png" id="15_al83v"]
+[ext_resource type="AudioStream" uid="uid://41fsw7h5kk6d" path="res://assets/menu/sounds/paper.wav" id="17_ev11c"]
 
-[node name="MainMenu" type="Control"]
+[sub_resource type="Gradient" id="Gradient_ukivn"]
+offsets = PackedFloat32Array(0.15, 1)
+colors = PackedColorArray(0.025, 0.035, 0.075, 0, 0.025, 0.035, 0.075, 0.78)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_7yvqx"]
+gradient = SubResource("Gradient_ukivn")
+width = 512
+height = 288
+fill = 1
+fill_from = Vector2(0.5, 0.46)
+fill_to = Vector2(1, 1)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_cu1bk"]
+shader = ExtResource("12_3hocj")
+shader_parameter/tint = Color(0.45882353, 0.36078432, 0.28235295, 1)
+shader_parameter/edge_fade = 0.09
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_jopkp"]
+shader = ExtResource("12_3hocj")
+shader_parameter/tint = Color(0.1882353, 0.15294118, 0.20784314, 1)
+shader_parameter/edge_fade = 0.09
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_btaf3"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_ssyfv"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_bmgck"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_7m08p"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_q0p35"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_j1rn8"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_m3i1o"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_48om4"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_w3nvv"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_dc7eu"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_ybb5l"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_oh3v0"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_mqd5v"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_ligao"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_n3pba"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_01c4h"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_c5lwm"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_snydw"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_5y2mn"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_6drmp"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_akt8u"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_8oyl8"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_860f3"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_1q1ve"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_tgmff"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_e3axi"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_7dooc"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_mivhx"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_uwoku"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_bgjoa"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_qqaik"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_pr3ri"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_2ls1d"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_p0860"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_foh7e"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_31mcw"]
+content_margin_left = 18.0
+content_margin_right = 18.0
+bg_color = Color(0.16078432, 0.14509805, 0.12156863, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.5568628, 0.4745098, 0.3372549, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_ptbj2"]
+content_margin_left = 18.0
+content_margin_right = 18.0
+bg_color = Color(0.5254902, 0.3882353, 0.27450982, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.5254902, 0.3882353, 0.27450982, 1)
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_jrsnq"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_nqgjg"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_627s5"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_vs3m2"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_fkdxa"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_c1dd0"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_neh6v"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_1uppf"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_4hq08"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_sqixv"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_fq1me"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_vgndr"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_8vaxl"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_nr6y3"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_5e36x"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_1d35m"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_hejvr"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_t2y3j"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_726sl"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_evbdb"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_mfci0"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_8ghdd"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_ub87g"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_qgcfo"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_3pyyr"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_e3w6w"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_7xj40"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_yajcw"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_brxr4"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_cgkoa"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_r6kuk"]
+content_margin_left = 18.0
+content_margin_right = 18.0
+bg_color = Color(0.77254903, 0.63529414, 0.47843137, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.5254902, 0.3882353, 0.27450982, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_ey2t0"]
+content_margin_left = 18.0
+content_margin_right = 18.0
+bg_color = Color(0.8156863, 0.68235296, 0.52156866, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.5254902, 0.3882353, 0.27450982, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_lnpx6"]
+content_margin_left = 18.0
+content_margin_right = 18.0
+bg_color = Color(0.8156863, 0.68235296, 0.52156866, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.5254902, 0.3882353, 0.27450982, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_46tyf"]
+content_margin_left = 18.0
+content_margin_right = 18.0
+bg_color = Color(0, 0, 0, 0)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.52156866, 0.23529412, 0.17254902, 1)
+
+[sub_resource type="Image" id="Image_oq8re"]
+data = {
+"data": PackedByteArray(255, 255, 255, 0, 255, 255, 255, 0, 255, 255, 255, 0, 255, 255, 255, 0, 255, 255, 255, 0, 255, 255, 255, 0, 255, 255, 255, 0, 255, 255, 255, 0, 255, 255, 255, 0, 255, 255, 255, 0, 255, 255, 255, 0, 255, 255, 255, 0, 255, 255, 255, 0, 48, 39, 53, 255, 48, 39, 53, 255, 48, 39, 53, 255, 48, 39, 53, 255, 48, 39, 53, 255, 48, 39, 53, 255, 48, 39, 53, 255, 48, 39, 53, 255, 48, 39, 53, 255, 48, 39, 53, 255, 255, 255, 255, 0, 255, 255, 255, 0, 255, 255, 255, 0, 48, 39, 53, 255, 48, 39, 53, 255, 48, 39, 53, 255, 48, 39, 53, 255, 48, 39, 53, 255, 48, 39, 53, 255, 48, 39, 53, 255, 48, 39, 53, 255, 255, 255, 255, 0, 255, 255, 255, 0, 255, 255, 255, 0, 255, 255, 255, 0, 255, 255, 255, 0, 48, 39, 53, 255, 48, 39, 53, 255, 48, 39, 53, 255, 48, 39, 53, 255, 48, 39, 53, 255, 48, 39, 53, 255, 255, 255, 255, 0, 255, 255, 255, 0, 255, 255, 255, 0, 255, 255, 255, 0, 255, 255, 255, 0, 255, 255, 255, 0, 255, 255, 255, 0, 48, 39, 53, 255, 48, 39, 53, 255, 48, 39, 53, 255, 48, 39, 53, 255, 255, 255, 255, 0, 255, 255, 255, 0, 255, 255, 255, 0, 255, 255, 255, 0, 255, 255, 255, 0, 255, 255, 255, 0, 255, 255, 255, 0, 255, 255, 255, 0, 255, 255, 255, 0, 48, 39, 53, 255, 48, 39, 53, 255, 255, 255, 255, 0, 255, 255, 255, 0, 255, 255, 255, 0, 255, 255, 255, 0, 255, 255, 255, 0, 255, 255, 255, 0, 255, 255, 255, 0, 255, 255, 255, 0, 255, 255, 255, 0, 255, 255, 255, 0, 255, 255, 255, 0, 255, 255, 255, 0, 255, 255, 255, 0, 255, 255, 255, 0, 255, 255, 255, 0, 255, 255, 255, 0, 255, 255, 255, 0, 255, 255, 255, 0, 255, 255, 255, 0, 255, 255, 255, 0, 255, 255, 255, 0, 255, 255, 255, 0, 255, 255, 255, 0, 255, 255, 255, 0, 255, 255, 255, 0, 255, 255, 255, 0, 255, 255, 255, 0, 255, 255, 255, 0, 255, 255, 255, 0),
+"format": "RGBA8",
+"height": 8,
+"mipmaps": false,
+"width": 12
+}
+
+[sub_resource type="ImageTexture" id="ImageTexture_jniox"]
+image = SubResource("Image_oq8re")
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_yktuo"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_ejarc"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_aw2wp"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_7vo7w"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_ovcxt"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_umbyg"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_vnppj"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_8lblq"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_f0htk"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_kkfkk"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_r3xgf"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_q7hu2"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_p2seo"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_jpiav"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_2mp7g"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_ooaf7"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_loumf"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_grqht"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_865yh"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_ougti"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_bbasx"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_u2ik0"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_lcu53"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_qnnqd"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_1a4ek"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_rolq1"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_yjucb"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_i57n1"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_p3vy3"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_s4q5w"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_n6rcj"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_qd7p6"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_occmg"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_rab5x"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_3bx8e"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_sykdw"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_u2lyl"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_dn6yt"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_m0jjx"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_845d5"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_fwhdc"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_1jhwj"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_1nk74"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_i55ld"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_24oaq"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_2mqc7"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_1wcyu"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_bdl4i"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_onfaj"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_lk71d"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_s5yym"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_svks7"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_vf6j8"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_n7gxn"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_d3q4v"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_nubqy"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_pvlj3"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_a8cqd"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_vnixk"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_5oavn"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_q6hle"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_34qxw"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_wt4q7"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_aol6u"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_gavkt"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_0k573"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_mktsm"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_yqea5"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_4gmtm"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_r5jff"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_l62tn"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_0yakd"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_pk7c5"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_gsap4"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_ue3er"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_p5mgw"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_40ayu"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_1n2vd"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_emf4v"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_6eek2"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_ix244"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_2yygx"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_7parc"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_s7h5r"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_mkxg4"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_el0r1"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_7no5f"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_v4rwo"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_12eln"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_wkqcr"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_80k87"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_vforl"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_plraf"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_8kh0l"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_wcr8c"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_lb2y2"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_sc7h7"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_5b71c"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_3p7wb"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_us1o4"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_acm8w"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_goxt0"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_x3nnj"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_h3481"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_0krly"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_07wfl"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_v7b28"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_srtba"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_87skb"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_ia3bh"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_m3v6q"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_6jiam"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_bss7i"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_rgjmm"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_l1nl7"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_3cjpm"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_1lypp"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_t8hcl"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_q6xt7"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_kqm72"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_hy7of"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_4yrjt"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_o16hg"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_2xdto"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_hxal8"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_yq5h0"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_228ue"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_3qn5q"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_kdq1t"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_e1h1g"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_mrvnb"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_uf2la"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_tiegm"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_1eroe"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_0tqug"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_50l8o"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_nkv3t"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_afo4u"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_141yn"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_oj1fv"]
+
+[node name="MainMenu" type="Control" unique_id=1755020661]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-script = ExtResource("1")
+script = ExtResource("1_oq8re")
+metadata/_edit_vertical_guides_ = [12.0]
+
+[node name="MenuCanvas" type="Control" parent="." unique_id=578234918]
+texture_filter = 1
+anchors_preset = 0
+offset_right = 1920.0
+offset_bottom = 1080.0
+
+[node name="ColorRect" type="ColorRect" parent="MenuCanvas" unique_id=1205088765]
+layout_mode = 0
+offset_right = 1920.0
+offset_bottom = 1080.0
+mouse_filter = 2
+color = Color(0.05490196, 0.078431375, 0.13725491, 1)
+
+[node name="NightForestBackdrop" type="Control" parent="MenuCanvas" unique_id=387284579]
+clip_contents = true
+anchors_preset = 0
+offset_right = 1920.0
+offset_bottom = 1080.0
+mouse_filter = 2
+
+[node name="ForestDepth0" type="TextureRect" parent="MenuCanvas/NightForestBackdrop" unique_id=1808458997]
+modulate = Color(0.48, 0.58, 0.76, 1)
+layout_mode = 0
+offset_top = -200.0
+offset_right = 1920.0
+offset_bottom = 1336.0
+mouse_filter = 2
+texture = ExtResource("2_ddky8")
+expand_mode = 1
+
+[node name="ForestDepth1" type="TextureRect" parent="MenuCanvas/NightForestBackdrop" unique_id=1497305238]
+modulate = Color(0.72, 0.82, 1, 1)
+layout_mode = 0
+offset_top = -200.0
+offset_right = 1920.0
+offset_bottom = 1336.0
+mouse_filter = 2
+texture = ExtResource("3_h8wvk")
+expand_mode = 1
+
+[node name="ForestDepth2" type="TextureRect" parent="MenuCanvas/NightForestBackdrop" unique_id=854668912]
+modulate = Color(0.72, 0.82, 1, 1)
+layout_mode = 0
+offset_top = -200.0
+offset_right = 1920.0
+offset_bottom = 1336.0
+mouse_filter = 2
+texture = ExtResource("4_5657p")
+expand_mode = 1
+
+[node name="ForestDepth3" type="TextureRect" parent="MenuCanvas/NightForestBackdrop" unique_id=626273197]
+modulate = Color(0.72, 0.82, 1, 1)
+layout_mode = 0
+offset_top = -200.0
+offset_right = 1920.0
+offset_bottom = 1336.0
+mouse_filter = 2
+texture = ExtResource("5_t1xqk")
+expand_mode = 1
+
+[node name="ColorRect" type="ColorRect" parent="MenuCanvas/NightForestBackdrop" unique_id=2058792756]
+layout_mode = 0
+offset_right = 1920.0
+offset_bottom = 1080.0
+mouse_filter = 2
+color = Color(0.035, 0.055, 0.12, 0.3)
+
+[node name="TextureRect" type="TextureRect" parent="MenuCanvas/NightForestBackdrop" unique_id=1584578762]
+texture_filter = 2
+layout_mode = 0
+offset_right = 1920.0
+offset_bottom = 1080.0
+mouse_filter = 2
+texture = SubResource("GradientTexture2D_7yvqx")
+expand_mode = 1
+
+[node name="Control" type="Control" parent="MenuCanvas" unique_id=964500418]
+anchors_preset = 0
+mouse_filter = 2
+
+[node name="InkShape" type="Polygon2D" parent="MenuCanvas/Control" unique_id=822570432]
+color = Color(0.09411765, 0.11764706, 0.16470589, 1)
+polygon = PackedVector2Array(310, 214, 1610, 214, 1610, 989, 310, 989)
+
+[node name="InkBorder" type="Line2D" parent="MenuCanvas/Control" unique_id=779725140]
+points = PackedVector2Array(320, 224, 1600, 224, 1600, 979, 320, 979)
+closed = true
+width = 2.0
+default_color = Color(0.20392157, 0.2, 0.23137255, 1)
+
+[node name="InkArc" type="Line2D" parent="MenuCanvas/Control" unique_id=1495360442]
+points = PackedVector2Array(1328, 580, 1327.259, 603.34, 1325.0393, 626.586, 1321.3497, 649.6445, 1316.2051, 672.4225, 1309.6262, 694.8283, 1301.6394, 716.7718, 1292.277, 738.16455, 1281.5765, 758.9204, 1269.5813, 778.9558, 1256.3395, 798.1901, 1241.9043, 816.54584, 1226.3341, 833.9491, 1209.6914, 850.3297, 1192.0433, 865.6219, 1173.4609, 879.7639, 1154.0189, 892.699, 1133.7958, 904.3749, 1112.8728, 914.74457, 1091.3341, 923.7664, 1069.2667, 931.40405, 1046.7593, 937.6267, 1023.9025, 942.40924, 1000.78845, 945.73254, 977.51013, 947.5832, 954.1613, 947.9537, 930.83606, 946.8425, 907.6281, 944.2543, 884.63116, 940.19934, 861.9376, 934.6939, 839.639, 927.7603, 817.825, 919.4264, 796.5835, 909.7257, 776, 898.6974, 756.15735, 886.3857, 737.1357, 872.84033, 719.0113, 858.11584, 701.8573, 842.2715, 685.7427, 825.371, 670.7324, 807.48254, 656.887, 788.678, 644.2621, 769.03326, 632.90857, 748.6273, 622.8721, 727.5425, 614.1931, 705.86346, 606.9066, 683.6776, 601.0419, 661.0743, 596.62244, 638.14453, 593.6663, 614.9806, 592.1853, 591.67584, 592.1853, 568.3241, 593.6663, 545.0194, 596.62244, 521.8555, 601.0419, 498.92572, 606.9066, 476.32242, 614.1931, 454.1366, 622.8721, 432.45755, 632.90857, 411.37262, 644.2621, 390.96667, 656.88696, 371.32202, 670.7324, 352.51752, 685.7427, 334.62903, 701.85724, 317.72855, 719.0112, 301.88416, 737.1356, 287.15964, 756.1575, 273.6143, 776, 261.30264, 796.5835, 250.27426, 817.8251, 240.57361, 839.63904, 232.23969, 861.93756, 225.30612, 884.6311, 219.80072, 907.62805, 215.74573, 930.83594, 213.15744, 954.16125, 212.04633, 977.51013, 212.41681, 1000.78845, 214.26743, 1023.9025, 217.59076, 1046.7593, 222.37332, 1069.2667, 228.59598, 1091.3341, 236.23358, 1112.8728, 245.25543, 1133.7958, 255.62518, 1154.019, 267.30106, 1173.461, 280.23608, 1192.0435, 294.37814, 1209.6914, 309.6702, 1226.3341, 326.05087, 1241.9043, 343.4541, 1256.3394, 361.80984, 1269.5813, 381.04416, 1281.5765, 401.0796, 1292.277, 421.83545, 1301.6394, 443.2282, 1309.6262, 465.1717, 1316.2051, 487.57758, 1321.3497, 510.35556, 1325.0393, 533.414, 1327.259, 556.66003, 1328, 580.00006)
+width = 2.0
+default_color = Color(0.15294118, 0.1764706, 0.22352941, 1)
+
+[node name="InkLine" type="Line2D" parent="MenuCanvas/Control" unique_id=2105191554]
+points = PackedVector2Array(72, 65, 152, 65)
+width = 2.0
+default_color = Color(0.49411765, 0.40392157, 0.3019608, 1)
+
+[node name="Line2D" type="Line2D" parent="MenuCanvas/Control" unique_id=307860126]
+points = PackedVector2Array(72, 65, 72, 145)
+width = 2.0
+default_color = Color(0.49411765, 0.40392157, 0.3019608, 1)
+
+[node name="Polygon2D" type="Polygon2D" parent="MenuCanvas/Control" unique_id=1073063270]
+color = Color(0.6901961, 0.59607846, 0.4509804, 1)
+polygon = PackedVector2Array(81, 74, 87, 74, 87, 80, 81, 80)
+
+[node name="Line2D2" type="Line2D" parent="MenuCanvas/Control" unique_id=19032184]
+points = PackedVector2Array(1848, 65, 1768, 65)
+width = 2.0
+default_color = Color(0.49411765, 0.40392157, 0.3019608, 1)
+
+[node name="Line2D3" type="Line2D" parent="MenuCanvas/Control" unique_id=1649769776]
+points = PackedVector2Array(1848, 65, 1848, 145)
+width = 2.0
+default_color = Color(0.49411765, 0.40392157, 0.3019608, 1)
+
+[node name="Polygon2D2" type="Polygon2D" parent="MenuCanvas/Control" unique_id=769927864]
+color = Color(0.6901961, 0.59607846, 0.4509804, 1)
+polygon = PackedVector2Array(1833, 74, 1839, 74, 1839, 80, 1833, 80)
+
+[node name="Line2D4" type="Line2D" parent="MenuCanvas/Control" unique_id=1142652086]
+points = PackedVector2Array(72, 1015, 152, 1015)
+width = 2.0
+default_color = Color(0.49411765, 0.40392157, 0.3019608, 1)
+
+[node name="Line2D5" type="Line2D" parent="MenuCanvas/Control" unique_id=1903596556]
+points = PackedVector2Array(72, 1015, 72, 935)
+width = 2.0
+default_color = Color(0.49411765, 0.40392157, 0.3019608, 1)
+
+[node name="Polygon2D3" type="Polygon2D" parent="MenuCanvas/Control" unique_id=722163386]
+color = Color(0.6901961, 0.59607846, 0.4509804, 1)
+polygon = PackedVector2Array(81, 1000, 87, 1000, 87, 1006, 81, 1006)
+
+[node name="Line2D6" type="Line2D" parent="MenuCanvas/Control" unique_id=1985346792]
+points = PackedVector2Array(1848, 1015, 1768, 1015)
+width = 2.0
+default_color = Color(0.49411765, 0.40392157, 0.3019608, 1)
+
+[node name="Line2D7" type="Line2D" parent="MenuCanvas/Control" unique_id=260068103]
+points = PackedVector2Array(1848, 1015, 1848, 935)
+width = 2.0
+default_color = Color(0.49411765, 0.40392157, 0.3019608, 1)
+
+[node name="Polygon2D4" type="Polygon2D" parent="MenuCanvas/Control" unique_id=1542100039]
+color = Color(0.6901961, 0.59607846, 0.4509804, 1)
+polygon = PackedVector2Array(1833, 1000, 1839, 1000, 1839, 1006, 1833, 1006)
+
+[node name="19" type="TextureRect" parent="MenuCanvas" unique_id=1176352133]
+modulate = Color(0.79, 0.75, 0.7, 1)
+layout_mode = 0
+offset_left = 690.0
+offset_top = 70.0
+offset_right = 754.0
+offset_bottom = 168.0
+mouse_filter = 2
+texture = ExtResource("6_heq2t")
+expand_mode = 1
+
+[node name="20" type="TextureRect" parent="MenuCanvas" unique_id=760814823]
+modulate = Color(0.79, 0.75, 0.7, 1)
+layout_mode = 0
+offset_left = 754.0
+offset_top = 70.0
+offset_right = 1166.0
+offset_bottom = 168.0
+mouse_filter = 2
+texture = ExtResource("7_pb5pf")
+expand_mode = 1
+
+[node name="21" type="TextureRect" parent="MenuCanvas" unique_id=1756249581]
+modulate = Color(0.79, 0.75, 0.7, 1)
+layout_mode = 0
+offset_left = 1166.0
+offset_top = 70.0
+offset_right = 1230.0
+offset_bottom = 168.0
+mouse_filter = 2
+texture = ExtResource("8_whx4l")
+expand_mode = 1
+
+[node name="KathāReborn" type="Label" parent="MenuCanvas" unique_id=234148357]
+texture_filter = 2
+layout_mode = 0
+offset_left = 690.0
+offset_top = 63.0
+offset_right = 1230.0
+offset_bottom = 163.0
+theme_override_colors/font_color = Color(0.1882353, 0.15294118, 0.20784314, 1)
+theme_override_fonts/font = ExtResource("9_jfl25")
+theme_override_font_sizes/font_size = 65
+text = "Kathā Reborn"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="TALESBEYONDTHENIGHT" type="Label" parent="MenuCanvas" unique_id=1913018855]
+texture_filter = 2
+layout_mode = 0
+offset_left = 530.0
+offset_top = 176.0
+offset_right = 1390.0
+offset_bottom = 210.0
+theme_override_colors/font_color = Color(0.72156864, 0.627451, 0.5019608, 1)
+theme_override_fonts/font = ExtResource("10_2aa1e")
+theme_override_font_sizes/font_size = 20
+text = "T A L E S   B E Y O N D   T H E   N I G H T"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="AnimatedBook" type="TextureRect" parent="MenuCanvas" unique_id=441700478]
+modulate = Color(0.79, 0.75, 0.7, 1)
+layout_mode = 0
+offset_left = 153.6
+offset_top = -105.8
+offset_right = 1766.4
+offset_bottom = 1190.2
+mouse_filter = 2
+texture = ExtResource("11_h5eu7")
+expand_mode = 1
+
+[node name="BookContent" type="Control" parent="MenuCanvas" unique_id=586166443]
+anchors_preset = 0
+mouse_filter = 2
+
+[node name="Journey" type="Control" parent="MenuCanvas/BookContent" unique_id=49132051]
+anchors_preset = 0
+mouse_filter = 2
+
+[node name="TheChronicle" type="Label" parent="MenuCanvas/BookContent/Journey" unique_id=710983103]
+texture_filter = 2
+layout_mode = 0
+offset_left = 437.0
+offset_top = 260.0
+offset_right = 887.0
+offset_bottom = 350.0
+theme_override_colors/font_color = Color(0.1882353, 0.15294118, 0.20784314, 1)
+theme_override_fonts/font = ExtResource("9_jfl25")
+theme_override_font_sizes/font_size = 53
+text = "The chronicle"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Control" type="Control" parent="MenuCanvas/BookContent/Journey" unique_id=6220212]
+anchors_preset = 0
+offset_left = 465.0
+offset_top = 357.0
+offset_right = 465.0
+offset_bottom = 357.0
+mouse_filter = 2
+
+[node name="InkLine" type="Line2D" parent="MenuCanvas/BookContent/Journey/Control" unique_id=1832969494]
+points = PackedVector2Array(0, 0, 179.5, 0)
+width = 2.0
+default_color = Color(0.5529412, 0.4392157, 0.3254902, 1)
+
+[node name="Line2D" type="Line2D" parent="MenuCanvas/BookContent/Journey/Control" unique_id=435214933]
+points = PackedVector2Array(215.5, 0, 395, 0)
+width = 2.0
+default_color = Color(0.5529412, 0.4392157, 0.3254902, 1)
+
+[node name="InkShape" type="Polygon2D" parent="MenuCanvas/BookContent/Journey/Control" unique_id=1096978631]
+color = Color(0.5529412, 0.4392157, 0.3254902, 1)
+polygon = PackedVector2Array(190.5, 0, 197.5, -6, 204.5, 0, 197.5, 6)
+
+[node name="Vikram&Betal" type="Label" parent="MenuCanvas/BookContent/Journey" unique_id=1130082174]
+texture_filter = 2
+layout_mode = 0
+offset_left = 440.0
+offset_top = 389.0
+offset_right = 885.0
+offset_bottom = 454.0
+theme_override_colors/font_color = Color(0.1882353, 0.15294118, 0.20784314, 1)
+theme_override_fonts/font = ExtResource("9_jfl25")
+theme_override_font_sizes/font_size = 43
+text = "Vikram & Betal"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Control2" type="Control" parent="MenuCanvas/BookContent/Journey" unique_id=771998922]
+clip_contents = true
+anchors_preset = 0
+offset_left = 455.0
+offset_top = 470.0
+offset_right = 875.0
+offset_bottom = 710.0
+mouse_filter = 2
+
+[node name="S04Tree" type="TextureRect" parent="MenuCanvas/BookContent/Journey/Control2" unique_id=1446826414]
+material = SubResource("ShaderMaterial_cu1bk")
+layout_mode = 0
+offset_left = -15.0
+offset_top = -15.0
+offset_right = 455.0
+offset_bottom = 250.0
+mouse_filter = 2
+texture = ExtResource("13_lp4m4")
+expand_mode = 1
+
+[node name="S04Vikram" type="TextureRect" parent="MenuCanvas/BookContent/Journey/Control2" unique_id=1754917975]
+material = SubResource("ShaderMaterial_jopkp")
+layout_mode = 0
+offset_left = 32.0
+offset_top = 18.0
+offset_right = 407.0
+offset_bottom = 243.0
+mouse_filter = 2
+texture = ExtResource("14_w7y08")
+expand_mode = 1
+
+[node name="AKingBoundByAPromise_" type="Label" parent="MenuCanvas/BookContent/Journey" unique_id=785228386]
+texture_filter = 2
+layout_mode = 0
+offset_left = 440.0
+offset_top = 763.0
+offset_right = 885.0
+offset_bottom = 801.0
+theme_override_colors/font_color = Color(0.1882353, 0.15294118, 0.20784314, 1)
+theme_override_fonts/font = ExtResource("10_2aa1e")
+theme_override_font_sizes/font_size = 28
+text = "A king bound by a promise."
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="ASpiritWithAStoryToTell_" type="Label" parent="MenuCanvas/BookContent/Journey" unique_id=1327352372]
+texture_filter = 2
+layout_mode = 0
+offset_left = 440.0
+offset_top = 809.0
+offset_right = 885.0
+offset_bottom = 847.0
+theme_override_colors/font_color = Color(0.1882353, 0.15294118, 0.20784314, 1)
+theme_override_fonts/font = ExtResource("10_2aa1e")
+theme_override_font_sizes/font_size = 28
+text = "A spirit with a story to tell."
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="MainMenu" type="Label" parent="MenuCanvas/BookContent/Journey" unique_id=1761196386]
+texture_filter = 2
+layout_mode = 0
+offset_left = 1018.0
+offset_top = 260.0
+offset_right = 1473.0
+offset_bottom = 350.0
+theme_override_colors/font_color = Color(0.1882353, 0.15294118, 0.20784314, 1)
+theme_override_fonts/font = ExtResource("9_jfl25")
+theme_override_font_sizes/font_size = 60
+text = "Main menu"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Control4" type="Control" parent="MenuCanvas/BookContent/Journey" unique_id=1066111326]
+anchors_preset = 0
+offset_left = 1045.0
+offset_top = 357.0
+offset_right = 1045.0
+offset_bottom = 357.0
+mouse_filter = 2
+
+[node name="InkLine" type="Line2D" parent="MenuCanvas/BookContent/Journey/Control4" unique_id=2046121226]
+points = PackedVector2Array(0, 0, 179.5, 0)
+width = 2.0
+default_color = Color(0.5529412, 0.4392157, 0.3254902, 1)
+
+[node name="Line2D" type="Line2D" parent="MenuCanvas/BookContent/Journey/Control4" unique_id=1908515732]
+points = PackedVector2Array(215.5, 0, 395, 0)
+width = 2.0
+default_color = Color(0.5529412, 0.4392157, 0.3254902, 1)
+
+[node name="InkShape" type="Polygon2D" parent="MenuCanvas/BookContent/Journey/Control4" unique_id=828540655]
+color = Color(0.5529412, 0.4392157, 0.3254902, 1)
+polygon = PackedVector2Array(190.5, 0, 197.5, -6, 204.5, 0, 197.5, 6)
+
+[node name="WhereShallTheStoryTakeYou?" type="Label" parent="MenuCanvas/BookContent/Journey" unique_id=815016312]
+texture_filter = 2
+layout_mode = 0
+offset_left = 1020.0
+offset_top = 389.0
+offset_right = 1475.0
+offset_bottom = 439.0
+theme_override_colors/font_color = Color(0.39607844, 0.31764707, 0.2627451, 1)
+theme_override_fonts/font = ExtResource("10_2aa1e")
+theme_override_font_sizes/font_size = 23
+text = "Where shall the story take you?"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="BeginTheTale" type="Button" parent="MenuCanvas/BookContent/Journey" unique_id=790886567]
+texture_filter = 2
+layout_mode = 0
+offset_left = 1040.0
+offset_top = 484.0
+offset_right = 1445.0
+offset_bottom = 562.0
+mouse_default_cursor_shape = 2
+theme_override_colors/font_color = Color(0.1882353, 0.15294118, 0.20784314, 1)
+theme_override_colors/font_focus_color = Color(0.52156866, 0.23529412, 0.17254902, 1)
+theme_override_colors/font_pressed_color = Color(0.52156866, 0.23529412, 0.17254902, 1)
+theme_override_colors/font_hover_color = Color(0.52156866, 0.23529412, 0.17254902, 1)
+theme_override_fonts/font = ExtResource("9_jfl25")
+theme_override_font_sizes/font_size = 44
+theme_override_styles/normal = SubResource("StyleBoxEmpty_btaf3")
+theme_override_styles/pressed = SubResource("StyleBoxEmpty_ssyfv")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_bmgck")
+theme_override_styles/disabled = SubResource("StyleBoxEmpty_7m08p")
+theme_override_styles/focus = SubResource("StyleBoxEmpty_q0p35")
+text = "Begin the tale"
+metadata/menu_action = "begin"
+
+[node name="16" type="TextureRect" parent="MenuCanvas/BookContent/Journey/BeginTheTale" unique_id=22184379]
+visible = false
+modulate = Color(0.79, 0.75, 0.7, 1)
+layout_mode = 0
+offset_left = -27.0
+offset_top = 21.5
+offset_right = 27.0
+offset_bottom = 56.5
+mouse_filter = 2
+texture = ExtResource("15_al83v")
+expand_mode = 1
+
+[node name="Settings" type="Button" parent="MenuCanvas/BookContent/Journey" unique_id=792820715]
+texture_filter = 2
+layout_mode = 0
+offset_left = 1040.0
+offset_top = 584.0
+offset_right = 1445.0
+offset_bottom = 662.0
+mouse_default_cursor_shape = 2
+theme_override_colors/font_color = Color(0.1882353, 0.15294118, 0.20784314, 1)
+theme_override_colors/font_focus_color = Color(0.52156866, 0.23529412, 0.17254902, 1)
+theme_override_colors/font_pressed_color = Color(0.52156866, 0.23529412, 0.17254902, 1)
+theme_override_colors/font_hover_color = Color(0.52156866, 0.23529412, 0.17254902, 1)
+theme_override_fonts/font = ExtResource("9_jfl25")
+theme_override_font_sizes/font_size = 44
+theme_override_styles/normal = SubResource("StyleBoxEmpty_j1rn8")
+theme_override_styles/pressed = SubResource("StyleBoxEmpty_m3i1o")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_48om4")
+theme_override_styles/disabled = SubResource("StyleBoxEmpty_w3nvv")
+theme_override_styles/focus = SubResource("StyleBoxEmpty_dc7eu")
+text = "Settings"
+metadata/menu_action = "section:Settings"
+
+[node name="16" type="TextureRect" parent="MenuCanvas/BookContent/Journey/Settings" unique_id=679910556]
+visible = false
+modulate = Color(0.79, 0.75, 0.7, 1)
+layout_mode = 0
+offset_left = -27.0
+offset_top = 21.5
+offset_right = 27.0
+offset_bottom = 56.5
+mouse_filter = 2
+texture = ExtResource("15_al83v")
+expand_mode = 1
+
+[node name="Controls" type="Button" parent="MenuCanvas/BookContent/Journey" unique_id=754752669]
+texture_filter = 2
+layout_mode = 0
+offset_left = 1040.0
+offset_top = 684.0
+offset_right = 1445.0
+offset_bottom = 762.0
+mouse_default_cursor_shape = 2
+theme_override_colors/font_color = Color(0.1882353, 0.15294118, 0.20784314, 1)
+theme_override_colors/font_focus_color = Color(0.52156866, 0.23529412, 0.17254902, 1)
+theme_override_colors/font_pressed_color = Color(0.52156866, 0.23529412, 0.17254902, 1)
+theme_override_colors/font_hover_color = Color(0.52156866, 0.23529412, 0.17254902, 1)
+theme_override_fonts/font = ExtResource("9_jfl25")
+theme_override_font_sizes/font_size = 44
+theme_override_styles/normal = SubResource("StyleBoxEmpty_ybb5l")
+theme_override_styles/pressed = SubResource("StyleBoxEmpty_oh3v0")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_mqd5v")
+theme_override_styles/disabled = SubResource("StyleBoxEmpty_ligao")
+theme_override_styles/focus = SubResource("StyleBoxEmpty_n3pba")
+text = "Controls"
+metadata/menu_action = "section:Controls"
+
+[node name="16" type="TextureRect" parent="MenuCanvas/BookContent/Journey/Controls" unique_id=1910884815]
+visible = false
+modulate = Color(0.79, 0.75, 0.7, 1)
+layout_mode = 0
+offset_left = -27.0
+offset_top = 21.5
+offset_right = 27.0
+offset_bottom = 56.5
+mouse_filter = 2
+texture = ExtResource("15_al83v")
+expand_mode = 1
+
+[node name="CloseTheBook" type="Button" parent="MenuCanvas/BookContent/Journey" unique_id=1989106722]
+texture_filter = 2
+layout_mode = 0
+offset_left = 1040.0
+offset_top = 784.0
+offset_right = 1445.0
+offset_bottom = 862.0
+mouse_default_cursor_shape = 2
+theme_override_colors/font_color = Color(0.1882353, 0.15294118, 0.20784314, 1)
+theme_override_colors/font_focus_color = Color(0.52156866, 0.23529412, 0.17254902, 1)
+theme_override_colors/font_pressed_color = Color(0.52156866, 0.23529412, 0.17254902, 1)
+theme_override_colors/font_hover_color = Color(0.52156866, 0.23529412, 0.17254902, 1)
+theme_override_fonts/font = ExtResource("9_jfl25")
+theme_override_font_sizes/font_size = 44
+theme_override_styles/normal = SubResource("StyleBoxEmpty_01c4h")
+theme_override_styles/pressed = SubResource("StyleBoxEmpty_c5lwm")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_snydw")
+theme_override_styles/disabled = SubResource("StyleBoxEmpty_5y2mn")
+theme_override_styles/focus = SubResource("StyleBoxEmpty_6drmp")
+text = "Close the book"
+metadata/menu_action = "quit"
+
+[node name="16" type="TextureRect" parent="MenuCanvas/BookContent/Journey/CloseTheBook" unique_id=1934658594]
+visible = false
+modulate = Color(0.79, 0.75, 0.7, 1)
+layout_mode = 0
+offset_left = -27.0
+offset_top = 21.5
+offset_right = 27.0
+offset_bottom = 56.5
+mouse_filter = 2
+texture = ExtResource("15_al83v")
+expand_mode = 1
+
+[node name="SettingsAudio" type="Control" parent="MenuCanvas/BookContent" unique_id=1104576046]
+visible = false
+anchors_preset = 0
+mouse_filter = 2
+
+[node name="MakeItYours" type="Label" parent="MenuCanvas/BookContent/SettingsAudio" unique_id=363093804]
+texture_filter = 2
+layout_mode = 0
+offset_left = 437.0
+offset_top = 260.0
+offset_right = 887.0
+offset_bottom = 350.0
+theme_override_colors/font_color = Color(0.1882353, 0.15294118, 0.20784314, 1)
+theme_override_fonts/font = ExtResource("9_jfl25")
+theme_override_font_sizes/font_size = 56
+text = "Make it yours"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Control" type="Control" parent="MenuCanvas/BookContent/SettingsAudio" unique_id=334712162]
+anchors_preset = 0
+offset_left = 465.0
+offset_top = 357.0
+offset_right = 465.0
+offset_bottom = 357.0
+mouse_filter = 2
+
+[node name="InkLine" type="Line2D" parent="MenuCanvas/BookContent/SettingsAudio/Control" unique_id=640905756]
+points = PackedVector2Array(0, 0, 179.5, 0)
+width = 2.0
+default_color = Color(0.5529412, 0.4392157, 0.3254902, 1)
+
+[node name="Line2D" type="Line2D" parent="MenuCanvas/BookContent/SettingsAudio/Control" unique_id=1872515229]
+points = PackedVector2Array(215.5, 0, 395, 0)
+width = 2.0
+default_color = Color(0.5529412, 0.4392157, 0.3254902, 1)
+
+[node name="InkShape" type="Polygon2D" parent="MenuCanvas/BookContent/SettingsAudio/Control" unique_id=144262024]
+color = Color(0.5529412, 0.4392157, 0.3254902, 1)
+polygon = PackedVector2Array(190.5, 0, 197.5, -6, 204.5, 0, 197.5, 6)
+
+[node name="Sound&Silence" type="Label" parent="MenuCanvas/BookContent/SettingsAudio" unique_id=1269102774]
+texture_filter = 2
+layout_mode = 0
+offset_left = 440.0
+offset_top = 389.0
+offset_right = 885.0
+offset_bottom = 454.0
+theme_override_colors/font_color = Color(0.1882353, 0.15294118, 0.20784314, 1)
+theme_override_fonts/font = ExtResource("9_jfl25")
+theme_override_font_sizes/font_size = 39
+text = "Sound & silence"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Control2" type="Control" parent="MenuCanvas/BookContent/SettingsAudio" unique_id=1781036434]
+anchors_preset = 0
+offset_left = 455.0
+offset_top = 470.0
+offset_right = 875.0
+offset_bottom = 710.0
+mouse_filter = 2
+
+[node name="InkArc" type="Line2D" parent="MenuCanvas/BookContent/SettingsAudio/Control2" unique_id=1982485197]
+points = PackedVector2Array(310, 120, 309.78137, 126.609055, 309.1264, 133.18921, 308.038, 139.7117, 306.52087, 146.148, 304.58173, 152.46994, 302.22897, 158.64992, 299.47293, 164.66089, 296.32565, 170.47655, 292.80087, 176.0715, 288.91406, 181.42126, 284.68213, 186.50246, 280.1237, 191.29285, 275.25858, 195.77148, 270.10812, 199.9188, 264.69482, 203.71664, 259.04236, 207.14842, 253.17543, 210.19913, 247.11972, 212.85541, 240.9017, 215.10565, 234.54855, 216.94003, 228.08804, 218.35051, 221.54846, 219.33093, 214.95837, 219.87698, 208.3466, 219.98633, 201.74207, 219.65845, 195.17363, 218.89479, 188.67004, 217.69868, 182.2597, 216.07538, 175.97067, 214.03194, 169.83046, 211.57733, 163.86589, 208.72229, 158.10306, 205.47928, 152.56712, 201.86249, 147.28236, 197.88773, 142.27185, 193.57239, 137.5575, 188.93535, 133.15988, 183.99684, 129.0983, 178.77852, 125.39047, 173.30316, 122.05263, 167.59474, 119.09935, 161.67819, 116.54355, 155.57938, 114.39642, 149.325, 112.667336, 142.94238, 111.36387, 136.45946, 110.49171, 129.90456, 110.05467, 123.30633, 110.05467, 116.69366, 110.49171, 110.09544, 111.36387, 103.54054, 112.667336, 97.05762, 114.39642, 90.67499, 116.54356, 84.42061, 119.09935, 78.32181, 122.05263, 72.405266, 125.390465, 66.69684, 129.0983, 61.221462, 133.15988, 56.003143, 137.55748, 51.06466, 142.27184, 46.427612, 147.28236, 42.11228, 152.56712, 38.137527, 158.10303, 34.520737, 163.86586, 31.277733, 169.83047, 28.42266, 175.9707, 25.968056, 182.25972, 23.92463, 188.67004, 22.301315, 195.17363, 21.10521, 201.74207, 20.341553, 208.3466, 20.013664, 214.95836, 20.123001, 221.54845, 20.669075, 228.08807, 21.649498, 234.54857, 23.059975, 240.90172, 24.894348, 247.11974, 27.1446, 253.17545, 29.80088, 259.04236, 32.851578, 264.69482, 36.283348, 270.1081, 40.081192, 275.25854, 44.2285, 280.12366, 48.707138, 284.68216, 53.49756, 288.91406, 58.578743, 292.8009, 63.928505, 296.32565, 69.52345, 299.47293, 75.33913, 302.22897, 81.35008, 304.58173, 87.530045, 306.52087, 93.852, 308.038, 100.288284, 309.1264, 106.81076, 309.78137, 113.39096, 310, 120.000015)
+width = 2.0
+default_color = Color(0.5254902, 0.3882353, 0.27450982, 1)
+
+[node name="Line2D" type="Line2D" parent="MenuCanvas/BookContent/SettingsAudio/Control2" unique_id=856028931]
+points = PackedVector2Array(302, 120, 301.79886, 126.08034, 301.1963, 132.13408, 300.19495, 138.13477, 298.79922, 144.05615, 297.0152, 149.87234, 294.85065, 155.55792, 292.3151, 161.08801, 289.41962, 166.43843, 286.17682, 171.58578, 282.60092, 176.50757, 278.70758, 181.18227, 274.5138, 185.58942, 270.0379, 189.70978, 265.29947, 193.5253, 260.31924, 197.01932, 255.11897, 200.17654, 249.7214, 202.98318, 244.15015, 205.42697, 238.42957, 207.4972, 232.58467, 209.18483, 226.641, 210.48247, 220.62459, 211.38446, 214.5617, 211.88684, 208.47888, 211.98743, 202.4027, 211.68576, 196.35974, 210.9832, 190.37643, 209.88278, 184.47894, 208.38934, 178.69302, 206.50938, 173.04402, 204.25114, 167.55661, 201.6245, 162.2548, 198.64093, 157.16176, 195.31348, 152.29977, 191.65671, 147.6901, 187.6866, 143.35289, 183.42052, 139.3071, 178.8771, 135.57043, 174.07623, 132.15924, 169.03891, 129.08841, 163.78717, 126.37141, 158.34393, 124.020065, 152.73303, 122.04471, 146.979, 120.45395, 141.107, 119.25476, 135.1427, 118.45237, 129.1122, 118.0503, 123.04182, 118.0503, 116.95816, 118.45237, 110.88781, 119.25476, 104.8573, 120.45395, 98.893005, 122.044716, 93.02099, 124.020065, 87.26696, 126.3714, 81.65607, 129.08841, 76.212845, 132.15924, 70.96109, 135.57043, 65.92375, 139.3071, 61.12289, 143.35287, 56.579487, 147.6901, 52.3134, 152.29977, 48.3433, 157.16174, 44.686523, 162.25479, 41.359085, 167.5566, 38.37551, 173.04404, 35.748848, 178.69304, 33.490616, 184.47894, 31.610664, 190.37643, 30.11721, 196.35974, 29.0168, 202.4027, 28.314232, 208.47887, 28.012573, 214.56169, 28.11316, 220.62457, 28.615547, 226.64104, 29.51754, 232.58469, 30.815178, 238.42958, 32.502808, 244.15015, 34.57303, 249.7214, 37.016808, 255.11896, 39.82345, 260.3192, 42.980682, 265.29947, 46.474693, 270.03787, 50.290222, 274.51376, 54.41057, 278.70758, 58.817757, 282.60095, 63.492443, 286.17682, 68.41422, 289.41962, 73.56158, 292.3151, 78.91199, 294.85065, 84.44208, 297.0152, 90.12764, 298.79922, 95.94383, 300.19495, 101.86522, 301.1963, 107.865906, 301.79886, 113.919685, 302, 120.000015)
+width = 1.0
+default_color = Color(0.5254902, 0.3882353, 0.27450982, 1)
+
+[node name="InkShape" type="Polygon2D" parent="MenuCanvas/BookContent/SettingsAudio/Control2" unique_id=30199350]
+color = Color(0.1882353, 0.15294118, 0.20784314, 1)
+polygon = PackedVector2Array(163, 99, 182, 99, 207, 77, 207, 163, 182, 141, 163, 141)
+
+[node name="Line2D2" type="Line2D" parent="MenuCanvas/BookContent/SettingsAudio/Control2" unique_id=354848971]
+points = PackedVector2Array(224.62119, 90.23358, 226.87605, 92.17142, 228.9725, 94.27961, 230.89774, 96.54526, 232.63994, 98.95448, 234.18846, 101.49254, 235.53381, 104.14389, 236.66776, 106.89231, 237.58334, 109.72098, 238.275, 112.612564, 238.73846, 115.54937, 238.97092, 118.51342, 238.97092, 121.48658, 238.73846, 124.45063, 238.275, 127.387436, 237.58334, 130.27902, 236.66776, 133.10768, 235.53381, 135.85611, 234.18846, 138.50746, 232.63994, 141.04552, 230.89774, 143.45474, 228.9725, 145.7204, 226.87605, 147.82858, 224.62119, 149.76642)
+width = 3.0
+default_color = Color(0.1882353, 0.15294118, 0.20784314, 1)
+
+[node name="Line2D3" type="Line2D" parent="MenuCanvas/BookContent/SettingsAudio/Control2" unique_id=1404491638]
+points = PackedVector2Array(237.05338, 74.56704, 240.49503, 77.52479, 243.69489, 80.74256, 246.63339, 84.20065, 249.29254, 87.877884, 251.65607, 91.75177, 253.7095, 95.79857, 255.44025, 99.99353, 256.83774, 104.31096, 257.89343, 108.724434, 258.60083, 113.20693, 258.9556, 117.73101, 258.9556, 122.26899, 258.60083, 126.79307, 257.89343, 131.27556, 256.83774, 135.68904, 255.44025, 140.00647, 253.7095, 144.20143, 251.65607, 148.24823, 249.29254, 152.12212, 246.63339, 155.79935, 243.69489, 159.25745, 240.49503, 162.47522, 237.05338, 165.43295)
+width = 3.0
+default_color = Color(0.1882353, 0.15294118, 0.20784314, 1)
+
+[node name="LetEveryTaleBeHeard_" type="Label" parent="MenuCanvas/BookContent/SettingsAudio" unique_id=2131874616]
+texture_filter = 2
+layout_mode = 0
+offset_left = 440.0
+offset_top = 768.0
+offset_right = 885.0
+offset_bottom = 806.0
+theme_override_colors/font_color = Color(0.1882353, 0.15294118, 0.20784314, 1)
+theme_override_fonts/font = ExtResource("10_2aa1e")
+theme_override_font_sizes/font_size = 24
+text = "Let every tale be heard."
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="SetTheVolumeToSuitYourSpace_" type="Label" parent="MenuCanvas/BookContent/SettingsAudio" unique_id=439751802]
+texture_filter = 2
+layout_mode = 0
+offset_left = 440.0
+offset_top = 816.0
+offset_right = 885.0
+offset_bottom = 854.0
+theme_override_colors/font_color = Color(0.39607844, 0.31764707, 0.2627451, 1)
+theme_override_fonts/font = ExtResource("10_2aa1e")
+theme_override_font_sizes/font_size = 24
+text = "Set the volume to suit your space."
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Settings" type="Label" parent="MenuCanvas/BookContent/SettingsAudio" unique_id=1607360602]
+texture_filter = 2
+layout_mode = 0
+offset_left = 1018.0
+offset_top = 260.0
+offset_right = 1473.0
+offset_bottom = 350.0
+theme_override_colors/font_color = Color(0.1882353, 0.15294118, 0.20784314, 1)
+theme_override_fonts/font = ExtResource("9_jfl25")
+theme_override_font_sizes/font_size = 60
+text = "Settings"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Control4" type="Control" parent="MenuCanvas/BookContent/SettingsAudio" unique_id=1499598383]
+anchors_preset = 0
+offset_left = 1045.0
+offset_top = 357.0
+offset_right = 1045.0
+offset_bottom = 357.0
+mouse_filter = 2
+
+[node name="InkLine" type="Line2D" parent="MenuCanvas/BookContent/SettingsAudio/Control4" unique_id=483413313]
+points = PackedVector2Array(0, 0, 179.5, 0)
+width = 2.0
+default_color = Color(0.5529412, 0.4392157, 0.3254902, 1)
+
+[node name="Line2D" type="Line2D" parent="MenuCanvas/BookContent/SettingsAudio/Control4" unique_id=2071034792]
+points = PackedVector2Array(215.5, 0, 395, 0)
+width = 2.0
+default_color = Color(0.5529412, 0.4392157, 0.3254902, 1)
+
+[node name="InkShape" type="Polygon2D" parent="MenuCanvas/BookContent/SettingsAudio/Control4" unique_id=2079919204]
+color = Color(0.5529412, 0.4392157, 0.3254902, 1)
+polygon = PackedVector2Array(190.5, 0, 197.5, -6, 204.5, 0, 197.5, 6)
+
+[node name="PreferencesAreSavedAutomatically_" type="Label" parent="MenuCanvas/BookContent/SettingsAudio" unique_id=111571989]
+texture_filter = 2
+layout_mode = 0
+offset_left = 1020.0
+offset_top = 389.0
+offset_right = 1475.0
+offset_bottom = 439.0
+theme_override_colors/font_color = Color(0.39607844, 0.31764707, 0.2627451, 1)
+theme_override_fonts/font = ExtResource("10_2aa1e")
+theme_override_font_sizes/font_size = 23
+text = "Preferences are saved automatically."
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Audio" type="Button" parent="MenuCanvas/BookContent/SettingsAudio" unique_id=241151803]
+texture_filter = 2
+layout_mode = 0
+offset_left = 1020.0
+offset_top = 466.0
+offset_right = 1164.0
+offset_bottom = 518.0
+mouse_default_cursor_shape = 2
+theme_override_colors/font_color = Color(0.52156866, 0.23529412, 0.17254902, 1)
+theme_override_colors/font_focus_color = Color(0.52156866, 0.23529412, 0.17254902, 1)
+theme_override_colors/font_pressed_color = Color(0.52156866, 0.23529412, 0.17254902, 1)
+theme_override_colors/font_hover_color = Color(0.52156866, 0.23529412, 0.17254902, 1)
+theme_override_fonts/font = ExtResource("9_jfl25")
+theme_override_font_sizes/font_size = 31
+theme_override_styles/normal = SubResource("StyleBoxEmpty_akt8u")
+theme_override_styles/pressed = SubResource("StyleBoxEmpty_8oyl8")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_860f3")
+theme_override_styles/disabled = SubResource("StyleBoxEmpty_1q1ve")
+theme_override_styles/focus = SubResource("StyleBoxEmpty_tgmff")
+text = "Audio"
+metadata/menu_action = "settings:Audio"
+
+[node name="16" type="TextureRect" parent="MenuCanvas/BookContent/SettingsAudio/Audio" unique_id=1780866602]
+visible = false
+modulate = Color(0.79, 0.75, 0.7, 1)
+layout_mode = 0
+offset_left = -27.0
+offset_top = 8.5
+offset_right = 27.0
+offset_bottom = 43.5
+mouse_filter = 2
+texture = ExtResource("15_al83v")
+expand_mode = 1
+
+[node name="Display" type="Button" parent="MenuCanvas/BookContent/SettingsAudio" unique_id=1186071811]
+texture_filter = 2
+layout_mode = 0
+offset_left = 1172.0
+offset_top = 466.0
+offset_right = 1316.0
+offset_bottom = 518.0
+mouse_default_cursor_shape = 2
+theme_override_colors/font_color = Color(0.1882353, 0.15294118, 0.20784314, 1)
+theme_override_colors/font_focus_color = Color(0.52156866, 0.23529412, 0.17254902, 1)
+theme_override_colors/font_pressed_color = Color(0.52156866, 0.23529412, 0.17254902, 1)
+theme_override_colors/font_hover_color = Color(0.52156866, 0.23529412, 0.17254902, 1)
+theme_override_fonts/font = ExtResource("9_jfl25")
+theme_override_font_sizes/font_size = 31
+theme_override_styles/normal = SubResource("StyleBoxEmpty_e3axi")
+theme_override_styles/pressed = SubResource("StyleBoxEmpty_7dooc")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_mivhx")
+theme_override_styles/disabled = SubResource("StyleBoxEmpty_uwoku")
+theme_override_styles/focus = SubResource("StyleBoxEmpty_bgjoa")
+text = "Display"
+metadata/menu_action = "settings:Display"
+
+[node name="16" type="TextureRect" parent="MenuCanvas/BookContent/SettingsAudio/Display" unique_id=1663413558]
+visible = false
+modulate = Color(0.79, 0.75, 0.7, 1)
+layout_mode = 0
+offset_left = -27.0
+offset_top = 8.5
+offset_right = 27.0
+offset_bottom = 43.5
+mouse_filter = 2
+texture = ExtResource("15_al83v")
+expand_mode = 1
+
+[node name="Comfort" type="Button" parent="MenuCanvas/BookContent/SettingsAudio" unique_id=795986461]
+texture_filter = 2
+layout_mode = 0
+offset_left = 1324.0
+offset_top = 466.0
+offset_right = 1468.0
+offset_bottom = 518.0
+mouse_default_cursor_shape = 2
+theme_override_colors/font_color = Color(0.1882353, 0.15294118, 0.20784314, 1)
+theme_override_colors/font_focus_color = Color(0.52156866, 0.23529412, 0.17254902, 1)
+theme_override_colors/font_pressed_color = Color(0.52156866, 0.23529412, 0.17254902, 1)
+theme_override_colors/font_hover_color = Color(0.52156866, 0.23529412, 0.17254902, 1)
+theme_override_fonts/font = ExtResource("9_jfl25")
+theme_override_font_sizes/font_size = 31
+theme_override_styles/normal = SubResource("StyleBoxEmpty_qqaik")
+theme_override_styles/pressed = SubResource("StyleBoxEmpty_pr3ri")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_2ls1d")
+theme_override_styles/disabled = SubResource("StyleBoxEmpty_p0860")
+theme_override_styles/focus = SubResource("StyleBoxEmpty_foh7e")
+text = "Comfort"
+metadata/menu_action = "settings:Comfort"
+
+[node name="16" type="TextureRect" parent="MenuCanvas/BookContent/SettingsAudio/Comfort" unique_id=763745975]
+visible = false
+modulate = Color(0.79, 0.75, 0.7, 1)
+layout_mode = 0
+offset_left = -27.0
+offset_top = 8.5
+offset_right = 27.0
+offset_bottom = 43.5
+mouse_filter = 2
+texture = ExtResource("15_al83v")
+expand_mode = 1
+
+[node name="MasterVolume2" type="Label" parent="MenuCanvas/BookContent/SettingsAudio" unique_id=1238182825]
+texture_filter = 2
+layout_mode = 0
+offset_left = 1030.0
+offset_top = 560.0
+offset_right = 1380.0
+offset_bottom = 598.0
+theme_override_colors/font_color = Color(0.1882353, 0.15294118, 0.20784314, 1)
+theme_override_fonts/font = ExtResource("10_2aa1e")
+theme_override_font_sizes/font_size = 24
+text = "Master volume"
+vertical_alignment = 1
+
+[node name="VolumeAmount" type="Label" parent="MenuCanvas/BookContent/SettingsAudio" unique_id=1513455744]
+texture_filter = 2
+layout_mode = 0
+offset_left = 1370.0
+offset_top = 560.0
+offset_right = 1445.0
+offset_bottom = 598.0
+theme_override_colors/font_color = Color(0.5254902, 0.3882353, 0.27450982, 1)
+theme_override_fonts/font = ExtResource("10_2aa1e")
+theme_override_font_sizes/font_size = 22
+text = "100%"
+vertical_alignment = 1
+
+[node name="MasterVolume" type="HSlider" parent="MenuCanvas/BookContent/SettingsAudio" unique_id=291445505]
+layout_mode = 0
+offset_left = 1030.0
+offset_top = 622.0
+offset_right = 1420.0
+offset_bottom = 660.0
+theme_override_styles/slider = SubResource("StyleBoxFlat_31mcw")
+theme_override_styles/grabber_area = SubResource("StyleBoxFlat_ptbj2")
+value = 100.0
+
+[node name="MuteAllAudio" type="Label" parent="MenuCanvas/BookContent/SettingsAudio" unique_id=2999130]
+texture_filter = 2
+layout_mode = 0
+offset_left = 1030.0
+offset_top = 718.0
+offset_right = 1345.0
+offset_bottom = 760.0
+theme_override_colors/font_color = Color(0.1882353, 0.15294118, 0.20784314, 1)
+theme_override_fonts/font = ExtResource("10_2aa1e")
+theme_override_font_sizes/font_size = 23
+text = "Mute all audio"
+vertical_alignment = 1
+
+[node name="Off" type="Button" parent="MenuCanvas/BookContent/SettingsAudio" unique_id=2137132284]
+texture_filter = 2
+layout_mode = 0
+offset_left = 1350.0
+offset_top = 710.0
+offset_right = 1450.0
+offset_bottom = 762.0
+mouse_default_cursor_shape = 2
+theme_override_colors/font_color = Color(0.1882353, 0.15294118, 0.20784314, 1)
+theme_override_colors/font_focus_color = Color(0.52156866, 0.23529412, 0.17254902, 1)
+theme_override_colors/font_pressed_color = Color(0.52156866, 0.23529412, 0.17254902, 1)
+theme_override_colors/font_hover_color = Color(0.52156866, 0.23529412, 0.17254902, 1)
+theme_override_fonts/font = ExtResource("9_jfl25")
+theme_override_font_sizes/font_size = 31
+theme_override_styles/normal = SubResource("StyleBoxEmpty_jrsnq")
+theme_override_styles/pressed = SubResource("StyleBoxEmpty_nqgjg")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_627s5")
+theme_override_styles/disabled = SubResource("StyleBoxEmpty_vs3m2")
+theme_override_styles/focus = SubResource("StyleBoxEmpty_fkdxa")
+toggle_mode = true
+text = "OFF"
+metadata/menu_action = "toggle:muted"
+
+[node name="16" type="TextureRect" parent="MenuCanvas/BookContent/SettingsAudio/Off" unique_id=404365596]
+visible = false
+modulate = Color(0.79, 0.75, 0.7, 1)
+layout_mode = 0
+offset_left = -27.0
+offset_top = 8.5
+offset_right = 27.0
+offset_bottom = 43.5
+mouse_filter = 2
+texture = ExtResource("15_al83v")
+expand_mode = 1
+
+[node name="Return" type="Button" parent="MenuCanvas/BookContent/SettingsAudio" unique_id=1654534142]
+texture_filter = 2
+layout_mode = 0
+offset_left = 1038.0
+offset_top = 798.0
+offset_right = 1443.0
+offset_bottom = 853.0
+mouse_default_cursor_shape = 2
+theme_override_colors/font_color = Color(0.1882353, 0.15294118, 0.20784314, 1)
+theme_override_colors/font_focus_color = Color(0.52156866, 0.23529412, 0.17254902, 1)
+theme_override_colors/font_pressed_color = Color(0.52156866, 0.23529412, 0.17254902, 1)
+theme_override_colors/font_hover_color = Color(0.52156866, 0.23529412, 0.17254902, 1)
+theme_override_fonts/font = ExtResource("9_jfl25")
+theme_override_font_sizes/font_size = 31
+theme_override_styles/normal = SubResource("StyleBoxEmpty_c1dd0")
+theme_override_styles/pressed = SubResource("StyleBoxEmpty_neh6v")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_1uppf")
+theme_override_styles/disabled = SubResource("StyleBoxEmpty_4hq08")
+theme_override_styles/focus = SubResource("StyleBoxEmpty_sqixv")
+text = "Return"
+metadata/menu_action = "section:Journey"
+
+[node name="16" type="TextureRect" parent="MenuCanvas/BookContent/SettingsAudio/Return" unique_id=633932868]
+visible = false
+modulate = Color(0.79, 0.75, 0.7, 1)
+layout_mode = 0
+offset_left = -27.0
+offset_top = 10.0
+offset_right = 27.0
+offset_bottom = 45.0
+mouse_filter = 2
+texture = ExtResource("15_al83v")
+expand_mode = 1
+
+[node name="SettingsDisplay" type="Control" parent="MenuCanvas/BookContent" unique_id=1126300197]
+visible = false
+anchors_preset = 0
+mouse_filter = 2
+
+[node name="MakeItYours" type="Label" parent="MenuCanvas/BookContent/SettingsDisplay" unique_id=1442276063]
+texture_filter = 2
+layout_mode = 0
+offset_left = 437.0
+offset_top = 260.0
+offset_right = 887.0
+offset_bottom = 350.0
+theme_override_colors/font_color = Color(0.1882353, 0.15294118, 0.20784314, 1)
+theme_override_fonts/font = ExtResource("9_jfl25")
+theme_override_font_sizes/font_size = 56
+text = "Make it yours"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Control" type="Control" parent="MenuCanvas/BookContent/SettingsDisplay" unique_id=981214576]
+anchors_preset = 0
+offset_left = 465.0
+offset_top = 357.0
+offset_right = 465.0
+offset_bottom = 357.0
+mouse_filter = 2
+
+[node name="InkLine" type="Line2D" parent="MenuCanvas/BookContent/SettingsDisplay/Control" unique_id=1568040577]
+points = PackedVector2Array(0, 0, 179.5, 0)
+width = 2.0
+default_color = Color(0.5529412, 0.4392157, 0.3254902, 1)
+
+[node name="Line2D" type="Line2D" parent="MenuCanvas/BookContent/SettingsDisplay/Control" unique_id=504146376]
+points = PackedVector2Array(215.5, 0, 395, 0)
+width = 2.0
+default_color = Color(0.5529412, 0.4392157, 0.3254902, 1)
+
+[node name="InkShape" type="Polygon2D" parent="MenuCanvas/BookContent/SettingsDisplay/Control" unique_id=1070917469]
+color = Color(0.5529412, 0.4392157, 0.3254902, 1)
+polygon = PackedVector2Array(190.5, 0, 197.5, -6, 204.5, 0, 197.5, 6)
+
+[node name="AWindowIntoTheTale" type="Label" parent="MenuCanvas/BookContent/SettingsDisplay" unique_id=161468645]
+texture_filter = 2
+layout_mode = 0
+offset_left = 440.0
+offset_top = 389.0
+offset_right = 885.0
+offset_bottom = 454.0
+theme_override_colors/font_color = Color(0.1882353, 0.15294118, 0.20784314, 1)
+theme_override_fonts/font = ExtResource("9_jfl25")
+theme_override_font_sizes/font_size = 39
+text = "A window into the tale"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Control2" type="Control" parent="MenuCanvas/BookContent/SettingsDisplay" unique_id=1667473799]
+anchors_preset = 0
+offset_left = 455.0
+offset_top = 470.0
+offset_right = 875.0
+offset_bottom = 710.0
+mouse_filter = 2
+
+[node name="InkArc" type="Line2D" parent="MenuCanvas/BookContent/SettingsDisplay/Control2" unique_id=1447391402]
+points = PackedVector2Array(310, 120, 309.78137, 126.609055, 309.1264, 133.18921, 308.038, 139.7117, 306.52087, 146.148, 304.58173, 152.46994, 302.22897, 158.64992, 299.47293, 164.66089, 296.32565, 170.47655, 292.80087, 176.0715, 288.91406, 181.42126, 284.68213, 186.50246, 280.1237, 191.29285, 275.25858, 195.77148, 270.10812, 199.9188, 264.69482, 203.71664, 259.04236, 207.14842, 253.17543, 210.19913, 247.11972, 212.85541, 240.9017, 215.10565, 234.54855, 216.94003, 228.08804, 218.35051, 221.54846, 219.33093, 214.95837, 219.87698, 208.3466, 219.98633, 201.74207, 219.65845, 195.17363, 218.89479, 188.67004, 217.69868, 182.2597, 216.07538, 175.97067, 214.03194, 169.83046, 211.57733, 163.86589, 208.72229, 158.10306, 205.47928, 152.56712, 201.86249, 147.28236, 197.88773, 142.27185, 193.57239, 137.5575, 188.93535, 133.15988, 183.99684, 129.0983, 178.77852, 125.39047, 173.30316, 122.05263, 167.59474, 119.09935, 161.67819, 116.54355, 155.57938, 114.39642, 149.325, 112.667336, 142.94238, 111.36387, 136.45946, 110.49171, 129.90456, 110.05467, 123.30633, 110.05467, 116.69366, 110.49171, 110.09544, 111.36387, 103.54054, 112.667336, 97.05762, 114.39642, 90.67499, 116.54356, 84.42061, 119.09935, 78.32181, 122.05263, 72.405266, 125.390465, 66.69684, 129.0983, 61.221462, 133.15988, 56.003143, 137.55748, 51.06466, 142.27184, 46.427612, 147.28236, 42.11228, 152.56712, 38.137527, 158.10303, 34.520737, 163.86586, 31.277733, 169.83047, 28.42266, 175.9707, 25.968056, 182.25972, 23.92463, 188.67004, 22.301315, 195.17363, 21.10521, 201.74207, 20.341553, 208.3466, 20.013664, 214.95836, 20.123001, 221.54845, 20.669075, 228.08807, 21.649498, 234.54857, 23.059975, 240.90172, 24.894348, 247.11974, 27.1446, 253.17545, 29.80088, 259.04236, 32.851578, 264.69482, 36.283348, 270.1081, 40.081192, 275.25854, 44.2285, 280.12366, 48.707138, 284.68216, 53.49756, 288.91406, 58.578743, 292.8009, 63.928505, 296.32565, 69.52345, 299.47293, 75.33913, 302.22897, 81.35008, 304.58173, 87.530045, 306.52087, 93.852, 308.038, 100.288284, 309.1264, 106.81076, 309.78137, 113.39096, 310, 120.000015)
+width = 2.0
+default_color = Color(0.5254902, 0.3882353, 0.27450982, 1)
+
+[node name="Line2D" type="Line2D" parent="MenuCanvas/BookContent/SettingsDisplay/Control2" unique_id=1458875653]
+points = PackedVector2Array(302, 120, 301.79886, 126.08034, 301.1963, 132.13408, 300.19495, 138.13477, 298.79922, 144.05615, 297.0152, 149.87234, 294.85065, 155.55792, 292.3151, 161.08801, 289.41962, 166.43843, 286.17682, 171.58578, 282.60092, 176.50757, 278.70758, 181.18227, 274.5138, 185.58942, 270.0379, 189.70978, 265.29947, 193.5253, 260.31924, 197.01932, 255.11897, 200.17654, 249.7214, 202.98318, 244.15015, 205.42697, 238.42957, 207.4972, 232.58467, 209.18483, 226.641, 210.48247, 220.62459, 211.38446, 214.5617, 211.88684, 208.47888, 211.98743, 202.4027, 211.68576, 196.35974, 210.9832, 190.37643, 209.88278, 184.47894, 208.38934, 178.69302, 206.50938, 173.04402, 204.25114, 167.55661, 201.6245, 162.2548, 198.64093, 157.16176, 195.31348, 152.29977, 191.65671, 147.6901, 187.6866, 143.35289, 183.42052, 139.3071, 178.8771, 135.57043, 174.07623, 132.15924, 169.03891, 129.08841, 163.78717, 126.37141, 158.34393, 124.020065, 152.73303, 122.04471, 146.979, 120.45395, 141.107, 119.25476, 135.1427, 118.45237, 129.1122, 118.0503, 123.04182, 118.0503, 116.95816, 118.45237, 110.88781, 119.25476, 104.8573, 120.45395, 98.893005, 122.044716, 93.02099, 124.020065, 87.26696, 126.3714, 81.65607, 129.08841, 76.212845, 132.15924, 70.96109, 135.57043, 65.92375, 139.3071, 61.12289, 143.35287, 56.579487, 147.6901, 52.3134, 152.29977, 48.3433, 157.16174, 44.686523, 162.25479, 41.359085, 167.5566, 38.37551, 173.04404, 35.748848, 178.69304, 33.490616, 184.47894, 31.610664, 190.37643, 30.11721, 196.35974, 29.0168, 202.4027, 28.314232, 208.47887, 28.012573, 214.56169, 28.11316, 220.62457, 28.615547, 226.64104, 29.51754, 232.58469, 30.815178, 238.42958, 32.502808, 244.15015, 34.57303, 249.7214, 37.016808, 255.11896, 39.82345, 260.3192, 42.980682, 265.29947, 46.474693, 270.03787, 50.290222, 274.51376, 54.41057, 278.70758, 58.817757, 282.60095, 63.492443, 286.17682, 68.41422, 289.41962, 73.56158, 292.3151, 78.91199, 294.85065, 84.44208, 297.0152, 90.12764, 298.79922, 95.94383, 300.19495, 101.86522, 301.1963, 107.865906, 301.79886, 113.919685, 302, 120.000015)
+width = 1.0
+default_color = Color(0.5254902, 0.3882353, 0.27450982, 1)
+
+[node name="InkBorder" type="Line2D" parent="MenuCanvas/BookContent/SettingsDisplay/Control2" unique_id=1680582021]
+points = PackedVector2Array(145, 74, 275, 74, 275, 159, 145, 159)
+closed = true
+width = 3.0
+default_color = Color(0.1882353, 0.15294118, 0.20784314, 1)
+
+[node name="Line2D2" type="Line2D" parent="MenuCanvas/BookContent/SettingsDisplay/Control2" unique_id=2017384154]
+points = PackedVector2Array(154, 83, 266, 83, 266, 150, 154, 150)
+closed = true
+width = 2.0
+default_color = Color(0.5254902, 0.3882353, 0.27450982, 1)
+
+[node name="InkLine" type="Line2D" parent="MenuCanvas/BookContent/SettingsDisplay/Control2" unique_id=848545018]
+points = PackedVector2Array(210, 159, 210, 178)
+width = 3.0
+default_color = Color(0.1882353, 0.15294118, 0.20784314, 1)
+
+[node name="Line2D3" type="Line2D" parent="MenuCanvas/BookContent/SettingsDisplay/Control2" unique_id=1910079846]
+points = PackedVector2Array(181, 180, 239, 180)
+width = 3.0
+default_color = Color(0.1882353, 0.15294118, 0.20784314, 1)
+
+[node name="FindYourViewOfTheChronicle_" type="Label" parent="MenuCanvas/BookContent/SettingsDisplay" unique_id=1390908515]
+texture_filter = 2
+layout_mode = 0
+offset_left = 440.0
+offset_top = 768.0
+offset_right = 885.0
+offset_bottom = 806.0
+theme_override_colors/font_color = Color(0.1882353, 0.15294118, 0.20784314, 1)
+theme_override_fonts/font = ExtResource("10_2aa1e")
+theme_override_font_sizes/font_size = 24
+text = "Find your view of the chronicle."
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="ChooseAWindowOrFillTheScreen_" type="Label" parent="MenuCanvas/BookContent/SettingsDisplay" unique_id=546275514]
+texture_filter = 2
+layout_mode = 0
+offset_left = 440.0
+offset_top = 816.0
+offset_right = 885.0
+offset_bottom = 854.0
+theme_override_colors/font_color = Color(0.39607844, 0.31764707, 0.2627451, 1)
+theme_override_fonts/font = ExtResource("10_2aa1e")
+theme_override_font_sizes/font_size = 24
+text = "Choose a window or fill the screen."
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Settings" type="Label" parent="MenuCanvas/BookContent/SettingsDisplay" unique_id=2063531052]
+texture_filter = 2
+layout_mode = 0
+offset_left = 1018.0
+offset_top = 260.0
+offset_right = 1473.0
+offset_bottom = 350.0
+theme_override_colors/font_color = Color(0.1882353, 0.15294118, 0.20784314, 1)
+theme_override_fonts/font = ExtResource("9_jfl25")
+theme_override_font_sizes/font_size = 60
+text = "Settings"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Control4" type="Control" parent="MenuCanvas/BookContent/SettingsDisplay" unique_id=46756417]
+anchors_preset = 0
+offset_left = 1045.0
+offset_top = 357.0
+offset_right = 1045.0
+offset_bottom = 357.0
+mouse_filter = 2
+
+[node name="InkLine" type="Line2D" parent="MenuCanvas/BookContent/SettingsDisplay/Control4" unique_id=1551540221]
+points = PackedVector2Array(0, 0, 179.5, 0)
+width = 2.0
+default_color = Color(0.5529412, 0.4392157, 0.3254902, 1)
+
+[node name="Line2D" type="Line2D" parent="MenuCanvas/BookContent/SettingsDisplay/Control4" unique_id=147213836]
+points = PackedVector2Array(215.5, 0, 395, 0)
+width = 2.0
+default_color = Color(0.5529412, 0.4392157, 0.3254902, 1)
+
+[node name="InkShape" type="Polygon2D" parent="MenuCanvas/BookContent/SettingsDisplay/Control4" unique_id=122019667]
+color = Color(0.5529412, 0.4392157, 0.3254902, 1)
+polygon = PackedVector2Array(190.5, 0, 197.5, -6, 204.5, 0, 197.5, 6)
+
+[node name="PreferencesAreSavedAutomatically_" type="Label" parent="MenuCanvas/BookContent/SettingsDisplay" unique_id=622065799]
+texture_filter = 2
+layout_mode = 0
+offset_left = 1020.0
+offset_top = 389.0
+offset_right = 1475.0
+offset_bottom = 439.0
+theme_override_colors/font_color = Color(0.39607844, 0.31764707, 0.2627451, 1)
+theme_override_fonts/font = ExtResource("10_2aa1e")
+theme_override_font_sizes/font_size = 23
+text = "Preferences are saved automatically."
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Audio" type="Button" parent="MenuCanvas/BookContent/SettingsDisplay" unique_id=1381024299]
+texture_filter = 2
+layout_mode = 0
+offset_left = 1020.0
+offset_top = 466.0
+offset_right = 1164.0
+offset_bottom = 518.0
+mouse_default_cursor_shape = 2
+theme_override_colors/font_color = Color(0.1882353, 0.15294118, 0.20784314, 1)
+theme_override_colors/font_focus_color = Color(0.52156866, 0.23529412, 0.17254902, 1)
+theme_override_colors/font_pressed_color = Color(0.52156866, 0.23529412, 0.17254902, 1)
+theme_override_colors/font_hover_color = Color(0.52156866, 0.23529412, 0.17254902, 1)
+theme_override_fonts/font = ExtResource("9_jfl25")
+theme_override_font_sizes/font_size = 31
+theme_override_styles/normal = SubResource("StyleBoxEmpty_fq1me")
+theme_override_styles/pressed = SubResource("StyleBoxEmpty_vgndr")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_8vaxl")
+theme_override_styles/disabled = SubResource("StyleBoxEmpty_nr6y3")
+theme_override_styles/focus = SubResource("StyleBoxEmpty_5e36x")
+text = "Audio"
+metadata/menu_action = "settings:Audio"
+
+[node name="16" type="TextureRect" parent="MenuCanvas/BookContent/SettingsDisplay/Audio" unique_id=273776105]
+visible = false
+modulate = Color(0.79, 0.75, 0.7, 1)
+layout_mode = 0
+offset_left = -27.0
+offset_top = 8.5
+offset_right = 27.0
+offset_bottom = 43.5
+mouse_filter = 2
+texture = ExtResource("15_al83v")
+expand_mode = 1
+
+[node name="Display" type="Button" parent="MenuCanvas/BookContent/SettingsDisplay" unique_id=823605475]
+texture_filter = 2
+layout_mode = 0
+offset_left = 1172.0
+offset_top = 466.0
+offset_right = 1316.0
+offset_bottom = 518.0
+mouse_default_cursor_shape = 2
+theme_override_colors/font_color = Color(0.52156866, 0.23529412, 0.17254902, 1)
+theme_override_colors/font_focus_color = Color(0.52156866, 0.23529412, 0.17254902, 1)
+theme_override_colors/font_pressed_color = Color(0.52156866, 0.23529412, 0.17254902, 1)
+theme_override_colors/font_hover_color = Color(0.52156866, 0.23529412, 0.17254902, 1)
+theme_override_fonts/font = ExtResource("9_jfl25")
+theme_override_font_sizes/font_size = 31
+theme_override_styles/normal = SubResource("StyleBoxEmpty_1d35m")
+theme_override_styles/pressed = SubResource("StyleBoxEmpty_hejvr")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_t2y3j")
+theme_override_styles/disabled = SubResource("StyleBoxEmpty_726sl")
+theme_override_styles/focus = SubResource("StyleBoxEmpty_evbdb")
+text = "Display"
+metadata/menu_action = "settings:Display"
+
+[node name="16" type="TextureRect" parent="MenuCanvas/BookContent/SettingsDisplay/Display" unique_id=322444862]
+visible = false
+modulate = Color(0.79, 0.75, 0.7, 1)
+layout_mode = 0
+offset_left = -27.0
+offset_top = 8.5
+offset_right = 27.0
+offset_bottom = 43.5
+mouse_filter = 2
+texture = ExtResource("15_al83v")
+expand_mode = 1
+
+[node name="Comfort" type="Button" parent="MenuCanvas/BookContent/SettingsDisplay" unique_id=1486952812]
+texture_filter = 2
+layout_mode = 0
+offset_left = 1324.0
+offset_top = 466.0
+offset_right = 1468.0
+offset_bottom = 518.0
+mouse_default_cursor_shape = 2
+theme_override_colors/font_color = Color(0.1882353, 0.15294118, 0.20784314, 1)
+theme_override_colors/font_focus_color = Color(0.52156866, 0.23529412, 0.17254902, 1)
+theme_override_colors/font_pressed_color = Color(0.52156866, 0.23529412, 0.17254902, 1)
+theme_override_colors/font_hover_color = Color(0.52156866, 0.23529412, 0.17254902, 1)
+theme_override_fonts/font = ExtResource("9_jfl25")
+theme_override_font_sizes/font_size = 31
+theme_override_styles/normal = SubResource("StyleBoxEmpty_mfci0")
+theme_override_styles/pressed = SubResource("StyleBoxEmpty_8ghdd")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_ub87g")
+theme_override_styles/disabled = SubResource("StyleBoxEmpty_qgcfo")
+theme_override_styles/focus = SubResource("StyleBoxEmpty_3pyyr")
+text = "Comfort"
+metadata/menu_action = "settings:Comfort"
+
+[node name="16" type="TextureRect" parent="MenuCanvas/BookContent/SettingsDisplay/Comfort" unique_id=1417825727]
+visible = false
+modulate = Color(0.79, 0.75, 0.7, 1)
+layout_mode = 0
+offset_left = -27.0
+offset_top = 8.5
+offset_right = 27.0
+offset_bottom = 43.5
+mouse_filter = 2
+texture = ExtResource("15_al83v")
+expand_mode = 1
+
+[node name="Fullscreen" type="Label" parent="MenuCanvas/BookContent/SettingsDisplay" unique_id=1198006331]
+texture_filter = 2
+layout_mode = 0
+offset_left = 1030.0
+offset_top = 553.0
+offset_right = 1345.0
+offset_bottom = 595.0
+theme_override_colors/font_color = Color(0.1882353, 0.15294118, 0.20784314, 1)
+theme_override_fonts/font = ExtResource("10_2aa1e")
+theme_override_font_sizes/font_size = 23
+text = "Fullscreen"
+vertical_alignment = 1
+
+[node name="Off" type="Button" parent="MenuCanvas/BookContent/SettingsDisplay" unique_id=1443438434]
+texture_filter = 2
+layout_mode = 0
+offset_left = 1350.0
+offset_top = 545.0
+offset_right = 1450.0
+offset_bottom = 597.0
+mouse_default_cursor_shape = 2
+theme_override_colors/font_color = Color(0.1882353, 0.15294118, 0.20784314, 1)
+theme_override_colors/font_focus_color = Color(0.52156866, 0.23529412, 0.17254902, 1)
+theme_override_colors/font_pressed_color = Color(0.52156866, 0.23529412, 0.17254902, 1)
+theme_override_colors/font_hover_color = Color(0.52156866, 0.23529412, 0.17254902, 1)
+theme_override_fonts/font = ExtResource("9_jfl25")
+theme_override_font_sizes/font_size = 31
+theme_override_styles/normal = SubResource("StyleBoxEmpty_e3w6w")
+theme_override_styles/pressed = SubResource("StyleBoxEmpty_7xj40")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_yajcw")
+theme_override_styles/disabled = SubResource("StyleBoxEmpty_brxr4")
+theme_override_styles/focus = SubResource("StyleBoxEmpty_cgkoa")
+toggle_mode = true
+text = "OFF"
+metadata/menu_action = "toggle:fullscreen"
+
+[node name="16" type="TextureRect" parent="MenuCanvas/BookContent/SettingsDisplay/Off" unique_id=1276886846]
+visible = false
+modulate = Color(0.79, 0.75, 0.7, 1)
+layout_mode = 0
+offset_left = -27.0
+offset_top = 8.5
+offset_right = 27.0
+offset_bottom = 43.5
+mouse_filter = 2
+texture = ExtResource("15_al83v")
+expand_mode = 1
+
+[node name="WindowResolution" type="Label" parent="MenuCanvas/BookContent/SettingsDisplay" unique_id=1371258307]
+texture_filter = 2
+layout_mode = 0
+offset_left = 1030.0
+offset_top = 610.0
+offset_right = 1450.0
+offset_bottom = 642.0
+theme_override_colors/font_color = Color(0.1882353, 0.15294118, 0.20784314, 1)
+theme_override_fonts/font = ExtResource("10_2aa1e")
+theme_override_font_sizes/font_size = 23
+text = "Window resolution"
+vertical_alignment = 1
+
+[node name="Resolution" type="OptionButton" parent="MenuCanvas/BookContent/SettingsDisplay" unique_id=1548868976]
+texture_filter = 2
+layout_mode = 0
+offset_left = 1030.0
+offset_top = 650.0
+offset_right = 1450.0
+offset_bottom = 702.0
+tooltip_text = "Exact game window size in pixels."
+mouse_default_cursor_shape = 2
+theme_override_colors/font_color = Color(0.1882353, 0.15294118, 0.20784314, 1)
+theme_override_colors/font_focus_color = Color(0.1882353, 0.15294118, 0.20784314, 1)
+theme_override_colors/font_pressed_color = Color(0.1882353, 0.15294118, 0.20784314, 1)
+theme_override_colors/font_hover_color = Color(0.1882353, 0.15294118, 0.20784314, 1)
+theme_override_fonts/font = ExtResource("10_2aa1e")
+theme_override_font_sizes/font_size = 26
+theme_override_styles/normal = SubResource("StyleBoxFlat_r6kuk")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_ey2t0")
+theme_override_styles/hover = SubResource("StyleBoxFlat_lnpx6")
+theme_override_styles/focus = SubResource("StyleBoxFlat_46tyf")
+theme_override_constants/modulate_arrow = 0
+theme_override_icons/arrow = SubResource("ImageTexture_jniox")
+selected = 2
+item_count = 4
+popup/item_0/text = "960 × 540"
+popup/item_0/id = 0
+popup/item_1/text = "1280 × 720"
+popup/item_1/id = 1
+popup/item_2/text = "1600 × 900"
+popup/item_2/id = 2
+popup/item_3/text = "1920 × 1080"
+popup/item_3/id = 3
+metadata/menu_action = ""
+
+[node name="VSync" type="Label" parent="MenuCanvas/BookContent/SettingsDisplay" unique_id=960215278]
+texture_filter = 2
+layout_mode = 0
+offset_left = 1030.0
+offset_top = 723.0
+offset_right = 1345.0
+offset_bottom = 765.0
+theme_override_colors/font_color = Color(0.1882353, 0.15294118, 0.20784314, 1)
+theme_override_fonts/font = ExtResource("10_2aa1e")
+theme_override_font_sizes/font_size = 23
+text = "VSync"
+vertical_alignment = 1
+
+[node name="On" type="Button" parent="MenuCanvas/BookContent/SettingsDisplay" unique_id=78138784]
+texture_filter = 2
+layout_mode = 0
+offset_left = 1350.0
+offset_top = 715.0
+offset_right = 1450.0
+offset_bottom = 767.0
+mouse_default_cursor_shape = 2
+theme_override_colors/font_color = Color(0.1882353, 0.15294118, 0.20784314, 1)
+theme_override_colors/font_focus_color = Color(0.52156866, 0.23529412, 0.17254902, 1)
+theme_override_colors/font_pressed_color = Color(0.52156866, 0.23529412, 0.17254902, 1)
+theme_override_colors/font_hover_color = Color(0.52156866, 0.23529412, 0.17254902, 1)
+theme_override_fonts/font = ExtResource("9_jfl25")
+theme_override_font_sizes/font_size = 31
+theme_override_styles/normal = SubResource("StyleBoxEmpty_yktuo")
+theme_override_styles/pressed = SubResource("StyleBoxEmpty_ejarc")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_aw2wp")
+theme_override_styles/disabled = SubResource("StyleBoxEmpty_7vo7w")
+theme_override_styles/focus = SubResource("StyleBoxEmpty_ovcxt")
+toggle_mode = true
+button_pressed = true
+text = "ON"
+metadata/menu_action = "toggle:vsync"
+
+[node name="16" type="TextureRect" parent="MenuCanvas/BookContent/SettingsDisplay/On" unique_id=1859720903]
+visible = false
+modulate = Color(0.79, 0.75, 0.7, 1)
+layout_mode = 0
+offset_left = -27.0
+offset_top = 8.5
+offset_right = 27.0
+offset_bottom = 43.5
+mouse_filter = 2
+texture = ExtResource("15_al83v")
+expand_mode = 1
+
+[node name="Return" type="Button" parent="MenuCanvas/BookContent/SettingsDisplay" unique_id=1139345098]
+texture_filter = 2
+layout_mode = 0
+offset_left = 1040.0
+offset_top = 796.0
+offset_right = 1445.0
+offset_bottom = 851.0
+mouse_default_cursor_shape = 2
+theme_override_colors/font_color = Color(0.1882353, 0.15294118, 0.20784314, 1)
+theme_override_colors/font_focus_color = Color(0.52156866, 0.23529412, 0.17254902, 1)
+theme_override_colors/font_pressed_color = Color(0.52156866, 0.23529412, 0.17254902, 1)
+theme_override_colors/font_hover_color = Color(0.52156866, 0.23529412, 0.17254902, 1)
+theme_override_fonts/font = ExtResource("9_jfl25")
+theme_override_font_sizes/font_size = 31
+theme_override_styles/normal = SubResource("StyleBoxEmpty_umbyg")
+theme_override_styles/pressed = SubResource("StyleBoxEmpty_vnppj")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_8lblq")
+theme_override_styles/disabled = SubResource("StyleBoxEmpty_f0htk")
+theme_override_styles/focus = SubResource("StyleBoxEmpty_kkfkk")
+text = "Return"
+metadata/menu_action = "section:Journey"
+
+[node name="16" type="TextureRect" parent="MenuCanvas/BookContent/SettingsDisplay/Return" unique_id=1371475001]
+visible = false
+modulate = Color(0.79, 0.75, 0.7, 1)
+layout_mode = 0
+offset_left = -27.0
+offset_top = 10.0
+offset_right = 27.0
+offset_bottom = 45.0
+mouse_filter = 2
+texture = ExtResource("15_al83v")
+expand_mode = 1
+
+[node name="SettingsComfort" type="Control" parent="MenuCanvas/BookContent" unique_id=1070256141]
+visible = false
+anchors_preset = 0
+mouse_filter = 2
+
+[node name="MakeItYours" type="Label" parent="MenuCanvas/BookContent/SettingsComfort" unique_id=822001913]
+texture_filter = 2
+layout_mode = 0
+offset_left = 437.0
+offset_top = 260.0
+offset_right = 887.0
+offset_bottom = 350.0
+theme_override_colors/font_color = Color(0.1882353, 0.15294118, 0.20784314, 1)
+theme_override_fonts/font = ExtResource("9_jfl25")
+theme_override_font_sizes/font_size = 56
+text = "Make it yours"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Control" type="Control" parent="MenuCanvas/BookContent/SettingsComfort" unique_id=2122148113]
+anchors_preset = 0
+offset_left = 465.0
+offset_top = 357.0
+offset_right = 465.0
+offset_bottom = 357.0
+mouse_filter = 2
+
+[node name="InkLine" type="Line2D" parent="MenuCanvas/BookContent/SettingsComfort/Control" unique_id=953702897]
+points = PackedVector2Array(0, 0, 179.5, 0)
+width = 2.0
+default_color = Color(0.5529412, 0.4392157, 0.3254902, 1)
+
+[node name="Line2D" type="Line2D" parent="MenuCanvas/BookContent/SettingsComfort/Control" unique_id=1145798862]
+points = PackedVector2Array(215.5, 0, 395, 0)
+width = 2.0
+default_color = Color(0.5529412, 0.4392157, 0.3254902, 1)
+
+[node name="InkShape" type="Polygon2D" parent="MenuCanvas/BookContent/SettingsComfort/Control" unique_id=513555898]
+color = Color(0.5529412, 0.4392157, 0.3254902, 1)
+polygon = PackedVector2Array(190.5, 0, 197.5, -6, 204.5, 0, 197.5, 6)
+
+[node name="AtYourOwnPace" type="Label" parent="MenuCanvas/BookContent/SettingsComfort" unique_id=1119721008]
+texture_filter = 2
+layout_mode = 0
+offset_left = 440.0
+offset_top = 389.0
+offset_right = 885.0
+offset_bottom = 454.0
+theme_override_colors/font_color = Color(0.1882353, 0.15294118, 0.20784314, 1)
+theme_override_fonts/font = ExtResource("9_jfl25")
+theme_override_font_sizes/font_size = 39
+text = "At your own pace"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Control2" type="Control" parent="MenuCanvas/BookContent/SettingsComfort" unique_id=1410551100]
+anchors_preset = 0
+offset_left = 455.0
+offset_top = 470.0
+offset_right = 875.0
+offset_bottom = 710.0
+mouse_filter = 2
+
+[node name="InkArc" type="Line2D" parent="MenuCanvas/BookContent/SettingsComfort/Control2" unique_id=1596943825]
+points = PackedVector2Array(310, 120, 309.78137, 126.609055, 309.1264, 133.18921, 308.038, 139.7117, 306.52087, 146.148, 304.58173, 152.46994, 302.22897, 158.64992, 299.47293, 164.66089, 296.32565, 170.47655, 292.80087, 176.0715, 288.91406, 181.42126, 284.68213, 186.50246, 280.1237, 191.29285, 275.25858, 195.77148, 270.10812, 199.9188, 264.69482, 203.71664, 259.04236, 207.14842, 253.17543, 210.19913, 247.11972, 212.85541, 240.9017, 215.10565, 234.54855, 216.94003, 228.08804, 218.35051, 221.54846, 219.33093, 214.95837, 219.87698, 208.3466, 219.98633, 201.74207, 219.65845, 195.17363, 218.89479, 188.67004, 217.69868, 182.2597, 216.07538, 175.97067, 214.03194, 169.83046, 211.57733, 163.86589, 208.72229, 158.10306, 205.47928, 152.56712, 201.86249, 147.28236, 197.88773, 142.27185, 193.57239, 137.5575, 188.93535, 133.15988, 183.99684, 129.0983, 178.77852, 125.39047, 173.30316, 122.05263, 167.59474, 119.09935, 161.67819, 116.54355, 155.57938, 114.39642, 149.325, 112.667336, 142.94238, 111.36387, 136.45946, 110.49171, 129.90456, 110.05467, 123.30633, 110.05467, 116.69366, 110.49171, 110.09544, 111.36387, 103.54054, 112.667336, 97.05762, 114.39642, 90.67499, 116.54356, 84.42061, 119.09935, 78.32181, 122.05263, 72.405266, 125.390465, 66.69684, 129.0983, 61.221462, 133.15988, 56.003143, 137.55748, 51.06466, 142.27184, 46.427612, 147.28236, 42.11228, 152.56712, 38.137527, 158.10303, 34.520737, 163.86586, 31.277733, 169.83047, 28.42266, 175.9707, 25.968056, 182.25972, 23.92463, 188.67004, 22.301315, 195.17363, 21.10521, 201.74207, 20.341553, 208.3466, 20.013664, 214.95836, 20.123001, 221.54845, 20.669075, 228.08807, 21.649498, 234.54857, 23.059975, 240.90172, 24.894348, 247.11974, 27.1446, 253.17545, 29.80088, 259.04236, 32.851578, 264.69482, 36.283348, 270.1081, 40.081192, 275.25854, 44.2285, 280.12366, 48.707138, 284.68216, 53.49756, 288.91406, 58.578743, 292.8009, 63.928505, 296.32565, 69.52345, 299.47293, 75.33913, 302.22897, 81.35008, 304.58173, 87.530045, 306.52087, 93.852, 308.038, 100.288284, 309.1264, 106.81076, 309.78137, 113.39096, 310, 120.000015)
+width = 2.0
+default_color = Color(0.5254902, 0.3882353, 0.27450982, 1)
+
+[node name="Line2D" type="Line2D" parent="MenuCanvas/BookContent/SettingsComfort/Control2" unique_id=75333472]
+points = PackedVector2Array(302, 120, 301.79886, 126.08034, 301.1963, 132.13408, 300.19495, 138.13477, 298.79922, 144.05615, 297.0152, 149.87234, 294.85065, 155.55792, 292.3151, 161.08801, 289.41962, 166.43843, 286.17682, 171.58578, 282.60092, 176.50757, 278.70758, 181.18227, 274.5138, 185.58942, 270.0379, 189.70978, 265.29947, 193.5253, 260.31924, 197.01932, 255.11897, 200.17654, 249.7214, 202.98318, 244.15015, 205.42697, 238.42957, 207.4972, 232.58467, 209.18483, 226.641, 210.48247, 220.62459, 211.38446, 214.5617, 211.88684, 208.47888, 211.98743, 202.4027, 211.68576, 196.35974, 210.9832, 190.37643, 209.88278, 184.47894, 208.38934, 178.69302, 206.50938, 173.04402, 204.25114, 167.55661, 201.6245, 162.2548, 198.64093, 157.16176, 195.31348, 152.29977, 191.65671, 147.6901, 187.6866, 143.35289, 183.42052, 139.3071, 178.8771, 135.57043, 174.07623, 132.15924, 169.03891, 129.08841, 163.78717, 126.37141, 158.34393, 124.020065, 152.73303, 122.04471, 146.979, 120.45395, 141.107, 119.25476, 135.1427, 118.45237, 129.1122, 118.0503, 123.04182, 118.0503, 116.95816, 118.45237, 110.88781, 119.25476, 104.8573, 120.45395, 98.893005, 122.044716, 93.02099, 124.020065, 87.26696, 126.3714, 81.65607, 129.08841, 76.212845, 132.15924, 70.96109, 135.57043, 65.92375, 139.3071, 61.12289, 143.35287, 56.579487, 147.6901, 52.3134, 152.29977, 48.3433, 157.16174, 44.686523, 162.25479, 41.359085, 167.5566, 38.37551, 173.04404, 35.748848, 178.69304, 33.490616, 184.47894, 31.610664, 190.37643, 30.11721, 196.35974, 29.0168, 202.4027, 28.314232, 208.47887, 28.012573, 214.56169, 28.11316, 220.62457, 28.615547, 226.64104, 29.51754, 232.58469, 30.815178, 238.42958, 32.502808, 244.15015, 34.57303, 249.7214, 37.016808, 255.11896, 39.82345, 260.3192, 42.980682, 265.29947, 46.474693, 270.03787, 50.290222, 274.51376, 54.41057, 278.70758, 58.817757, 282.60095, 63.492443, 286.17682, 68.41422, 289.41962, 73.56158, 292.3151, 78.91199, 294.85065, 84.44208, 297.0152, 90.12764, 298.79922, 95.94383, 300.19495, 101.86522, 301.1963, 107.865906, 301.79886, 113.919685, 302, 120.000015)
+width = 1.0
+default_color = Color(0.5254902, 0.3882353, 0.27450982, 1)
+
+[node name="Line2D2" type="Line2D" parent="MenuCanvas/BookContent/SettingsComfort/Control2" unique_id=596589086]
+points = PackedVector2Array(251.1628, 114.34411, 250.47505, 117.21475, 249.58737, 120.03, 248.50412, 122.77593, 247.2307, 125.439, 245.77336, 128.00606, 244.13931, 130.4644, 242.33664, 132.80191, 240.37422, 135.00702, 238.26176, 137.06883, 236.0097, 138.97719, 233.62918, 140.72264, 231.13193, 142.29659, 228.53027, 143.69122, 225.8371, 144.89969, 223.0657, 145.91602, 220.22975, 146.73514, 217.34328, 147.35307, 214.42052, 147.76672, 211.47594, 147.97406, 208.52406, 147.97406, 205.57947, 147.76672, 202.65672, 147.35307, 199.77025, 146.73514, 196.93431, 145.91602, 194.1629, 144.89969, 191.46973, 143.69124, 188.86807, 142.29659, 186.37082, 140.72264, 183.99028, 138.97719, 181.73824, 137.06883, 179.62578, 135.007, 177.66336, 132.8019, 175.86069, 130.4644, 174.22664, 128.00606, 172.7693, 125.439, 171.49586, 122.77593, 170.41263, 120.02999, 169.52495, 117.21475, 168.8372, 114.34411)
+width = 3.0
+default_color = Color(0.1882353, 0.15294118, 0.20784314, 1)
+
+[node name="InkLine" type="Line2D" parent="MenuCanvas/BookContent/SettingsComfort/Control2" unique_id=2004284872]
+points = PackedVector2Array(154, 110, 172, 118)
+width = 3.0
+default_color = Color(0.1882353, 0.15294118, 0.20784314, 1)
+
+[node name="Line2D3" type="Line2D" parent="MenuCanvas/BookContent/SettingsComfort/Control2" unique_id=1196904889]
+points = PackedVector2Array(266, 110, 248, 118)
+width = 3.0
+default_color = Color(0.1882353, 0.15294118, 0.20784314, 1)
+
+[node name="Line2D4" type="Line2D" parent="MenuCanvas/BookContent/SettingsComfort/Control2" unique_id=13876468]
+points = PackedVector2Array(181, 144, 174, 155)
+width = 3.0
+default_color = Color(0.1882353, 0.15294118, 0.20784314, 1)
+
+[node name="Line2D5" type="Line2D" parent="MenuCanvas/BookContent/SettingsComfort/Control2" unique_id=1838421609]
+points = PackedVector2Array(239, 144, 246, 155)
+width = 3.0
+default_color = Color(0.1882353, 0.15294118, 0.20784314, 1)
+
+[node name="Line2D6" type="Line2D" parent="MenuCanvas/BookContent/SettingsComfort/Control2" unique_id=125111080]
+points = PackedVector2Array(210, 150, 210, 164)
+width = 3.0
+default_color = Color(0.1882353, 0.15294118, 0.20784314, 1)
+
+[node name="SettleIntoTheStory_" type="Label" parent="MenuCanvas/BookContent/SettingsComfort" unique_id=375128137]
+texture_filter = 2
+layout_mode = 0
+offset_left = 440.0
+offset_top = 768.0
+offset_right = 885.0
+offset_bottom = 806.0
+theme_override_colors/font_color = Color(0.1882353, 0.15294118, 0.20784314, 1)
+theme_override_fonts/font = ExtResource("10_2aa1e")
+theme_override_font_sizes/font_size = 24
+text = "Settle into the story."
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="ChooseLessMotionOrLargerSubtitles_" type="Label" parent="MenuCanvas/BookContent/SettingsComfort" unique_id=1665573356]
+texture_filter = 2
+layout_mode = 0
+offset_left = 440.0
+offset_top = 816.0
+offset_right = 885.0
+offset_bottom = 854.0
+theme_override_colors/font_color = Color(0.39607844, 0.31764707, 0.2627451, 1)
+theme_override_fonts/font = ExtResource("10_2aa1e")
+theme_override_font_sizes/font_size = 24
+text = "Choose less motion or larger subtitles."
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Settings" type="Label" parent="MenuCanvas/BookContent/SettingsComfort" unique_id=530073774]
+texture_filter = 2
+layout_mode = 0
+offset_left = 1018.0
+offset_top = 260.0
+offset_right = 1473.0
+offset_bottom = 350.0
+theme_override_colors/font_color = Color(0.1882353, 0.15294118, 0.20784314, 1)
+theme_override_fonts/font = ExtResource("9_jfl25")
+theme_override_font_sizes/font_size = 60
+text = "Settings"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Control4" type="Control" parent="MenuCanvas/BookContent/SettingsComfort" unique_id=1777157523]
+anchors_preset = 0
+offset_left = 1045.0
+offset_top = 357.0
+offset_right = 1045.0
+offset_bottom = 357.0
+mouse_filter = 2
+
+[node name="InkLine" type="Line2D" parent="MenuCanvas/BookContent/SettingsComfort/Control4" unique_id=623712491]
+points = PackedVector2Array(0, 0, 179.5, 0)
+width = 2.0
+default_color = Color(0.5529412, 0.4392157, 0.3254902, 1)
+
+[node name="Line2D" type="Line2D" parent="MenuCanvas/BookContent/SettingsComfort/Control4" unique_id=386864248]
+points = PackedVector2Array(215.5, 0, 395, 0)
+width = 2.0
+default_color = Color(0.5529412, 0.4392157, 0.3254902, 1)
+
+[node name="InkShape" type="Polygon2D" parent="MenuCanvas/BookContent/SettingsComfort/Control4" unique_id=1543953713]
+color = Color(0.5529412, 0.4392157, 0.3254902, 1)
+polygon = PackedVector2Array(190.5, 0, 197.5, -6, 204.5, 0, 197.5, 6)
+
+[node name="PreferencesAreSavedAutomatically_" type="Label" parent="MenuCanvas/BookContent/SettingsComfort" unique_id=387920077]
+texture_filter = 2
+layout_mode = 0
+offset_left = 1020.0
+offset_top = 389.0
+offset_right = 1475.0
+offset_bottom = 439.0
+theme_override_colors/font_color = Color(0.39607844, 0.31764707, 0.2627451, 1)
+theme_override_fonts/font = ExtResource("10_2aa1e")
+theme_override_font_sizes/font_size = 23
+text = "Preferences are saved automatically."
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Audio" type="Button" parent="MenuCanvas/BookContent/SettingsComfort" unique_id=259712641]
+texture_filter = 2
+layout_mode = 0
+offset_left = 1020.0
+offset_top = 466.0
+offset_right = 1164.0
+offset_bottom = 518.0
+mouse_default_cursor_shape = 2
+theme_override_colors/font_color = Color(0.1882353, 0.15294118, 0.20784314, 1)
+theme_override_colors/font_focus_color = Color(0.52156866, 0.23529412, 0.17254902, 1)
+theme_override_colors/font_pressed_color = Color(0.52156866, 0.23529412, 0.17254902, 1)
+theme_override_colors/font_hover_color = Color(0.52156866, 0.23529412, 0.17254902, 1)
+theme_override_fonts/font = ExtResource("9_jfl25")
+theme_override_font_sizes/font_size = 31
+theme_override_styles/normal = SubResource("StyleBoxEmpty_r3xgf")
+theme_override_styles/pressed = SubResource("StyleBoxEmpty_q7hu2")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_p2seo")
+theme_override_styles/disabled = SubResource("StyleBoxEmpty_jpiav")
+theme_override_styles/focus = SubResource("StyleBoxEmpty_2mp7g")
+text = "Audio"
+metadata/menu_action = "settings:Audio"
+
+[node name="16" type="TextureRect" parent="MenuCanvas/BookContent/SettingsComfort/Audio" unique_id=2072299388]
+visible = false
+modulate = Color(0.79, 0.75, 0.7, 1)
+layout_mode = 0
+offset_left = -27.0
+offset_top = 8.5
+offset_right = 27.0
+offset_bottom = 43.5
+mouse_filter = 2
+texture = ExtResource("15_al83v")
+expand_mode = 1
+
+[node name="Display" type="Button" parent="MenuCanvas/BookContent/SettingsComfort" unique_id=955866201]
+texture_filter = 2
+layout_mode = 0
+offset_left = 1172.0
+offset_top = 466.0
+offset_right = 1316.0
+offset_bottom = 518.0
+mouse_default_cursor_shape = 2
+theme_override_colors/font_color = Color(0.1882353, 0.15294118, 0.20784314, 1)
+theme_override_colors/font_focus_color = Color(0.52156866, 0.23529412, 0.17254902, 1)
+theme_override_colors/font_pressed_color = Color(0.52156866, 0.23529412, 0.17254902, 1)
+theme_override_colors/font_hover_color = Color(0.52156866, 0.23529412, 0.17254902, 1)
+theme_override_fonts/font = ExtResource("9_jfl25")
+theme_override_font_sizes/font_size = 31
+theme_override_styles/normal = SubResource("StyleBoxEmpty_ooaf7")
+theme_override_styles/pressed = SubResource("StyleBoxEmpty_loumf")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_grqht")
+theme_override_styles/disabled = SubResource("StyleBoxEmpty_865yh")
+theme_override_styles/focus = SubResource("StyleBoxEmpty_ougti")
+text = "Display"
+metadata/menu_action = "settings:Display"
+
+[node name="16" type="TextureRect" parent="MenuCanvas/BookContent/SettingsComfort/Display" unique_id=1082706374]
+visible = false
+modulate = Color(0.79, 0.75, 0.7, 1)
+layout_mode = 0
+offset_left = -27.0
+offset_top = 8.5
+offset_right = 27.0
+offset_bottom = 43.5
+mouse_filter = 2
+texture = ExtResource("15_al83v")
+expand_mode = 1
+
+[node name="Comfort" type="Button" parent="MenuCanvas/BookContent/SettingsComfort" unique_id=2082888758]
+texture_filter = 2
+layout_mode = 0
+offset_left = 1324.0
+offset_top = 466.0
+offset_right = 1468.0
+offset_bottom = 518.0
+mouse_default_cursor_shape = 2
+theme_override_colors/font_color = Color(0.52156866, 0.23529412, 0.17254902, 1)
+theme_override_colors/font_focus_color = Color(0.52156866, 0.23529412, 0.17254902, 1)
+theme_override_colors/font_pressed_color = Color(0.52156866, 0.23529412, 0.17254902, 1)
+theme_override_colors/font_hover_color = Color(0.52156866, 0.23529412, 0.17254902, 1)
+theme_override_fonts/font = ExtResource("9_jfl25")
+theme_override_font_sizes/font_size = 31
+theme_override_styles/normal = SubResource("StyleBoxEmpty_bbasx")
+theme_override_styles/pressed = SubResource("StyleBoxEmpty_u2ik0")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_lcu53")
+theme_override_styles/disabled = SubResource("StyleBoxEmpty_qnnqd")
+theme_override_styles/focus = SubResource("StyleBoxEmpty_1a4ek")
+text = "Comfort"
+metadata/menu_action = "settings:Comfort"
+
+[node name="16" type="TextureRect" parent="MenuCanvas/BookContent/SettingsComfort/Comfort" unique_id=807693969]
+visible = false
+modulate = Color(0.79, 0.75, 0.7, 1)
+layout_mode = 0
+offset_left = -27.0
+offset_top = 8.5
+offset_right = 27.0
+offset_bottom = 43.5
+mouse_filter = 2
+texture = ExtResource("15_al83v")
+expand_mode = 1
+
+[node name="LessMenuMotion" type="Label" parent="MenuCanvas/BookContent/SettingsComfort" unique_id=2104697121]
+texture_filter = 2
+layout_mode = 0
+offset_left = 1030.0
+offset_top = 573.0
+offset_right = 1345.0
+offset_bottom = 615.0
+theme_override_colors/font_color = Color(0.1882353, 0.15294118, 0.20784314, 1)
+theme_override_fonts/font = ExtResource("10_2aa1e")
+theme_override_font_sizes/font_size = 23
+text = "Less menu motion"
+vertical_alignment = 1
+
+[node name="On" type="Button" parent="MenuCanvas/BookContent/SettingsComfort" unique_id=1855511719]
+texture_filter = 2
+layout_mode = 0
+offset_left = 1350.0
+offset_top = 565.0
+offset_right = 1450.0
+offset_bottom = 617.0
+mouse_default_cursor_shape = 2
+theme_override_colors/font_color = Color(0.1882353, 0.15294118, 0.20784314, 1)
+theme_override_colors/font_focus_color = Color(0.52156866, 0.23529412, 0.17254902, 1)
+theme_override_colors/font_pressed_color = Color(0.52156866, 0.23529412, 0.17254902, 1)
+theme_override_colors/font_hover_color = Color(0.52156866, 0.23529412, 0.17254902, 1)
+theme_override_fonts/font = ExtResource("9_jfl25")
+theme_override_font_sizes/font_size = 31
+theme_override_styles/normal = SubResource("StyleBoxEmpty_rolq1")
+theme_override_styles/pressed = SubResource("StyleBoxEmpty_yjucb")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_i57n1")
+theme_override_styles/disabled = SubResource("StyleBoxEmpty_p3vy3")
+theme_override_styles/focus = SubResource("StyleBoxEmpty_s4q5w")
+toggle_mode = true
+button_pressed = true
+text = "ON"
+metadata/menu_action = "toggle:reduced_motion"
+
+[node name="16" type="TextureRect" parent="MenuCanvas/BookContent/SettingsComfort/On" unique_id=216718558]
+visible = false
+modulate = Color(0.79, 0.75, 0.7, 1)
+layout_mode = 0
+offset_left = -27.0
+offset_top = 8.5
+offset_right = 27.0
+offset_bottom = 43.5
+mouse_filter = 2
+texture = ExtResource("15_al83v")
+expand_mode = 1
+
+[node name="LargerSubtitles" type="Label" parent="MenuCanvas/BookContent/SettingsComfort" unique_id=697707630]
+texture_filter = 2
+layout_mode = 0
+offset_left = 1030.0
+offset_top = 673.0
+offset_right = 1345.0
+offset_bottom = 715.0
+theme_override_colors/font_color = Color(0.1882353, 0.15294118, 0.20784314, 1)
+theme_override_fonts/font = ExtResource("10_2aa1e")
+theme_override_font_sizes/font_size = 23
+text = "Larger subtitles"
+vertical_alignment = 1
+
+[node name="Off" type="Button" parent="MenuCanvas/BookContent/SettingsComfort" unique_id=1982322344]
+texture_filter = 2
+layout_mode = 0
+offset_left = 1350.0
+offset_top = 665.0
+offset_right = 1450.0
+offset_bottom = 717.0
+mouse_default_cursor_shape = 2
+theme_override_colors/font_color = Color(0.1882353, 0.15294118, 0.20784314, 1)
+theme_override_colors/font_focus_color = Color(0.52156866, 0.23529412, 0.17254902, 1)
+theme_override_colors/font_pressed_color = Color(0.52156866, 0.23529412, 0.17254902, 1)
+theme_override_colors/font_hover_color = Color(0.52156866, 0.23529412, 0.17254902, 1)
+theme_override_fonts/font = ExtResource("9_jfl25")
+theme_override_font_sizes/font_size = 31
+theme_override_styles/normal = SubResource("StyleBoxEmpty_n6rcj")
+theme_override_styles/pressed = SubResource("StyleBoxEmpty_qd7p6")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_occmg")
+theme_override_styles/disabled = SubResource("StyleBoxEmpty_rab5x")
+theme_override_styles/focus = SubResource("StyleBoxEmpty_3bx8e")
+toggle_mode = true
+text = "OFF"
+metadata/menu_action = "toggle:large_subtitles"
+
+[node name="16" type="TextureRect" parent="MenuCanvas/BookContent/SettingsComfort/Off" unique_id=459988603]
+visible = false
+modulate = Color(0.79, 0.75, 0.7, 1)
+layout_mode = 0
+offset_left = -27.0
+offset_top = 8.5
+offset_right = 27.0
+offset_bottom = 43.5
+mouse_filter = 2
+texture = ExtResource("15_al83v")
+expand_mode = 1
+
+[node name="Return" type="Button" parent="MenuCanvas/BookContent/SettingsComfort" unique_id=1628119036]
+texture_filter = 2
+layout_mode = 0
+offset_left = 1040.0
+offset_top = 795.0
+offset_right = 1445.0
+offset_bottom = 850.0
+mouse_default_cursor_shape = 2
+theme_override_colors/font_color = Color(0.1882353, 0.15294118, 0.20784314, 1)
+theme_override_colors/font_focus_color = Color(0.52156866, 0.23529412, 0.17254902, 1)
+theme_override_colors/font_pressed_color = Color(0.52156866, 0.23529412, 0.17254902, 1)
+theme_override_colors/font_hover_color = Color(0.52156866, 0.23529412, 0.17254902, 1)
+theme_override_fonts/font = ExtResource("9_jfl25")
+theme_override_font_sizes/font_size = 31
+theme_override_styles/normal = SubResource("StyleBoxEmpty_sykdw")
+theme_override_styles/pressed = SubResource("StyleBoxEmpty_u2lyl")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_dn6yt")
+theme_override_styles/disabled = SubResource("StyleBoxEmpty_m0jjx")
+theme_override_styles/focus = SubResource("StyleBoxEmpty_845d5")
+text = "Return"
+metadata/menu_action = "section:Journey"
+
+[node name="16" type="TextureRect" parent="MenuCanvas/BookContent/SettingsComfort/Return" unique_id=70879135]
+visible = false
+modulate = Color(0.79, 0.75, 0.7, 1)
+layout_mode = 0
+offset_left = -27.0
+offset_top = 10.0
+offset_right = 27.0
+offset_bottom = 45.0
+mouse_filter = 2
+texture = ExtResource("15_al83v")
+expand_mode = 1
+
+[node name="ControlsVikram" type="Control" parent="MenuCanvas/BookContent" unique_id=515252347]
+visible = false
+anchors_preset = 0
+mouse_filter = 2
+
+[node name="Controls" type="Label" parent="MenuCanvas/BookContent/ControlsVikram" unique_id=443551500]
+texture_filter = 2
+layout_mode = 0
+offset_left = 437.0
+offset_top = 260.0
+offset_right = 887.0
+offset_bottom = 350.0
+theme_override_colors/font_color = Color(0.1882353, 0.15294118, 0.20784314, 1)
+theme_override_fonts/font = ExtResource("9_jfl25")
+theme_override_font_sizes/font_size = 60
+text = "Controls"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Control" type="Control" parent="MenuCanvas/BookContent/ControlsVikram" unique_id=1000547013]
+anchors_preset = 0
+offset_left = 465.0
+offset_top = 357.0
+offset_right = 465.0
+offset_bottom = 357.0
+mouse_filter = 2
+
+[node name="InkLine" type="Line2D" parent="MenuCanvas/BookContent/ControlsVikram/Control" unique_id=1022607951]
+points = PackedVector2Array(0, 0, 179.5, 0)
+width = 2.0
+default_color = Color(0.5529412, 0.4392157, 0.3254902, 1)
+
+[node name="Line2D" type="Line2D" parent="MenuCanvas/BookContent/ControlsVikram/Control" unique_id=1245326752]
+points = PackedVector2Array(215.5, 0, 395, 0)
+width = 2.0
+default_color = Color(0.5529412, 0.4392157, 0.3254902, 1)
+
+[node name="InkShape" type="Polygon2D" parent="MenuCanvas/BookContent/ControlsVikram/Control" unique_id=1423109054]
+color = Color(0.5529412, 0.4392157, 0.3254902, 1)
+polygon = PackedVector2Array(190.5, 0, 197.5, -6, 204.5, 0, 197.5, 6)
+
+[node name="ChooseATale" type="Label" parent="MenuCanvas/BookContent/ControlsVikram" unique_id=1803836728]
+texture_filter = 2
+layout_mode = 0
+offset_left = 440.0
+offset_top = 389.0
+offset_right = 885.0
+offset_bottom = 431.0
+theme_override_colors/font_color = Color(0.39607844, 0.31764707, 0.2627451, 1)
+theme_override_fonts/font = ExtResource("10_2aa1e")
+theme_override_font_sizes/font_size = 25
+text = "Choose a tale"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Vikram" type="Button" parent="MenuCanvas/BookContent/ControlsVikram" unique_id=233558954]
+texture_filter = 2
+layout_mode = 0
+offset_left = 470.0
+offset_top = 443.0
+offset_right = 840.0
+offset_bottom = 505.0
+mouse_default_cursor_shape = 2
+theme_override_colors/font_color = Color(0.52156866, 0.23529412, 0.17254902, 1)
+theme_override_colors/font_focus_color = Color(0.52156866, 0.23529412, 0.17254902, 1)
+theme_override_colors/font_pressed_color = Color(0.52156866, 0.23529412, 0.17254902, 1)
+theme_override_colors/font_hover_color = Color(0.52156866, 0.23529412, 0.17254902, 1)
+theme_override_fonts/font = ExtResource("9_jfl25")
+theme_override_font_sizes/font_size = 44
+theme_override_styles/normal = SubResource("StyleBoxEmpty_fwhdc")
+theme_override_styles/pressed = SubResource("StyleBoxEmpty_1jhwj")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_1nk74")
+theme_override_styles/disabled = SubResource("StyleBoxEmpty_i55ld")
+theme_override_styles/focus = SubResource("StyleBoxEmpty_24oaq")
+text = "Vikram"
+metadata/menu_action = "controls:Vikram"
+
+[node name="16" type="TextureRect" parent="MenuCanvas/BookContent/ControlsVikram/Vikram" unique_id=777879134]
+visible = false
+modulate = Color(0.79, 0.75, 0.7, 1)
+layout_mode = 0
+offset_left = -27.0
+offset_top = 13.5
+offset_right = 27.0
+offset_bottom = 48.5
+mouse_filter = 2
+texture = ExtResource("15_al83v")
+expand_mode = 1
+
+[node name="Nachiketa" type="Button" parent="MenuCanvas/BookContent/ControlsVikram" unique_id=856480955]
+texture_filter = 2
+layout_mode = 0
+offset_left = 470.0
+offset_top = 516.0
+offset_right = 840.0
+offset_bottom = 578.0
+mouse_default_cursor_shape = 2
+theme_override_colors/font_color = Color(0.1882353, 0.15294118, 0.20784314, 1)
+theme_override_colors/font_focus_color = Color(0.52156866, 0.23529412, 0.17254902, 1)
+theme_override_colors/font_pressed_color = Color(0.52156866, 0.23529412, 0.17254902, 1)
+theme_override_colors/font_hover_color = Color(0.52156866, 0.23529412, 0.17254902, 1)
+theme_override_fonts/font = ExtResource("9_jfl25")
+theme_override_font_sizes/font_size = 44
+theme_override_styles/normal = SubResource("StyleBoxEmpty_2mqc7")
+theme_override_styles/pressed = SubResource("StyleBoxEmpty_1wcyu")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_bdl4i")
+theme_override_styles/disabled = SubResource("StyleBoxEmpty_onfaj")
+theme_override_styles/focus = SubResource("StyleBoxEmpty_lk71d")
+text = "Nachiketa"
+metadata/menu_action = "controls:Nachiketa"
+
+[node name="16" type="TextureRect" parent="MenuCanvas/BookContent/ControlsVikram/Nachiketa" unique_id=818227177]
+visible = false
+modulate = Color(0.79, 0.75, 0.7, 1)
+layout_mode = 0
+offset_left = -27.0
+offset_top = 13.5
+offset_right = 27.0
+offset_bottom = 48.5
+mouse_filter = 2
+texture = ExtResource("15_al83v")
+expand_mode = 1
+
+[node name="Marvi" type="Button" parent="MenuCanvas/BookContent/ControlsVikram" unique_id=327220457]
+texture_filter = 2
+layout_mode = 0
+offset_left = 470.0
+offset_top = 589.0
+offset_right = 840.0
+offset_bottom = 651.0
+mouse_default_cursor_shape = 2
+theme_override_colors/font_color = Color(0.1882353, 0.15294118, 0.20784314, 1)
+theme_override_colors/font_focus_color = Color(0.52156866, 0.23529412, 0.17254902, 1)
+theme_override_colors/font_pressed_color = Color(0.52156866, 0.23529412, 0.17254902, 1)
+theme_override_colors/font_hover_color = Color(0.52156866, 0.23529412, 0.17254902, 1)
+theme_override_fonts/font = ExtResource("9_jfl25")
+theme_override_font_sizes/font_size = 44
+theme_override_styles/normal = SubResource("StyleBoxEmpty_s5yym")
+theme_override_styles/pressed = SubResource("StyleBoxEmpty_svks7")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_vf6j8")
+theme_override_styles/disabled = SubResource("StyleBoxEmpty_n7gxn")
+theme_override_styles/focus = SubResource("StyleBoxEmpty_d3q4v")
+text = "Marvi"
+metadata/menu_action = "controls:Marvi"
+
+[node name="16" type="TextureRect" parent="MenuCanvas/BookContent/ControlsVikram/Marvi" unique_id=1551554225]
+visible = false
+modulate = Color(0.79, 0.75, 0.7, 1)
+layout_mode = 0
+offset_left = -27.0
+offset_top = 13.5
+offset_right = 27.0
+offset_bottom = 48.5
+mouse_filter = 2
+texture = ExtResource("15_al83v")
+expand_mode = 1
+
+[node name="Pabuji" type="Button" parent="MenuCanvas/BookContent/ControlsVikram" unique_id=1540703109]
+texture_filter = 2
+layout_mode = 0
+offset_left = 470.0
+offset_top = 662.0
+offset_right = 840.0
+offset_bottom = 724.0
+mouse_default_cursor_shape = 2
+theme_override_colors/font_color = Color(0.1882353, 0.15294118, 0.20784314, 1)
+theme_override_colors/font_focus_color = Color(0.52156866, 0.23529412, 0.17254902, 1)
+theme_override_colors/font_pressed_color = Color(0.52156866, 0.23529412, 0.17254902, 1)
+theme_override_colors/font_hover_color = Color(0.52156866, 0.23529412, 0.17254902, 1)
+theme_override_fonts/font = ExtResource("9_jfl25")
+theme_override_font_sizes/font_size = 44
+theme_override_styles/normal = SubResource("StyleBoxEmpty_nubqy")
+theme_override_styles/pressed = SubResource("StyleBoxEmpty_pvlj3")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_a8cqd")
+theme_override_styles/disabled = SubResource("StyleBoxEmpty_vnixk")
+theme_override_styles/focus = SubResource("StyleBoxEmpty_5oavn")
+text = "Pabuji"
+metadata/menu_action = "controls:Pabuji"
+
+[node name="16" type="TextureRect" parent="MenuCanvas/BookContent/ControlsVikram/Pabuji" unique_id=2097809453]
+visible = false
+modulate = Color(0.79, 0.75, 0.7, 1)
+layout_mode = 0
+offset_left = -27.0
+offset_top = 13.5
+offset_right = 27.0
+offset_bottom = 48.5
+mouse_filter = 2
+texture = ExtResource("15_al83v")
+expand_mode = 1
+
+[node name="AllTales" type="Label" parent="MenuCanvas/BookContent/ControlsVikram" unique_id=375870207]
+texture_filter = 2
+layout_mode = 0
+offset_left = 450.0
+offset_top = 748.0
+offset_right = 870.0
+offset_bottom = 786.0
+theme_override_colors/font_color = Color(0.1882353, 0.15294118, 0.20784314, 1)
+theme_override_fonts/font = ExtResource("9_jfl25")
+theme_override_font_sizes/font_size = 30
+text = "All tales"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Vikram2" type="Label" parent="MenuCanvas/BookContent/ControlsVikram" unique_id=237086348]
+texture_filter = 2
+layout_mode = 0
+offset_left = 1018.0
+offset_top = 260.0
+offset_right = 1473.0
+offset_bottom = 350.0
+theme_override_colors/font_color = Color(0.1882353, 0.15294118, 0.20784314, 1)
+theme_override_fonts/font = ExtResource("9_jfl25")
+theme_override_font_sizes/font_size = 60
+text = "Vikram"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Control3" type="Control" parent="MenuCanvas/BookContent/ControlsVikram" unique_id=166316528]
+anchors_preset = 0
+offset_left = 1045.0
+offset_top = 357.0
+offset_right = 1045.0
+offset_bottom = 357.0
+mouse_filter = 2
+
+[node name="InkLine" type="Line2D" parent="MenuCanvas/BookContent/ControlsVikram/Control3" unique_id=1814223860]
+points = PackedVector2Array(0, 0, 179.5, 0)
+width = 2.0
+default_color = Color(0.5529412, 0.4392157, 0.3254902, 1)
+
+[node name="Line2D" type="Line2D" parent="MenuCanvas/BookContent/ControlsVikram/Control3" unique_id=354975409]
+points = PackedVector2Array(215.5, 0, 395, 0)
+width = 2.0
+default_color = Color(0.5529412, 0.4392157, 0.3254902, 1)
+
+[node name="InkShape" type="Polygon2D" parent="MenuCanvas/BookContent/ControlsVikram/Control3" unique_id=1331629083]
+color = Color(0.5529412, 0.4392157, 0.3254902, 1)
+polygon = PackedVector2Array(190.5, 0, 197.5, -6, 204.5, 0, 197.5, 6)
+
+[node name="TheForest·Movement&Combat" type="Label" parent="MenuCanvas/BookContent/ControlsVikram" unique_id=1669600085]
+texture_filter = 2
+layout_mode = 0
+offset_left = 1020.0
+offset_top = 389.0
+offset_right = 1475.0
+offset_bottom = 439.0
+theme_override_colors/font_color = Color(0.39607844, 0.31764707, 0.2627451, 1)
+theme_override_fonts/font = ExtResource("10_2aa1e")
+theme_override_font_sizes/font_size = 23
+text = "The forest · Movement & combat"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="ControlBinding" type="Label" parent="MenuCanvas/BookContent/ControlsVikram" unique_id=455410993]
+texture_filter = 2
+layout_mode = 0
+offset_left = 1030.0
+offset_top = 456.0
+offset_right = 1450.0
+offset_bottom = 488.0
+theme_override_colors/font_color = Color(0.1882353, 0.15294118, 0.20784314, 1)
+theme_override_fonts/font = ExtResource("10_2aa1e")
+theme_override_font_sizes/font_size = 26
+text = "A / D  or  ← / →"
+vertical_alignment = 1
+
+[node name="MoveLeft_Right" type="Label" parent="MenuCanvas/BookContent/ControlsVikram" unique_id=668308431]
+texture_filter = 2
+layout_mode = 0
+offset_left = 1030.0
+offset_top = 488.0
+offset_right = 1450.0
+offset_bottom = 518.0
+theme_override_colors/font_color = Color(0.39607844, 0.31764707, 0.2627451, 1)
+theme_override_fonts/font = ExtResource("10_2aa1e")
+theme_override_font_sizes/font_size = 22
+text = "Move left / right"
+vertical_alignment = 1
+
+[node name="ControlBinding2" type="Label" parent="MenuCanvas/BookContent/ControlsVikram" unique_id=1445741873]
+texture_filter = 2
+layout_mode = 0
+offset_left = 1030.0
+offset_top = 530.0
+offset_right = 1450.0
+offset_bottom = 562.0
+theme_override_colors/font_color = Color(0.1882353, 0.15294118, 0.20784314, 1)
+theme_override_fonts/font = ExtResource("10_2aa1e")
+theme_override_font_sizes/font_size = 26
+text = "Space / W / ↑"
+vertical_alignment = 1
+
+[node name="Jump;ReleaseForAShorterLeap" type="Label" parent="MenuCanvas/BookContent/ControlsVikram" unique_id=543826686]
+texture_filter = 2
+layout_mode = 0
+offset_left = 1030.0
+offset_top = 562.0
+offset_right = 1450.0
+offset_bottom = 592.0
+theme_override_colors/font_color = Color(0.39607844, 0.31764707, 0.2627451, 1)
+theme_override_fonts/font = ExtResource("10_2aa1e")
+theme_override_font_sizes/font_size = 22
+text = "Jump; release for a shorter leap"
+vertical_alignment = 1
+
+[node name="ControlBinding3" type="Label" parent="MenuCanvas/BookContent/ControlsVikram" unique_id=1012354595]
+texture_filter = 2
+layout_mode = 0
+offset_left = 1030.0
+offset_top = 604.0
+offset_right = 1450.0
+offset_bottom = 636.0
+theme_override_colors/font_color = Color(0.1882353, 0.15294118, 0.20784314, 1)
+theme_override_fonts/font = ExtResource("10_2aa1e")
+theme_override_font_sizes/font_size = 26
+text = "Left mouse"
+vertical_alignment = 1
+
+[node name="Attack;ClickAgainToChainStrikes" type="Label" parent="MenuCanvas/BookContent/ControlsVikram" unique_id=308657494]
+texture_filter = 2
+layout_mode = 0
+offset_left = 1030.0
+offset_top = 636.0
+offset_right = 1450.0
+offset_bottom = 666.0
+theme_override_colors/font_color = Color(0.39607844, 0.31764707, 0.2627451, 1)
+theme_override_fonts/font = ExtResource("10_2aa1e")
+theme_override_font_sizes/font_size = 22
+text = "Attack; click again to chain strikes"
+vertical_alignment = 1
+
+[node name="ControlBinding4" type="Label" parent="MenuCanvas/BookContent/ControlsVikram" unique_id=387620207]
+texture_filter = 2
+layout_mode = 0
+offset_left = 1030.0
+offset_top = 678.0
+offset_right = 1450.0
+offset_bottom = 710.0
+theme_override_colors/font_color = Color(0.1882353, 0.15294118, 0.20784314, 1)
+theme_override_fonts/font = ExtResource("10_2aa1e")
+theme_override_font_sizes/font_size = 26
+text = "E"
+vertical_alignment = 1
+
+[node name="HearOrTakeBetalAtTheTree" type="Label" parent="MenuCanvas/BookContent/ControlsVikram" unique_id=1621101868]
+texture_filter = 2
+layout_mode = 0
+offset_left = 1030.0
+offset_top = 710.0
+offset_right = 1450.0
+offset_bottom = 740.0
+theme_override_colors/font_color = Color(0.39607844, 0.31764707, 0.2627451, 1)
+theme_override_fonts/font = ExtResource("10_2aa1e")
+theme_override_font_sizes/font_size = 22
+text = "Hear or take Betal at the tree"
+vertical_alignment = 1
+
+[node name="ControlBinding5" type="Label" parent="MenuCanvas/BookContent/ControlsVikram" unique_id=402119750]
+texture_filter = 2
+layout_mode = 0
+offset_left = 1030.0
+offset_top = 752.0
+offset_right = 1450.0
+offset_bottom = 784.0
+theme_override_colors/font_color = Color(0.1882353, 0.15294118, 0.20784314, 1)
+theme_override_fonts/font = ExtResource("10_2aa1e")
+theme_override_font_sizes/font_size = 26
+text = "Carry Betal to the shrine"
+vertical_alignment = 1
+
+[node name="WalkBackToContinueTheTale" type="Label" parent="MenuCanvas/BookContent/ControlsVikram" unique_id=1724418955]
+texture_filter = 2
+layout_mode = 0
+offset_left = 1030.0
+offset_top = 784.0
+offset_right = 1450.0
+offset_bottom = 814.0
+theme_override_colors/font_color = Color(0.39607844, 0.31764707, 0.2627451, 1)
+theme_override_fonts/font = ExtResource("10_2aa1e")
+theme_override_font_sizes/font_size = 22
+text = "Walk back to continue the tale"
+vertical_alignment = 1
+
+[node name="Return" type="Button" parent="MenuCanvas/BookContent/ControlsVikram" unique_id=1737581050]
+texture_filter = 2
+layout_mode = 0
+offset_left = 1040.0
+offset_top = 844.0
+offset_right = 1445.0
+offset_bottom = 899.0
+mouse_default_cursor_shape = 2
+theme_override_colors/font_color = Color(0.1882353, 0.15294118, 0.20784314, 1)
+theme_override_colors/font_focus_color = Color(0.52156866, 0.23529412, 0.17254902, 1)
+theme_override_colors/font_pressed_color = Color(0.52156866, 0.23529412, 0.17254902, 1)
+theme_override_colors/font_hover_color = Color(0.52156866, 0.23529412, 0.17254902, 1)
+theme_override_fonts/font = ExtResource("9_jfl25")
+theme_override_font_sizes/font_size = 31
+theme_override_styles/normal = SubResource("StyleBoxEmpty_q6hle")
+theme_override_styles/pressed = SubResource("StyleBoxEmpty_34qxw")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_wt4q7")
+theme_override_styles/disabled = SubResource("StyleBoxEmpty_aol6u")
+theme_override_styles/focus = SubResource("StyleBoxEmpty_gavkt")
+text = "Return"
+metadata/menu_action = "section:Journey"
+
+[node name="16" type="TextureRect" parent="MenuCanvas/BookContent/ControlsVikram/Return" unique_id=1210809666]
+visible = false
+modulate = Color(0.79, 0.75, 0.7, 1)
+layout_mode = 0
+offset_left = -27.0
+offset_top = 10.0
+offset_right = 27.0
+offset_bottom = 45.0
+mouse_filter = 2
+texture = ExtResource("15_al83v")
+expand_mode = 1
+
+[node name="ControlsNachiketa" type="Control" parent="MenuCanvas/BookContent" unique_id=982967158]
+visible = false
+anchors_preset = 0
+mouse_filter = 2
+
+[node name="Controls" type="Label" parent="MenuCanvas/BookContent/ControlsNachiketa" unique_id=946328694]
+texture_filter = 2
+layout_mode = 0
+offset_left = 437.0
+offset_top = 260.0
+offset_right = 887.0
+offset_bottom = 350.0
+theme_override_colors/font_color = Color(0.1882353, 0.15294118, 0.20784314, 1)
+theme_override_fonts/font = ExtResource("9_jfl25")
+theme_override_font_sizes/font_size = 60
+text = "Controls"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Control" type="Control" parent="MenuCanvas/BookContent/ControlsNachiketa" unique_id=1161976352]
+anchors_preset = 0
+offset_left = 465.0
+offset_top = 357.0
+offset_right = 465.0
+offset_bottom = 357.0
+mouse_filter = 2
+
+[node name="InkLine" type="Line2D" parent="MenuCanvas/BookContent/ControlsNachiketa/Control" unique_id=719384473]
+points = PackedVector2Array(0, 0, 179.5, 0)
+width = 2.0
+default_color = Color(0.5529412, 0.4392157, 0.3254902, 1)
+
+[node name="Line2D" type="Line2D" parent="MenuCanvas/BookContent/ControlsNachiketa/Control" unique_id=56950313]
+points = PackedVector2Array(215.5, 0, 395, 0)
+width = 2.0
+default_color = Color(0.5529412, 0.4392157, 0.3254902, 1)
+
+[node name="InkShape" type="Polygon2D" parent="MenuCanvas/BookContent/ControlsNachiketa/Control" unique_id=1220507462]
+color = Color(0.5529412, 0.4392157, 0.3254902, 1)
+polygon = PackedVector2Array(190.5, 0, 197.5, -6, 204.5, 0, 197.5, 6)
+
+[node name="ChooseATale" type="Label" parent="MenuCanvas/BookContent/ControlsNachiketa" unique_id=1385141619]
+texture_filter = 2
+layout_mode = 0
+offset_left = 440.0
+offset_top = 389.0
+offset_right = 885.0
+offset_bottom = 431.0
+theme_override_colors/font_color = Color(0.39607844, 0.31764707, 0.2627451, 1)
+theme_override_fonts/font = ExtResource("10_2aa1e")
+theme_override_font_sizes/font_size = 25
+text = "Choose a tale"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Vikram" type="Button" parent="MenuCanvas/BookContent/ControlsNachiketa" unique_id=1272368290]
+texture_filter = 2
+layout_mode = 0
+offset_left = 470.0
+offset_top = 443.0
+offset_right = 840.0
+offset_bottom = 505.0
+mouse_default_cursor_shape = 2
+theme_override_colors/font_color = Color(0.1882353, 0.15294118, 0.20784314, 1)
+theme_override_colors/font_focus_color = Color(0.52156866, 0.23529412, 0.17254902, 1)
+theme_override_colors/font_pressed_color = Color(0.52156866, 0.23529412, 0.17254902, 1)
+theme_override_colors/font_hover_color = Color(0.52156866, 0.23529412, 0.17254902, 1)
+theme_override_fonts/font = ExtResource("9_jfl25")
+theme_override_font_sizes/font_size = 44
+theme_override_styles/normal = SubResource("StyleBoxEmpty_0k573")
+theme_override_styles/pressed = SubResource("StyleBoxEmpty_mktsm")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_yqea5")
+theme_override_styles/disabled = SubResource("StyleBoxEmpty_4gmtm")
+theme_override_styles/focus = SubResource("StyleBoxEmpty_r5jff")
+text = "Vikram"
+metadata/menu_action = "controls:Vikram"
+
+[node name="16" type="TextureRect" parent="MenuCanvas/BookContent/ControlsNachiketa/Vikram" unique_id=938433349]
+visible = false
+modulate = Color(0.79, 0.75, 0.7, 1)
+layout_mode = 0
+offset_left = -27.0
+offset_top = 13.5
+offset_right = 27.0
+offset_bottom = 48.5
+mouse_filter = 2
+texture = ExtResource("15_al83v")
+expand_mode = 1
+
+[node name="Nachiketa" type="Button" parent="MenuCanvas/BookContent/ControlsNachiketa" unique_id=1252215347]
+texture_filter = 2
+layout_mode = 0
+offset_left = 470.0
+offset_top = 516.0
+offset_right = 840.0
+offset_bottom = 578.0
+mouse_default_cursor_shape = 2
+theme_override_colors/font_color = Color(0.52156866, 0.23529412, 0.17254902, 1)
+theme_override_colors/font_focus_color = Color(0.52156866, 0.23529412, 0.17254902, 1)
+theme_override_colors/font_pressed_color = Color(0.52156866, 0.23529412, 0.17254902, 1)
+theme_override_colors/font_hover_color = Color(0.52156866, 0.23529412, 0.17254902, 1)
+theme_override_fonts/font = ExtResource("9_jfl25")
+theme_override_font_sizes/font_size = 44
+theme_override_styles/normal = SubResource("StyleBoxEmpty_l62tn")
+theme_override_styles/pressed = SubResource("StyleBoxEmpty_0yakd")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_pk7c5")
+theme_override_styles/disabled = SubResource("StyleBoxEmpty_gsap4")
+theme_override_styles/focus = SubResource("StyleBoxEmpty_ue3er")
+text = "Nachiketa"
+metadata/menu_action = "controls:Nachiketa"
+
+[node name="16" type="TextureRect" parent="MenuCanvas/BookContent/ControlsNachiketa/Nachiketa" unique_id=1846635934]
+visible = false
+modulate = Color(0.79, 0.75, 0.7, 1)
+layout_mode = 0
+offset_left = -27.0
+offset_top = 13.5
+offset_right = 27.0
+offset_bottom = 48.5
+mouse_filter = 2
+texture = ExtResource("15_al83v")
+expand_mode = 1
+
+[node name="Marvi" type="Button" parent="MenuCanvas/BookContent/ControlsNachiketa" unique_id=1886409832]
+texture_filter = 2
+layout_mode = 0
+offset_left = 470.0
+offset_top = 589.0
+offset_right = 840.0
+offset_bottom = 651.0
+mouse_default_cursor_shape = 2
+theme_override_colors/font_color = Color(0.1882353, 0.15294118, 0.20784314, 1)
+theme_override_colors/font_focus_color = Color(0.52156866, 0.23529412, 0.17254902, 1)
+theme_override_colors/font_pressed_color = Color(0.52156866, 0.23529412, 0.17254902, 1)
+theme_override_colors/font_hover_color = Color(0.52156866, 0.23529412, 0.17254902, 1)
+theme_override_fonts/font = ExtResource("9_jfl25")
+theme_override_font_sizes/font_size = 44
+theme_override_styles/normal = SubResource("StyleBoxEmpty_p5mgw")
+theme_override_styles/pressed = SubResource("StyleBoxEmpty_40ayu")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_1n2vd")
+theme_override_styles/disabled = SubResource("StyleBoxEmpty_emf4v")
+theme_override_styles/focus = SubResource("StyleBoxEmpty_6eek2")
+text = "Marvi"
+metadata/menu_action = "controls:Marvi"
+
+[node name="16" type="TextureRect" parent="MenuCanvas/BookContent/ControlsNachiketa/Marvi" unique_id=873844563]
+visible = false
+modulate = Color(0.79, 0.75, 0.7, 1)
+layout_mode = 0
+offset_left = -27.0
+offset_top = 13.5
+offset_right = 27.0
+offset_bottom = 48.5
+mouse_filter = 2
+texture = ExtResource("15_al83v")
+expand_mode = 1
+
+[node name="Pabuji" type="Button" parent="MenuCanvas/BookContent/ControlsNachiketa" unique_id=315615596]
+texture_filter = 2
+layout_mode = 0
+offset_left = 470.0
+offset_top = 662.0
+offset_right = 840.0
+offset_bottom = 724.0
+mouse_default_cursor_shape = 2
+theme_override_colors/font_color = Color(0.1882353, 0.15294118, 0.20784314, 1)
+theme_override_colors/font_focus_color = Color(0.52156866, 0.23529412, 0.17254902, 1)
+theme_override_colors/font_pressed_color = Color(0.52156866, 0.23529412, 0.17254902, 1)
+theme_override_colors/font_hover_color = Color(0.52156866, 0.23529412, 0.17254902, 1)
+theme_override_fonts/font = ExtResource("9_jfl25")
+theme_override_font_sizes/font_size = 44
+theme_override_styles/normal = SubResource("StyleBoxEmpty_ix244")
+theme_override_styles/pressed = SubResource("StyleBoxEmpty_2yygx")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_7parc")
+theme_override_styles/disabled = SubResource("StyleBoxEmpty_s7h5r")
+theme_override_styles/focus = SubResource("StyleBoxEmpty_mkxg4")
+text = "Pabuji"
+metadata/menu_action = "controls:Pabuji"
+
+[node name="16" type="TextureRect" parent="MenuCanvas/BookContent/ControlsNachiketa/Pabuji" unique_id=607605047]
+visible = false
+modulate = Color(0.79, 0.75, 0.7, 1)
+layout_mode = 0
+offset_left = -27.0
+offset_top = 13.5
+offset_right = 27.0
+offset_bottom = 48.5
+mouse_filter = 2
+texture = ExtResource("15_al83v")
+expand_mode = 1
+
+[node name="AllTales" type="Label" parent="MenuCanvas/BookContent/ControlsNachiketa" unique_id=561377036]
+texture_filter = 2
+layout_mode = 0
+offset_left = 450.0
+offset_top = 748.0
+offset_right = 870.0
+offset_bottom = 786.0
+theme_override_colors/font_color = Color(0.1882353, 0.15294118, 0.20784314, 1)
+theme_override_fonts/font = ExtResource("9_jfl25")
+theme_override_font_sizes/font_size = 30
+text = "All tales"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Nachiketa2" type="Label" parent="MenuCanvas/BookContent/ControlsNachiketa" unique_id=1749432736]
+texture_filter = 2
+layout_mode = 0
+offset_left = 1018.0
+offset_top = 260.0
+offset_right = 1473.0
+offset_bottom = 350.0
+theme_override_colors/font_color = Color(0.1882353, 0.15294118, 0.20784314, 1)
+theme_override_fonts/font = ExtResource("9_jfl25")
+theme_override_font_sizes/font_size = 60
+text = "Nachiketa"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Control3" type="Control" parent="MenuCanvas/BookContent/ControlsNachiketa" unique_id=411455606]
+anchors_preset = 0
+offset_left = 1045.0
+offset_top = 357.0
+offset_right = 1045.0
+offset_bottom = 357.0
+mouse_filter = 2
+
+[node name="InkLine" type="Line2D" parent="MenuCanvas/BookContent/ControlsNachiketa/Control3" unique_id=851228081]
+points = PackedVector2Array(0, 0, 179.5, 0)
+width = 2.0
+default_color = Color(0.5529412, 0.4392157, 0.3254902, 1)
+
+[node name="Line2D" type="Line2D" parent="MenuCanvas/BookContent/ControlsNachiketa/Control3" unique_id=67411862]
+points = PackedVector2Array(215.5, 0, 395, 0)
+width = 2.0
+default_color = Color(0.5529412, 0.4392157, 0.3254902, 1)
+
+[node name="InkShape" type="Polygon2D" parent="MenuCanvas/BookContent/ControlsNachiketa/Control3" unique_id=2075024773]
+color = Color(0.5529412, 0.4392157, 0.3254902, 1)
+polygon = PackedVector2Array(190.5, 0, 197.5, -6, 204.5, 0, 197.5, 6)
+
+[node name="TheUnderworld·Trials&Puzzles" type="Label" parent="MenuCanvas/BookContent/ControlsNachiketa" unique_id=2090777577]
+texture_filter = 2
+layout_mode = 0
+offset_left = 1020.0
+offset_top = 389.0
+offset_right = 1475.0
+offset_bottom = 439.0
+theme_override_colors/font_color = Color(0.39607844, 0.31764707, 0.2627451, 1)
+theme_override_fonts/font = ExtResource("10_2aa1e")
+theme_override_font_sizes/font_size = 23
+text = "The underworld · Trials & puzzles"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="ControlBinding" type="Label" parent="MenuCanvas/BookContent/ControlsNachiketa" unique_id=350402396]
+texture_filter = 2
+layout_mode = 0
+offset_left = 1030.0
+offset_top = 456.0
+offset_right = 1450.0
+offset_bottom = 488.0
+theme_override_colors/font_color = Color(0.1882353, 0.15294118, 0.20784314, 1)
+theme_override_fonts/font = ExtResource("10_2aa1e")
+theme_override_font_sizes/font_size = 26
+text = "A / D · Space / W / ↑"
+vertical_alignment = 1
+
+[node name="MoveAndJump" type="Label" parent="MenuCanvas/BookContent/ControlsNachiketa" unique_id=1736240873]
+texture_filter = 2
+layout_mode = 0
+offset_left = 1030.0
+offset_top = 488.0
+offset_right = 1450.0
+offset_bottom = 518.0
+theme_override_colors/font_color = Color(0.39607844, 0.31764707, 0.2627451, 1)
+theme_override_fonts/font = ExtResource("10_2aa1e")
+theme_override_font_sizes/font_size = 22
+text = "Move and jump"
+vertical_alignment = 1
+
+[node name="ControlBinding2" type="Label" parent="MenuCanvas/BookContent/ControlsNachiketa" unique_id=1925390026]
+texture_filter = 2
+layout_mode = 0
+offset_left = 1030.0
+offset_top = 518.0
+offset_right = 1450.0
+offset_bottom = 550.0
+theme_override_colors/font_color = Color(0.1882353, 0.15294118, 0.20784314, 1)
+theme_override_fonts/font = ExtResource("10_2aa1e")
+theme_override_font_sizes/font_size = 26
+text = "Left mouse · E"
+vertical_alignment = 1
+
+[node name="Attack·InteractWithAGuardian" type="Label" parent="MenuCanvas/BookContent/ControlsNachiketa" unique_id=1239561912]
+texture_filter = 2
+layout_mode = 0
+offset_left = 1030.0
+offset_top = 550.0
+offset_right = 1450.0
+offset_bottom = 580.0
+theme_override_colors/font_color = Color(0.39607844, 0.31764707, 0.2627451, 1)
+theme_override_fonts/font = ExtResource("10_2aa1e")
+theme_override_font_sizes/font_size = 22
+text = "Attack · interact with a guardian"
+vertical_alignment = 1
+
+[node name="ControlBinding3" type="Label" parent="MenuCanvas/BookContent/ControlsNachiketa" unique_id=1986002959]
+texture_filter = 2
+layout_mode = 0
+offset_left = 1030.0
+offset_top = 580.0
+offset_right = 1450.0
+offset_bottom = 612.0
+theme_override_colors/font_color = Color(0.1882353, 0.15294118, 0.20784314, 1)
+theme_override_fonts/font = ExtResource("10_2aa1e")
+theme_override_font_sizes/font_size = 26
+text = "Mandala · Arrow keys"
+vertical_alignment = 1
+
+[node name="SelectTile;E_SpaceTurn,QReverse" type="Label" parent="MenuCanvas/BookContent/ControlsNachiketa" unique_id=373045355]
+texture_filter = 2
+layout_mode = 0
+offset_left = 1030.0
+offset_top = 612.0
+offset_right = 1450.0
+offset_bottom = 642.0
+theme_override_colors/font_color = Color(0.39607844, 0.31764707, 0.2627451, 1)
+theme_override_fonts/font = ExtResource("10_2aa1e")
+theme_override_font_sizes/font_size = 22
+text = "Select tile; E / Space turn, Q reverse"
+vertical_alignment = 1
+
+[node name="ControlBinding4" type="Label" parent="MenuCanvas/BookContent/ControlsNachiketa" unique_id=1203765416]
+texture_filter = 2
+layout_mode = 0
+offset_left = 1030.0
+offset_top = 642.0
+offset_right = 1450.0
+offset_bottom = 674.0
+theme_override_colors/font_color = Color(0.1882353, 0.15294118, 0.20784314, 1)
+theme_override_fonts/font = ExtResource("10_2aa1e")
+theme_override_font_sizes/font_size = 26
+text = "Rhythm · WASD / Arrows"
+vertical_alignment = 1
+
+[node name="MatchNotes;RRestartsThePhrase" type="Label" parent="MenuCanvas/BookContent/ControlsNachiketa" unique_id=1010584051]
+texture_filter = 2
+layout_mode = 0
+offset_left = 1030.0
+offset_top = 674.0
+offset_right = 1450.0
+offset_bottom = 704.0
+theme_override_colors/font_color = Color(0.39607844, 0.31764707, 0.2627451, 1)
+theme_override_fonts/font = ExtResource("10_2aa1e")
+theme_override_font_sizes/font_size = 22
+text = "Match notes; R restarts the phrase"
+vertical_alignment = 1
+
+[node name="ControlBinding5" type="Label" parent="MenuCanvas/BookContent/ControlsNachiketa" unique_id=201368333]
+texture_filter = 2
+layout_mode = 0
+offset_left = 1030.0
+offset_top = 704.0
+offset_right = 1450.0
+offset_bottom = 736.0
+theme_override_colors/font_color = Color(0.1882353, 0.15294118, 0.20784314, 1)
+theme_override_fonts/font = ExtResource("10_2aa1e")
+theme_override_font_sizes/font_size = 26
+text = "Chess · Left mouse"
+vertical_alignment = 1
+
+[node name="ChooseAPiece,ThenItsDestination" type="Label" parent="MenuCanvas/BookContent/ControlsNachiketa" unique_id=999316847]
+texture_filter = 2
+layout_mode = 0
+offset_left = 1030.0
+offset_top = 736.0
+offset_right = 1450.0
+offset_bottom = 766.0
+theme_override_colors/font_color = Color(0.39607844, 0.31764707, 0.2627451, 1)
+theme_override_fonts/font = ExtResource("10_2aa1e")
+theme_override_font_sizes/font_size = 22
+text = "Choose a piece, then its destination"
+vertical_alignment = 1
+
+[node name="ControlBinding6" type="Label" parent="MenuCanvas/BookContent/ControlsNachiketa" unique_id=1694921382]
+texture_filter = 2
+layout_mode = 0
+offset_left = 1030.0
+offset_top = 766.0
+offset_right = 1450.0
+offset_bottom = 798.0
+theme_override_colors/font_color = Color(0.1882353, 0.15294118, 0.20784314, 1)
+theme_override_fonts/font = ExtResource("10_2aa1e")
+theme_override_font_sizes/font_size = 26
+text = "Esc inside a puzzle"
+vertical_alignment = 1
+
+[node name="CloseTheBookAndReturnToTheTale" type="Label" parent="MenuCanvas/BookContent/ControlsNachiketa" unique_id=1613475083]
+texture_filter = 2
+layout_mode = 0
+offset_left = 1030.0
+offset_top = 798.0
+offset_right = 1450.0
+offset_bottom = 828.0
+theme_override_colors/font_color = Color(0.39607844, 0.31764707, 0.2627451, 1)
+theme_override_fonts/font = ExtResource("10_2aa1e")
+theme_override_font_sizes/font_size = 22
+text = "Close the book and return to the tale"
+vertical_alignment = 1
+
+[node name="Return" type="Button" parent="MenuCanvas/BookContent/ControlsNachiketa" unique_id=1585570126]
+texture_filter = 2
+layout_mode = 0
+offset_left = 1040.0
+offset_top = 844.0
+offset_right = 1445.0
+offset_bottom = 899.0
+mouse_default_cursor_shape = 2
+theme_override_colors/font_color = Color(0.1882353, 0.15294118, 0.20784314, 1)
+theme_override_colors/font_focus_color = Color(0.52156866, 0.23529412, 0.17254902, 1)
+theme_override_colors/font_pressed_color = Color(0.52156866, 0.23529412, 0.17254902, 1)
+theme_override_colors/font_hover_color = Color(0.52156866, 0.23529412, 0.17254902, 1)
+theme_override_fonts/font = ExtResource("9_jfl25")
+theme_override_font_sizes/font_size = 31
+theme_override_styles/normal = SubResource("StyleBoxEmpty_el0r1")
+theme_override_styles/pressed = SubResource("StyleBoxEmpty_7no5f")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_v4rwo")
+theme_override_styles/disabled = SubResource("StyleBoxEmpty_12eln")
+theme_override_styles/focus = SubResource("StyleBoxEmpty_wkqcr")
+text = "Return"
+metadata/menu_action = "section:Journey"
+
+[node name="16" type="TextureRect" parent="MenuCanvas/BookContent/ControlsNachiketa/Return" unique_id=1994845519]
+visible = false
+modulate = Color(0.79, 0.75, 0.7, 1)
+layout_mode = 0
+offset_left = -27.0
+offset_top = 10.0
+offset_right = 27.0
+offset_bottom = 45.0
+mouse_filter = 2
+texture = ExtResource("15_al83v")
+expand_mode = 1
+
+[node name="ControlsMarvi" type="Control" parent="MenuCanvas/BookContent" unique_id=553415319]
+visible = false
+anchors_preset = 0
+mouse_filter = 2
+
+[node name="Controls" type="Label" parent="MenuCanvas/BookContent/ControlsMarvi" unique_id=420808060]
+texture_filter = 2
+layout_mode = 0
+offset_left = 437.0
+offset_top = 260.0
+offset_right = 887.0
+offset_bottom = 350.0
+theme_override_colors/font_color = Color(0.1882353, 0.15294118, 0.20784314, 1)
+theme_override_fonts/font = ExtResource("9_jfl25")
+theme_override_font_sizes/font_size = 60
+text = "Controls"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Control" type="Control" parent="MenuCanvas/BookContent/ControlsMarvi" unique_id=2077598856]
+anchors_preset = 0
+offset_left = 465.0
+offset_top = 357.0
+offset_right = 465.0
+offset_bottom = 357.0
+mouse_filter = 2
+
+[node name="InkLine" type="Line2D" parent="MenuCanvas/BookContent/ControlsMarvi/Control" unique_id=1650500109]
+points = PackedVector2Array(0, 0, 179.5, 0)
+width = 2.0
+default_color = Color(0.5529412, 0.4392157, 0.3254902, 1)
+
+[node name="Line2D" type="Line2D" parent="MenuCanvas/BookContent/ControlsMarvi/Control" unique_id=1387997885]
+points = PackedVector2Array(215.5, 0, 395, 0)
+width = 2.0
+default_color = Color(0.5529412, 0.4392157, 0.3254902, 1)
+
+[node name="InkShape" type="Polygon2D" parent="MenuCanvas/BookContent/ControlsMarvi/Control" unique_id=973802358]
+color = Color(0.5529412, 0.4392157, 0.3254902, 1)
+polygon = PackedVector2Array(190.5, 0, 197.5, -6, 204.5, 0, 197.5, 6)
+
+[node name="ChooseATale" type="Label" parent="MenuCanvas/BookContent/ControlsMarvi" unique_id=478630747]
+texture_filter = 2
+layout_mode = 0
+offset_left = 440.0
+offset_top = 389.0
+offset_right = 885.0
+offset_bottom = 431.0
+theme_override_colors/font_color = Color(0.39607844, 0.31764707, 0.2627451, 1)
+theme_override_fonts/font = ExtResource("10_2aa1e")
+theme_override_font_sizes/font_size = 25
+text = "Choose a tale"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Vikram" type="Button" parent="MenuCanvas/BookContent/ControlsMarvi" unique_id=1237415175]
+texture_filter = 2
+layout_mode = 0
+offset_left = 470.0
+offset_top = 443.0
+offset_right = 840.0
+offset_bottom = 505.0
+mouse_default_cursor_shape = 2
+theme_override_colors/font_color = Color(0.1882353, 0.15294118, 0.20784314, 1)
+theme_override_colors/font_focus_color = Color(0.52156866, 0.23529412, 0.17254902, 1)
+theme_override_colors/font_pressed_color = Color(0.52156866, 0.23529412, 0.17254902, 1)
+theme_override_colors/font_hover_color = Color(0.52156866, 0.23529412, 0.17254902, 1)
+theme_override_fonts/font = ExtResource("9_jfl25")
+theme_override_font_sizes/font_size = 44
+theme_override_styles/normal = SubResource("StyleBoxEmpty_80k87")
+theme_override_styles/pressed = SubResource("StyleBoxEmpty_vforl")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_plraf")
+theme_override_styles/disabled = SubResource("StyleBoxEmpty_8kh0l")
+theme_override_styles/focus = SubResource("StyleBoxEmpty_wcr8c")
+text = "Vikram"
+metadata/menu_action = "controls:Vikram"
+
+[node name="16" type="TextureRect" parent="MenuCanvas/BookContent/ControlsMarvi/Vikram" unique_id=627586890]
+visible = false
+modulate = Color(0.79, 0.75, 0.7, 1)
+layout_mode = 0
+offset_left = -27.0
+offset_top = 13.5
+offset_right = 27.0
+offset_bottom = 48.5
+mouse_filter = 2
+texture = ExtResource("15_al83v")
+expand_mode = 1
+
+[node name="Nachiketa" type="Button" parent="MenuCanvas/BookContent/ControlsMarvi" unique_id=72838734]
+texture_filter = 2
+layout_mode = 0
+offset_left = 470.0
+offset_top = 516.0
+offset_right = 840.0
+offset_bottom = 578.0
+mouse_default_cursor_shape = 2
+theme_override_colors/font_color = Color(0.1882353, 0.15294118, 0.20784314, 1)
+theme_override_colors/font_focus_color = Color(0.52156866, 0.23529412, 0.17254902, 1)
+theme_override_colors/font_pressed_color = Color(0.52156866, 0.23529412, 0.17254902, 1)
+theme_override_colors/font_hover_color = Color(0.52156866, 0.23529412, 0.17254902, 1)
+theme_override_fonts/font = ExtResource("9_jfl25")
+theme_override_font_sizes/font_size = 44
+theme_override_styles/normal = SubResource("StyleBoxEmpty_lb2y2")
+theme_override_styles/pressed = SubResource("StyleBoxEmpty_sc7h7")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_5b71c")
+theme_override_styles/disabled = SubResource("StyleBoxEmpty_3p7wb")
+theme_override_styles/focus = SubResource("StyleBoxEmpty_us1o4")
+text = "Nachiketa"
+metadata/menu_action = "controls:Nachiketa"
+
+[node name="16" type="TextureRect" parent="MenuCanvas/BookContent/ControlsMarvi/Nachiketa" unique_id=361480702]
+visible = false
+modulate = Color(0.79, 0.75, 0.7, 1)
+layout_mode = 0
+offset_left = -27.0
+offset_top = 13.5
+offset_right = 27.0
+offset_bottom = 48.5
+mouse_filter = 2
+texture = ExtResource("15_al83v")
+expand_mode = 1
+
+[node name="Marvi" type="Button" parent="MenuCanvas/BookContent/ControlsMarvi" unique_id=126017172]
+texture_filter = 2
+layout_mode = 0
+offset_left = 470.0
+offset_top = 589.0
+offset_right = 840.0
+offset_bottom = 651.0
+mouse_default_cursor_shape = 2
+theme_override_colors/font_color = Color(0.52156866, 0.23529412, 0.17254902, 1)
+theme_override_colors/font_focus_color = Color(0.52156866, 0.23529412, 0.17254902, 1)
+theme_override_colors/font_pressed_color = Color(0.52156866, 0.23529412, 0.17254902, 1)
+theme_override_colors/font_hover_color = Color(0.52156866, 0.23529412, 0.17254902, 1)
+theme_override_fonts/font = ExtResource("9_jfl25")
+theme_override_font_sizes/font_size = 44
+theme_override_styles/normal = SubResource("StyleBoxEmpty_acm8w")
+theme_override_styles/pressed = SubResource("StyleBoxEmpty_goxt0")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_x3nnj")
+theme_override_styles/disabled = SubResource("StyleBoxEmpty_h3481")
+theme_override_styles/focus = SubResource("StyleBoxEmpty_0krly")
+text = "Marvi"
+metadata/menu_action = "controls:Marvi"
+
+[node name="16" type="TextureRect" parent="MenuCanvas/BookContent/ControlsMarvi/Marvi" unique_id=1841172464]
+visible = false
+modulate = Color(0.79, 0.75, 0.7, 1)
+layout_mode = 0
+offset_left = -27.0
+offset_top = 13.5
+offset_right = 27.0
+offset_bottom = 48.5
+mouse_filter = 2
+texture = ExtResource("15_al83v")
+expand_mode = 1
+
+[node name="Pabuji" type="Button" parent="MenuCanvas/BookContent/ControlsMarvi" unique_id=1983934444]
+texture_filter = 2
+layout_mode = 0
+offset_left = 470.0
+offset_top = 662.0
+offset_right = 840.0
+offset_bottom = 724.0
+mouse_default_cursor_shape = 2
+theme_override_colors/font_color = Color(0.1882353, 0.15294118, 0.20784314, 1)
+theme_override_colors/font_focus_color = Color(0.52156866, 0.23529412, 0.17254902, 1)
+theme_override_colors/font_pressed_color = Color(0.52156866, 0.23529412, 0.17254902, 1)
+theme_override_colors/font_hover_color = Color(0.52156866, 0.23529412, 0.17254902, 1)
+theme_override_fonts/font = ExtResource("9_jfl25")
+theme_override_font_sizes/font_size = 44
+theme_override_styles/normal = SubResource("StyleBoxEmpty_07wfl")
+theme_override_styles/pressed = SubResource("StyleBoxEmpty_v7b28")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_srtba")
+theme_override_styles/disabled = SubResource("StyleBoxEmpty_87skb")
+theme_override_styles/focus = SubResource("StyleBoxEmpty_ia3bh")
+text = "Pabuji"
+metadata/menu_action = "controls:Pabuji"
+
+[node name="16" type="TextureRect" parent="MenuCanvas/BookContent/ControlsMarvi/Pabuji" unique_id=1745293328]
+visible = false
+modulate = Color(0.79, 0.75, 0.7, 1)
+layout_mode = 0
+offset_left = -27.0
+offset_top = 13.5
+offset_right = 27.0
+offset_bottom = 48.5
+mouse_filter = 2
+texture = ExtResource("15_al83v")
+expand_mode = 1
+
+[node name="AllTales" type="Label" parent="MenuCanvas/BookContent/ControlsMarvi" unique_id=2059076577]
+texture_filter = 2
+layout_mode = 0
+offset_left = 450.0
+offset_top = 748.0
+offset_right = 870.0
+offset_bottom = 786.0
+theme_override_colors/font_color = Color(0.1882353, 0.15294118, 0.20784314, 1)
+theme_override_fonts/font = ExtResource("9_jfl25")
+theme_override_font_sizes/font_size = 30
+text = "All tales"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Marvi2" type="Label" parent="MenuCanvas/BookContent/ControlsMarvi" unique_id=1629655686]
+texture_filter = 2
+layout_mode = 0
+offset_left = 1018.0
+offset_top = 260.0
+offset_right = 1473.0
+offset_bottom = 350.0
+theme_override_colors/font_color = Color(0.1882353, 0.15294118, 0.20784314, 1)
+theme_override_fonts/font = ExtResource("9_jfl25")
+theme_override_font_sizes/font_size = 60
+text = "Marvi"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Control3" type="Control" parent="MenuCanvas/BookContent/ControlsMarvi" unique_id=43597219]
+anchors_preset = 0
+offset_left = 1045.0
+offset_top = 357.0
+offset_right = 1045.0
+offset_bottom = 357.0
+mouse_filter = 2
+
+[node name="InkLine" type="Line2D" parent="MenuCanvas/BookContent/ControlsMarvi/Control3" unique_id=588527201]
+points = PackedVector2Array(0, 0, 179.5, 0)
+width = 2.0
+default_color = Color(0.5529412, 0.4392157, 0.3254902, 1)
+
+[node name="Line2D" type="Line2D" parent="MenuCanvas/BookContent/ControlsMarvi/Control3" unique_id=153195188]
+points = PackedVector2Array(215.5, 0, 395, 0)
+width = 2.0
+default_color = Color(0.5529412, 0.4392157, 0.3254902, 1)
+
+[node name="InkShape" type="Polygon2D" parent="MenuCanvas/BookContent/ControlsMarvi/Control3" unique_id=1913738395]
+color = Color(0.5529412, 0.4392157, 0.3254902, 1)
+polygon = PackedVector2Array(190.5, 0, 197.5, -6, 204.5, 0, 197.5, 6)
+
+[node name="TheCastle·Stealth&Clues" type="Label" parent="MenuCanvas/BookContent/ControlsMarvi" unique_id=238689925]
+texture_filter = 2
+layout_mode = 0
+offset_left = 1020.0
+offset_top = 389.0
+offset_right = 1475.0
+offset_bottom = 439.0
+theme_override_colors/font_color = Color(0.39607844, 0.31764707, 0.2627451, 1)
+theme_override_fonts/font = ExtResource("10_2aa1e")
+theme_override_font_sizes/font_size = 23
+text = "The castle · Stealth & clues"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="ControlBinding" type="Label" parent="MenuCanvas/BookContent/ControlsMarvi" unique_id=390231855]
+texture_filter = 2
+layout_mode = 0
+offset_left = 1030.0
+offset_top = 456.0
+offset_right = 1450.0
+offset_bottom = 488.0
+theme_override_colors/font_color = Color(0.1882353, 0.15294118, 0.20784314, 1)
+theme_override_fonts/font = ExtResource("10_2aa1e")
+theme_override_font_sizes/font_size = 26
+text = "A / D  or  ← / →"
+vertical_alignment = 1
+
+[node name="MoveLeft_Right" type="Label" parent="MenuCanvas/BookContent/ControlsMarvi" unique_id=2054739001]
+texture_filter = 2
+layout_mode = 0
+offset_left = 1030.0
+offset_top = 488.0
+offset_right = 1450.0
+offset_bottom = 518.0
+theme_override_colors/font_color = Color(0.39607844, 0.31764707, 0.2627451, 1)
+theme_override_fonts/font = ExtResource("10_2aa1e")
+theme_override_font_sizes/font_size = 22
+text = "Move left / right"
+vertical_alignment = 1
+
+[node name="ControlBinding2" type="Label" parent="MenuCanvas/BookContent/ControlsMarvi" unique_id=785841375]
+texture_filter = 2
+layout_mode = 0
+offset_left = 1030.0
+offset_top = 530.0
+offset_right = 1450.0
+offset_bottom = 562.0
+theme_override_colors/font_color = Color(0.1882353, 0.15294118, 0.20784314, 1)
+theme_override_fonts/font = ExtResource("10_2aa1e")
+theme_override_font_sizes/font_size = 26
+text = "Space / W / ↑"
+vertical_alignment = 1
+
+[node name="JumpOverObstacles" type="Label" parent="MenuCanvas/BookContent/ControlsMarvi" unique_id=1440207770]
+texture_filter = 2
+layout_mode = 0
+offset_left = 1030.0
+offset_top = 562.0
+offset_right = 1450.0
+offset_bottom = 592.0
+theme_override_colors/font_color = Color(0.39607844, 0.31764707, 0.2627451, 1)
+theme_override_fonts/font = ExtResource("10_2aa1e")
+theme_override_font_sizes/font_size = 22
+text = "Jump over obstacles"
+vertical_alignment = 1
+
+[node name="ControlBinding3" type="Label" parent="MenuCanvas/BookContent/ControlsMarvi" unique_id=117908933]
+texture_filter = 2
+layout_mode = 0
+offset_left = 1030.0
+offset_top = 604.0
+offset_right = 1450.0
+offset_bottom = 636.0
+theme_override_colors/font_color = Color(0.1882353, 0.15294118, 0.20784314, 1)
+theme_override_fonts/font = ExtResource("10_2aa1e")
+theme_override_font_sizes/font_size = 26
+text = "Hold Shift"
+vertical_alignment = 1
+
+[node name="SneakPastTheGuards" type="Label" parent="MenuCanvas/BookContent/ControlsMarvi" unique_id=1199142352]
+texture_filter = 2
+layout_mode = 0
+offset_left = 1030.0
+offset_top = 636.0
+offset_right = 1450.0
+offset_bottom = 666.0
+theme_override_colors/font_color = Color(0.39607844, 0.31764707, 0.2627451, 1)
+theme_override_fonts/font = ExtResource("10_2aa1e")
+theme_override_font_sizes/font_size = 22
+text = "Sneak past the guards"
+vertical_alignment = 1
+
+[node name="ControlBinding4" type="Label" parent="MenuCanvas/BookContent/ControlsMarvi" unique_id=730076964]
+texture_filter = 2
+layout_mode = 0
+offset_left = 1030.0
+offset_top = 678.0
+offset_right = 1450.0
+offset_bottom = 710.0
+theme_override_colors/font_color = Color(0.1882353, 0.15294118, 0.20784314, 1)
+theme_override_fonts/font = ExtResource("10_2aa1e")
+theme_override_font_sizes/font_size = 26
+text = "E"
+vertical_alignment = 1
+
+[node name="UseTheNearbyInteractionPrompt" type="Label" parent="MenuCanvas/BookContent/ControlsMarvi" unique_id=470778045]
+texture_filter = 2
+layout_mode = 0
+offset_left = 1030.0
+offset_top = 710.0
+offset_right = 1450.0
+offset_bottom = 740.0
+theme_override_colors/font_color = Color(0.39607844, 0.31764707, 0.2627451, 1)
+theme_override_fonts/font = ExtResource("10_2aa1e")
+theme_override_font_sizes/font_size = 22
+text = "Use the nearby interaction prompt"
+vertical_alignment = 1
+
+[node name="ControlBinding5" type="Label" parent="MenuCanvas/BookContent/ControlsMarvi" unique_id=136575411]
+texture_filter = 2
+layout_mode = 0
+offset_left = 1030.0
+offset_top = 752.0
+offset_right = 1450.0
+offset_bottom = 784.0
+theme_override_colors/font_color = Color(0.1882353, 0.15294118, 0.20784314, 1)
+theme_override_fonts/font = ExtResource("10_2aa1e")
+theme_override_font_sizes/font_size = 26
+text = "Tab"
+vertical_alignment = 1
+
+[node name="ReadYourCollectedCluePage" type="Label" parent="MenuCanvas/BookContent/ControlsMarvi" unique_id=745464238]
+texture_filter = 2
+layout_mode = 0
+offset_left = 1030.0
+offset_top = 784.0
+offset_right = 1450.0
+offset_bottom = 814.0
+theme_override_colors/font_color = Color(0.39607844, 0.31764707, 0.2627451, 1)
+theme_override_fonts/font = ExtResource("10_2aa1e")
+theme_override_font_sizes/font_size = 22
+text = "Read your collected clue page"
+vertical_alignment = 1
+
+[node name="Return" type="Button" parent="MenuCanvas/BookContent/ControlsMarvi" unique_id=1412124907]
+texture_filter = 2
+layout_mode = 0
+offset_left = 1040.0
+offset_top = 844.0
+offset_right = 1445.0
+offset_bottom = 899.0
+mouse_default_cursor_shape = 2
+theme_override_colors/font_color = Color(0.1882353, 0.15294118, 0.20784314, 1)
+theme_override_colors/font_focus_color = Color(0.52156866, 0.23529412, 0.17254902, 1)
+theme_override_colors/font_pressed_color = Color(0.52156866, 0.23529412, 0.17254902, 1)
+theme_override_colors/font_hover_color = Color(0.52156866, 0.23529412, 0.17254902, 1)
+theme_override_fonts/font = ExtResource("9_jfl25")
+theme_override_font_sizes/font_size = 31
+theme_override_styles/normal = SubResource("StyleBoxEmpty_m3v6q")
+theme_override_styles/pressed = SubResource("StyleBoxEmpty_6jiam")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_bss7i")
+theme_override_styles/disabled = SubResource("StyleBoxEmpty_rgjmm")
+theme_override_styles/focus = SubResource("StyleBoxEmpty_l1nl7")
+text = "Return"
+metadata/menu_action = "section:Journey"
+
+[node name="16" type="TextureRect" parent="MenuCanvas/BookContent/ControlsMarvi/Return" unique_id=1945396656]
+visible = false
+modulate = Color(0.79, 0.75, 0.7, 1)
+layout_mode = 0
+offset_left = -27.0
+offset_top = 10.0
+offset_right = 27.0
+offset_bottom = 45.0
+mouse_filter = 2
+texture = ExtResource("15_al83v")
+expand_mode = 1
+
+[node name="ControlsPabuji" type="Control" parent="MenuCanvas/BookContent" unique_id=752373870]
+visible = false
+anchors_preset = 0
+mouse_filter = 2
+
+[node name="Controls" type="Label" parent="MenuCanvas/BookContent/ControlsPabuji" unique_id=628968017]
+texture_filter = 2
+layout_mode = 0
+offset_left = 437.0
+offset_top = 260.0
+offset_right = 887.0
+offset_bottom = 350.0
+theme_override_colors/font_color = Color(0.1882353, 0.15294118, 0.20784314, 1)
+theme_override_fonts/font = ExtResource("9_jfl25")
+theme_override_font_sizes/font_size = 60
+text = "Controls"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Control" type="Control" parent="MenuCanvas/BookContent/ControlsPabuji" unique_id=720087753]
+anchors_preset = 0
+offset_left = 465.0
+offset_top = 357.0
+offset_right = 465.0
+offset_bottom = 357.0
+mouse_filter = 2
+
+[node name="InkLine" type="Line2D" parent="MenuCanvas/BookContent/ControlsPabuji/Control" unique_id=337930611]
+points = PackedVector2Array(0, 0, 179.5, 0)
+width = 2.0
+default_color = Color(0.5529412, 0.4392157, 0.3254902, 1)
+
+[node name="Line2D" type="Line2D" parent="MenuCanvas/BookContent/ControlsPabuji/Control" unique_id=234728616]
+points = PackedVector2Array(215.5, 0, 395, 0)
+width = 2.0
+default_color = Color(0.5529412, 0.4392157, 0.3254902, 1)
+
+[node name="InkShape" type="Polygon2D" parent="MenuCanvas/BookContent/ControlsPabuji/Control" unique_id=747331684]
+color = Color(0.5529412, 0.4392157, 0.3254902, 1)
+polygon = PackedVector2Array(190.5, 0, 197.5, -6, 204.5, 0, 197.5, 6)
+
+[node name="ChooseATale" type="Label" parent="MenuCanvas/BookContent/ControlsPabuji" unique_id=1666459654]
+texture_filter = 2
+layout_mode = 0
+offset_left = 440.0
+offset_top = 389.0
+offset_right = 885.0
+offset_bottom = 431.0
+theme_override_colors/font_color = Color(0.39607844, 0.31764707, 0.2627451, 1)
+theme_override_fonts/font = ExtResource("10_2aa1e")
+theme_override_font_sizes/font_size = 25
+text = "Choose a tale"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Vikram" type="Button" parent="MenuCanvas/BookContent/ControlsPabuji" unique_id=1931550372]
+texture_filter = 2
+layout_mode = 0
+offset_left = 470.0
+offset_top = 443.0
+offset_right = 840.0
+offset_bottom = 505.0
+mouse_default_cursor_shape = 2
+theme_override_colors/font_color = Color(0.1882353, 0.15294118, 0.20784314, 1)
+theme_override_colors/font_focus_color = Color(0.52156866, 0.23529412, 0.17254902, 1)
+theme_override_colors/font_pressed_color = Color(0.52156866, 0.23529412, 0.17254902, 1)
+theme_override_colors/font_hover_color = Color(0.52156866, 0.23529412, 0.17254902, 1)
+theme_override_fonts/font = ExtResource("9_jfl25")
+theme_override_font_sizes/font_size = 44
+theme_override_styles/normal = SubResource("StyleBoxEmpty_3cjpm")
+theme_override_styles/pressed = SubResource("StyleBoxEmpty_1lypp")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_t8hcl")
+theme_override_styles/disabled = SubResource("StyleBoxEmpty_q6xt7")
+theme_override_styles/focus = SubResource("StyleBoxEmpty_kqm72")
+text = "Vikram"
+metadata/menu_action = "controls:Vikram"
+
+[node name="16" type="TextureRect" parent="MenuCanvas/BookContent/ControlsPabuji/Vikram" unique_id=265703538]
+visible = false
+modulate = Color(0.79, 0.75, 0.7, 1)
+layout_mode = 0
+offset_left = -27.0
+offset_top = 13.5
+offset_right = 27.0
+offset_bottom = 48.5
+mouse_filter = 2
+texture = ExtResource("15_al83v")
+expand_mode = 1
+
+[node name="Nachiketa" type="Button" parent="MenuCanvas/BookContent/ControlsPabuji" unique_id=1563269756]
+texture_filter = 2
+layout_mode = 0
+offset_left = 470.0
+offset_top = 516.0
+offset_right = 840.0
+offset_bottom = 578.0
+mouse_default_cursor_shape = 2
+theme_override_colors/font_color = Color(0.1882353, 0.15294118, 0.20784314, 1)
+theme_override_colors/font_focus_color = Color(0.52156866, 0.23529412, 0.17254902, 1)
+theme_override_colors/font_pressed_color = Color(0.52156866, 0.23529412, 0.17254902, 1)
+theme_override_colors/font_hover_color = Color(0.52156866, 0.23529412, 0.17254902, 1)
+theme_override_fonts/font = ExtResource("9_jfl25")
+theme_override_font_sizes/font_size = 44
+theme_override_styles/normal = SubResource("StyleBoxEmpty_hy7of")
+theme_override_styles/pressed = SubResource("StyleBoxEmpty_4yrjt")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_o16hg")
+theme_override_styles/disabled = SubResource("StyleBoxEmpty_2xdto")
+theme_override_styles/focus = SubResource("StyleBoxEmpty_hxal8")
+text = "Nachiketa"
+metadata/menu_action = "controls:Nachiketa"
+
+[node name="16" type="TextureRect" parent="MenuCanvas/BookContent/ControlsPabuji/Nachiketa" unique_id=1978878480]
+visible = false
+modulate = Color(0.79, 0.75, 0.7, 1)
+layout_mode = 0
+offset_left = -27.0
+offset_top = 13.5
+offset_right = 27.0
+offset_bottom = 48.5
+mouse_filter = 2
+texture = ExtResource("15_al83v")
+expand_mode = 1
+
+[node name="Marvi" type="Button" parent="MenuCanvas/BookContent/ControlsPabuji" unique_id=25766665]
+texture_filter = 2
+layout_mode = 0
+offset_left = 470.0
+offset_top = 589.0
+offset_right = 840.0
+offset_bottom = 651.0
+mouse_default_cursor_shape = 2
+theme_override_colors/font_color = Color(0.1882353, 0.15294118, 0.20784314, 1)
+theme_override_colors/font_focus_color = Color(0.52156866, 0.23529412, 0.17254902, 1)
+theme_override_colors/font_pressed_color = Color(0.52156866, 0.23529412, 0.17254902, 1)
+theme_override_colors/font_hover_color = Color(0.52156866, 0.23529412, 0.17254902, 1)
+theme_override_fonts/font = ExtResource("9_jfl25")
+theme_override_font_sizes/font_size = 44
+theme_override_styles/normal = SubResource("StyleBoxEmpty_yq5h0")
+theme_override_styles/pressed = SubResource("StyleBoxEmpty_228ue")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_3qn5q")
+theme_override_styles/disabled = SubResource("StyleBoxEmpty_kdq1t")
+theme_override_styles/focus = SubResource("StyleBoxEmpty_e1h1g")
+text = "Marvi"
+metadata/menu_action = "controls:Marvi"
+
+[node name="16" type="TextureRect" parent="MenuCanvas/BookContent/ControlsPabuji/Marvi" unique_id=1787279111]
+visible = false
+modulate = Color(0.79, 0.75, 0.7, 1)
+layout_mode = 0
+offset_left = -27.0
+offset_top = 13.5
+offset_right = 27.0
+offset_bottom = 48.5
+mouse_filter = 2
+texture = ExtResource("15_al83v")
+expand_mode = 1
+
+[node name="Pabuji" type="Button" parent="MenuCanvas/BookContent/ControlsPabuji" unique_id=206437608]
+texture_filter = 2
+layout_mode = 0
+offset_left = 470.0
+offset_top = 662.0
+offset_right = 840.0
+offset_bottom = 724.0
+mouse_default_cursor_shape = 2
+theme_override_colors/font_color = Color(0.52156866, 0.23529412, 0.17254902, 1)
+theme_override_colors/font_focus_color = Color(0.52156866, 0.23529412, 0.17254902, 1)
+theme_override_colors/font_pressed_color = Color(0.52156866, 0.23529412, 0.17254902, 1)
+theme_override_colors/font_hover_color = Color(0.52156866, 0.23529412, 0.17254902, 1)
+theme_override_fonts/font = ExtResource("9_jfl25")
+theme_override_font_sizes/font_size = 44
+theme_override_styles/normal = SubResource("StyleBoxEmpty_mrvnb")
+theme_override_styles/pressed = SubResource("StyleBoxEmpty_uf2la")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_tiegm")
+theme_override_styles/disabled = SubResource("StyleBoxEmpty_1eroe")
+theme_override_styles/focus = SubResource("StyleBoxEmpty_0tqug")
+text = "Pabuji"
+metadata/menu_action = "controls:Pabuji"
+
+[node name="16" type="TextureRect" parent="MenuCanvas/BookContent/ControlsPabuji/Pabuji" unique_id=1605582667]
+visible = false
+modulate = Color(0.79, 0.75, 0.7, 1)
+layout_mode = 0
+offset_left = -27.0
+offset_top = 13.5
+offset_right = 27.0
+offset_bottom = 48.5
+mouse_filter = 2
+texture = ExtResource("15_al83v")
+expand_mode = 1
+
+[node name="AllTales" type="Label" parent="MenuCanvas/BookContent/ControlsPabuji" unique_id=1392014956]
+texture_filter = 2
+layout_mode = 0
+offset_left = 450.0
+offset_top = 748.0
+offset_right = 870.0
+offset_bottom = 786.0
+theme_override_colors/font_color = Color(0.1882353, 0.15294118, 0.20784314, 1)
+theme_override_fonts/font = ExtResource("9_jfl25")
+theme_override_font_sizes/font_size = 30
+text = "All tales"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Pabuji2" type="Label" parent="MenuCanvas/BookContent/ControlsPabuji" unique_id=1079219214]
+texture_filter = 2
+layout_mode = 0
+offset_left = 1018.0
+offset_top = 260.0
+offset_right = 1473.0
+offset_bottom = 350.0
+theme_override_colors/font_color = Color(0.1882353, 0.15294118, 0.20784314, 1)
+theme_override_fonts/font = ExtResource("9_jfl25")
+theme_override_font_sizes/font_size = 60
+text = "Pabuji"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Control3" type="Control" parent="MenuCanvas/BookContent/ControlsPabuji" unique_id=1053952537]
+anchors_preset = 0
+offset_left = 1045.0
+offset_top = 357.0
+offset_right = 1045.0
+offset_bottom = 357.0
+mouse_filter = 2
+
+[node name="InkLine" type="Line2D" parent="MenuCanvas/BookContent/ControlsPabuji/Control3" unique_id=1531610883]
+points = PackedVector2Array(0, 0, 179.5, 0)
+width = 2.0
+default_color = Color(0.5529412, 0.4392157, 0.3254902, 1)
+
+[node name="Line2D" type="Line2D" parent="MenuCanvas/BookContent/ControlsPabuji/Control3" unique_id=245050456]
+points = PackedVector2Array(215.5, 0, 395, 0)
+width = 2.0
+default_color = Color(0.5529412, 0.4392157, 0.3254902, 1)
+
+[node name="InkShape" type="Polygon2D" parent="MenuCanvas/BookContent/ControlsPabuji/Control3" unique_id=459898944]
+color = Color(0.5529412, 0.4392157, 0.3254902, 1)
+polygon = PackedVector2Array(190.5, 0, 197.5, -6, 204.5, 0, 197.5, 6)
+
+[node name="TheDesert·Riding&Rescue" type="Label" parent="MenuCanvas/BookContent/ControlsPabuji" unique_id=126301899]
+texture_filter = 2
+layout_mode = 0
+offset_left = 1020.0
+offset_top = 389.0
+offset_right = 1475.0
+offset_bottom = 439.0
+theme_override_colors/font_color = Color(0.39607844, 0.31764707, 0.2627451, 1)
+theme_override_fonts/font = ExtResource("10_2aa1e")
+theme_override_font_sizes/font_size = 23
+text = "The desert · Riding & rescue"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="ControlBinding" type="Label" parent="MenuCanvas/BookContent/ControlsPabuji" unique_id=2088019952]
+texture_filter = 2
+layout_mode = 0
+offset_left = 1030.0
+offset_top = 456.0
+offset_right = 1450.0
+offset_bottom = 488.0
+theme_override_colors/font_color = Color(0.1882353, 0.15294118, 0.20784314, 1)
+theme_override_fonts/font = ExtResource("10_2aa1e")
+theme_override_font_sizes/font_size = 26
+text = "A / D  or  ← / →"
+vertical_alignment = 1
+
+[node name="WalkOrRideLeft_Right" type="Label" parent="MenuCanvas/BookContent/ControlsPabuji" unique_id=703110333]
+texture_filter = 2
+layout_mode = 0
+offset_left = 1030.0
+offset_top = 488.0
+offset_right = 1450.0
+offset_bottom = 518.0
+theme_override_colors/font_color = Color(0.39607844, 0.31764707, 0.2627451, 1)
+theme_override_fonts/font = ExtResource("10_2aa1e")
+theme_override_font_sizes/font_size = 22
+text = "Walk or ride left / right"
+vertical_alignment = 1
+
+[node name="ControlBinding2" type="Label" parent="MenuCanvas/BookContent/ControlsPabuji" unique_id=143422134]
+texture_filter = 2
+layout_mode = 0
+offset_left = 1030.0
+offset_top = 530.0
+offset_right = 1450.0
+offset_bottom = 562.0
+theme_override_colors/font_color = Color(0.1882353, 0.15294118, 0.20784314, 1)
+theme_override_fonts/font = ExtResource("10_2aa1e")
+theme_override_font_sizes/font_size = 26
+text = "Space / W / ↑"
+vertical_alignment = 1
+
+[node name="JumpOnFootOrOnHorseback" type="Label" parent="MenuCanvas/BookContent/ControlsPabuji" unique_id=507328996]
+texture_filter = 2
+layout_mode = 0
+offset_left = 1030.0
+offset_top = 562.0
+offset_right = 1450.0
+offset_bottom = 592.0
+theme_override_colors/font_color = Color(0.39607844, 0.31764707, 0.2627451, 1)
+theme_override_fonts/font = ExtResource("10_2aa1e")
+theme_override_font_sizes/font_size = 22
+text = "Jump on foot or on horseback"
+vertical_alignment = 1
+
+[node name="ControlBinding3" type="Label" parent="MenuCanvas/BookContent/ControlsPabuji" unique_id=260934682]
+texture_filter = 2
+layout_mode = 0
+offset_left = 1030.0
+offset_top = 604.0
+offset_right = 1450.0
+offset_bottom = 636.0
+theme_override_colors/font_color = Color(0.1882353, 0.15294118, 0.20784314, 1)
+theme_override_fonts/font = ExtResource("10_2aa1e")
+theme_override_font_sizes/font_size = 26
+text = "Left mouse"
+vertical_alignment = 1
+
+[node name="AttackWithSwordOrMountedSpear" type="Label" parent="MenuCanvas/BookContent/ControlsPabuji" unique_id=1605093689]
+texture_filter = 2
+layout_mode = 0
+offset_left = 1030.0
+offset_top = 636.0
+offset_right = 1450.0
+offset_bottom = 666.0
+theme_override_colors/font_color = Color(0.39607844, 0.31764707, 0.2627451, 1)
+theme_override_fonts/font = ExtResource("10_2aa1e")
+theme_override_font_sizes/font_size = 22
+text = "Attack with sword or mounted spear"
+vertical_alignment = 1
+
+[node name="ControlBinding4" type="Label" parent="MenuCanvas/BookContent/ControlsPabuji" unique_id=262531051]
+texture_filter = 2
+layout_mode = 0
+offset_left = 1030.0
+offset_top = 678.0
+offset_right = 1450.0
+offset_bottom = 710.0
+theme_override_colors/font_color = Color(0.1882353, 0.15294118, 0.20784314, 1)
+theme_override_fonts/font = ExtResource("10_2aa1e")
+theme_override_font_sizes/font_size = 26
+text = "E beside your horse"
+vertical_alignment = 1
+
+[node name="Mount_Dismount" type="Label" parent="MenuCanvas/BookContent/ControlsPabuji" unique_id=207884087]
+texture_filter = 2
+layout_mode = 0
+offset_left = 1030.0
+offset_top = 710.0
+offset_right = 1450.0
+offset_bottom = 740.0
+theme_override_colors/font_color = Color(0.39607844, 0.31764707, 0.2627451, 1)
+theme_override_fonts/font = ExtResource("10_2aa1e")
+theme_override_font_sizes/font_size = 22
+text = "Mount / dismount"
+vertical_alignment = 1
+
+[node name="ControlBinding5" type="Label" parent="MenuCanvas/BookContent/ControlsPabuji" unique_id=428376802]
+texture_filter = 2
+layout_mode = 0
+offset_left = 1030.0
+offset_top = 752.0
+offset_right = 1450.0
+offset_bottom = 784.0
+theme_override_colors/font_color = Color(0.1882353, 0.15294118, 0.20784314, 1)
+theme_override_fonts/font = ExtResource("10_2aa1e")
+theme_override_font_sizes/font_size = 26
+text = "E at an interaction prompt"
+vertical_alignment = 1
+
+[node name="UseTheNearbyObject" type="Label" parent="MenuCanvas/BookContent/ControlsPabuji" unique_id=1687927973]
+texture_filter = 2
+layout_mode = 0
+offset_left = 1030.0
+offset_top = 784.0
+offset_right = 1450.0
+offset_bottom = 814.0
+theme_override_colors/font_color = Color(0.39607844, 0.31764707, 0.2627451, 1)
+theme_override_fonts/font = ExtResource("10_2aa1e")
+theme_override_font_sizes/font_size = 22
+text = "Use the nearby object"
+vertical_alignment = 1
+
+[node name="Return" type="Button" parent="MenuCanvas/BookContent/ControlsPabuji" unique_id=905642941]
+texture_filter = 2
+layout_mode = 0
+offset_left = 1040.0
+offset_top = 844.0
+offset_right = 1445.0
+offset_bottom = 899.0
+mouse_default_cursor_shape = 2
+theme_override_colors/font_color = Color(0.1882353, 0.15294118, 0.20784314, 1)
+theme_override_colors/font_focus_color = Color(0.52156866, 0.23529412, 0.17254902, 1)
+theme_override_colors/font_pressed_color = Color(0.52156866, 0.23529412, 0.17254902, 1)
+theme_override_colors/font_hover_color = Color(0.52156866, 0.23529412, 0.17254902, 1)
+theme_override_fonts/font = ExtResource("9_jfl25")
+theme_override_font_sizes/font_size = 31
+theme_override_styles/normal = SubResource("StyleBoxEmpty_50l8o")
+theme_override_styles/pressed = SubResource("StyleBoxEmpty_nkv3t")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_afo4u")
+theme_override_styles/disabled = SubResource("StyleBoxEmpty_141yn")
+theme_override_styles/focus = SubResource("StyleBoxEmpty_oj1fv")
+text = "Return"
+metadata/menu_action = "section:Journey"
+
+[node name="16" type="TextureRect" parent="MenuCanvas/BookContent/ControlsPabuji/Return" unique_id=1532984142]
+visible = false
+modulate = Color(0.79, 0.75, 0.7, 1)
+layout_mode = 0
+offset_left = -27.0
+offset_top = 10.0
+offset_right = 27.0
+offset_bottom = 45.0
+mouse_filter = 2
+texture = ExtResource("15_al83v")
+expand_mode = 1
+
+[node name="↑↓_TabChooseEnterSelectEscBack" type="Label" parent="MenuCanvas" unique_id=1467006656]
+texture_filter = 2
+layout_mode = 0
+offset_left = 400.0
+offset_top = 1016.0
+offset_right = 1520.0
+offset_bottom = 1052.0
+theme_override_colors/font_color = Color(0.72156864, 0.627451, 0.5019608, 1)
+theme_override_fonts/font = ExtResource("10_2aa1e")
+theme_override_font_sizes/font_size = 24
+text = "↑ ↓ / Tab  Choose     Enter  Select     Esc  Back"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="PaperSound" type="AudioStreamPlayer" parent="." unique_id=482684160]
+stream = ExtResource("17_ev11c")
