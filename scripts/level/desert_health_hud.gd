@@ -11,9 +11,9 @@ const FILL_SIZE := Vector2(225,16)
 func _ready() -> void:
  mouse_filter = MOUSE_FILTER_IGNORE
  texture_filter = TEXTURE_FILTER_NEAREST
- set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
- offset_left = -310
- offset_right = -30
+ set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT)
+ offset_left = 30
+ offset_right = 310
  offset_top = 24
  offset_bottom = 77
  var backing := ColorRect.new()

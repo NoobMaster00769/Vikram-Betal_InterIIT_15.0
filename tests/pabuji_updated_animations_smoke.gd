@@ -20,6 +20,7 @@ func run() -> void:
 		marker.enabled = false
 	root.add_child(scene)
 	current_scene = scene
+	scene.tutorial.close_book()
 	await frames(20)
 	var player = scene.player
 	var spear_sheets := {&"idle":"Idle", &"run":"Run", &"attack":"StabForwardRun", &"attack_idle":"StabForwardIdle"}

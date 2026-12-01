@@ -34,6 +34,7 @@ func run() -> void:
 		marker.enabled = false
 	root.add_child(level)
 	current_scene = level
+	level.tutorial.close_book()
 	var floor_body := StaticBody2D.new()
 	floor_body.position = Vector2(1500,-250)
 	var shape := CollisionShape2D.new()

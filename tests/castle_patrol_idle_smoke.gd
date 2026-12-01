@@ -9,6 +9,7 @@ func run_checks() -> void:
 	change_scene_to_file("res://Levels/Castle_Level.tscn")
 	await scene_changed
 	var level: Node2D = current_scene
+	level.tutorial.close_book()
 	var idle_time: Dictionary = {}
 	var reported: Dictionary = {}
 	# Leave Marvi at spawn with no input for two minutes of game time.

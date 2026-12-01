@@ -28,6 +28,7 @@ func run_checks() -> void:
 	change_scene_to_file("res://Levels/Castle_Level.tscn")
 	await scene_changed
 	level = current_scene
+	level.tutorial.close_book()
 	player = level.player
 	for g: CharacterBody2D in level.guards:
 		g.set_physics_process(false)

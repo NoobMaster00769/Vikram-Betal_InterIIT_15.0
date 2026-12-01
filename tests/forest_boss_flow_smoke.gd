@@ -77,7 +77,35 @@ func run_checks() -> void:
 			check(await wait_phase(encounter, "finale_complete"), "Reveal finishes back in the forest instead of jumping straight to combat")
 	check(encounter.story_index == 3 and level.return_to_boss_armed and player.control_enabled, "Three completed visits and the reveal arm the return crossing")
 	check(not player.carrying_betal and not encounter.betal_at_tree and is_instance_valid(level.betal_companion), "Revealed Betal floats beside Vikram instead of returning to the tree")
-	check(level.betal_companion.follow_target == player, "Betal accompanies Vikram on the return walk")
+	var guide: Node2D = level.betal_companion
+	check(guide.follow_target == player and guide.guiding, "Betal guides Vikram after the reveal")
+	check(guide.guide_destination == level.get_node("BossReturnGate").position, "Betal's route points to the bridge crossing")
+	await frames(90)
+	check(guide.hover_anchor.x < player.position.x - 60 and guide.sprite.flip_h, "Betal flies left toward the bridge even while Vikram faces right")
+	var waiting_at: Vector2 = guide.hover_anchor
+	await frames(90)
+	check(guide.hover_anchor.distance_to(waiting_at) < 0.1, "Betal waits within sight when Vikram stops")
+	var before_walk: float = guide.hover_anchor.x
+	Input.action_press("vikram_left")
+	await frames(40)
+	Input.action_release("vikram_left")
+	check(guide.hover_anchor.x < before_walk - 40 and guide.hover_anchor.x < player.position.x, "Betal continues leading as Vikram follows")
+	paused = true
+	var paused_at: Vector2 = guide.position
+	await frames(10)
+	check(guide.position == paused_at, "Opening a pause also freezes Betal's guidance")
+	paused = false
+	var preferences := root.get_node("Preferences")
+	var motion_before: bool = preferences.values.reduced_motion
+	preferences.values.reduced_motion = true
+	player.position.x += 60
+	var guide_before: Vector2 = guide.hover_anchor
+	await frames(1)
+	check(guide.hover_anchor.distance_to(guide_before) < 5, "Reduced motion preserves smooth guidance instead of teleporting Betal")
+	preferences.values.reduced_motion = motion_before
+	if "--capture" in OS.get_cmdline_user_args():
+		await RenderingServer.frame_post_draw
+		root.get_texture().get_image().save_png("user://betal-guide-preview.png")
 	var gate_x: float = level.get_node("BossReturnGate").position.x
 	player.position = Vector2(gate_x - 30, 13)
 	level.return_previous_x = gate_x - 35
@@ -102,8 +130,15 @@ func run_checks() -> void:
 		quit(1)
 		return
 	check(not arena.boss_fight.active and not arena.player.control_enabled, "Arena combat waits until the arrival fade is clear")
-	await frames(75)
-	check(arena.boss_fight.active and arena.player.control_enabled, "The boss fight begins after fading into the arena")
+	var arrival: Node
+	for child in arena.get_children():
+		if child.get_script() == load("res://scripts/cutscene/cutscene_player.gd"):
+			arrival = child
+	check(arrival != null and arrival.playing and arrival.sequence_id == "bow_trap", "The bridge leads into the boss introduction cinematic")
+	if arrival != null:
+		arrival.renderer.finish()
+	await frames(30)
+	check(arena.boss_fight.active and arena.player.control_enabled, "The boss fight begins after its introduction finishes")
 	check(is_instance_valid(arena.betal_companion) and arena.betal_companion.follow_target == null, "Betal hovers beside the arena starting position during the battle")
 	var anchor: Vector2 = arena.betal_companion.hover_anchor
 	check(anchor.distance_to(arena.player.spawn_point + Vector2(-28, -64)) < 0.1, "Betal's battle perch is beside Vikram's original spawn")

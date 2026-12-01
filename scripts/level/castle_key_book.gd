@@ -278,6 +278,7 @@ func close_book(force: bool = false) -> void:
 	if (locked and not force) or not visible:
 		return
 	hide()
+	reopen_hint.hide()
 	for line in clue_lines:
 		line.hide()
 		line.text = ""

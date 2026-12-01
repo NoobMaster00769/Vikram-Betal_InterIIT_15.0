@@ -20,6 +20,35 @@ func run_checks() -> void:
 	await scene_changed
 	await frames(5)
 	var level: Node2D = current_scene
+	check(paused and level.tutorial.visible, "Castle opens the guide before gameplay")
+	await create_timer(0.42).timeout
+	level.tutorial.flip(1)
+	level.tutorial.flip(1)
+	check(level.tutorial.locked and level.tutorial.page == 0, "Rapid clicks cannot skip the page turn")
+	await create_timer(0.54).timeout
+	check(level.tutorial.page == 1 and level.tutorial.preview.guard.sprite_frames == level.get_node("Guards/StairPatrol").sprite.sprite_frames, "Second page previews a helmeted guard")
+	level.tutorial.flip(1)
+	await create_timer(0.54).timeout
+	check(level.tutorial.page == 2 and level.tutorial.counter.text == "3 / 4", "Third page presents cover and detection")
+	level.tutorial.flip(1)
+	await create_timer(0.54).timeout
+	check(level.tutorial.page == 3 and level.tutorial.heading.text == "Levers & Barrels", "Fourth page introduces the lever and barrel trap")
+	level.tutorial.previous_button.pressed.emit()
+	check(level.tutorial.locked and level.tutorial.book_art.texture == level.tutorial.flip_right[0] and not level.tutorial.page_content.visible, "Back starts the bundled right-flip frames without showing stale content")
+	await create_timer(0.54).timeout
+	check(level.tutorial.page == 2 and level.tutorial.page_content.visible, "Back reveals the previous lesson after the flip")
+	level.tutorial.close_book()
+	check(not paused and not level.tutorial_button.visible, "Closing the first guide resumes gameplay and starts the flight")
+	await create_timer(0.9).timeout
+	check(level.tutorial_button.visible, "The guide lands in its HUD slot")
+	check(level.tutorial_button.get_node("TutorialShortcutHint").text == "Alt", "The tome shows its Alt shortcut")
+	var alt := InputEventKey.new()
+	alt.keycode = KEY_ALT
+	alt.pressed = true
+	Input.parse_input_event(alt)
+	await process_frame
+	check(paused and level.tutorial.visible, "Alt reopens the Castle guide")
+	level.tutorial.close_book()
 	var watchman: CharacterBody2D = level.get_node("Guards/DoorWatchman")
 	check(watchman.kind=="pagri" and watchman.stationary and watchman.facing==-1,"The stationary clue carrier is a pagri guard")
 	var exit_patrol: CharacterBody2D = level.get_node("Guards/LowerPatrol")
@@ -41,7 +70,7 @@ func run_checks() -> void:
 	var page: Node2D = level.target
 	var origin: Vector2 = page.paper.get_global_transform_with_canvas().origin
 	level.interact()
-	var hud: CanvasLayer = level.clue_button.get_parent()
+	var hud: CanvasLayer = level.veil.get_parent()
 	var proxy: Sprite2D = hud.get_node("FlyingCluePage")
 	check(proxy.get_global_transform_with_canvas().origin.is_equal_approx(origin) and not page.visible,"Flying paper starts at the visible world pickup")
 	check(page.get_child_count()==1,"Only the folded parchment is visible at the pickup")
@@ -51,7 +80,9 @@ func run_checks() -> void:
 	check(midflight.distance_to(origin)>0 and midflight.distance_to(destination)<origin.distance_to(destination),"Paper moves toward the top-right corner")
 	await create_timer(0.4).timeout
 	check(level.elemental_keys.size()==4 and not is_instance_valid(proxy) and level.clue_button.visible,"Paper arrival registers the keys and reveals the scroll icon")
-	check(level.clue_hint.visible and level.clue_hint.text=="Press Tab to open","The HUD shows the Tab shortcut beside the scroll")
+	check(level.clue_button.visible and not level.clue_button.get_global_rect().intersects(level.tutorial_button.get_global_rect()),"Scroll and tutorial icons stay in separate HUD slots")
+	check(level.tutorial_button.global_position.x > level.clue_button.global_position.x, "The tutorial owns the rightmost HUD slot")
+	check(level.clue_button.get_node("PasskeyShortcutHint").is_visible_in_tree(), "Tab keycap sits beneath the passkey icon")
 	check(not hud.has_node("ElementalKeySlots"),"The HUD has no elemental key icons")
 	await create_timer(0.25).timeout
 	check(level.clue_page_collected and level.modal_open and paused and level.clue_viewer.visible,"The passkey opens automatically after its first pickup")
@@ -59,17 +90,23 @@ func run_checks() -> void:
 	var tab := InputEventKey.new()
 	tab.keycode = KEY_TAB
 	tab.pressed = true
-	check(not level.clue_button.visible and not level.clue_hint.visible,"The HUD shortcut hides while the passkey is open")
+	check(not level.clue_button.visible and not level.tutorial_button.visible,"The HUD shortcut hides while the passkey is open")
 	check(level.clue_viewer.heading.text=="Elemental Passkey" and level.clue_viewer.clue_lines.map(func(line):return line.text)==["Vayu","Agni","Prithvi","Jal"],"The passkey shows the ordered elements without numbering")
 	check(level.clue_viewer.clue_mode and not level.clue_viewer.confirm.visible and not level.key_book.visible,"Collected page contains only the clue, with no lock controls")
 	level.clue_viewer.close_book()
 	await frames(2)
 	check(not paused and not level.modal_open,"Closing the page resumes the castle")
-	check(level.clue_button.visible and level.clue_hint.visible,"The scroll and Tab shortcut return when the clue closes")
+	check(level.clue_button.visible and level.tutorial_button.visible,"Both HUD icons return when the clue closes")
 	check(level.clue_viewer.clue_lines.all(func(line):return line.text.is_empty()),"Closing the clue clears the displayed password")
 	check(not level.status.text.contains("HIDDEN"),"Hidden status overlay is absent")
-	level._unhandled_input(tab)
+	level.clue_button.grab_focus()
+	Input.parse_input_event(tab)
+	await process_frame
 	check(level.clue_viewer.visible and paused and not level.clue_viewer.reopen_hint.visible,"Tab reopens the clue without repeating the first-view hint")
+	Input.parse_input_event(tab)
+	await process_frame
+	check(not paused and not level.clue_viewer.visible, "Tab toggles the focused passkey view closed")
+	level.open_clue_page()
 	level.clue_viewer.enter_key(Keys.Element.AGNI)
 	level.clue_viewer.submit()
 	check(level.clue_viewer.entered.is_empty() and not level.clue_viewer.locked,"Clue viewer cannot enter keys or unlock anything")

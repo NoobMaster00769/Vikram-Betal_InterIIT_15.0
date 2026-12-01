@@ -24,6 +24,7 @@ func run() -> void:
 	var level = load("res://Levels/desert_level.tscn").instantiate()
 	root.add_child(level)
 	current_scene = level
+	level.tutorial.close_book()
 	await frames(20)
 	var player = level.player
 	for enemy in level.bandits:

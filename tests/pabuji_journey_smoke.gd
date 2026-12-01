@@ -27,6 +27,7 @@ func run() -> void:
 	encounter.set_physics_process(false)
 	encounter.completed = true
 	encounter.story_index = 2
+	encounter.marvi_castle_completed = true
 	encounter._capture_betal()
 	forest.player.global_position = encounter.shrine_point
 	encounter._start_story()
@@ -40,6 +41,18 @@ func run() -> void:
 		check(false,"Pabuji intro enters desert gameplay")
 		quit(1)
 		return
+	desert.tutorial.close_book()
+	await create_timer(0.9).timeout
+	check(desert.passkey_button.visible and desert.tutorial_button.visible and desert.passkey_button.get_global_rect().end.x < desert.tutorial_button.get_global_rect().position.x, "The earned Castle passkey sits left of the Desert tome")
+	var tab := InputEventKey.new()
+	tab.keycode = KEY_TAB
+	tab.pressed = true
+	Input.parse_input_event(tab)
+	await process_frame
+	check(paused and desert.passkey_viewer.visible, "Tab opens the earned passkey in the Desert")
+	Input.parse_input_event(tab)
+	await process_frame
+	check(not paused and not desert.passkey_viewer.visible, "Tab closes the Desert passkey")
 	check(not forest.is_inside_tree() and is_instance_valid(forest), "Desert retains the exact forest and its story progress")
 	check(desert.ending.cage_window.visible and desert.ending.cage.position.y == 0, "Cows are trapped before the lever is used")
 	for enemy in desert.bandits:
@@ -65,7 +78,10 @@ func run() -> void:
 	encounter._on_answer(1-int(encounter.stories[2].correct_choice))
 	await create_timer(0.7).timeout
 	encounter.question_panel.finish_verdict()
-	await create_timer(1.6).timeout
+	for i in range(240):
+		if encounter.phase == "question":
+			break
+		await frames(1)
 	check(encounter.phase == "question" and encounter.pabuji_desert_completed and current_scene == forest, "Wrong answers retry the question without replaying the desert")
 	# A directly launched desert also returns to the third question, not tale one.
 	paused = false
@@ -74,6 +90,7 @@ func run() -> void:
 	var standalone = load("res://Levels/desert_level.tscn").instantiate()
 	root.add_child(standalone)
 	current_scene = standalone
+	standalone.tutorial.close_book()
 	var journey = load("res://scripts/level/pabuji_journey.gd").new()
 	journey.name = "PabujiJourney"
 	root.add_child(journey)

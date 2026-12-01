@@ -28,6 +28,30 @@ func run() -> void:
 	starting_bank.position.y += 8.0
 	root.add_child(editable_scene)
 	current_scene = editable_scene
+	var guide = editable_scene.tutorial
+	check(paused and guide.visible and editable_scene.passkey_button == null, "Standalone Desert opens its guide without an unearned Castle passkey")
+	await create_timer(0.43).timeout
+	guide.next_button.pressed.emit()
+	guide.next_button.pressed.emit()
+	await create_timer(0.54).timeout
+	check(guide.page == 1 and guide.preview.charge_damage > guide.preview.standing_damage, "Page flip locks extra clicks and teaches the stronger galloping attack")
+	guide.close_book()
+	check(not paused and not editable_scene.tutorial_button.visible, "Closing the first guide resumes play and starts the book flight")
+	await create_timer(0.9).timeout
+	check(editable_scene.tutorial_button.get_node("TutorialShortcutHint").text == "Alt", "The tome shows its Alt shortcut")
+	var alt := InputEventKey.new()
+	alt.keycode = KEY_ALT
+	alt.pressed = true
+	Input.parse_input_event(alt)
+	await process_frame
+	check(paused and guide.visible and guide.page == 1, "Alt reopens the last tutorial page")
+	await create_timer(0.43).timeout
+	guide.next_button.pressed.emit()
+	await create_timer(2.62).timeout
+	var halted_at: Vector2 = guide.preview.rider.position
+	await create_timer(0.30).timeout
+	check(guide.page == 2 and guide.preview.rider.position == halted_at and guide.preview.caption.text == "Horse stops at the bank" and guide.preview.action_prompt.caption.text == "Dismount" and guide.preview.action_prompt.visible, "Quicksand preview holds the horse at the bank")
+	guide.close_book()
 	await frames(20)
 	var bank_ray := PhysicsRayQueryParameters2D.create(Vector2(72, -10), Vector2(72, 18), 1)
 	var bank_hit := baked_ground.get_world_2d().direct_space_state.intersect_ray(bank_ray)
@@ -44,7 +68,7 @@ func run() -> void:
 	var jump_events := [0]
 	rider.jumped.connect(func() -> void: jump_events[0] += 1)
 	var visible_buttons: Array = level.find_children("*", "Button", true, false).filter(func(button: Control) -> bool: return button.is_visible_in_tree())
-	check(level.has_node("PabujiHUD/HealthBar") and visible_buttons.is_empty(), "Desert has the requested health HUD without buttons during play")
+	check(level.has_node("PabujiHUD/HealthBar") and visible_buttons == [level.tutorial_button] and level.health_hud.get_global_rect().position.x == 30 and not level.health_hud.get_global_rect().intersects(level.tutorial_button.get_global_rect()), "Desert health and tutorial HUD do not overlap")
 	check(rider.is_on_floor(), "Mounted Pabuji spawns on solid terrain")
 	rider.position = Vector2(138, -2)
 	rider.velocity = Vector2.ZERO
