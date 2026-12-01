@@ -28,6 +28,7 @@ var particles: Array[Dictionary] = []
 var target: Node2D
 var cover_index: int = -1
 var used: Array[bool] = []
+var lever_push: Tween
 var sound := AudioStreamPlayer.new()
 var camera_position: Vector2
 var lookout_blend := 0.0
@@ -265,19 +266,31 @@ func interact() -> void:
 	elif target == $CastleDoor:
 		_open_lock()
 	elif target in levers:
-		var i := levers.find(target)
-		used[i] = true
-		levers[i].get_node("LeverGlow").hide()
-		boxes[i].get_node("BarrelGlow").hide()
-		player.perform_interaction(signf(target.position.x-player.position.x))
-		var atlas := target.texture as AtlasTexture
-		var tween := create_tween()
-		for frame: int in [2,1,0]:
-			tween.tween_callback(func(): atlas.region.position.x = frame*32)
-			tween.tween_interval(0.09)
-		tween.tween_callback(boxes[i].release)
+		_push_lever(levers.find(target))
 	else:
 		player.perform_takedown(target)
+
+func _push_lever(index: int) -> void:
+	if used[index] or not player.is_on_floor() or player.action_left > 0.0:
+		return
+	var lever := levers[index]
+	var direction := 1.0 if player.global_position.x <= lever.global_position.x else -1.0
+	used[index] = true
+	lever.get_node("LeverGlow").hide()
+	boxes[index].get_node("BarrelGlow").hide()
+	lever.face_push(direction)
+	# Frame 2 extends Marvi's palms about 18 pixels from her feet.
+	var start_x := player.global_position.x
+	var stance_x := lever.global_position.x - direction * 26.0
+	player.perform_interaction(direction)
+	player.action_left = 0.43
+	lever_push = create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
+	lever_push.tween_method(_position_for_lever, start_x, stance_x, 2.0 / 15.0)
+	lever_push.tween_method(lever.set_pull_frame, 0.0, float(lever.FINAL_FRAME), 0.27)
+	lever_push.tween_callback(boxes[index].release)
+
+func _position_for_lever(x: float) -> void:
+	player.move_and_collide(Vector2(x - player.global_position.x, 0.0))
 
 func _drop_clue_page() -> void:
 	if clue_page_collected or clue_in_flight or $CluePage.visible:
@@ -381,6 +394,8 @@ func caught() -> void:
 	if retrying or modal_open or finished:
 		return
 	retrying = true
+	if is_instance_valid(lever_push):
+		lever_push.kill()
 	player.control_enabled = false
 	player.play_caught()
 	prompt.set_available(false)
@@ -414,8 +429,7 @@ func _reset() -> void:
 	for i: int in range(boxes.size()):
 		boxes[i].reset_box()
 		used[i] = false
-		(levers[i].texture as AtlasTexture).region.position.x = 96
-		levers[i].get_node("LeverGlow").show()
+		levers[i].reset_pose()
 	retrying = false
 	lookout_blend = 0.0
 	camera_position = player.position+Vector2(-25,-65)

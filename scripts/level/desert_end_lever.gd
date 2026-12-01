@@ -1,5 +1,8 @@
 @tool
 extends Area2D
+const LEVER_SHEET = preload("res://assets/desert_ending/desert_lever_pull.png")
+const PULL_ANIMATION := &"pull"
+const FRAME_SIZE := Vector2i(76,64)
 const PROMPT = preload("res://scripts/level/book_interaction_prompt.gd")
 @export var ending_path: NodePath = NodePath("../DesertEnding")
 var used: bool = false
@@ -13,11 +16,24 @@ func _ready() -> void:
  collision_mask = 0
  monitoring = false
  art = $AnimatedSprite2D
- art.sprite_frames = art.sprite_frames.duplicate()
- art.sprite_frames.set_animation_loop("default",false)
- art.sprite_frames.set_animation_speed("default",10)
- art.scale = Vector2(1.65,1.65)
- art.position = Vector2(0,-10)
+ var frames := SpriteFrames.new()
+ frames.remove_animation(&"default")
+ frames.add_animation(PULL_ANIMATION)
+ frames.set_animation_loop(PULL_ANIMATION,false)
+ frames.set_animation_speed(PULL_ANIMATION,20.0)
+ for index in range(15):
+  var frame := AtlasTexture.new()
+  frame.atlas = LEVER_SHEET
+  var cell := Vector2i(index % 5,floori(index / 5.0))
+  frame.region = Rect2(Vector2(cell * FRAME_SIZE),Vector2(FRAME_SIZE))
+  var duration := 1.6 if index == 12 or index == 13 else 1.0
+  frames.add_frame(PULL_ANIMATION,frame,duration)
+ art.sprite_frames = frames
+ art.animation = PULL_ANIMATION
+ art.centered = false
+ # Align the artwork's axle in X and the bottom of the sleeper with the floor.
+ art.scale = Vector2.ONE / 3.0
+ art.position = Vector2(-12,-5)
  art.texture_filter = TEXTURE_FILTER_NEAREST
  var outline := ShaderMaterial.new()
  outline.shader = preload("res://shaders/desert_lever_outline.gdshader")
@@ -47,7 +63,7 @@ func try_pull(player: CharacterBody2D) -> bool:
  if not can_interact(player):
   return false
  used = true
- art.play("default")
+ art.play(PULL_ANIMATION)
  prompt.set_available(false)
  queue_redraw()
  return ending.activate(player)

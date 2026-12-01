@@ -58,7 +58,9 @@ func run() -> void:
 	player.velocity = Vector2.ZERO
 	await frames(15)
 	check(lever.can_interact(player) and lever.prompt.requested, "Lever shows a nearby interaction prompt")
-	check(lever.art.material is ShaderMaterial and lever.art.scale.x > 1.5, "Lever has a larger sprite and a clear outline")
+	check(lever.art.material is ShaderMaterial and lever.art.animation == &"pull"
+		and lever.art.sprite_frames.get_frame_count(&"pull") == 15
+		and not lever.art.sprite_frames.get_animation_loop(&"pull"), "Lever has the outlined 15-frame one-shot pull animation")
 	await capture("desert_ending_before")
 	var completion_events := [0]
 	level.level_completed.connect(func(): completion_events[0] += 1)
@@ -67,10 +69,12 @@ func run() -> void:
 	Input.action_release("vikram_interact")
 	check(lever.used and ending.active and player.mounted and player.dismount_left == 0, "E pulls the lever before it can dismount Pabuji")
 	check(not level.completed and not player.control_enabled, "Controls lock during the reveal and completion waits for it")
+	check(lever.art.is_playing(), "Pulling the lever starts the animation")
 	await frames(35)
 	check(ending.cage_window.visible and ending.cage.position.y < 0 and ending.cage.position.y > -ending.gate_lift, "Front gate lifts while the rest of the cage stays in place")
 	await frames(240)
 	check(level.completed and ending.completed and ending.cage.position.y == -ending.gate_lift and ending.escaped_cows == 3, "All cows leave the open cage before the level completes")
+	check(lever.art.frame == 14 and not lever.art.is_playing(), "Lever holds the fully pulled pose")
 	check(completion_events[0] == 1 and not lever.try_pull(player), "Ending is one-shot and cannot replay")
 	await capture("desert_ending_after")
 	preferences.values.reduced_motion = reduced

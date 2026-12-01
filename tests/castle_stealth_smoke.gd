@@ -133,8 +133,11 @@ func run_checks() -> void:
 	await frames(5)
 	level._choose_interaction()
 	check(level.target==level.levers[2],"Top lever offers release prompt")
-	level.interact()
-	await frames(80)
+	Input.action_press("vikram_interact")
+	await frames(2)
+	Input.action_release("vikram_interact")
+	check(player.sprite.animation == &"push_start" and not level.boxes[2].released,"E starts Marvi’s two-handed push before the barrel releases")
+	await frames(78)
 	var barrel: CharacterBody2D = level.boxes[2]
 	check(barrel.released and barrel.broken and sentry.resting,"Top lever drops the barrel and breaks it on the stationary guard")
 	check(barrel.get_node("BodyCollision").disabled and barrel.get_node("Debris").visible and not barrel.get_node("Animation").visible,"Broken barrel shows non-solid debris")
@@ -171,7 +174,7 @@ func run_checks() -> void:
 	var lever: Sprite2D = level.levers[0]
 	var lever_aura: Sprite2D = lever.get_node("LeverGlow")
 	var barrel_aura: Sprite2D = level.boxes[0].get_node("BarrelGlow")
-	check(lever.scale.x>1.0 and lever.material==null,"The lever is enlarged and its sprite uses its original colors")
+	check(is_equal_approx(lever.scale.x,0.55) and lever.texture.atlas.resource_path.ends_with("desert_lever_pull.png"),"All castle levers use the shoulder-height iron artwork")
 	level.elapsed = 0.0
 	await frames(2)
 	var dim_aura := lever_aura.modulate.a
