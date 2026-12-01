@@ -1,0 +1,142 @@
+{
+  "id": "credits",
+  "renderer_type": "ending",
+  "pause_game": true,
+  "settings": {
+    "end_mode": "fade_black",
+    "transition_seconds": 0.6,
+    "overscan": 1,
+    "stepped_fps": 12,
+    "skip_hold": 0.6,
+    "bar_height": 0,
+    "grain_opacity": 0.06,
+    "tints": {
+      "far": "#1D2636",
+      "mid": "#0A0508",
+      "subject": "#000000",
+      "fg": "#000000"
+    },
+    "subtitles": {
+      "font_size": 44,
+      "characters_per_second": 38,
+      "fade": 0.3,
+      "speaker_colors": {
+        "ascetic": "#E8A0A0",
+        "vikram": "#E8DCC3",
+        "betal": "#3FD0C9",
+        "caption": "#E8DCC3"
+      }
+    }
+  },
+  "scenes": [
+    {
+      "id": "C1",
+      "duration": 38,
+      "fade_in": 0.45,
+      "finish_fade": 0.6,
+      "enter": {
+        "mode": "dip",
+        "duration": 0.125
+      },
+      "grade": {
+        "from": "#FFFFFF",
+        "to": "#FFFFFF"
+      },
+      "vignette": {
+        "from": 0.6,
+        "to": 0.6
+      },
+      "camera": {
+        "zoom": [
+          1,
+          1
+        ],
+        "pivot": [
+          0.5,
+          0.5
+        ]
+      },
+      "layers": [
+        {
+          "id": "d_dawn_sky",
+          "path": "res://assets/finale/d_dawn_sky.png",
+          "type": "opaque",
+          "depth": "backdrop",
+          "z": 0,
+          "brightness": 0.12
+        }
+      ],
+      "audio": [
+        {
+          "t": 0,
+          "name": "credits_music",
+          "path": null,
+          "type": "bgm",
+          "loop": true,
+          "action": "play",
+          "bus": "Master"
+        }
+      ],
+      "events": [],
+      "subtitles": [],
+      "cues": [
+        {
+          "t": 37.5,
+          "name": "credits_complete",
+          "data": {},
+          "required_on_skip": true
+        }
+      ],
+      "credits": {
+        "t": 0,
+        "start_y": 1100,
+        "speed": 80,
+        "blocks": [
+          {
+            "text": "KATHĀ REBORN",
+            "font_size": 76,
+            "height": 150,
+            "gap": 110,
+            "color": "#FFD36B"
+          },
+          {
+            "text": "TALES BEYOND THE NIGHT",
+            "font_size": 34,
+            "height": 80,
+            "gap": 140
+          },
+          {
+            "text": "THE TALES\nPabuji — A promise\nMarvi — A homeland\nNachiketa — A choice",
+            "font_size": 42,
+            "height": 280,
+            "gap": 150
+          },
+          {
+            "text": "MADE WITH\nGodot Engine",
+            "font_size": 42,
+            "height": 150,
+            "gap": 150
+          },
+          {
+            "text": "WITH THANKS\nTo the storytellers who keep these tales alive",
+            "font_size": 40,
+            "height": 170,
+            "gap": 150
+          },
+          {
+            "text": "AND TO YOU\nThank you for playing",
+            "font_size": 48,
+            "height": 170,
+            "gap": 200
+          },
+          {
+            "text": "Every ending carries another story.",
+            "font_size": 36,
+            "height": 120,
+            "gap": 0
+          }
+        ]
+      }
+    }
+  ]
+}

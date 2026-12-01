@@ -8,8 +8,16 @@ signal health_changed(current: int, maximum: int)
 signal dismounted
 const GROUND = preload("res://scripts/level/desert_grounding.gd")
 const FRAMES = preload("res://scripts/level/desert_animation_frames.gd")
+const SPEAR_ART = preload("res://scripts/player/pabuji_spear.gd")
 const QUICKSAND_STOP_DISTANCE := 32.0
 const QUICKSAND_RESCUE_DELAY := 3.5
+const MOUNTED_JUMP_BODY := Rect2(-14, -57, 28, 29)
+const FOOT_UPPER_BODY := Rect2(-7, -47, 14, 21)
+const SPEAR_CONTACT_FIRST := 4
+const SPEAR_CONTACT_LAST := 5
+const SPEAR_TARGET_MARGIN := 12.0
+const SPEAR_STANDING_DAMAGE := 34
+const SPEAR_GALLOP_DAMAGE := 48
 @export var max_health: int = 100
 @export var foot_speed: float = 90.0
 var horse_stop_left: float = 0.0
@@ -40,6 +48,10 @@ var attack_elapsed: float = 0.0
 var hit_material: ShaderMaterial
 var _quicksand_bank_direction := 0.0
 var _quicksand_rescue_left := 0.0
+var _mounted_jump_shape := RectangleShape2D.new()
+var _foot_upper_shape := RectangleShape2D.new()
+var _spear_thrust_started := false
+var _spear_art: Node2D
 
 @export var run_speed: float = 145.0
 @export var jump_speed: float = 300.0
@@ -52,18 +64,26 @@ var fall_limit: float = 700.0
 var jump_count: int = 0
 var dying: bool = false
 @onready var sprite: AnimatedSprite2D = $Animation
+@onready var _upper_body: CollisionShape2D = $UpperBodyCollision
+@onready var _mounted_upper_shape: Shape2D = _upper_body.shape
+@onready var _mounted_upper_center: Vector2 = _upper_body.position
 
 func _ready() -> void:
 	collision_mask |= 20
 	GROUND.configure(self)
+	_mounted_jump_shape.size = MOUNTED_JUMP_BODY.size
+	_foot_upper_shape.size = FOOT_UPPER_BODY.size
 	hit_material = ShaderMaterial.new()
 	hit_material.shader = preload("res://shaders/desert_hit_flash.gdshader")
 	sprite.material = hit_material
 	spawn_point = global_position
 	add_to_group("player")
-	mounted_frames = FRAMES.mounted("res://assets/pabuji/updated/mounted",true)
+	mounted_frames = FRAMES.pabuji_mounted()
 	foot_frames = FRAMES.on_foot()
 	sprite.sprite_frames = mounted_frames
+	_spear_art = SPEAR_ART.new()
+	sprite.add_child(_spear_art)
+	_spear_art.bind(sprite, mounted_frames)
 	health = max_health
 	sprite.play("idle")
 
@@ -90,6 +110,7 @@ func _physics_process(delta: float) -> void:
 			_finish_mount()
 		return
 	if dismount_left > 0.0:
+		_set_upper_body(_mounted_upper_shape, _mounted_upper_center)
 		dismount_left = maxf(0.0, dismount_left - delta)
 		velocity = Vector2.ZERO
 		if horse_trapped:
@@ -113,12 +134,19 @@ func _physics_process(delta: float) -> void:
 	if attack_left > 0.0:
 		attack_elapsed += delta
 		attack_left = maxf(0.0, attack_left - delta)
-		var hit_frame := 3 if mounted else 2
-		if not attack_hit and sprite.frame >= hit_frame:
+		if mounted:
+			if sprite.frame >= SPEAR_CONTACT_FIRST and sprite.frame <= SPEAR_CONTACT_LAST:
+				if not _spear_thrust_started:
+					_spear_thrust_started = true
+					get_parent().juice.spear_thrust(_spear_art.tip_world(facing), Vector2(facing, 0).rotated(sprite.global_rotation))
+				if not attack_hit:
+					attack_hit = _strike()
+		elif not attack_hit and sprite.frame >= 2:
 			attack_hit = true
+			get_parent().juice.sword_swing(self)
 			_strike()
 	var was_grounded := is_on_floor()
-	coyote_time = 0.1 if is_on_floor() else maxf(0.0, coyote_time - delta)
+	coyote_time = 0.1 if was_grounded else maxf(0.0, coyote_time - delta)
 	jump_buffer = maxf(0.0, jump_buffer - delta)
 	if control_enabled and Input.is_action_just_pressed("vikram_jump"):
 		jump_buffer = 0.12
@@ -126,14 +154,13 @@ func _physics_process(delta: float) -> void:
 	if mounted and attack_left > 0.0 and direction * facing < 0.0:
 		direction = 0.0
 	if mounted and attack_left > 0.0:
-		var base_attack := "attack" if attack_index % 2 == 1 else "attack_down"
-		var desired_attack := base_attack + ("_idle" if absf(direction) < 0.01 and absf(velocity.x) < 12.0 else "")
+		var desired_attack := &"attack_idle" if absf(direction) < 0.01 and absf(velocity.x) < 12.0 and was_grounded else &"attack"
 		if sprite.animation != desired_attack:
 			var current_frame := sprite.frame
 			var current_progress := sprite.frame_progress
 			sprite.play(desired_attack)
 			sprite.set_frame_and_progress(current_frame,current_progress)
-	var stopping := _update_horse_turn(direction,delta)
+	var stopping := _update_horse_turn(direction,delta,was_grounded)
 	var speed := run_speed if mounted else minf(foot_speed,run_speed * 0.8)
 	if not water_zones.is_empty():
 		speed *= water_speed_multiplier
@@ -153,7 +180,7 @@ func _physics_process(delta: float) -> void:
 		jump_buffer = 0.0
 	else:
 		velocity.x = clampf(move_toward(velocity.x,target_x,1000.0*delta),-movement_limit,movement_limit)
-	if not is_on_floor() or hurt_left > 0.0:
+	if not was_grounded or hurt_left > 0.0:
 		velocity.y += gravity * delta
 	else:
 		# Climbing changes vertical velocity. Clear it before the next step
@@ -173,6 +200,7 @@ func _physics_process(delta: float) -> void:
 		_keep_combat_space()
 		velocity.x = clampf(velocity.x,-movement_limit,movement_limit)
 	_check_quicksand_bank(direction, delta, was_grounded and not jumped_this_frame)
+	_update_mounted_upper_body(jumped_this_frame or not was_grounded)
 	var fall_speed := velocity.y
 	move_and_slide()
 	if was_grounded and not jumped_this_frame and hurt_left <= 0.0 and not is_on_floor():
@@ -181,7 +209,8 @@ func _physics_process(delta: float) -> void:
 		apply_floor_snap()
 	if _touching_spikes():
 		die.call_deferred()
-	if not was_grounded and is_on_floor():
+	var grounded := is_on_floor()
+	if not was_grounded and grounded:
 		landed.emit(maxf(0.0, fall_speed))
 	if absf(direction) > 0.01:
 		if attack_left <= 0.0 and not stopping and hurt_left <= 0.0:
@@ -193,18 +222,47 @@ func _physics_process(delta: float) -> void:
 		if _quicksand_bank_direction != 0.0:
 			if sprite.animation != &"raise":
 				sprite.play(&"raise")
-		elif not is_on_floor():
+		elif not grounded:
 			if mounted:
 				sprite.play("raise")
-				sprite.set_frame_and_progress(4, 0.0)
+				sprite.set_frame_and_progress(4 if _upper_body.shape == _mounted_jump_shape else 0, 0.0)
 				sprite.pause()
 			else:
 				sprite.play("jump" if velocity.y < 0.0 else "fall")
 		else:
-			sprite.play(("walk" if not mounted and not water_zones.is_empty() else "run") if absf(velocity.x) > 5.0 else "idle")
+			var running := absf(velocity.x) > 5.0
+			var resume_gallop := mounted and running and sprite.animation == &"attack"
+			sprite.play(("walk" if not mounted and not water_zones.is_empty() else "run") if running else "idle")
+			if resume_gallop:
+				sprite.set_frame_and_progress(2, 0.0)
 	GROUND.pose(self,sprite,mounted,-23.0,delta)
 	if global_position.y > fall_limit:
 		die()
+
+func _update_mounted_upper_body(airborne: bool) -> void:
+	if not mounted:
+		return
+	if airborne:
+		if _upper_body.shape == _mounted_jump_shape:
+			return
+		var center := MOUNTED_JUMP_BODY.get_center()
+		if _has_upper_body_clearance(_mounted_jump_shape, center, global_position):
+			_set_upper_body(_mounted_jump_shape, center)
+			return
+	_set_upper_body(_mounted_upper_shape, _mounted_upper_center)
+
+func _set_upper_body(shape: Shape2D, center: Vector2) -> void:
+	if _upper_body.shape != shape:
+		_upper_body.shape = shape
+		_upper_body.position = center
+
+func _has_upper_body_clearance(shape: Shape2D, center: Vector2, feet: Vector2) -> bool:
+	var query := PhysicsShapeQueryParameters2D.new()
+	query.shape = shape
+	query.transform = Transform2D(0.0, feet + center)
+	query.collision_mask = 1
+	query.exclude = [get_rid()]
+	return get_world_2d().direct_space_state.intersect_shape(query, 1).is_empty()
 
 func _check_quicksand_bank(direction: float, delta: float, grounded: bool) -> void:
 	var previous_bank_direction := _quicksand_bank_direction
@@ -240,6 +298,7 @@ func _touching_spikes() -> bool:
 
 func respawn() -> void:
 	mounted = true
+	_set_upper_body(_mounted_upper_shape, _mounted_upper_center)
 	_quicksand_bank_direction = 0.0
 	_quicksand_rescue_left = 0.0
 	horse_stop_left = 0.0
@@ -333,11 +392,14 @@ func toggle_mount() -> void:
 		var ray := PhysicsRayQueryParameters2D.create(global_position + Vector2(0,-20), horse_feet + Vector2(0,-20), 1)
 		if not get_world_2d().direct_space_state.intersect_ray(ray).is_empty():
 			return
+		if not _has_upper_body_clearance(_mounted_upper_shape, _mounted_upper_center, horse_feet):
+			return
 		global_position = horse_feet
 		velocity = Vector2.ZERO
 		jump_buffer = 0.0
 		facing = -1.0 if trapped_horse.flip_h else 1.0
 		trapped_horse.visible = false
+		_set_upper_body(_mounted_upper_shape, _mounted_upper_center)
 		sprite.sprite_frames = mounted_frames
 		sprite.position = Vector2(0, GROUND.MOUNTED_GROUND_OFFSET)
 		sprite.rotation = 0.0
@@ -382,6 +444,7 @@ func exit_water(zone: Area2D) -> void:
 
 func _finish_dismount() -> void:
 	mounted = false
+	_set_upper_body(_foot_upper_shape, FOOT_UPPER_BODY.get_center())
 	parked_horse_feet = global_position
 	trapped_horse.global_position = global_position + Vector2(0,-32)
 	if horse_trapped:
@@ -408,22 +471,35 @@ func start_attack() -> void:
 	attack_elapsed = 0.0
 	attack_index += 1
 	var animation := "attack" if attack_index % 2 == 1 else "attack_down"
-	if mounted and is_on_floor() and absf(velocity.x) < 12.0:
-		animation += "_idle"
+	if mounted:
+		animation = "attack_idle" if is_on_floor() and absf(velocity.x) < 12.0 else "attack"
+		_spear_thrust_started = false
 	attack_left = float(sprite.sprite_frames.get_frame_count(animation)) / sprite.sprite_frames.get_animation_speed(animation)
 	attack_hit = false
 	sprite.play(animation)
 
-func _strike() -> void:
-	get_parent().juice.sword_swing(self)
-	var reach := 58.0 if mounted else 49.0
+func _strike() -> bool:
+	var damaged := false
+	var reach := 49.0
+	var damage := 25
+	if mounted:
+		var tip: Vector2 = _spear_art.tip_world(facing)
+		reach = (tip.x - global_position.x) * facing + SPEAR_TARGET_MARGIN
+		var stride := get_real_velocity()
+		var galloping := sprite.animation == &"attack" and is_on_floor() and stride.x * facing > 0.0 and stride.length() >= run_speed * 0.5
+		damage = SPEAR_GALLOP_DAMAGE if galloping else SPEAR_STANDING_DAMAGE
+	var rear_reach := 0.0 if mounted else -9.0
+	var origin := sprite.to_global(Vector2(facing * 8, -3)) if mounted else global_position + Vector2(0,-20)
 	for enemy in get_tree().get_nodes_in_group("desert_bandits"):
 		var offset: Vector2 = enemy.global_position - global_position
-		if absf(offset.x) <= reach and offset.x * facing >= -9.0 and absf(offset.y) < 42.0:
-			var ray := PhysicsRayQueryParameters2D.create(global_position + Vector2(0,-20), enemy.global_position + Vector2(0,-20), 1)
+		if absf(offset.x) <= reach and offset.x * facing >= rear_reach and absf(offset.y) < 42.0:
+			var ray := PhysicsRayQueryParameters2D.create(origin, enemy.global_position + Vector2(0,-20), 1)
 			if get_world_2d().direct_space_state.intersect_ray(ray).is_empty():
-				if enemy.take_damage(34 if mounted else 25, facing) and not get_parent().juice.reduced_motion():
-					hit_pause = maxf(hit_pause,0.04)
+				if enemy.take_damage(damage, facing):
+					damaged = true
+					if not get_parent().juice.reduced_motion():
+						hit_pause = maxf(hit_pause,0.04)
+	return damaged
 
 func take_damage(amount: int, from_direction: float = 0.0) -> bool:
 	if dying or not control_enabled or invulnerability > 0.0 or dismount_left > 0.0 or mount_left > 0.0:
@@ -460,13 +536,13 @@ func _keep_combat_space() -> void:
 			if absf(offset.x) < gap-3.0:
 				velocity.x = away * minf(90.0,(gap-absf(offset.x))*9.0)
 
-func _update_horse_turn(direction: float, delta: float) -> bool:
+func _update_horse_turn(direction: float, delta: float, grounded: bool) -> bool:
 	if hurt_left > 0.0:
 		return false
 	if not mounted:
 		horse_stop_left = 0.0
 		return false
-	if horse_stop_left <= 0.0 and is_on_floor() and attack_left <= 0.0 and direction * facing < 0.0 and absf(velocity.x) > 8.0:
+	if horse_stop_left <= 0.0 and grounded and attack_left <= 0.0 and direction * facing < 0.0 and absf(velocity.x) > 8.0:
 		horse_stop_left = float(mounted_frames.get_frame_count("stop")) / mounted_frames.get_animation_speed("stop")
 		turn_target = direction
 		sprite.play("stop")

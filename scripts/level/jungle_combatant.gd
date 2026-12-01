@@ -1,0 +1,352 @@
+extends CharacterBody2D
+## All attacks resolve on an authored contact frame, once per animation.
+const ART := {
+	"boss": preload("res://Levels/Level Sprites/Final Boss/final_boss.tscn"),
+	"skeleton": preload("res://Levels/Level Sprites/Final Boss/skeleton_summon.tscn"),
+	"archer": preload("res://Levels/Level Sprites/Final Boss/skeleton_archer.tscn"),
+	"special": preload("res://Levels/Level Sprites/Final Boss/special_summon.tscn")}
+var kind: String = "skeleton"
+var fight: Node2D
+var sprite: AnimatedSprite2D
+var health: int = 2
+var max_health: int = 2
+var state: String = "idle"
+var timer: float = 0.8
+var facing: float = -1.0
+var hit_done: bool = false
+var hurt: float = 0.0
+var impact_pause: float = 0.0
+var stagger_resistance: float = 0.0
+var charge_repel_clock: float = 0.0
+const CHARGE_REPEL_RADIUS := 76.0
+var knockback_x: float = 0.0
+var summon_clock: float = 2.4
+var special_turn: bool = false
+var landing_point: Vector2
+var art_offset := Vector2.ZERO
+var aim: Vector2
+var flash: ShaderMaterial
+var radius: float = 9.0
+const ARCHER_RANGE := 150.0
+const BOSS_MAX_HEALTH := 16
+const WIDOW_MAX_HEALTH := 10
+
+func _ready() -> void:
+	add_to_group("jungle_enemies")
+	health = BOSS_MAX_HEALTH if kind == "boss" else (WIDOW_MAX_HEALTH if kind == "special" else 2)
+	max_health = health
+	radius = 13.0 if kind in ["boss", "special"] else 9.0
+	collision_layer = 4
+	collision_mask = 7
+	floor_snap_length = 8
+	safe_margin = 0.02
+	z_index = 5
+	var shape := CollisionShape2D.new()
+	var capsule := CapsuleShape2D.new()
+	capsule.radius = radius
+	capsule.height = 78.0 if kind == "boss" else (46.0 if kind == "special" else 28.0)
+	shape.shape = capsule
+	shape.position.y = -capsule.height * 0.5
+	add_child(shape)
+	sprite = ART[kind].instantiate()
+	sprite.sprite_frames = sprite.sprite_frames.duplicate()
+	for clip: StringName in sprite.sprite_frames.get_animation_names():
+		sprite.sprite_frames.set_animation_loop(clip, clip in [&"idle", &"walk", &"run"])
+		if clip not in [&"idle", &"walk", &"run"]:
+			sprite.sprite_frames.set_animation_speed(clip, 14.0 if kind == "special" else 13.0)
+	sprite.scale = Vector2.ONE * (1.5 if kind in ["skeleton", "archer"] else (1.1 if kind == "special" else 1.35))
+	sprite.centered = true
+	sprite.offset = Vector2.ZERO
+	sprite.texture_filter = TEXTURE_FILTER_NEAREST
+	flash = ShaderMaterial.new()
+	flash.shader = preload("res://shaders/desert_hit_flash.gdshader")
+	sprite.material = flash
+	add_child(sprite)
+	sprite.frame_changed.connect(_contact_frame)
+	sprite.animation_finished.connect(_animation_done)
+	_play("idle")
+	if kind != "boss":
+		state = "spawn"
+		_play("idle" if kind == "special" else "summoned")
+		if kind == "special":
+			timer = 1.2
+
+func _play(clip: String) -> void:
+	sprite.play(clip)
+	_align_art()
+
+func _align_art() -> void:
+	var cell := Vector2(132, 83)
+	var foot := Vector2(55, 82)
+	if kind == "skeleton":
+		cell = Vector2(44, 24)
+		foot = Vector2(24, 24)
+	elif kind == "archer":
+		cell = Vector2(46, 22)
+		foot = Vector2(20, 22)
+	elif kind == "special":
+		cell = Vector2(188, 90)
+		foot = Vector2(84, 90)
+	sprite.flip_h = facing < 0
+	sprite.position = Vector2((cell.x * 0.5 - foot.x) * facing, cell.y * 0.5 - foot.y) * sprite.scale + art_offset
+
+func _physics_process(delta: float) -> void:
+	stagger_resistance = maxf(0, stagger_resistance - delta)
+	charge_repel_clock = maxf(0, charge_repel_clock - delta)
+	if fight.transitioning:
+		_align_art()
+		return
+	if impact_pause > 0:
+		impact_pause = maxf(0, impact_pause - delta)
+		sprite.speed_scale = 0
+		return
+	sprite.speed_scale = 1
+	if kind == "special" and state == "attack":
+		sprite.speed_scale = 0.60 if sprite.frame < 4 else (1.6 if sprite.frame <= 10 else 0.85)
+	hurt = maxf(0, hurt - delta)
+	flash.set_shader_parameter("flash", clampf(hurt / 0.13, 0, 1))
+	if state == "dead":
+		if kind == "boss":
+			sprite.speed_scale = 0.65
+		return
+	if not fight.active:
+		return
+	timer -= delta
+	summon_clock -= delta
+	var target: CharacterBody2D = fight.player
+	var offset := target.global_position - global_position
+	if state == "charge":
+		_repel_nearby_player()
+	velocity.x = 0
+	velocity.y = minf(470, velocity.y + 720 * delta)
+	if state == "hidden":
+		velocity = Vector2.ZERO
+		if timer <= 0:
+			global_position = landing_point
+			# Keep the landing's impact at the marker while the body emerges beside
+			# a player who stayed there, avoiding an interpenetrating silhouette.
+			if absf(target.global_position.x - landing_point.x) < 35 and absf(target.global_position.y - landing_point.y) < 35:
+				global_position.x = clampf(landing_point.x - facing * 38, fight.arena_left + 18, fight.arena_right - 18)
+			sprite.show()
+			collision_layer = 4
+			collision_mask = 7
+			state = "landing"
+			hit_done = false
+			_play("vanish attack")
+			
+		return
+	if state == "charge" and timer <= 0:
+		# Snapshot once: movement after this moment dodges the landing.
+		landing_point = fight.ground_point(target.global_position.x)
+		state = "vanishing"
+		fight._play_impact(global_position, false)
+		_play("vanish")
+	elif state == "spawn" and kind == "special" and timer <= 0:
+		_idle(0.5)
+	elif state == "hurt":
+		velocity.x = knockback_x
+		if timer <= 0:
+			_idle(0.25 if kind == "special" else 0.7)
+	elif state == "retreat":
+		facing = -1.0 if offset.x < 0 else 1.0
+		var away := -facing
+		velocity.x = away * 65.0
+		_play("walk")
+		if absf(offset.x) >= 210 or timer <= 0 or global_position.x < fight.arena_left + 26 or global_position.x > fight.arena_right - 26:
+			state = "summoning"
+			hit_done = false
+			velocity.x = 0
+			_play("summon")
+	elif state == "idle":
+		facing = -1.0 if offset.x < 0 else 1.0
+		var reach := 60.0 if kind == "boss" else (48.0 if kind == "special" else 30.0)
+		if kind == "boss" and fight.phase == 1 and summon_clock <= 0 and fight.basic_count() == 0 and fight.wave_rest_left <= 0:
+			state = "retreat"
+			timer = 1.5
+		elif kind == "boss" and fight.has_living_summons():
+			# Hold the rear line; never walk through the screen to chase Vikram.
+			if absf(offset.x) < 190:
+				velocity.x = -facing * 60.0
+			if absf(offset.x) < reach and timer <= 0:
+				_attack("attack")
+		elif kind == "special" and timer <= 0 and special_turn:
+			begin_charge()
+		elif kind == "special" and timer > 0:
+			velocity.x = 0 # A planted recovery window lets Vikram punish the attack.
+		elif kind == "archer":
+			if absf(offset.x) < 80:
+				velocity.x = -facing * 42
+			elif absf(offset.x) > ARCHER_RANGE:
+				velocity.x = facing * 46
+			elif timer <= 0 and absf(offset.y) < 55:
+				aim = target.global_position + Vector2(0, -19)
+				_attack("attack")
+		elif absf(offset.x) <= reach and timer <= 0 and absf(offset.y) < 55:
+			_attack("forward attack" if kind == "special" else "attack")
+		elif absf(offset.x) > reach - 4:
+			velocity.x = facing * (48.0 if kind == "boss" else 64.0)
+		_play_movement()
+	if kind == "special" and state == "attack" and sprite.frame >= 4 and sprite.frame <= 6:
+		velocity.x = facing * 145.0
+	if state == "hurt" or (hurt > 0 and kind in ["skeleton", "archer"]):
+		velocity.x = knockback_x
+	knockback_x = move_toward(knockback_x, 0, 400 * delta)
+	if kind in ["boss", "special"] and state != "hurt":
+		velocity.x += knockback_x
+	# A wide stand-off keeps the two silhouettes readable during melee.
+	if absf(offset.y) < 32 and absf(offset.x) < (34 if kind in ["boss", "special"] else 25) and velocity.x * offset.x > 0:
+		velocity.x = 0
+	if state == "charge":
+		velocity.x = 0
+		knockback_x = 0
+	else:
+		velocity.x += fight.separation(self) * 30.0
+	move_and_slide()
+	global_position.x = clampf(global_position.x, fight.arena_left + radius, fight.arena_right - radius)
+	_align_art()
+	queue_redraw()
+
+func _play_movement() -> void:
+	if state != "idle":
+		return
+	_play(("walk" if kind in ["boss", "special"] else "run") if absf(velocity.x) > 1 else "idle")
+
+func _attack(clip: String) -> void:
+	if kind == "special":
+		knockback_x = 0
+		impact_pause = 0
+	state = "attack"
+	hit_done = false
+	velocity.x = 0
+	_play(clip)
+
+func begin_charge() -> void:
+	knockback_x = 0
+	velocity.x = 0
+	impact_pause = 0
+	state = "charge"
+	timer = 1.6
+	hit_done = false
+	charge_repel_clock = 0
+	_play("charge")
+	_repel_nearby_player()
+
+func _repel_nearby_player() -> void:
+	if kind != "special" or state != "charge" or not fight.active or fight.transitioning or charge_repel_clock > 0:
+		return
+	var target: CharacterBody2D = fight.player
+	var offset := target.global_position - global_position
+	if not target.control_enabled or absf(offset.x) > CHARGE_REPEL_RADIUS or absf(offset.y) > 65:
+		return
+	var away := signf(offset.x) if absf(offset.x) > 0.1 else facing
+	target.receive_pushback(Vector2(away * 340.0, -75), 0.38)
+	charge_repel_clock = 0.5
+	fight.event_burst(target.position + Vector2(0, -22), "parry")
+	fight._play_impact(target.position, false)
+
+func _contact_frame() -> void:
+	if hit_done or not fight.active or fight.transitioning:
+		return
+	var contact := 9 if kind == "boss" else 5
+	if state == "summoning" and sprite.frame >= 7:
+		hit_done = true
+		if fight.phase == 1:
+			fight.summon_pair()
+	elif state in ["attack", "landing"] and sprite.frame >= (4 if state == "landing" else contact):
+		hit_done = true
+		if kind == "archer":
+			if global_position.distance_to(fight.player.global_position) <= ARCHER_RANGE + 12:
+				fight.fire_arrow(global_position + Vector2(facing * 15, -23), aim)
+		else:
+			var origin: Vector2 = landing_point if state == "landing" else global_position
+			var offset: Vector2 = fight.player.global_position - origin
+			var reach := 44.0 if state == "landing" else (86.0 if kind == "special" else (72.0 if kind == "boss" else 37.0))
+			fight.attack_sweep(global_position + Vector2(facing * 40, -22), facing, kind == "special")
+			if absf(offset.x) <= reach and absf(offset.y) < 45 and (state == "landing" or offset.x * facing >= -8):
+				var away := signf(offset.x) if absf(offset.x) > 0.1 else facing
+				fight.player.take_damage(2 if kind in ["boss", "special"] else 1, Vector2(away * (330 if kind in ["boss", "special"] else 160), -100))
+		if state == "landing":
+			fight.event_burst(landing_point, "slam")
+			fight.landing_warning = false
+
+func _animation_done() -> void:
+	match state:
+		"dead":
+			if kind == "boss":
+				fight.boss_death_finished = true
+			else:
+				queue_free()
+		"vanishing":
+			sprite.hide()
+			collision_layer = 0
+			collision_mask = 0
+			state = "hidden"
+			timer = 0.65
+		"charge": pass # Hold the charge pose until the full telegraph time expires.
+		"attack", "landing":
+			special_turn = state != "landing"
+			_idle(1.4 if kind == "special" else (1.0 if kind == "boss" else 0.8))
+		"summoning":
+			summon_clock = 6.0
+			_idle(1.2)
+		"spawn": _idle(0.6)
+
+func _idle(delay: float) -> void:
+	state = "idle"
+	timer = delay
+	_play("idle")
+
+func is_stagger_protected() -> bool:
+	return kind == "special" and (state in ["attack", "charge", "vanishing", "landing"] or stagger_resistance > 0)
+
+func take_damage(amount: int = 1, impulse: Vector2 = Vector2.ZERO) -> void:
+	if kind == "special" and state == "charge":
+		return
+	if state in ["dead", "hidden", "entrance"] or fight.transitioning or hurt > 0:
+		return
+	if kind == "boss" and fight.phase == 1 and not fight.can_enter_phase_two():
+		# The guard screen must be cleared before the second half of the fight.
+		amount = mini(amount, maxi(0, health - max_health / 2))
+		if amount <= 0:
+			fight.event_burst(global_position + Vector2(0, -26), "parry")
+			return
+	health = maxi(0, health - amount)
+	hurt = 0.18
+	flash.set_shader_parameter("flash", 1.0)
+	var protected := is_stagger_protected()
+	knockback_x = 0.0 if protected else impulse.x * (0.8 if kind == "boss" else 1.65)
+	fight.confirmed_hit(self, global_position + Vector2(0, -26), kind in ["boss", "special"], amount)
+	if kind in ["skeleton", "archer", "special"] and not protected:
+		if kind == "special":
+			stagger_resistance = 2.2
+			fight.landing_warning = false
+		state = "hurt"
+		timer = 0.32
+		_play("idle")
+	if kind == "boss" and health > 0 and health <= max_health / 2 and fight.phase == 1:
+		fight.begin_phase_two()
+	if health <= 0:
+		die()
+
+func die() -> void:
+	if state == "dead":
+		return
+	state = "dead"
+	collision_layer = 0
+	collision_mask = 0
+	velocity = Vector2.ZERO
+	sprite.show()
+	_play("death")
+	if kind != "boss":
+		fight.event_burst(global_position, "death")
+	fight.combatant_defeated(self)
+	if kind == "boss":
+		impact_pause = 0.12
+		fight.finish(true)
+	elif kind == "special":
+		fight.landing_warning = false
+
+func _draw() -> void:
+	if kind == "special" and state != "dead" and state != "hidden":
+		draw_rect(Rect2(-20, -70, 40, 3), Color("281e31"))
+		draw_rect(Rect2(-20, -70, 40.0 * health / max_health, 3), Color("d1b275"))

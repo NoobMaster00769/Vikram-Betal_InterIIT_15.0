@@ -1,13 +1,16 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/player/pabuji.gd" id="1"]
-[ext_resource type="Texture2D" path="res://assets/pabuji/updated/mounted/Idle.png" id="2"]
-[ext_resource type="Texture2D" path="res://assets/pabuji/updated/mounted/Run.png" id="3"]
+[ext_resource type="Texture2D" path="res://assets/Pabuji-Mounted-Spear/Idle.png" id="2"]
+[ext_resource type="Texture2D" path="res://assets/Pabuji-Mounted-Spear/Run.png" id="3"]
 [ext_resource type="Texture2D" path="res://assets/pabuji/updated/mounted/Raise.png" id="4"]
 
 [sub_resource type="CapsuleShape2D" id="Shape"]
 radius = 5.0
 height = 32.0
+
+[sub_resource type="RectangleShape2D" id="MountedTorso"]
+size = Vector2(22, 20)
 
 [sub_resource type="AtlasTexture" id="idle_0"]
 atlas = ExtResource("2")
@@ -97,7 +100,7 @@ region = Rect2(576, 0, 64, 64)
 animations = [
 {
 "frames": [{"duration": 1.0, "texture": SubResource("idle_0")}, {"duration": 1.0, "texture": SubResource("idle_1")}, {"duration": 1.0, "texture": SubResource("idle_2")}, {"duration": 1.0, "texture": SubResource("idle_3")}, {"duration": 1.0, "texture": SubResource("idle_4")}],
-"loop": true, "name": &"idle", "speed": 8.0
+"loop": true, "name": &"idle", "speed": 6.0
 },
 {
 "frames": [{"duration": 1.0, "texture": SubResource("run_0")}, {"duration": 1.0, "texture": SubResource("run_1")}, {"duration": 1.0, "texture": SubResource("run_2")}, {"duration": 1.0, "texture": SubResource("run_3")}, {"duration": 1.0, "texture": SubResource("run_4")}, {"duration": 1.0, "texture": SubResource("run_5")}],
@@ -122,6 +125,10 @@ script = ExtResource("1")
 [node name="CollisionShape2D" type="CollisionShape2D" parent="."]
 position = Vector2(0, -16)
 shape = SubResource("Shape")
+
+[node name="UpperBodyCollision" type="CollisionShape2D" parent="."]
+position = Vector2(0, -37.75)
+shape = SubResource("MountedTorso")
 
 [node name="Animation" type="AnimatedSprite2D" parent="."]
 position = Vector2(0, -32)

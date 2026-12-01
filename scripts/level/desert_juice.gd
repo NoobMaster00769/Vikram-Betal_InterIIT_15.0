@@ -116,6 +116,11 @@ func sword_swing(actor: CharacterBody2D) -> void:
 		combat_effects.append({"kind":"slash","at":actor.global_position+Vector2(actor.facing*6,-28 if actor.mounted else -23),"facing":actor.facing,"radius":33.0 if actor.mounted else 25.0,"age":0.0,"life":0.14})
 	_play_sound("swing",actor.global_position,-20.0)
 
+func spear_thrust(tip: Vector2, direction: Vector2) -> void:
+	if combat_effects.size() < 24:
+		combat_effects.append({"kind":"thrust","at":tip,"direction":direction,"age":0.0,"life":0.12})
+	_play_sound("swing",tip,-20.0)
+
 func sword_ready(at: Vector2) -> void:
 	_play_sound("sword_ready", at, -17.0)
 
@@ -133,7 +138,10 @@ func _draw() -> void:
 		var fade: float = 1.0-progress
 		var color := Color(1.0,0.86,0.58,fade)
 		var at: Vector2 = effect.at
-		if effect.kind == "slash":
+		if effect.kind == "thrust":
+			var thrust: Vector2 = effect.direction
+			draw_line(at - thrust * (8.0 - progress * 6.0), at + thrust * (2.0 + progress * 5.0), color, 1.0)
+		elif effect.kind == "slash":
 			var points := PackedVector2Array()
 			var base: float = 0.0 if effect.facing > 0.0 else PI
 			var start: float = base-1.1+progress*0.9

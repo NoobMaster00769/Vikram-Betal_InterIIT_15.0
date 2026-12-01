@@ -317,9 +317,11 @@ func _begin_finale() -> void:
 	cover.color.a = 1
 	if str(stories[-1].id) == "pabuji":
 		pabuji_finished.emit()
-		if not next_level_scene.is_empty() and ResourceLoader.exists(next_level_scene):
-			get_tree().change_scene_to_file(next_level_scene)
-			return
+	# Betal now accompanies Vikram openly; there is no fourth tree pickup.
+	betal_at_tree = false
+	get_parent().get_node("HangingBetal").hide()
+	player.set_carrying_betal(false)
+	get_parent().arm_boss_return()
 	_start_atmosphere()
 	await _fade_cover(0.0,.6).finished
 	_resume_exploring()
