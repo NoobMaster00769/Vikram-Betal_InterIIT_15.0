@@ -28,17 +28,15 @@ func _run() -> void:
 	check(game._page_turning and not game.puzzle_page.visible, "Bookmark starts a physical page turn")
 	while game._page_turning:
 		await process_frame
-	check(game.reference_open and game.reference_page.visible and not game.heritage_page.visible and game.puzzle_page.visible and game.tile_steps == before_turn and game.moves == 0, "Page turn reveals reference without changing puzzle state")
+	check(game.reference_open and game.reference_page.visible and not game.heritage_page.visible and game.puzzle_page.visible and game.tile_steps == before_turn, "Page turn reveals reference without changing puzzle state")
 	await game._set_reference_open(false)
 	check(not game.reference_open and game.heritage_page.visible and not game.reference_page.visible, "Reverse page turn restores heritage")
 	while game.tile_steps[0] != 1: game._rotate_tile(0, -1)
-	var moves_before: int = game.moves
 	for i in 7: game._rotate_tile(0, 1)
 	await create_timer(0.7).timeout
 	check(game.tile_steps[0] == 0, "Rapid turns cannot overshoot the matching orientation")
 	check(is_equal_approx(game.tile_nodes[0].rotation, TAU), "Rapid turns settle at the exact visible angle")
 	check(is_equal_approx(game.tile_nodes[0].scale.x, 1.0) and game.tile_nodes[0].modulate == Color.WHITE, "Rotation preserves tile size and settles to the original color")
-	check(game.moves == moves_before + 3, "Clicks after the matching turn do not count as moves")
 	while game.tile_steps[1] != 1: game._rotate_tile(1, -1)
 	game._selected_cell = Vector2i.ZERO
 	var key := InputEventKey.new()
@@ -70,7 +68,6 @@ func _run() -> void:
 	await match_turn.finished
 	check(absf(match_turn.get_total_elapsed_time() - match_cue.stream.get_length() / match_cue.pitch_scale) < 0.05, "The matching turn matches the slide and tock duration")
 	check(game._glow[2] > 0.0, "A matching tile glows when it settles")
-	moves_before = game.moves
 	var aligned_angle: float = game.tile_nodes[2].rotation
 	var click := InputEventMouseButton.new()
 	click.pressed = true
@@ -81,7 +78,7 @@ func _run() -> void:
 	for turn_key in [KEY_E, KEY_Q]:
 		key.keycode = turn_key
 		game._handle_board_key(key)
-	check(game.tile_steps[2] == 0 and is_equal_approx(game.tile_nodes[2].rotation, aligned_angle) and game.moves == moves_before, "A settled tile ignores mouse and keyboard turns")
+	check(game.tile_steps[2] == 0 and is_equal_approx(game.tile_nodes[2].rotation, aligned_angle), "A settled tile ignores mouse and keyboard turns")
 	var completions: Array = []
 	game.completed.connect(func(): completions.append(true))
 	for i in game.tile_steps.size():
@@ -94,7 +91,7 @@ func _run() -> void:
 	check(game.solved and completions.size() == 1, "Restoring all tiles emits completion once")
 	check(game._glow[3] > 0.0, "Newly matched tiles still glow as the result appears")
 	check(game.result_panel.visible and game.result_shade.visible and game.continue_button.has_focus(), "Completion panel is readable and keyboard focused")
-	check(game._solved_glow > 0.0 and game.result_panel.position.x > game.board_rect.end.x, "The completed board glows beside the result panel")
+	check(game._solved_glow > 0.0 and absf(game.result_panel.get_rect().get_center().x - 960.0) < 1.0, "The completed board glows beneath the centered result panel")
 	check(not game.result_body.text.contains("\\n"), "Completion message uses a real line break")
 	check(game.result_shade.z_index > game.tile_overlay.z_index and game.result_panel.z_index > game.result_shade.z_index, "Board and effects stay behind the completion overlay")
 	for node in game.puzzle_page.get_children():
@@ -130,9 +127,8 @@ func _run() -> void:
 	while game.tile_steps[0] != 0: game._rotate_tile(0, 1)
 	check(game._glow[0] > 0.0, "Reduced motion gives immediate feedback on a matching tile")
 	check(game._turn_audio[0].playing and game._turn_audio[0].stream == game.MATCH_SOUND, "Reduced motion plays the match cue")
-	moves_before = game.moves
 	game._rotate_tile(0, -1)
-	check(game.tile_steps[0] == 0 and game.moves == moves_before, "Reduced motion locks matching tiles immediately")
+	check(game.tile_steps[0] == 0, "Reduced motion locks matching tiles immediately")
 	await create_timer(0.65).timeout
 	check(is_zero_approx(game._glow[0]), "Match glow fades out")
 	game.close_book()

@@ -105,7 +105,7 @@ func _ready() -> void:
 	add_child(skip_ring)
 	var hint := Label.new()
 	hint.name = "SkipHint"
-	hint.text = "HOLD ANY KEY SKIP"
+	hint.text = "HOLD ANY KEY TO SKIP"
 	hint.position = Vector2(1440, 1007)
 	hint.add_theme_font_size_override("font_size", 20)
 	hint.modulate = Color(0.91, 0.86, 0.76, 0.65)

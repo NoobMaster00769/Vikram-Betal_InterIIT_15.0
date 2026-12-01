@@ -165,8 +165,11 @@ func run() -> void:
 	await open_guardian()
 	check(level.minigame.has_method("_press_lane"), "Second challenge is rhythm")
 	level.minigame._start_round()
-	level.minigame._advance(float(level.minigame.notes.back().time) + 0.60)
-	check(level.minigame.continue_button.visible, "Rhythm completion shows Continue on the book page")
+	for cue in level.minigame.notes.slice(0, 8):
+		level.minigame._advance(cue.time)
+		level.minigame._judge(cue.lane)
+	level.minigame._advance(level.minigame.sequence_duration)
+	check(not level.minigame.primary.visible and level.minigame.success_prompt.visible, "Rhythm opens Continue after a pass")
 	level.minigame.continue_button.pressed.emit()
 	await create_timer(0.7).timeout
 	check(level.active_index == 2 and level.guardians[1].cleared, "Rhythm victory unlocks second guardian")

@@ -63,7 +63,11 @@ var exit_door: AnimatedSprite2D
 var door_opened: bool = false
 var boat_rest_position: Vector2
 var boat_clock: float = 0.0
+const LAVA_GRACE_SECONDS := 0.12
 var last_liquid_check := Vector2.INF
+var lava_contact_region := Rect2()
+var lava_contact_time := 0.0
+var lava_warning := AudioStreamPlayer.new()
 @onready var player: CharacterBody2D = $Vikram
 @onready var boat_deck: Marker2D = $Ship/PassengerDeck
 @onready var boat_collider: AnimatableBody2D = $Ship/DeckCollider
@@ -103,6 +107,9 @@ func _ready() -> void:
 	death_cover.color = Color(0, 0, 0, 0)
 	death_cover.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	ui.add_child(death_cover)
+	lava_warning.stream = preload("res://assets/vikram/land.wav")
+	lava_warning.volume_db = -19
+	add_child(lava_warning)
 	_setup_boat()
 	_setup_exit_door()
 	var slots := BOOK_HUD.make_row(ui, "HellHUDIcons")
@@ -195,8 +202,7 @@ func _physics_process(delta: float) -> void:
 		return
 	var contact: Vector2 = atmosphere.liquid_contact(player.global_position, last_liquid_check)
 	last_liquid_check = player.global_position
-	if contact.is_finite():
-		_die_and_respawn(contact)
+	if _check_liquid(contact, delta):
 		return
 	if attack_windup_left > 0:
 		attack_windup_left = maxf(0, attack_windup_left - delta)
@@ -257,11 +263,39 @@ func _in_water(at: Vector2) -> bool:
 	# and the ship remain safe; no invisible collision floor is added.
 	return atmosphere.is_in_water(at)
 
-func _die_and_respawn(contact: Vector2 = Vector2.INF) -> void:
+func _check_liquid(contact: Vector2, delta: float) -> bool:
+	if contact.is_finite() and atmosphere.is_muddy(contact):
+		_die_and_respawn(contact)
+		return true
+
+	var feet := player.global_position
+	if lava_contact_region.has_area() and (feet.x < lava_contact_region.position.x or feet.x >= lava_contact_region.end.x or feet.y < lava_contact_region.position.y):
+		lava_contact_region = Rect2()
+		lava_contact_time = 0.0
+	if not lava_contact_region.has_area() and contact.is_finite():
+		for region: Rect2 in atmosphere.lava_regions:
+			if is_equal_approx(region.position.y, contact.y) and feet.x >= region.position.x and feet.x < region.end.x:
+				lava_contact_region = region
+				atmosphere.splash(contact, 0.8)
+				lava_warning.play()
+				break
+
+	if not lava_contact_region.has_area():
+		return false
+	# Feet below a shallow pocket are still submerged until they clear its bank or surface.
+	lava_contact_time += delta
+	if lava_contact_time < LAVA_GRACE_SECONDS:
+		return false
+	_die_and_respawn(Vector2(feet.x, lava_contact_region.position.y), false)
+	return true
+
+func _die_and_respawn(contact: Vector2 = Vector2.INF, splash_on_death: bool = true) -> void:
 	if busy:
 		return
 	busy = true
 	phase = "death"
+	lava_contact_region = Rect2()
+	lava_contact_time = 0.0
 	death_count += 1
 	in_range = false
 	prompt.set_available(false)
@@ -292,7 +326,8 @@ func _die_and_respawn(contact: Vector2 = Vector2.INF) -> void:
 		player.global_position = contact
 		camera.set_as_top_level(true)
 		camera.global_position = camera_world
-		atmosphere.splash(contact, clampf(impact_speed / 280.0, 0.8, 1.5))
+		if splash_on_death:
+			atmosphere.splash(contact, clampf(impact_speed / 280.0, 0.8, 1.5))
 		juice._on_impact(3.5)
 		player.sprite.play("Hit")
 		player.sprite.modulate = Color(0.7, 0.85, 0.6) if atmosphere.is_muddy(contact) else Color(1.0, 0.65, 0.3)
@@ -301,8 +336,9 @@ func _die_and_respawn(contact: Vector2 = Vector2.INF) -> void:
 		mask.set_shader_parameter("surface_y", contact.y)
 		player.sprite.material = mask
 		var sinking := create_tween()
-		sinking.tween_property(player, "global_position", contact + Vector2(0, 55), 0.4).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+		sinking.tween_property(player, "global_position", contact + Vector2(0, 55), 0.55).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 		await sinking.finished
+		await get_tree().create_timer(0.85, false).timeout
 	player.sprite.hide()
 	await create_tween().tween_property(death_cover, "color:a", 1.0, 0.14).finished
 	player.spawn_point = checkpoint_position

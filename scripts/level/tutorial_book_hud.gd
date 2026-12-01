@@ -2,6 +2,7 @@ extends RefCounted
 
 const ICON_BUTTON = preload("res://scripts/level/page_icon_button.gd")
 const TOME = preload("res://assets/castle/tutorial_tome.png")
+const PICKUP = preload("res://assets/minigames/echoes/audio/bansuri_sa.tres")
 const FONT = preload("res://assets/menu/fonts/PixelifySans.ttf")
 
 static func make_row(layer: CanvasLayer, row_name: String) -> HBoxContainer:
@@ -78,6 +79,12 @@ static func fly_to_slot(host: Node, proxy: Sprite2D, button: Button, icon_scale:
 	flight.tween_property(proxy, "scale", Vector2.ONE * icon_scale, 0.65)
 	flight.chain().tween_callback(func():
 		proxy.queue_free()
+		var chime := AudioStreamPlayer.new()
+		chime.stream = PICKUP
+		chime.volume_db = -19
+		button.add_child(chime)
+		chime.finished.connect(chime.queue_free)
+		chime.play()
 		landed.call()
 		button.scale = Vector2.ONE * 1.2
 		button.modulate = Color(1.35, 1.24, 1.08)

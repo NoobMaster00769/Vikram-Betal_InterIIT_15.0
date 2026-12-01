@@ -25987,28 +25987,6 @@ tile_set = SubResource("TileSet_8qte2")
 position = Vector2(324, -736)
 scale = Vector2(1.8750005, 1.0000005)
 
-[node name="Surface052" parent="CastleCollision" index="51" unique_id=1666209227]
-position = Vector2(145, -934)
-polygon = PackedVector2Array(10, 14, 1, 14, 1, 15, 0, 15, 0, 16, 16, 16, 10, 13)
-
-[node name="Surface053" parent="CastleCollision" index="52" unique_id=549828427]
-position = Vector2(213, -897)
-polygon = PackedVector2Array(0, 16, 16, 16, 16, 15, 15, 14, 6, 13, 0, 13)
-
-[node name="Surface055" parent="CastleCollision" index="54" unique_id=100162531]
-position = Vector2(128, -978)
-
-[node name="Surface056" parent="CastleCollision" index="55" unique_id=1217078471]
-position = Vector2(130, -969)
-
-[node name="Surface057" parent="CastleCollision" index="56" unique_id=159165487]
-position = Vector2(71, -959)
-
-[node name="Surface058" parent="CastleCollision" index="57" unique_id=51204724]
-position = Vector2(80, -918.80164)
-scale = Vector2(0.9999999, -0.0013867635)
-polygon = PackedVector2Array(0, 16, 16, 16, 16, 13, 11, 6790.582)
-
 [node name="Surface149" parent="CastleCollision" index="148" unique_id=17416212]
 position = Vector2(222.8, -286.1)
 

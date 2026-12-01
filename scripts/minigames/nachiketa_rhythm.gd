@@ -11,8 +11,6 @@ const FONT = preload("res://assets/menu/fonts/PixelifySans.ttf")
 const TITLE_FONT = preload("res://assets/menu/fonts/GrenzeGotisch.ttf")
 const OPENING = preload("res://scripts/minigames/book_opening.gd")
 const CLOSING = preload("res://scripts/minigames/book_closing.gd")
-const PRACTICE_KEYS := [KEY_A, KEY_S, KEY_G, KEY_J, KEY_K, KEY_L, KEY_H, KEY_D, KEY_F]
-const PRACTICE_NOTES := ["sa", "re", "ga", "pa", "dhin", "na", "ma", "dha", "ni"]
 const INSTRUMENT_PAGES := ["Bansuri", "Sitar", "Tabla"]
 const LANES := ["up", "left", "down", "right"]
 const LETTERS := ["W", "A", "S", "D"]
@@ -27,13 +25,14 @@ const GREEN := Color("385b4b")
 const RED := Color("913d32")
 const PERFECT_WINDOW := 0.075
 const HIT_WINDOW := 0.23
+const REQUIRED_HITS := 8
 const COUNT_IN_BEATS := 2
 const MIX_RATE := 24000
 const SCREEN := Vector2(1920, 1080)
 const TRACK := Rect2(0, 0, 560, 309)
 const COLUMN := 140.0
 const HIT_Y := 247.0
-const NOTE_SPEED := 195.0
+const NOTE_SPEED := 320.0
 
 var show_level_behind := false
 var phase := Phase.READY
@@ -43,26 +42,33 @@ var judgments: Array[int] = []
 var track_cursor := 0
 var beat_seconds := 0.0
 var lead_in := 0.0
+var sequence_duration := 0.0
 var elapsed := 0.0
 var output_latency := 0.0
 var correct := 0
-var sequence_completed := false
+var sequence_passed := false
+var success_prompt: Control
+var continue_button: Button
 var reduced_motion := false
 var flash_left := PackedFloat32Array([0.0, 0.0, 0.0, 0.0])
 var flash_color := [GOLD, GOLD, GOLD, GOLD]
 var flash_text := ["", "", "", ""]
+@onready var guide: VBoxContainer = $BookCanvas/HowToPlay
+@onready var pulse: Control = $BookCanvas/HowToPlay/Pulse
+@onready var guide_heading: Label = $BookCanvas/HowToPlay/Heading
+@onready var guide_cue: Label = $BookCanvas/HowToPlay/Cue
+@onready var closing_note: Label = $BookCanvas/HowToPlay/ClosingNote
 @onready var canvas: Control = $BookCanvas
 @onready var lane_canvas: Control = $BookCanvas/LeftPage/PromptLane
 @onready var timeline: AudioStreamPlayer = $Audio/Timeline
 @onready var status: Label = $BookCanvas/LeftPage/Status
 @onready var feedback: Label = $BookCanvas/LeftPage/Feedback
 @onready var primary: Button = $BookCanvas/LeftPage/StartButton
-@onready var continue_button: Button = $BookCanvas/LeftPage/ContinueButton
-@onready var leave_button: Button = $BookCanvas/LeftPage/CloseButton
 @onready var correct_bar: ProgressBar = $BookCanvas/CorrectBar
 @onready var correct_count: Label = $BookCanvas/CorrectCount
 var hit_audio: Dictionary = {}
 var miss_audio := AudioStreamPlayer.new()
+var paper_audio := AudioStreamPlayer.new()
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -93,13 +99,14 @@ func _load_chart() -> void:
 		return
 	beat_seconds = 60.0 / float(bpm)
 	lead_in = COUNT_IN_BEATS * beat_seconds
+	sequence_duration = maxi(1, int(pattern.get("beats", 12))) * beat_seconds
 	for cue in pattern.notes:
 		if not cue is Dictionary:
 			continue
 		var beat: Variant = cue.get("beat")
 		var direction := LANES.find(cue.get("lane"))
 		var symbol: Variant = cue.get("symbol")
-		if not (beat is int or beat is float) or not is_finite(float(beat)) or float(beat) < 0.0:
+		if not (beat is int or beat is float) or not is_finite(float(beat)) or (float(beat) < 0.0 or float(beat) * beat_seconds + HIT_WINDOW > sequence_duration):
 			continue
 		if direction < 0 or symbol not in SYMBOLS:
 			continue
@@ -110,6 +117,7 @@ func _load_chart() -> void:
 
 func _reset_attempt() -> void:
 	correct = 0
+	sequence_passed = false
 	track_cursor = 0
 	elapsed = -lead_in
 	judgments.resize(notes.size())
@@ -123,8 +131,8 @@ func _start_round() -> void:
 	_stop_audio()
 	_reset_attempt()
 	phase = Phase.COUNTDOWN
+	_update_guide()
 	primary.hide()
-	continue_button.hide()
 	output_latency = AudioServer.get_output_latency()
 	timeline.stream = _build_backing()
 	timeline.play()
@@ -156,9 +164,10 @@ func _advance(time: float) -> void:
 			judgments[track_cursor] = Judgment.MISS
 			_feedback(notes[track_cursor].lane, "Miss", RED)
 		track_cursor += 1
-	if track_cursor == notes.size() and elapsed >= float(notes.back().time) + 0.55:
+	if track_cursor == notes.size() and elapsed >= sequence_duration:
 		_complete()
 	lane_canvas.queue_redraw()
+	pulse.queue_redraw()
 
 func _press_lane(lane: int) -> void:
 	if phase not in [Phase.COUNTDOWN, Phase.PLAY]:
@@ -198,19 +207,29 @@ func _feedback(lane: int, message: String, tint: Color) -> void:
 	lane_canvas.queue_redraw()
 
 func _update_progress() -> void:
-	correct_count.text = "Correct notes   %d / %d" % [correct, notes.size()]
+	correct_count.text = "Correct notes %d / %d    ·    Target %d / %d" % [correct, notes.size(), REQUIRED_HITS, notes.size()]
 	correct_bar.max_value = maxi(1, notes.size())
 	correct_bar.value = correct
 
 func _complete() -> void:
 	_stop_audio()
 	phase = Phase.COMPLETE
-	sequence_completed = true
-	status.text = "Melody complete"
-	primary.text = "Replay"
-	primary.show()
-	continue_button.show()
-	continue_button.grab_focus()
+	sequence_passed = correct >= REQUIRED_HITS
+	_show_help(true)
+	_update_guide()
+	status.text = "Melody complete" if sequence_passed else "Echo 8 notes to continue"
+	if sequence_passed:
+		primary.hide()
+		success_prompt.show()
+		continue_button.grab_focus()
+	else:
+		primary.text = "Retry"
+		primary.show()
+		primary.grab_focus()
+
+func _on_primary_pressed() -> void:
+	if phase in [Phase.READY, Phase.COMPLETE]:
+		_start_round()
 
 func _debug_complete() -> void:
 	correct = notes.size()
@@ -221,16 +240,18 @@ func _leave() -> void:
 	if phase == Phase.CLOSED:
 		return
 	phase = Phase.CLOSED
+	success_prompt.hide()
 	_stop_audio()
 	var opening := get_node_or_null("BookOpening")
 	if opening != null:
 		opening.finish()
+	paper_audio.play()
 	var closing := CLOSING.new()
 	closing.show_level_behind = show_level_behind
 	add_child(closing)
 	await closing.finished
 	var standalone := exit_requested.get_connections().is_empty()
-	if sequence_completed:
+	if sequence_passed:
 		completed.emit()
 	exit_requested.emit()
 	if standalone:
@@ -244,20 +265,22 @@ func _input(event: InputEvent) -> void:
 		_leave()
 	elif key == KEY_F2 and OS.is_debug_build() and not notes.is_empty() and phase != Phase.COMPLETE:
 		_debug_complete()
-	elif key == KEY_R and not notes.is_empty():
+	elif key == KEY_R and not notes.is_empty() and not sequence_passed:
 		_start_round()
 	elif phase in [Phase.COUNTDOWN, Phase.PLAY]:
 		var lane := LETTER_KEYS.find(key)
 		if lane < 0:
 			return
 		_press_lane(lane)
-	elif phase in [Phase.READY, Phase.COMPLETE] and key in PRACTICE_KEYS:
-		_play_instrument(PRACTICE_NOTES[PRACTICE_KEYS.find(key)])
 	else:
 		return
 	get_viewport().set_input_as_handled()
 
 func _build_audio() -> void:
+	paper_audio.stream = preload("res://assets/menu/sounds/paper.wav")
+	paper_audio.volume_db = -12
+	add_child(paper_audio)
+	paper_audio.play()
 	timeline.finished.connect(func():
 		if phase in [Phase.COUNTDOWN, Phase.PLAY]:
 			_advance(timeline.stream.get_length() - lead_in)
@@ -277,7 +300,7 @@ func _stop_audio() -> void:
 		audio.stop()
 
 func _build_backing() -> AudioStreamWAV:
-	var duration := lead_in + float(notes.back().time) + 0.85
+	var duration := lead_in + sequence_duration + 0.15
 	var samples := PackedFloat32Array()
 	samples.resize(ceili(duration * MIX_RATE))
 	var cycle := ["dhin", "na", "te", "na"]
@@ -313,21 +336,98 @@ func _build_ui() -> void:
 	lane_canvas.clip_contents = true
 	lane_canvas.draw.connect(_draw_tracks)
 	feedback.hide()
-	primary.position.y = 615
-	continue_button.position.y = 683
-	primary.pressed.connect(_start_round)
-	continue_button.pressed.connect(_leave)
-	continue_button.hide()
-	leave_button.pressed.connect(_leave)
+	pulse.draw.connect(_draw_pulse)
+	_update_guide()
+	_show_help(true)
+	primary.pressed.connect(_on_primary_pressed)
+	_build_success_prompt()
 	for instrument in INSTRUMENT_PAGES:
 		for child in $BookCanvas/RightPage.get_node(instrument).find_children("*", "Button", true, false):
 			if child is Button:
 				child.action_mode = BaseButton.ACTION_MODE_BUTTON_PRESS
 				child.pressed.connect(_play_instrument.bind(String(child.name).trim_suffix("Button").to_lower()))
 
+func _build_success_prompt() -> void:
+	var shade := ColorRect.new()
+	shade.color = Color(0.055, 0.07, 0.10, 0.42)
+	shade.size = SCREEN
+	shade.z_index = 20
+	canvas.add_child(shade)
+	success_prompt = shade
+	var panel := PanelContainer.new()
+	panel.position = Vector2(620, 395)
+	panel.custom_minimum_size = Vector2(680, 290)
+	var paper := StyleBoxFlat.new()
+	paper.bg_color = Color("dec096")
+	paper.border_color = Color("71552e")
+	paper.set_border_width_all(3)
+	panel.add_theme_stylebox_override("panel", paper)
+	shade.add_child(panel)
+	var column := VBoxContainer.new()
+	column.alignment = BoxContainer.ALIGNMENT_CENTER
+	column.add_theme_constant_override("separation", 22)
+	panel.add_child(column)
+	var title := Label.new()
+	title.text = "The Rhythm Is Restored"
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	title.add_theme_font_override("font", preload("res://assets/menu/fonts/GrenzeGotisch.ttf"))
+	title.add_theme_font_size_override("font_size", 44)
+	title.add_theme_color_override("font_color", INK)
+	column.add_child(title)
+	continue_button = Button.new()
+	continue_button.name = "Continue"
+	continue_button.text = "Continue"
+	continue_button.custom_minimum_size = Vector2(160, 42)
+	continue_button.add_theme_font_override("font", FONT)
+	continue_button.add_theme_font_size_override("font_size", 27)
+	continue_button.add_theme_color_override("font_color", INK)
+	var styles := {
+		"normal": [Color("d2ad82"), Color("a5815c")],
+		"hover": [Color("ecd1a7"), Color("8c4937")],
+		"pressed": [Color("b7956f"), Color("71552e")],
+		"focus": [Color.TRANSPARENT, INK],
+	}
+	for state in styles:
+		var style := StyleBoxFlat.new()
+		style.bg_color = styles[state][0]
+		style.border_color = styles[state][1]
+		style.set_border_width_all(2)
+		style.set_corner_radius_all(6)
+		style.set_content_margin_all(8)
+		continue_button.add_theme_stylebox_override(state, style)
+	continue_button.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	continue_button.pressed.connect(_leave)
+	column.add_child(continue_button)
+	success_prompt.hide()
+
 func _show_help(show_help: bool) -> void:
+	if paper_audio.is_inside_tree() and guide.visible != show_help:
+		paper_audio.play()
 	$BookCanvas/RightPage.visible = not show_help
 	$BookCanvas/HowToPlay.visible = show_help
+
+func _update_guide() -> void:
+	var complete := phase == Phase.COMPLETE
+	guide_heading.text = ("Melody complete" if sequence_passed else "Try the melody again") if complete else "How to Play"
+	guide_cue.text = "%d of %d notes echoed.\n%d needed to pass." % [correct, notes.size(), REQUIRED_HITS] if complete else "Follow the note to the gold line.\nPress its lane key: W, A, S, or D."
+	closing_note.text = "The melody is restored." if sequence_passed else "Select Retry for another attempt."
+	closing_note.visible = complete
+	pulse.queue_redraw()
+
+func _draw_pulse() -> void:
+	var active := phase in [Phase.COUNTDOWN, Phase.PLAY] and beat_seconds > 0.0
+	var beat := elapsed / beat_seconds if active else 0.0
+	var step := posmod(floori(beat), 4)
+	var breath := 1.0 - smoothstep(0.0, 0.85, fposmod(beat, 1.0))
+	var middle := pulse.size * 0.5
+	pulse.draw_line(middle - Vector2(120, 0), middle + Vector2(120, 0), Color(RULE, 0.6), 1.0)
+	for index in range(4):
+		var center := middle + Vector2((index - 1.5) * 55, 0)
+		var current := active and index == step
+		var radius := 7.0 + (5.0 * breath if current and not reduced_motion else 0.0)
+		var ink := GOLD if current else Color(RULE, 0.64)
+		var points := PackedVector2Array([center + Vector2(0, -radius), center + Vector2(radius, 0), center + Vector2(0, radius), center + Vector2(-radius, 0)])
+		pulse.draw_colored_polygon(points, ink)
 
 func _play_instrument(sound: String) -> void:
 	if phase in [Phase.READY, Phase.COMPLETE]:
