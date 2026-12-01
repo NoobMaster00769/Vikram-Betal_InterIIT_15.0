@@ -42,7 +42,7 @@ func run_checks() -> void:
 		check(effect.impact_at >= 0 and effect.sparks.emitting, "Spectral particle burst coincides with impact frame")
 		if "--capture" in OS.get_cmdline_user_args() and story == 0:
 			await RenderingServer.frame_post_draw
-			root.get_texture().get_image().save_png("res://output/betal_judgment.png")
+			root.get_texture().get_image().save_png("user://betal-judgment-preview.png")
 		await create_timer(2.1).timeout
 		check(encounter.phase == "question" and paused, "Death fades into the same question retry")
 		check(not forest.has_node("BetalJudgment") and player.sprite.visible, "Death effect is cleaned up and original sprite restored")

@@ -50,16 +50,18 @@ func _build_sparks() -> void:
 	sparks.emitting = false
 	sparks.one_shot = true
 	sparks.explosiveness = 1.0
-	sparks.amount = 44
-	sparks.lifetime = 0.65
+	sparks.amount = 26
+	sparks.lifetime = 0.75
 	sparks.position = Vector2(5 * facing, -38)
-	sparks.direction = Vector2(facing, -0.4)
-	sparks.spread = 150.0
-	sparks.initial_velocity_min = 18.0
-	sparks.initial_velocity_max = 68.0
-	sparks.gravity = Vector2(0, -12)
-	sparks.damping_min = 16.0
-	sparks.damping_max = 26.0
+	sparks.direction = Vector2(0.25 * facing, -1)
+	sparks.spread = 38.0
+	sparks.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
+	sparks.emission_rect_extents = Vector2(6, 9)
+	sparks.initial_velocity_min = 12.0
+	sparks.initial_velocity_max = 40.0
+	sparks.gravity = Vector2(-3 * facing, -14)
+	sparks.damping_min = 8.0
+	sparks.damping_max = 16.0
 	sparks.scale_amount_min = 0.6
 	sparks.scale_amount_max = 1.6
 	var colors: Gradient = Gradient.new()
@@ -93,14 +95,15 @@ func _draw() -> void:
 	var target: Vector2 = Vector2(5 * facing, -38)
 	if impact_at < 0:
 		var charge: float = clampf(elapsed / 0.3, 0, 1)
-		draw_arc(source, 3 + charge * 3, 0, TAU, 16, Color(1, 0.12, 0.16, charge * 0.8), 1)
-		draw_circle(source, 1.5, Color(1, 0.45, 0.4, charge))
+		var tint := Color(1, 0.45, 0.4, charge * 0.8)
+		draw_line(source + Vector2(-2, 0), source + Vector2(2, 0), tint, 1)
+		draw_line(source + Vector2(0, -3), source + Vector2(0, 3), tint, 1)
 	else:
-		var progress: float = clampf((elapsed - impact_at) / 0.42, 0, 1)
+		var progress: float = clampf((elapsed - impact_at) / 0.2, 0, 1)
 		var tint: Color = Color(1, 0.12, 0.15, 1.0 - progress)
-		draw_line(source, target, Color(0.6, 0.02, 0.08, tint.a * 0.5), 9 * (1 - progress))
-		draw_line(source, target, tint, 3 * (1 - progress))
-		draw_arc(target, 3 + progress * 23, 0, TAU, 24, tint, 1.5)
+		if progress < 1:
+			var bend := source.lerp(target, 0.45) + Vector2(0, -3)
+			draw_polyline(PackedVector2Array([source, bend, target]), tint, 2 * (1 - progress))
 
 func _exit_tree() -> void:
 	if is_instance_valid(victim) and is_instance_valid(victim.sprite):
