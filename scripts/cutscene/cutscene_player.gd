@@ -1,11 +1,14 @@
 extends CanvasLayer
 ## Reusable overlay. Owns its pause lease and removes every rendered node on finish.
 signal sequence_finished(sequence_id: String)
+signal cue_emitted(cue_name: String)
+signal sequence_handoff(sequence_id: String, data: Dictionary)
 
 const Renderer = preload("res://scripts/cutscene/sequence_renderer.gd")
 const PabujiRenderer = preload("res://scripts/intro/pabuji_intro.gd")
 const MarviRenderer = preload("res://scripts/intro/marvi_intro.gd")
 const RevealRenderer = preload("res://scripts/finale/betal_reveal_renderer.gd")
+const BowRenderer = preload("res://scripts/finale/bow_trap_renderer.gd")
 var renderer: Node2D
 var playing: bool = false
 var sequence_id: String = ""
@@ -47,6 +50,7 @@ func play(json_path: String) -> void:
 		"pabuji": renderer = PabujiRenderer.new()
 		"marvi": renderer = MarviRenderer.new()
 		"betal_reveal": renderer = RevealRenderer.new()
+		"bow_trap": renderer = BowRenderer.new()
 		_: renderer = Renderer.new()
 	renderer.name = "SequenceRenderer"
 	renderer.autoplay = false
@@ -55,11 +59,16 @@ func play(json_path: String) -> void:
 	add_child(renderer)
 	renderer.world_layer.layer = layer + 1
 	renderer.hud.layer = layer + 2
+	if renderer.has_signal("cue_emitted"):
+		renderer.connect("cue_emitted", func(cue: String) -> void: cue_emitted.emit(cue))
 	renderer.intro_finished.connect(func() -> void:
 		if run != generation or not playing:
 			return
 		var completed_id: String = sequence_id
+		var handoff: Dictionary = data.get("handoff", {}).duplicate(true)
 		stop()
+		if not handoff.is_empty():
+			sequence_handoff.emit(completed_id, handoff)
 		sequence_finished.emit(completed_id)
 	)
 	renderer.start()

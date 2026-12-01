@@ -1,0 +1,2382 @@
+# FILE: res://data/bow_trap.json
+{
+  "id": "bow_trap",
+  "renderer_type": "bow_trap",
+  "pause_game": true,
+  "settings": {
+    "end_mode": "impact_cut",
+    "impact_duration": 0.15,
+    "impact_color": "#FFE4DE",
+    "overscan": 1.2,
+    "stepped_fps": 12,
+    "skip_hold": 0.6,
+    "bar_height": 90,
+    "grain_opacity": 0.06,
+    "tints": {
+      "mid": "#0A0508",
+      "subject": "#000000",
+      "fg": "#000000"
+    },
+    "subtitles": {
+      "font_size": 44,
+      "characters_per_second": 38,
+      "fade": 0.2,
+      "speaker_colors": {
+        "sorcerer": "#E8A0A0",
+        "vikram": "#E8DCC3",
+        "betal_whisper": "#3FD0C9"
+      }
+    }
+  },
+  "scenes": [
+    {
+      "id": "B1",
+      "duration": 14,
+      "fade_in": 0.25,
+      "enter": {
+        "mode": "dip",
+        "duration": 0.125
+      },
+      "grade": {
+        "from": "#B89AA0",
+        "to": "#B89AA0"
+      },
+      "vignette": {
+        "from": 0.45,
+        "to": 0.45
+      },
+      "camera": {
+        "zoom": [
+          1,
+          1.1
+        ],
+        "pivot": [
+          0.55,
+          0.55
+        ]
+      },
+      "layers": [
+        {
+          "id": "r2_bg",
+          "path": "res://assets/finale/r2_bg.png",
+          "type": "opaque",
+          "depth": "backdrop",
+          "z": 0
+        },
+        {
+          "id": "r2_mid",
+          "path": "res://assets/finale/r2_mid.png",
+          "type": "cutout",
+          "depth": "mid",
+          "z": 20,
+          "tint": "#0A0508",
+          "shadow": {
+            "offset_px": [
+              8,
+              10
+            ],
+            "opacity": 0.35
+          }
+        },
+        {
+          "id": "g_sigil",
+          "path": "res://assets/intro/g_sigil.png",
+          "type": "glow",
+          "depth": "glow",
+          "z": 25,
+          "anchor": [
+            0.5,
+            0.8
+          ],
+          "size": [
+            580,
+            145
+          ],
+          "brightness": 1.5,
+          "rotation_speed": 3,
+          "flare": {
+            "t": 8.7,
+            "duration": 1,
+            "strength": 2
+          }
+        },
+        {
+          "id": "s03_fg",
+          "path": "res://assets/intro/s03_fg.png",
+          "type": "cutout",
+          "depth": "fg",
+          "z": 50,
+          "shadow": {
+            "offset_px": [
+              8,
+              10
+            ],
+            "opacity": 0.35
+          }
+        },
+        {
+          "id": "t_ascetic_welcome_0",
+          "path": "res://assets/finale/t_ascetic_welcome.png",
+          "type": "cutout",
+          "depth": "subject",
+          "z": 32,
+          "scale": 0.64,
+          "offset": [
+            0,
+            0.005
+          ],
+          "shadow": {
+            "offset_px": [
+              8,
+              10
+            ],
+            "opacity": 0.35
+          },
+          "rim": {
+            "color": "#C42B2B",
+            "offset_px": [
+              -4,
+              -3
+            ]
+          },
+          "bob": {
+            "px": 2,
+            "hz": 0.35,
+            "lean": 0.12
+          },
+          "show_at": 0,
+          "hide_at": 6.4,
+          "swap_flash": false
+        },
+        {
+          "id": "t_ascetic_holding_6.4",
+          "path": "res://assets/finale/t_ascetic_holding.png",
+          "type": "cutout",
+          "depth": "subject",
+          "z": 32,
+          "scale": 0.64,
+          "offset": [
+            0,
+            0.005
+          ],
+          "shadow": {
+            "offset_px": [
+              8,
+              10
+            ],
+            "opacity": 0.35
+          },
+          "rim": {
+            "color": "#C42B2B",
+            "offset_px": [
+              -4,
+              -3
+            ]
+          },
+          "bob": {
+            "px": 2,
+            "hz": 0.35,
+            "lean": 0.12
+          },
+          "show_at": 6.4,
+          "hide_at": 9.4,
+          "swap_flash": true
+        },
+        {
+          "id": "t_ascetic_command_9.4",
+          "path": "res://assets/finale/t_ascetic_command.png",
+          "type": "cutout",
+          "depth": "subject",
+          "z": 32,
+          "scale": 0.64,
+          "offset": [
+            0,
+            0.005
+          ],
+          "shadow": {
+            "offset_px": [
+              8,
+              10
+            ],
+            "opacity": 0.35
+          },
+          "rim": {
+            "color": "#C42B2B",
+            "offset_px": [
+              -4,
+              -3
+            ]
+          },
+          "bob": {
+            "px": 2,
+            "hz": 0.35,
+            "lean": 0.12
+          },
+          "show_at": 9.4,
+          "hide_at": 999,
+          "swap_flash": true
+        },
+        {
+          "id": "s05_carry_0",
+          "path": "res://assets/intro/s05_carry.png",
+          "type": "cutout",
+          "depth": "subject",
+          "z": 32,
+          "scale": 0.72,
+          "offset": [
+            0,
+            -0.045
+          ],
+          "shadow": {
+            "offset_px": [
+              8,
+              10
+            ],
+            "opacity": 0.35
+          },
+          "rim": {
+            "color": "#FF6A2B",
+            "offset_px": [
+              -4,
+              -3
+            ]
+          },
+          "bob": {
+            "px": 5,
+            "hz": 2,
+            "lean": 0.3
+          },
+          "show_at": 0,
+          "hide_at": 3.6,
+          "swap_flash": false,
+          "keyframes": [
+            {
+              "t": 0,
+              "x": -0.42
+            },
+            {
+              "t": 3.6,
+              "x": -0.2
+            }
+          ]
+        },
+        {
+          "id": "r0_carry_3.6",
+          "path": "res://assets/finale/r0_carry.png",
+          "type": "cutout",
+          "depth": "subject",
+          "z": 32,
+          "scale": 0.72,
+          "offset": [
+            -0.16,
+            -0.045
+          ],
+          "shadow": {
+            "offset_px": [
+              8,
+              10
+            ],
+            "opacity": 0.35
+          },
+          "rim": {
+            "color": "#FF6A2B",
+            "offset_px": [
+              -4,
+              -3
+            ]
+          },
+          "bob": {
+            "px": 2,
+            "hz": 0.35,
+            "lean": 0.12
+          },
+          "show_at": 3.6,
+          "hide_at": 6.4,
+          "swap_flash": true,
+          "rim_pulse": {
+            "t": 6,
+            "duration": 0.4
+          }
+        },
+        {
+          "id": "s02_vikram_6.4",
+          "path": "res://assets/intro/s02_vikram.png",
+          "type": "cutout",
+          "depth": "subject",
+          "z": 32,
+          "scale": 0.72,
+          "offset": [
+            0,
+            -0.045
+          ],
+          "shadow": {
+            "offset_px": [
+              8,
+              10
+            ],
+            "opacity": 0.35
+          },
+          "rim": {
+            "color": "#FF6A2B",
+            "offset_px": [
+              -4,
+              -3
+            ]
+          },
+          "bob": {
+            "px": 2,
+            "hz": 0.35,
+            "lean": 0.12
+          },
+          "show_at": 6.4,
+          "hide_at": 999,
+          "swap_flash": true
+        },
+        {
+          "id": "t_pole_betal_9.6",
+          "path": "res://assets/finale/t_pole_betal.png",
+          "type": "cutout",
+          "depth": "subject",
+          "z": 32,
+          "scale": 0.64,
+          "offset": [
+            0,
+            0.005
+          ],
+          "shadow": {
+            "offset_px": [
+              8,
+              10
+            ],
+            "opacity": 0.35
+          },
+          "rim": {
+            "color": "#3FD0C9",
+            "offset_px": [
+              -4,
+              -3
+            ]
+          },
+          "bob": {
+            "px": 2,
+            "hz": 0.35,
+            "lean": 0.12
+          },
+          "show_at": 9.6,
+          "hide_at": 999,
+          "swap_flash": true
+        }
+      ],
+      "subtitles": [
+        {
+          "t": 0.8,
+          "text": "Vikram. A king who keeps his word. I knew you would come.",
+          "speaker": "sorcerer",
+          "hold": 0.25
+        },
+        {
+          "t": 4,
+          "text": "And you have brought him. At last.",
+          "speaker": "sorcerer",
+          "hold": 0.25
+        },
+        {
+          "t": 5.4,
+          "text": "Give him to me.",
+          "speaker": "sorcerer",
+          "hold": 0.25
+        },
+        {
+          "t": 7.4,
+          "text": "Hang there, old friend. Your part is done.",
+          "speaker": "sorcerer",
+          "hold": 0.25
+        },
+        {
+          "t": 10.2,
+          "text": "Now, king. Kneel before the sacred fire, as is proper.",
+          "speaker": "sorcerer",
+          "hold": 0.25
+        },
+        {
+          "t": 12,
+          "text": "Bow low. Lower. Let your head touch the earth.",
+          "speaker": "sorcerer",
+          "hold": 0.25
+        }
+      ],
+      "audio": [
+        {
+          "t": 0,
+          "name": "ritual_drone",
+          "action": "play",
+          "type": "bgm",
+          "path": "res://assets/audio/finale/drone.wav",
+          "bus": "Master",
+          "loop": true
+        },
+        {
+          "t": 0,
+          "name": "wind",
+          "action": "play",
+          "type": "bgm",
+          "path": "res://assets/audio/finale/wind.wav",
+          "bus": "Master",
+          "loop": true
+        },
+        {
+          "t": 6.4,
+          "name": "bells",
+          "action": "play",
+          "type": "sfx",
+          "path": null,
+          "bus": "Master",
+          "loop": false
+        },
+        {
+          "t": 9.6,
+          "name": "cord_bind",
+          "action": "play",
+          "type": "sfx",
+          "path": "res://assets/audio/finale/grip.wav",
+          "bus": "Master",
+          "loop": false
+        }
+      ],
+      "events": [
+        {
+          "t": 3.6,
+          "type": "flash",
+          "duration": 0.15,
+          "color": "#C8A0A0"
+        },
+        {
+          "t": 6.4,
+          "type": "flash",
+          "duration": 0.15,
+          "color": "#C8A0A0"
+        },
+        {
+          "t": 6.4,
+          "type": "flash",
+          "duration": 0.15,
+          "color": "#C8A0A0"
+        },
+        {
+          "t": 9.4,
+          "type": "flash",
+          "duration": 0.15,
+          "color": "#C8A0A0"
+        },
+        {
+          "t": 9.6,
+          "type": "flash",
+          "duration": 0.15,
+          "color": "#C8A0A0"
+        },
+        {
+          "t": 9.6,
+          "type": "flash",
+          "duration": 0.15,
+          "color": "#C42B2B"
+        }
+      ],
+      "cues": [],
+      "fog": [
+        {
+          "id": "fog_low",
+          "anchor": [
+            0.5,
+            0.84
+          ],
+          "size": [
+            2400,
+            400
+          ],
+          "opacity": 0.2,
+          "speed": 30,
+          "color": "#5A1A20",
+          "z": 40
+        }
+      ],
+      "flames": [
+        {
+          "id": "crimson_lamp_0",
+          "anchor": [
+            0.18,
+            0.77
+          ],
+          "scale": 0.45,
+          "z": 28,
+          "colors": [
+            "#C42B2B",
+            "#FF6A2B",
+            "#FFF0A8"
+          ],
+          "glow_color": "#C42B2B",
+          "ember_color": "#FF6A2B",
+          "embers": 12
+        },
+        {
+          "id": "crimson_lamp_1",
+          "anchor": [
+            0.36,
+            0.79
+          ],
+          "scale": 0.45,
+          "z": 28,
+          "colors": [
+            "#C42B2B",
+            "#FF6A2B",
+            "#FFF0A8"
+          ],
+          "glow_color": "#C42B2B",
+          "ember_color": "#FF6A2B",
+          "embers": 12
+        },
+        {
+          "id": "crimson_lamp_2",
+          "anchor": [
+            0.67,
+            0.79
+          ],
+          "scale": 0.45,
+          "z": 28,
+          "colors": [
+            "#C42B2B",
+            "#FF6A2B",
+            "#FFF0A8"
+          ],
+          "glow_color": "#C42B2B",
+          "ember_color": "#FF6A2B",
+          "embers": 12
+        },
+        {
+          "id": "crimson_lamp_3",
+          "anchor": [
+            0.82,
+            0.77
+          ],
+          "scale": 0.45,
+          "z": 28,
+          "colors": [
+            "#C42B2B",
+            "#FF6A2B",
+            "#FFF0A8"
+          ],
+          "glow_color": "#C42B2B",
+          "ember_color": "#FF6A2B",
+          "embers": 12
+        }
+      ],
+      "glows": [
+        {
+          "id": "betal_eye_0",
+          "anchor": [
+            0.753,
+            0.692
+          ],
+          "size": [
+            22,
+            14
+          ],
+          "color": "#3FD0C9",
+          "t": 9.6,
+          "fade": 0.25,
+          "opacity": 0.8,
+          "pulse_speed": 4,
+          "blink_at": 12.2,
+          "z": 60
+        },
+        {
+          "id": "betal_eye_1",
+          "anchor": [
+            0.766,
+            0.692
+          ],
+          "size": [
+            22,
+            14
+          ],
+          "color": "#3FD0C9",
+          "t": 9.6,
+          "fade": 0.25,
+          "opacity": 0.8,
+          "pulse_speed": 4,
+          "blink_at": 12.2,
+          "z": 60
+        }
+      ],
+      "shakes": [
+        {
+          "t": 6.4,
+          "strength": 7,
+          "duration": 0.25
+        },
+        {
+          "t": 9.6,
+          "strength": 12,
+          "duration": 0.35
+        }
+      ]
+    },
+    {
+      "id": "B2",
+      "duration": 5.5,
+      "fade_in": 0.25,
+      "enter": {
+        "mode": "dip",
+        "duration": 0.125
+      },
+      "grade": {
+        "from": "#8FA2C0",
+        "to": "#8FA2C0"
+      },
+      "vignette": {
+        "from": 0.55,
+        "to": 0.55
+      },
+      "camera": {
+        "zoom": [
+          1,
+          1.1
+        ],
+        "pivot": [
+          0.56,
+          0.4
+        ]
+      },
+      "layers": [
+        {
+          "id": "r1_bg",
+          "path": "res://assets/finale/r1_bg.png",
+          "type": "opaque",
+          "depth": "backdrop",
+          "z": 0
+        },
+        {
+          "id": "r1_vikram",
+          "path": "res://assets/finale/r1_vikram.png",
+          "type": "cutout",
+          "depth": "subject",
+          "z": 32,
+          "scale": 1,
+          "offset": [
+            0,
+            0
+          ],
+          "shadow": {
+            "offset_px": [
+              8,
+              10
+            ],
+            "opacity": 0.35
+          },
+          "rim": {
+            "color": "#FF6A2B",
+            "offset_px": [
+              -4,
+              -3
+            ]
+          },
+          "bob": {
+            "px": 2,
+            "hz": 0.35,
+            "lean": 0.12
+          }
+        }
+      ],
+      "subtitles": [
+        {
+          "t": 0.5,
+          "text": "King... listen.",
+          "speaker": "betal_whisper",
+          "hold": 0.25,
+          "font_size": 38,
+          "alpha": 0.8
+        },
+        {
+          "t": 1.8,
+          "text": "Tell him you have never bowed, and do not know how.",
+          "speaker": "betal_whisper",
+          "hold": 0.25,
+          "font_size": 38,
+          "alpha": 0.8
+        },
+        {
+          "t": 3.4,
+          "text": "Ask him to show you. His pride will do the rest.",
+          "speaker": "betal_whisper",
+          "hold": 0.25,
+          "font_size": 38,
+          "alpha": 0.8
+        }
+      ],
+      "audio": [],
+      "events": [],
+      "cues": [],
+      "glows": [
+        {
+          "id": "betal_eye_0",
+          "anchor": [
+            0.82,
+            0.3
+          ],
+          "size": [
+            22,
+            14
+          ],
+          "color": "#3FD0C9",
+          "t": 0,
+          "fade": 0.25,
+          "opacity": 0.8,
+          "pulse_speed": 4,
+          "blink_at": 2.6,
+          "z": 60
+        },
+        {
+          "id": "betal_eye_1",
+          "anchor": [
+            0.835,
+            0.3
+          ],
+          "size": [
+            22,
+            14
+          ],
+          "color": "#3FD0C9",
+          "t": 0,
+          "fade": 0.25,
+          "opacity": 0.8,
+          "pulse_speed": 4,
+          "blink_at": 2.6,
+          "z": 60
+        },
+        {
+          "id": "whisper_ring",
+          "anchor": [
+            0.827,
+            0.3
+          ],
+          "size": [
+            28,
+            28
+          ],
+          "color": "#3FD0C9",
+          "t": 0.5,
+          "opacity": 0.25,
+          "whisper_rings": true
+        }
+      ]
+    },
+    {
+      "id": "B3",
+      "duration": 12.6,
+      "fade_in": 0.25,
+      "enter": {
+        "mode": "dip",
+        "duration": 0.125
+      },
+      "grade": {
+        "from": "#B08A92",
+        "to": "#D8A0A0",
+        "t": 8.7,
+        "duration": 0.8
+      },
+      "vignette": {
+        "from": 0.45,
+        "to": 0.45
+      },
+      "camera": {
+        "zoom": [
+          1,
+          1.136
+        ],
+        "pivot": [
+          0.55,
+          0.55
+        ],
+        "pullback": {
+          "amount": 0.136,
+          "t": 7.4,
+          "duration": 5.2
+        }
+      },
+      "layers": [
+        {
+          "id": "r2_bg",
+          "path": "res://assets/finale/r2_bg.png",
+          "type": "opaque",
+          "depth": "backdrop",
+          "z": 0
+        },
+        {
+          "id": "r2_mid",
+          "path": "res://assets/finale/r2_mid.png",
+          "type": "cutout",
+          "depth": "mid",
+          "z": 20,
+          "tint": "#0A0508",
+          "shadow": {
+            "offset_px": [
+              8,
+              10
+            ],
+            "opacity": 0.35
+          }
+        },
+        {
+          "id": "g_sigil",
+          "path": "res://assets/intro/g_sigil.png",
+          "type": "glow",
+          "depth": "glow",
+          "z": 25,
+          "anchor": [
+            0.5,
+            0.8
+          ],
+          "size": [
+            580,
+            145
+          ],
+          "brightness": 1.5,
+          "rotation_speed": 3,
+          "flare": {
+            "t": 8.7,
+            "duration": 1,
+            "strength": 2
+          }
+        },
+        {
+          "id": "s03_fg",
+          "path": "res://assets/intro/s03_fg.png",
+          "type": "cutout",
+          "depth": "fg",
+          "z": 50,
+          "shadow": {
+            "offset_px": [
+              8,
+              10
+            ],
+            "opacity": 0.35
+          }
+        },
+        {
+          "id": "t_pole_betal_0",
+          "path": "res://assets/finale/t_pole_betal.png",
+          "type": "cutout",
+          "depth": "subject",
+          "z": 32,
+          "scale": 0.64,
+          "offset": [
+            0,
+            0.005
+          ],
+          "shadow": {
+            "offset_px": [
+              8,
+              10
+            ],
+            "opacity": 0.35
+          },
+          "rim": {
+            "color": "#3FD0C9",
+            "offset_px": [
+              -4,
+              -3
+            ]
+          },
+          "bob": {
+            "px": 2,
+            "hz": 0.35,
+            "lean": 0.12
+          },
+          "show_at": 0,
+          "hide_at": 999,
+          "swap_flash": false
+        },
+        {
+          "id": "s02_vikram_0",
+          "path": "res://assets/intro/s02_vikram.png",
+          "type": "cutout",
+          "depth": "subject",
+          "z": 32,
+          "scale": 0.72,
+          "offset": [
+            0,
+            -0.045
+          ],
+          "shadow": {
+            "offset_px": [
+              8,
+              10
+            ],
+            "opacity": 0.35
+          },
+          "rim": {
+            "color": "#FF6A2B",
+            "offset_px": [
+              -4,
+              -3
+            ]
+          },
+          "bob": {
+            "px": 2,
+            "hz": 0.35,
+            "lean": 0.12
+          },
+          "show_at": 0,
+          "hide_at": 6.2,
+          "swap_flash": false
+        },
+        {
+          "id": "t_vikram_strike_6.2",
+          "path": "res://assets/finale/t_vikram_strike.png",
+          "type": "cutout",
+          "depth": "subject",
+          "z": 32,
+          "scale": 0.64,
+          "offset": [
+            0,
+            0.005
+          ],
+          "shadow": {
+            "offset_px": [
+              8,
+              10
+            ],
+            "opacity": 0.35
+          },
+          "rim": {
+            "color": "#FF6A2B",
+            "offset_px": [
+              -4,
+              -3
+            ]
+          },
+          "bob": {
+            "px": 2,
+            "hz": 0.35,
+            "lean": 0.12
+          },
+          "show_at": 6.2,
+          "hide_at": 8.8,
+          "swap_flash": true,
+          "keyframes": [
+            {
+              "t": 6.2,
+              "x": 0
+            },
+            {
+              "t": 7.3,
+              "x": 0.1
+            },
+            {
+              "t": 7.4,
+              "x": 0.1
+            },
+            {
+              "t": 7.9,
+              "x": -0.08,
+              "y": 0.015,
+              "rot": -3
+            },
+            {
+              "t": 8.8,
+              "x": -0.08,
+              "y": 0,
+              "rot": 0
+            }
+          ]
+        },
+        {
+          "id": "s02_vikram_8.8",
+          "path": "res://assets/intro/s02_vikram.png",
+          "type": "cutout",
+          "depth": "subject",
+          "z": 32,
+          "scale": 0.72,
+          "offset": [
+            -0.08,
+            -0.045
+          ],
+          "shadow": {
+            "offset_px": [
+              8,
+              10
+            ],
+            "opacity": 0.35
+          },
+          "rim": {
+            "color": "#FF6A2B",
+            "offset_px": [
+              -4,
+              -3
+            ]
+          },
+          "bob": {
+            "px": 2,
+            "hz": 0.35,
+            "lean": 0.12
+          },
+          "show_at": 8.8,
+          "hide_at": 999,
+          "swap_flash": true
+        },
+        {
+          "id": "t_ascetic_command_0",
+          "path": "res://assets/finale/t_ascetic_command.png",
+          "type": "cutout",
+          "depth": "subject",
+          "z": 32,
+          "scale": 0.64,
+          "offset": [
+            0,
+            0.005
+          ],
+          "shadow": {
+            "offset_px": [
+              8,
+              10
+            ],
+            "opacity": 0.35
+          },
+          "rim": {
+            "color": "#C42B2B",
+            "offset_px": [
+              -4,
+              -3
+            ]
+          },
+          "bob": {
+            "px": 2,
+            "hz": 0.35,
+            "lean": 0.12
+          },
+          "show_at": 0,
+          "hide_at": 5.2,
+          "swap_flash": false
+        },
+        {
+          "id": "t_ascetic_kneel_5.2",
+          "path": "res://assets/finale/t_ascetic_kneel.png",
+          "type": "cutout",
+          "depth": "subject",
+          "z": 32,
+          "scale": 0.64,
+          "offset": [
+            0,
+            0.005
+          ],
+          "shadow": {
+            "offset_px": [
+              8,
+              10
+            ],
+            "opacity": 0.35
+          },
+          "rim": {
+            "color": "#C42B2B",
+            "offset_px": [
+              -4,
+              -3
+            ]
+          },
+          "bob": {
+            "px": 2,
+            "hz": 0.35,
+            "lean": 0.12
+          },
+          "show_at": 5.2,
+          "hide_at": 8.7,
+          "swap_flash": true
+        },
+        {
+          "id": "t_ascetic_rising_8.7",
+          "path": "res://assets/finale/t_ascetic_rising.png",
+          "type": "cutout",
+          "depth": "subject",
+          "z": 32,
+          "scale": 0.64,
+          "offset": [
+            0,
+            0.005
+          ],
+          "shadow": {
+            "offset_px": [
+              8,
+              10
+            ],
+            "opacity": 0.35
+          },
+          "rim": {
+            "color": "#C42B2B",
+            "offset_px": [
+              -4,
+              -3
+            ]
+          },
+          "bob": {
+            "px": 2,
+            "hz": 0.35,
+            "lean": 0.12
+          },
+          "show_at": 8.7,
+          "hide_at": 999,
+          "swap_flash": true
+        }
+      ],
+      "subtitles": [
+        {
+          "t": 0.6,
+          "text": "I am a king. No one has ever taught me to bow.",
+          "speaker": "vikram",
+          "hold": 0.25
+        },
+        {
+          "t": 2.6,
+          "text": "Show me how it is done.",
+          "speaker": "vikram",
+          "hold": 0.25
+        },
+        {
+          "t": 4.4,
+          "text": "Ha. Then watch, and learn.",
+          "speaker": "sorcerer",
+          "hold": 0.25
+        },
+        {
+          "t": 9,
+          "text": "Did you think I would leave my own neck unguarded?",
+          "speaker": "sorcerer",
+          "hold": 0.25
+        },
+        {
+          "t": 10.8,
+          "text": "Then I will break it.",
+          "speaker": "vikram",
+          "hold": 0.25
+        }
+      ],
+      "audio": [
+        {
+          "t": 7.4,
+          "name": "blade_clang",
+          "action": "play",
+          "type": "sfx",
+          "path": "res://assets/vikram/sword.wav",
+          "bus": "Master",
+          "loop": false
+        },
+        {
+          "t": 7.4,
+          "name": "ward_hum",
+          "action": "play",
+          "type": "sfx",
+          "path": null,
+          "bus": "Master",
+          "loop": false
+        },
+        {
+          "t": 8.7,
+          "name": "sorcerer_laugh",
+          "action": "play",
+          "type": "sfx",
+          "path": null,
+          "bus": "Master",
+          "loop": false
+        },
+        {
+          "t": 11.4,
+          "name": "drum_hit",
+          "action": "play",
+          "type": "sfx",
+          "path": "res://assets/audio/finale/ritual_drums.wav",
+          "bus": "Master",
+          "loop": false
+        }
+      ],
+      "events": [
+        {
+          "t": 5.2,
+          "type": "flash",
+          "duration": 0.15,
+          "color": "#C8A0A0"
+        },
+        {
+          "t": 6.2,
+          "type": "flash",
+          "duration": 0.15,
+          "color": "#C8A0A0"
+        },
+        {
+          "t": 7.4,
+          "type": "hit_stop",
+          "duration": 0.12
+        },
+        {
+          "t": 7.4,
+          "type": "flash",
+          "color": "#C42B2B",
+          "duration": 0.15
+        },
+        {
+          "t": 8.7,
+          "type": "flash",
+          "duration": 0.15,
+          "color": "#C8A0A0"
+        },
+        {
+          "t": 8.7,
+          "type": "flames",
+          "strength": 2,
+          "duration": 1
+        },
+        {
+          "t": 8.8,
+          "type": "flash",
+          "duration": 0.15,
+          "color": "#C8A0A0"
+        }
+      ],
+      "cues": [
+        {
+          "t": 11.4,
+          "name": "boss_music",
+          "data": {},
+          "required_on_skip": true
+        }
+      ],
+      "fog": [
+        {
+          "id": "fog_low",
+          "anchor": [
+            0.5,
+            0.84
+          ],
+          "size": [
+            2400,
+            400
+          ],
+          "opacity": 0.2,
+          "speed": 30,
+          "color": "#5A1A20",
+          "z": 40
+        }
+      ],
+      "flames": [
+        {
+          "id": "crimson_lamp_0",
+          "anchor": [
+            0.18,
+            0.77
+          ],
+          "scale": 0.45,
+          "z": 28,
+          "colors": [
+            "#C42B2B",
+            "#FF6A2B",
+            "#FFF0A8"
+          ],
+          "glow_color": "#C42B2B",
+          "ember_color": "#FF6A2B",
+          "embers": 12,
+          "rise_flare": {
+            "t": 8.7,
+            "low": 0.55,
+            "high": 1.25
+          }
+        },
+        {
+          "id": "crimson_lamp_1",
+          "anchor": [
+            0.36,
+            0.79
+          ],
+          "scale": 0.45,
+          "z": 28,
+          "colors": [
+            "#C42B2B",
+            "#FF6A2B",
+            "#FFF0A8"
+          ],
+          "glow_color": "#C42B2B",
+          "ember_color": "#FF6A2B",
+          "embers": 12,
+          "rise_flare": {
+            "t": 8.7,
+            "low": 0.55,
+            "high": 1.25
+          }
+        },
+        {
+          "id": "crimson_lamp_2",
+          "anchor": [
+            0.67,
+            0.79
+          ],
+          "scale": 0.45,
+          "z": 28,
+          "colors": [
+            "#C42B2B",
+            "#FF6A2B",
+            "#FFF0A8"
+          ],
+          "glow_color": "#C42B2B",
+          "ember_color": "#FF6A2B",
+          "embers": 12,
+          "rise_flare": {
+            "t": 8.7,
+            "low": 0.55,
+            "high": 1.25
+          }
+        },
+        {
+          "id": "crimson_lamp_3",
+          "anchor": [
+            0.82,
+            0.77
+          ],
+          "scale": 0.45,
+          "z": 28,
+          "colors": [
+            "#C42B2B",
+            "#FF6A2B",
+            "#FFF0A8"
+          ],
+          "glow_color": "#C42B2B",
+          "ember_color": "#FF6A2B",
+          "embers": 12,
+          "rise_flare": {
+            "t": 8.7,
+            "low": 0.55,
+            "high": 1.25
+          }
+        }
+      ],
+      "glows": [
+        {
+          "id": "betal_eye_0",
+          "anchor": [
+            0.753,
+            0.692
+          ],
+          "size": [
+            22,
+            14
+          ],
+          "color": "#3FD0C9",
+          "t": 0,
+          "fade": 0.25,
+          "opacity": 0.8,
+          "pulse_speed": 4,
+          "blink_at": 2.6,
+          "z": 60
+        },
+        {
+          "id": "betal_eye_1",
+          "anchor": [
+            0.766,
+            0.692
+          ],
+          "size": [
+            22,
+            14
+          ],
+          "color": "#3FD0C9",
+          "t": 0,
+          "fade": 0.25,
+          "opacity": 0.8,
+          "pulse_speed": 4,
+          "blink_at": 2.6,
+          "z": 60
+        }
+      ],
+      "ward": {
+        "t": 7.4,
+        "anchor": [
+          0.48,
+          0.52
+        ],
+        "duration": 0.6,
+        "size_px": 540,
+        "color": "#C42B2B",
+        "path": "res://assets/intro/g_sigil.png"
+      },
+      "auras": [
+        {
+          "id": "sorcerer_aura",
+          "anchor": [
+            0.64,
+            0.53
+          ],
+          "size": [
+            700,
+            850
+          ],
+          "t": 8.7,
+          "duration": 1,
+          "to_scale": 1.5,
+          "opacity": 0.6,
+          "color": "#C42B2B",
+          "z": 29
+        }
+      ],
+      "shakes": [
+        {
+          "t": 7.4,
+          "strength": 34,
+          "duration": 0.6
+        },
+        {
+          "t": 8.7,
+          "strength": 12,
+          "duration": 0.4
+        },
+        {
+          "t": 11.4,
+          "strength": 18,
+          "duration": 0.35
+        }
+      ],
+      "name_card": {
+        "enabled": true,
+        "t": 11.4,
+        "duration": 1.2,
+        "title": "THE ASCETIC",
+        "font_size": 96,
+        "color": "#E8DCC3"
+      }
+    }
+  ],
+  "handoff": {
+    "vikram_anchor": [
+      0.22,
+      0.88
+    ],
+    "sorcerer_anchor": [
+      0.64,
+      0.88
+    ],
+    "pole_betal_anchor": [
+      0.9,
+      0.88
+    ],
+    "camera_zoom": 1,
+    "ward_active": true,
+    "lamps_lit": 3
+  }
+}
+
+
+# FILE: res://scripts/cutscene/cutscene_player.gd
+extends CanvasLayer
+## Reusable overlay. Owns its pause lease and removes every rendered node on finish.
+signal sequence_finished(sequence_id: String)
+signal cue_emitted(cue_name: String)
+signal sequence_handoff(sequence_id: String, data: Dictionary)
+
+const Renderer = preload("res://scripts/cutscene/sequence_renderer.gd")
+const PabujiRenderer = preload("res://scripts/intro/pabuji_intro.gd")
+const MarviRenderer = preload("res://scripts/intro/marvi_intro.gd")
+const RevealRenderer = preload("res://scripts/finale/betal_reveal_renderer.gd")
+const BowRenderer = preload("res://scripts/finale/bow_trap_renderer.gd")
+var renderer: Node2D
+var playing: bool = false
+var sequence_id: String = ""
+var previous_paused: bool = false
+var pause_owned: bool = false
+var saved_tree: SceneTree
+var generation: int = 0
+
+func _ready() -> void:
+	layer = 100
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	visible = false
+
+func play(json_path: String) -> void:
+	stop()
+	var file: FileAccess = FileAccess.open(json_path, FileAccess.READ)
+	var data: Variant = JSON.parse_string(file.get_as_text()) if file != null else null
+	if not data is Dictionary or not data.get("scenes", []) is Array or data.get("scenes", []).is_empty():
+		push_warning("Cutscene data missing or invalid: " + json_path)
+		sequence_finished.emit.call_deferred(json_path.get_file().get_basename())
+		return
+	sequence_id = str(data.get("id", json_path.get_file().get_basename()))
+	saved_tree = get_tree()
+	previous_paused = saved_tree.paused
+	pause_owned = true
+	if bool(data.get("pause_game", true)):
+		saved_tree.paused = true
+	playing = true
+	visible = true
+	generation += 1
+	var run: int = generation
+	var backdrop: ColorRect = ColorRect.new()
+	backdrop.name = "OpaqueBackdrop"
+	backdrop.size = Vector2(1920, 1080)
+	backdrop.color = Color.BLACK
+	backdrop.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(backdrop)
+	match str(data.get("renderer_type","")):
+		"pabuji": renderer = PabujiRenderer.new()
+		"marvi": renderer = MarviRenderer.new()
+		"betal_reveal": renderer = RevealRenderer.new()
+		"bow_trap": renderer = BowRenderer.new()
+		_: renderer = Renderer.new()
+	renderer.name = "SequenceRenderer"
+	renderer.autoplay = false
+	renderer.next_scene_path = ""
+	renderer.sequence_path = json_path
+	add_child(renderer)
+	renderer.world_layer.layer = layer + 1
+	renderer.hud.layer = layer + 2
+	if renderer.has_signal("cue_emitted"):
+		renderer.connect("cue_emitted", func(cue: String) -> void: cue_emitted.emit(cue))
+	renderer.intro_finished.connect(func() -> void:
+		if run != generation or not playing:
+			return
+		var completed_id: String = sequence_id
+		var handoff: Dictionary = data.get("handoff", {}).duplicate(true)
+		stop()
+		if not handoff.is_empty():
+			sequence_handoff.emit(completed_id, handoff)
+		sequence_finished.emit(completed_id)
+	)
+	renderer.start()
+
+func stop() -> void:
+	generation += 1
+	playing = false
+	visible = false
+	if is_instance_valid(renderer):
+		renderer.stop()
+		renderer.world_layer.visible = false
+		renderer.hud.visible = false
+	for child: Node in get_children():
+		remove_child(child)
+		child.queue_free()
+	renderer = null
+	if pause_owned and is_instance_valid(saved_tree):
+		saved_tree.paused = previous_paused
+	pause_owned = false
+
+func _input(event: InputEvent) -> void:
+	if playing and (event is InputEventKey or event is InputEventMouseButton or event is InputEventJoypadButton):
+		# The renderer receives input before its parent; consume it before game UI does.
+		get_viewport().set_input_as_handled()
+
+func _exit_tree() -> void:
+	if pause_owned and is_instance_valid(saved_tree):
+		saved_tree.paused = previous_paused
+	pause_owned = false
+
+
+# FILE: res://scripts/finale/finale_flow.gd
+extends Node
+signal reveal_finished
+signal boss_intro_finished(data: Dictionary)
+@export_file("*.json") var reveal_json: String = "res://data/betal_reveal.json"
+@export_file("*.json") var boss_intro_json: String = "res://data/bow_trap.json"
+var cutscene_player: CanvasLayer
+var playing: bool = false
+var completed: bool = false
+
+func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	cutscene_player.sequence_finished.connect(_on_sequence_finished)
+	cutscene_player.sequence_handoff.connect(_on_sequence_handoff)
+
+func on_third_answer_correct() -> void:
+	if playing or completed: return
+	playing = true
+	cutscene_player.play(reveal_json)
+
+func _on_sequence_finished(sequence_id: String) -> void:
+	if not playing or sequence_id != "betal_reveal": return
+	playing = false
+	completed = true
+	reveal_finished.emit()
+
+func on_boss_trigger_reached() -> void:
+	if playing: return
+	playing = true
+	cutscene_player.play(boss_intro_json)
+
+func _on_sequence_handoff(sequence_id: String, data: Dictionary) -> void:
+	if sequence_id != "bow_trap" or not playing: return
+	playing = false
+	begin_boss_fight(data)
+	boss_intro_finished.emit(data)
+
+func begin_boss_fight(_data: Dictionary) -> void:
+	# hook the existing boss fight here
+	pass
+
+
+# FILE: res://scripts/finale/bow_trap_renderer.gd
+extends "res://scripts/cutscene/sequence_renderer.gd"
+signal cue_emitted(cue_name: String)
+const BowBuilder = preload("res://scripts/finale/bow_trap_layer_builder.gd")
+const HitStop = preload("res://scripts/finale/hit_stop.gd")
+const NameCard = preload("res://scripts/finale/name_card.gd")
+var hit_stop: RefCounted = HitStop.new()
+var name_card: Control
+var emitted: Dictionary = {}
+var events: Array = []
+var event_cursor: int = 0
+
+func _init() -> void:
+	builder = BowBuilder.new()
+	sequence_path = "res://data/bow_trap.json"
+
+func _ready() -> void:
+	var should_start: bool = autoplay
+	autoplay = false
+	super._ready()
+	autoplay = should_start
+	name_card = NameCard.new()
+	hud.add_child(name_card)
+	if should_start: start()
+
+func load_scene(index: int) -> void:
+	events = scenes[index].get("events", []).duplicate(true)
+	for layer_data: Dictionary in scenes[index].get("layers", []):
+		if not bool(layer_data.get("swap_flash",false)): continue
+		var at: float = float(layer_data.get("show_at",0))
+		var found: bool = false
+		for event: Dictionary in events:
+			if str(event.get("type","")) == "flash" and is_equal_approx(float(event.get("t",0)),at): found = true
+		if not found: events.append({"t":at,"type":"flash","duration":.15,"color":"#C8A0A0"})
+	events.sort_custom(func(a: Dictionary,b: Dictionary) -> bool: return float(a.t)<float(b.t))
+	event_cursor = 0
+	hit_stop.remaining = 0
+	super.load_scene(index)
+	if name_card != null:
+		for child: Node in name_card.get_children(): child.free()
+		name_card.configure(scene_data.get("name_card", {"enabled":false}), builder.radial, subtitle.get_theme_font("normal_font"))
+
+func _process(delta: float) -> void:
+	# Consume hit-stop in real time; the existing skip clock remains responsive.
+	var motion_delta: float = hit_stop.consume(delta)
+	if shot != null:
+		shot.process_mode = Node.PROCESS_MODE_DISABLED if hit_stop.remaining > 0 else Node.PROCESS_MODE_INHERIT
+	if motion_delta <= 0 and active and not finishing:
+		skip_elapsed = skip_elapsed + delta if not held_inputs.is_empty() else 0.0
+		skip_ring.progress = clampf(skip_elapsed / float(config.get("skip_hold", .6)),0,1)
+		if skip_ring.progress >= 1: finish()
+		return
+	super._process(motion_delta)
+
+func update_visuals(delta: float) -> void:
+	super.update_visuals(delta)
+	if name_card != null: name_card.update_time(elapsed)
+	while event_cursor < events.size() and elapsed >= float(events[event_cursor].get("t",0)):
+		var event: Dictionary = events[event_cursor]
+		event_cursor += 1
+		match str(event.get("type", "cue")):
+			"hit_stop":
+				hit_stop.freeze(float(event.get("duration",.12)))
+				shot.process_mode = Node.PROCESS_MODE_DISABLED
+			"cue": emit_once(str(event.name))
+			"flash": flash(Color(event.get("color","#C42B2B")),float(event.get("duration",.15)))
+			"flames":
+				for flame: Node2D in builder.flames: flame.flare(float(event.get("strength",2)),float(event.get("duration",.8)))
+	for cue: Dictionary in scene_data.get("cues", []):
+		if elapsed >= float(cue.get("t",0)): emit_once(str(cue.name))
+
+func emit_once(cue: String) -> void:
+	if emitted.has(cue): return
+	emitted[cue] = true
+	cue_emitted.emit(cue)
+
+func finish() -> void:
+	if finishing: return
+	for scene: Dictionary in scenes:
+		for cue: Dictionary in scene.get("cues", []):
+			if bool(cue.get("required_on_skip", false)): emit_once(str(cue.name))
+	if str(config.get("end_mode","impact_cut")) != "impact_cut":
+		super.finish()
+		return
+	# Snap to the final pose even when skipping from the welcome.
+	if scene_index != scenes.size()-1: load_scene(scenes.size()-1)
+	elapsed = float(scene_data.duration)
+	builder.update(elapsed,1,1,elapsed)
+	finishing = true
+	if fade_tween != null: fade_tween.kill()
+	if flash_tween != null: flash_tween.kill()
+	black.color.a = 0
+	flash_rect.color = Color(config.get("impact_color","#FFE4DE"))
+	flash_rect.color.a = 0
+	fade_tween = create_tween()
+	fade_tween.tween_property(flash_rect,"color:a",1.0,float(config.get("impact_duration",.15)))
+	fade_tween.tween_callback(func() -> void:
+		active = false
+		audio.stop()
+		intro_finished.emit()
+	)
+
+
+# FILE: res://scripts/finale/bow_trap_layer_builder.gd
+extends "res://scripts/finale/reveal_layer_builder.gd"
+const Ward = preload("res://scripts/finale/ward_flare.gd")
+var ward: Node2D
+
+func build_layer(root: Node2D, data: Dictionary) -> void:
+	var normalized: Dictionary = data.duplicate(true)
+	# Older story sequences use timestamp dictionaries; bow_trap also accepts durations.
+	if normalized.get("fade_in") is float or normalized.get("fade_in") is int:
+		normalized.enter_fade = normalized.fade_in
+		normalized.erase("fade_in")
+	if normalized.get("fade_out") is float or normalized.get("fade_out") is int:
+		normalized.exit_fade = normalized.fade_out
+		normalized.erase("fade_out")
+	super.build_layer(root, normalized)
+
+func build(root: Node2D, scene: Dictionary) -> void:
+	ward = null
+	super.build(root, scene)
+	if scene.has("ward"):
+		ward = Ward.new()
+		root.add_child(ward)
+		ward.configure(scene.ward, texture_for(str(scene.ward.get("path", "res://assets/intro/g_sigil.png"))), radial)
+		anchors.append({"name":"ward_contact", "node":ward})
+
+func update(time: float, fraction: float, direction: float, stepped: float) -> void:
+	super.update(time, fraction, direction, stepped)
+	for record: Dictionary in records:
+		var data: Dictionary = record.data
+		var node: Node2D = record.node
+		var start: float = float(data.get("show_at", 0))
+		var end: float = float(data.get("hide_at", INF))
+		node.visible = time >= start and time < end
+		var fade_in: float = float(data.get("enter_fade", 0))
+		var fade_out: float = float(data.get("exit_fade", 0))
+		node.modulate.a = minf(clampf((time-start)/fade_in,0,1) if fade_in > 0 else 1.0, clampf((end-time)/fade_out,0,1) if fade_out > 0 else 1.0)
+		node.position += vec(data.get("offset", [0,0])) * SCREEN
+		var keys: Array = data.get("keyframes", [])
+		if not keys.is_empty():
+			var a: Dictionary = keys[0]
+			var b: Dictionary = a
+			for key: Dictionary in keys:
+				b = key
+				if float(key.t) >= time: break
+				a = key
+			var f: float = clampf((time-float(a.t))/maxf(.001,float(b.t)-float(a.t)),0,1)
+			if str(b.get("ease", "smooth")) == "smooth": f = f*f*(3.0-2.0*f)
+			node.position += Vector2(lerpf(float(a.get("x",0)),float(b.get("x",0)),f),lerpf(float(a.get("y",0)),float(b.get("y",0)),f)) * SCREEN
+			node.scale = Vector2.ONE * lerpf(float(a.get("scale",1)),float(b.get("scale",1)),f)
+			node.rotation_degrees += lerpf(float(a.get("rot",0)),float(b.get("rot",0)),f)
+	for flame: Node2D in flames:
+		var cue: Dictionary = flame.data.get("rise_flare", {})
+		if not cue.is_empty():
+			var gain: float = smoothstep(float(cue.get("t",8.7)),float(cue.get("t",8.7))+.4,time)
+			flame.scale *= lerpf(float(cue.get("low",.6)),float(cue.get("high",1.3)),gain)
+	if ward != null: ward.update_time(time)
+	for glow: Dictionary in glow_records:
+		var data: Dictionary = glow.data
+		if data.has("whisper_rings"):
+			var phase: float = fposmod(maxf(0,time-float(data.get("t",0))),1.6)/1.6
+			glow.node.scale = vec(data.get("size",[24,14])) / Vector2(128,128) * (1.0 + phase*4)
+			glow.node.position.x -= phase*260
+			# Restore its anchor before adding the next frame's displacement.
+			glow.node.position = vec(data.get("anchor",[.82,.3]))*SCREEN-SCREEN*.5-Vector2(phase*260,0)
+			glow.node.modulate.a *= 1.0-phase
+
+
+# FILE: res://scripts/finale/hit_stop.gd
+extends RefCounted
+## Keeps the timeline alive without advancing any motion clocks.
+var remaining: float = 0.0
+
+func freeze(duration: float) -> void:
+	remaining = maxf(remaining, duration)
+
+func consume(delta: float) -> float:
+	var used: float = minf(delta, remaining)
+	remaining -= used
+	return delta - used
+
+
+# FILE: res://scripts/finale/name_card.gd
+extends Control
+var title: Label
+var glow: Sprite2D
+var data: Dictionary = {}
+var variants: Array[String] = []
+
+func configure(config: Dictionary, radial: Texture2D, font: Font) -> void:
+	data = config
+	variants.clear()
+	for spacing: String in ["   ", "  ", " ", ""]:
+		variants.append(spacing.join(str(data.get("title", "THE ASCETIC")).split("")))
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	glow = Sprite2D.new()
+	glow.texture = radial
+	glow.position = Vector2(960, 520)
+	glow.scale = Vector2(9, 1.8)
+	glow.modulate = Color("ff6a2b")
+	var blend: CanvasItemMaterial = CanvasItemMaterial.new()
+	blend.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+	glow.material = blend
+	add_child(glow)
+	title = Label.new()
+	title.position = Vector2(140, 440)
+	title.size = Vector2(1640, 180)
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	title.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	title.add_theme_font_override("font", font)
+	title.add_theme_font_size_override("font_size", int(data.get("font_size", 96)))
+	title.add_theme_color_override("font_color", Color(data.get("color", "#E8DCC3")))
+	title.add_theme_color_override("font_shadow_color", Color.BLACK)
+	title.add_theme_constant_override("shadow_offset_y", 5)
+	add_child(title)
+	visible = false
+
+func update_time(time: float) -> void:
+	var local: float = time - float(data.get("t", 11.4))
+	visible = bool(data.get("enabled", true)) and local >= 0 and local < float(data.get("duration", 1.2))
+	if not visible: return
+	title.text = variants[0 if local < .15 else (1 if local < .3 else (2 if local < .5 else 3))]
+	modulate.a = clampf(local / .12, 0, 1)
+	glow.modulate.a = .35 * (1.0 - clampf(local / 1.5, 0, 1))
+
+
+# FILE: res://scripts/finale/ward_flare.gd
+extends Node2D
+var data: Dictionary = {}
+var disc: Sprite2D
+var ring: Line2D
+var sparks: CPUParticles2D
+var fired: bool = false
+
+func configure(config: Dictionary, sigil: Texture2D, radial: Texture2D) -> void:
+	data = config
+	name = "WardContact"
+	var anchor: Array = data.get("anchor", [.48, .52])
+	position = Vector2(float(anchor[0]) * 1920 - 960, float(anchor[1]) * 1080 - 540)
+	z_index = 65
+	var blend: CanvasItemMaterial = CanvasItemMaterial.new()
+	blend.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+	disc = Sprite2D.new()
+	disc.texture = sigil if sigil != null else radial
+	disc.scale = Vector2.ONE * float(data.get("size_px", 540)) / maxf(disc.texture.get_width(), disc.texture.get_height())
+	disc.material = blend
+	disc.modulate = Color(data.get("color", "#C42B2B"))
+	add_child(disc)
+	ring = Line2D.new()
+	for i: int in range(65):
+		ring.add_point(Vector2.from_angle(TAU * i / 64.0) * 170)
+	ring.width = 5
+	ring.default_color = Color("ff6a2b")
+	ring.material = blend
+	add_child(ring)
+	sparks = CPUParticles2D.new()
+	sparks.amount = 40
+	sparks.one_shot = true
+	sparks.emitting = false
+	sparks.explosiveness = 1
+	sparks.lifetime = .6
+	sparks.texture = radial
+	sparks.spread = 180
+	sparks.initial_velocity_min = 140
+	sparks.initial_velocity_max = 480
+	sparks.gravity = Vector2(0, 100)
+	sparks.scale_amount_min = .015
+	sparks.scale_amount_max = .045
+	sparks.color = Color("c42b2b")
+	sparks.material = blend
+	sparks.z_index = 70
+	add_child(sparks)
+	update_time(0)
+
+func update_time(time: float) -> void:
+	var local: float = time - float(data.get("t", 7.4))
+	var duration: float = maxf(.01, float(data.get("duration", .6)))
+	var progress: float = clampf(local / duration, 0, 1)
+	disc.modulate.a = sin(progress * PI)
+	ring.modulate.a = (1.0 - progress) if local >= 0 and local <= duration else 0.0
+	ring.scale = Vector2.ONE * lerpf(.3, 2.2, progress)
+	if local >= 0 and not fired:
+		fired = true
+		sparks.restart()
+		sparks.emitting = true
+
+
+# FILE: res://scripts/intro/subtitle_player.gd
+extends RichTextLabel
+
+var lines: Array = []
+var cursor: int = -1
+var speed: float = 38.0
+var fade_seconds: float = 0.3
+var narrator_color: Color = Color("e8dcc3")
+var betal_color: Color = Color("3fd0c9")
+var line_length: int = 0
+var speaker_colors: Dictionary = {}
+var default_font_size: int = 44
+var accessibility_size_offset: int = 0
+
+func configure(settings: Dictionary) -> void:
+	position = Vector2(240, 838)
+	size = Vector2(1440, 142)
+	bbcode_enabled = false
+	scroll_active = false
+	fit_content = false
+	# Lay out the full line first so revealing characters cannot recenter or rewrap it.
+	visible_characters_behavior = TextServer.VC_CHARS_AFTER_SHAPING
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_theme_font_size_override("normal_font_size", int(settings.get("font_size", 44)))
+	add_theme_font_size_override("italics_font_size", int(settings.get("font_size", 44)))
+	default_font_size = int(settings.get("font_size", 44))
+	if has_node("/root/Preferences") and get_node("/root/Preferences").values.large_subtitles:
+		accessibility_size_offset = 10
+		add_theme_font_size_override("normal_font_size", int(settings.get("font_size", 44)) + 10)
+		add_theme_font_size_override("italics_font_size", int(settings.get("font_size", 44)) + 10)
+	add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.95))
+	add_theme_constant_override("shadow_offset_x", 3)
+	add_theme_constant_override("shadow_offset_y", 4)
+	speed = float(settings.get("characters_per_second", 38.0))
+	fade_seconds = float(settings.get("fade", 0.3))
+	narrator_color = Color(settings.get("narrator_color", "#E8DCC3"))
+	betal_color = Color(settings.get("betal_color", "#3FD0C9"))
+	speaker_colors = settings.get("speaker_colors", {"umar":"#E8A0A0", "marvi":"#E8DCC3"})
+	var font_path: String = str(settings.get("font", ""))
+	if not font_path.is_empty() and ResourceLoader.exists(font_path):
+		var font: Font = load(font_path) as Font
+		if font != null:
+			add_theme_font_override("normal_font", font)
+
+func reset(scene_lines: Array) -> void:
+	lines = scene_lines
+	cursor = -1
+	text = ""
+	line_length = 0
+	modulate.a = 0.0
+
+func update_time(time: float) -> void:
+	while cursor + 1 < lines.size() and time >= float(lines[cursor + 1].get("t", 0.0)):
+		cursor += 1
+		var next_line: Dictionary = lines[cursor]
+		var content: String = str(next_line.get("text", ""))
+		var speaker: String = str(next_line.get("speaker", "narrator"))
+		var character: bool = speaker in ["character", "umar", "marvi", "nachiketa", "father", "yama", "vikram", "sorcerer", "betal_whisper"]
+		var font_size: int = int(next_line.get("font_size", default_font_size)) + accessibility_size_offset
+		add_theme_font_size_override("normal_font_size", font_size)
+		add_theme_font_size_override("italics_font_size", font_size)
+		bbcode_enabled = character
+		if character:
+			content = "“" + content + "”"
+		line_length = content.length()
+		text = "[i]" + content.replace("[", "[lb]") + "[/i]" if character else content
+		horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		var color: Color = betal_color if speaker == "betal" else narrator_color
+		if speaker_colors.has(speaker):
+			color = Color(speaker_colors[speaker])
+		add_theme_color_override("default_color", color)
+	if cursor < 0:
+		return
+	var line: Dictionary = lines[cursor]
+	var elapsed: float = time - float(line.get("t", 0.0))
+	var reveal: float = float(line.get("characters_per_second", speed))
+	visible_characters = mini(line_length, int(elapsed * reveal))
+	var end: float = float(line.get("hold", 3.0)) + float(line_length) / reveal
+	modulate.a = float(line.get("alpha", 1.0)) * (1.0 - clampf((elapsed - end) / fade_seconds, 0.0, 1.0))
+
+
+# FILE: res://scripts/level/forest_level.gd
+extends Node2D
+## Playable forest: keyboard movement, mouse sword, and authored walking surfaces.
+const PLAYER = preload("res://scenes/player/Vikram.tscn")
+@export_file("*.tscn") var pabuji_next_level_scene: String = ""
+@export var boss_test_mode: bool = false
+@export var boss_story_entry: bool = false
+const BOSS_ARENA := "res://scenes/levels/JungleBossArena.tscn"
+var return_to_boss_armed := false
+var boss_transitioning := false
+var return_previous_x := 0.0
+var betal_companion: Node2D
+var flow_cover: ColorRect
+signal boss_transition_started
+var boss_fight: Node2D
+var player: CharacterBody2D
+var camera: Camera2D
+var left_edge: float
+var right_edge: float
+var camera_position: Vector2
+const CAMERA_Y := -78.0
+var pixel_scale: float = 4.0
+var bridge_specs: Array[Dictionary] = []
+var bridges: Array[Node2D] = []
+
+func _ready() -> void:
+	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	# Follow after the player's movement, on the same fixed tick.
+	process_physics_priority = 100
+	_build_terrain()
+	player = PLAYER.instantiate()
+	player.position = _starting_position()
+	player.z_index = 5
+	add_child(player)
+	for spec: Dictionary in bridge_specs:
+		var bridge := preload("res://scripts/level/reactive_bridge.gd").new()
+		bridge.name = spec.name
+		add_child(bridge)
+		bridge.configure(get_node(spec.art), spec.points, player, spec.weight)
+		bridges.append(bridge)
+	add_child(preload("res://scripts/level/forest_atmosphere.gd").new())
+	camera = $Camera2D
+	camera.limit_left = int(left_edge)
+	camera.limit_right = int(right_edge)
+	camera.limit_top = -100000
+	camera.limit_bottom = 64
+	camera.position_smoothing_enabled = false
+	camera.process_callback = Camera2D.CAMERA2D_PROCESS_PHYSICS
+	camera_position = Vector2(player.position.x + 25, CAMERA_Y)
+	_update_pixel_zoom()
+	camera.position = camera_position.round()
+	camera.make_current()
+	camera.force_update_scroll()
+	$ForestBackground.align_to_camera(camera)
+	# Prevent a mouse/key held to skip the intro from triggering an attack or jump.
+	for action: StringName in InputMap.get_actions():
+		if String(action).begins_with("vikram_"):
+			Input.action_release(action)
+	# The preview actors belong to the arena, not to the three forest journeys.
+	for title: String in ["Final Boss", "Skeleton Summon", "Skeleton Archer", "Special Summon"]:
+		var art := get_node_or_null(title) as CanvasItem
+		if art != null:
+			art.hide()
+	if boss_test_mode:
+		boss_fight = preload("res://scripts/level/jungle_boss_fight.gd").new()
+		boss_fight.name = "JungleBossFight"
+		add_child(boss_fight)
+		_add_betal_companion(false)
+		if boss_story_entry:
+			_reveal_boss_arena()
+		return
+	var encounter: Node = preload("res://scripts/level/betal_tree_encounter.gd").new()
+	encounter.name = "BetalTreeEncounter"
+	encounter.next_level_scene = pabuji_next_level_scene
+	add_child(encounter)
+
+func _starting_position() -> Vector2:
+	# Follow the authored starting bank when the level is shortened or moved.
+	var marker := get_node_or_null("ForestSpawn") as Marker2D
+	var spawn_x := marker.position.x if marker != null else left_edge + 48.0
+	var floor_y := INF
+	for collider: CollisionShape2D in $TerrainCollision.get_children():
+		var rectangle := collider.shape as RectangleShape2D
+		if rectangle == null or rectangle.size.x <= 16:
+			continue
+		var half_size := rectangle.size * 0.5
+		if spawn_x >= collider.position.x-half_size.x and spawn_x <= collider.position.x+half_size.x:
+			floor_y = minf(floor_y,collider.position.y-half_size.y)
+	return Vector2(spawn_x,floor_y-0.02)
+
+func _build_terrain() -> void:
+	var terrain: TileMapLayer = get_node("Main Layer")
+	var size := Vector2(terrain.tile_set.tile_size)
+	var rows: Dictionary = {}
+	for cell: Vector2i in terrain.get_used_cells():
+		var source := terrain.get_cell_source_id(cell)
+		var atlas := terrain.get_cell_atlas_coords(cell)
+		var solid := (source == 7 and atlas.x >= 2 and atlas.x <= 4 and atlas.y >= 1 and atlas.y <= 3) or (source == 1 and atlas.x == 3 and atlas.y >= 1 and atlas.y <= 3)
+		if not solid:
+			continue
+		# Match the visible grass: both atlas top rows contain transparent padding.
+		var inset := (14 if source == 7 else 12) if atlas.y == 1 else 0
+		var key := Vector2i(cell.y, inset)
+		if not rows.has(key):
+			rows[key] = []
+		rows[key].append(cell.x)
+	var body := StaticBody2D.new()
+	body.name = "TerrainCollision"
+	body.collision_layer = 1
+	body.collision_mask = 2
+	add_child(body)
+	left_edge = INF
+	right_edge = -INF
+	for row: Vector2i in rows:
+		var columns: Array = rows[row]
+		columns.sort()
+		var start: int = columns[0]
+		var previous := start
+		for i: int in range(1, columns.size() + 1):
+			if i < columns.size() and columns[i] == previous + 1:
+				previous = columns[i]
+				continue
+			var shape := CollisionShape2D.new()
+			var rectangle := RectangleShape2D.new()
+			rectangle.size = Vector2((previous - start + 1) * size.x, size.y - row.y)
+			shape.shape = rectangle
+			shape.position = Vector2((start + previous + 1) * 0.5 * size.x, row.x * size.y + (row.y + size.y) * 0.5)
+			body.add_child(shape)
+			left_edge = minf(left_edge, start * size.x)
+			right_edge = maxf(right_edge, (previous + 1) * size.x)
+			if i < columns.size():
+				start = columns[i]
+				previous = start
+	# RopeBridge artwork is raised 16 pixels so its ends meet the two banks.
+	# Follow the visible deck, including the shallow sag, rather than the railing.
+	bridge_specs.append({"name": "RopeBridgeMotion", "art": "RopeBridge", "weight": 5.5, "points": PackedVector2Array([
+		Vector2(-288, -2), Vector2(-272, -1), Vector2(-256, 3),
+		Vector2(-240, 6), Vector2(-224, 10), Vector2(-208, 13),
+		Vector2(-192, 14), Vector2(-176, 14), Vector2(-160, 13),
+		Vector2(-144, 11), Vector2(-128, 9), Vector2(-112, 5),
+		Vector2(-96, 1), Vector2(-80, 0)])})
+	# Short wooden crossing between the two earth banks.
+	bridge_specs.append({"name": "ShortBridgeMotion", "art": "ShortBridge", "weight": 1.5, "points": PackedVector2Array([Vector2(288, 0), Vector2(320, 0), Vector2(352, 16)])})
+	for x: float in [left_edge - 8, right_edge + 8]:
+		var wall := CollisionShape2D.new()
+		var rectangle := RectangleShape2D.new()
+		rectangle.size = Vector2(16, 1000)
+		wall.shape = rectangle
+		wall.position = Vector2(x, -250)
+		body.add_child(wall)
+
+func _update_pixel_zoom() -> void:
+	# canvas_items stretches 1920 to the actual window. Keep source pixels whole
+	# at 720p, 1080p and after resizing, without changing menu/cinematic rendering.
+	var stretch := get_viewport().get_stretch_transform().get_scale().x
+	var desired_pixels := 4.0 * stretch
+	if boss_fight != null and boss_fight.started:
+		# Frame the complete arena so the summoner and Widow stay visible together.
+		desired_pixels = minf(desired_pixels, get_viewport_rect().size.x * stretch / (boss_fight.arena_right - boss_fight.arena_left + 64.0))
+		pixel_scale = desired_pixels
+		camera.zoom = Vector2.ONE * pixel_scale / maxf(stretch, 0.01)
+		return
+	# Extremely small previews cannot fit even one source pixel at native zoom.
+	pixel_scale = roundf(desired_pixels) if desired_pixels >= 1.0 else desired_pixels
+	camera.zoom = Vector2.ONE * pixel_scale / maxf(stretch, 0.01)
+
+func _physics_process(delta: float) -> void:
+	_check_boss_return()
+	_update_pixel_zoom()
+	var look: float = player.facing * 25
+	var target := Vector2(player.position.x + look, CAMERA_Y)
+	if boss_fight != null and boss_fight.started:
+		target.x = (boss_fight.arena_left + boss_fight.arena_right) * 0.5
+	camera_position.x = lerpf(camera_position.x, target.x, 1.0 - exp(-delta * 7.0))
+	camera_position.y = CAMERA_Y
+	camera.position = Vector2(roundf(camera_position.x * pixel_scale) / pixel_scale, CAMERA_Y)
+	camera.force_update_scroll()
+
+func _process(_delta: float) -> void:
+	# Pixel alignment may update every rendered frame; camera travel must not
+	# drift between the fixed player steps and create a vibrating silhouette.
+	player.snap_visual_to_pixels(pixel_scale)
+	$ForestBackground.align_to_camera(camera)
+
+func arm_boss_return() -> void:
+	if return_to_boss_armed or boss_transitioning:
+		return
+	return_to_boss_armed = true
+	return_previous_x = player.position.x
+	_add_betal_companion(true)
+
+func _add_betal_companion(follow_player: bool) -> void:
+	if is_instance_valid(betal_companion):
+		return
+	betal_companion = preload("res://scripts/level/betal_companion.gd").new()
+	betal_companion.name = "BetalCompanion"
+	betal_companion.hover_anchor = player.position + Vector2(-28, -64)
+	if follow_player:
+		betal_companion.follow_target = player
+	add_child(betal_companion)
+
+func _check_boss_return() -> void:
+	if not return_to_boss_armed or boss_transitioning or not player.control_enabled:
+		return
+	var gate := get_node("BossReturnGate") as Marker2D
+	var x := player.position.x
+	var crossed_left := return_previous_x > gate.position.x and x <= gate.position.x and x < return_previous_x
+	return_previous_x = x
+	if crossed_left and absf(player.position.y - gate.position.y) < 110:
+		_enter_boss_arena()
+
+func _make_flow_cover(alpha: float) -> ColorRect:
+	var layer := CanvasLayer.new()
+	layer.name = "BossHandoffFade"
+	layer.layer = 150
+	add_child(layer)
+	var cover := ColorRect.new()
+	cover.color = Color(0, 0, 0, alpha)
+	cover.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	layer.add_child(cover)
+	cover.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	return cover
+
+func _enter_boss_arena() -> void:
+	if boss_transitioning:
+		return
+	boss_transitioning = true
+	return_to_boss_armed = false
+	player.control_enabled = false
+	player.velocity = Vector2.ZERO
+	player.attack_left = 0
+	player.combo_queued = false
+	player.sprite.play("Idle")
+	boss_transition_started.emit()
+	flow_cover = _make_flow_cover(0)
+	var fade := create_tween()
+	fade.tween_property(flow_cover, "color:a", 1.0, 0.75).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	await fade.finished
+	# The arena hosts the cinematic behind this completed fade, ready for impact cut.
+	get_tree().change_scene_to_file(BOSS_ARENA)
+
+func _reveal_boss_arena() -> void:
+	boss_fight.active = false
+	player.control_enabled = false
+	flow_cover = _make_flow_cover(1)
+	var cinematic: CanvasLayer = preload("res://scenes/cutscene/CutscenePlayer.tscn").instantiate()
+	add_child(cinematic)
+	var finale: Node = preload("res://scripts/finale/finale_flow.gd").new()
+	finale.cutscene_player = cinematic
+	add_child(finale)
+	finale.on_boss_trigger_reached()
+	flow_cover.hide()
+	await finale.boss_intro_finished
+	player.control_enabled = true
+	boss_fight.active = true
+	cinematic.queue_free()
+	finale.queue_free()
+	flow_cover.get_parent().queue_free()
+
+
+# FILE: res://scenes/cutscene/BowTrapPreview.tscn
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/finale/bow_trap_renderer.gd" id="1"]
+
+[node name="BowTrapPreview" type="Node2D"]
+process_mode = 3
+script = ExtResource("1")
+autoplay = true
+
+
+# FILE: res://tests/bow_trap_smoke.gd
+extends SceneTree
+var failures: int = 0
+var order: Array[String] = []
+const PLAYER = preload("res://scenes/cutscene/CutscenePlayer.tscn")
+
+func _initialize() -> void:
+	call_deferred("run_checks")
+
+func check(ok: bool, label: String) -> void:
+	print(("PASS: " if ok else "FAIL: ") + label)
+	if not ok: failures += 1
+
+func attach_player() -> CanvasLayer:
+	var p: CanvasLayer = PLAYER.instantiate()
+	root.add_child(p)
+	p.cue_emitted.connect(func(cue: String) -> void: order.append(cue))
+	p.sequence_handoff.connect(func(id: String, data: Dictionary) -> void:
+		check(id == "bow_trap" and data.ward_active and data.lamps_lit == 3, "Handoff contains configured finale state")
+		check(not p.visible and not p.playing, "Overlay removed before handoff")
+		order.append("handoff")
+	)
+	p.sequence_finished.connect(func(_id: String) -> void: order.append("finished"))
+	return p
+
+func run_checks() -> void:
+	var p: CanvasLayer = attach_player()
+	p.play("res://data/bow_trap.json")
+	check(paused and p.playing, "Cinematic owns pause")
+	var r: Node2D = p.renderer
+	r.set_process(false)
+	var placeholder_root: Node2D = Node2D.new()
+	root.add_child(placeholder_root)
+	r.builder.build_layer(placeholder_root,{"id":"MissingAssetCheck","path":"res://assets/finale/intentionally_missing.png","fade_in":.2,"fade_out":.2})
+	check(placeholder_root.get_child(0).get_child_count() == 2, "Missing texture produces a labeled placeholder")
+	# The next load_scene clears the temporary builder record.
+	check(r.scenes.size() == 3, "All three scenes load")
+	for index: int in range(3):
+		r.load_scene(index)
+		for record: Dictionary in r.builder.records:
+			check(record.sprite != null, "Texture loaded: " + str(record.node.name))
+		r.elapsed = 7.41 if index == 2 else 2.0
+		r.update_visuals(.016)
+		if index == 2:
+			check(r.hit_stop.remaining > 0 and r.builder.ward.fired, "Ward and hit stop trigger together")
+			var before: float = r.elapsed
+			r._process(.06)
+			check(r.elapsed == before, "Hit stop freezes the motion timeline")
+			r.elapsed = 11.5
+			r.update_visuals(.016)
+			check(r.name_card.visible, "Sorcerer title appears")
+	r.finish()
+	placeholder_root.queue_free()
+	await create_timer(.3, true).timeout
+	check(order == ["boss_music", "handoff", "finished"], "Normal finish emits cue, handoff, finish exactly once")
+	check(not paused, "Normal finish restores unpaused state")
+	p.queue_free()
+	await process_frame
+	order.clear()
+	paused = true
+	p = attach_player()
+	p.play("res://data/bow_trap.json")
+	var key: InputEventKey = InputEventKey.new()
+	key.keycode = KEY_SPACE
+	key.physical_keycode = KEY_SPACE
+	key.pressed = true
+	Input.parse_input_event(key)
+	await create_timer(.95,true).timeout
+	check(order == ["boss_music", "handoff", "finished"], "Holding a key skips and preserves required signal order")
+	check(paused, "Skip restores an already paused tree")
+	key.pressed = false
+	Input.parse_input_event(key)
+	paused = false
+	p.queue_free()
+	await process_frame
+	change_scene_to_file("res://scenes/levels/JungleBossArena.tscn")
+	await scene_changed
+	await process_frame
+	check(paused and not current_scene.player.control_enabled and not current_scene.boss_fight.active, "Story arena waits behind cinematic")
+	var live: CanvasLayer
+	for child: Node in current_scene.get_children():
+		if child.has_signal("sequence_handoff"): live = child
+	check(live != null and live.sequence_id == "bow_trap", "Story entry plays bow_trap")
+	live.renderer.finish()
+	await create_timer(.3,true).timeout
+	check(not paused and current_scene.player.control_enabled and current_scene.boss_fight.active, "Impact handoff enables existing battle")
+	current_scene.queue_free()
+	await process_frame
+	print("BOW TRAP CHECKS: %d failure(s)" % failures)
+	quit(1 if failures else 0)
+
+
+# FILE: res://tests/bow_trap_capture.gd
+extends SceneTree
+
+func _initialize() -> void:
+	call_deferred("capture")
+
+func capture() -> void:
+	root.size = Vector2i(1920,1080)
+	var p: CanvasLayer = load("res://scenes/cutscene/CutscenePlayer.tscn").instantiate()
+	root.add_child(p)
+	p.play("res://data/bow_trap.json")
+	var r: Node2D = p.renderer
+	r.set_process(false)
+	if r.fade_tween != null: r.fade_tween.kill()
+	if r.bar_tween != null: r.bar_tween.kill()
+	r.top_bar.position.y = 0
+	r.bottom_bar.position.y = 990
+	DirAccess.make_dir_recursive_absolute("res://output/bow_trap")
+	for view: Dictionary in [{"scene":0,"t":2.5,"name":"welcome"},{"scene":1,"t":2.8,"name":"whisper"},{"scene":2,"t":7.65,"name":"ward"},{"scene":2,"t":11.9,"name":"sorcerer"}]:
+		r.load_scene(int(view.scene))
+		r.elapsed = float(view.t)
+		r.update_visuals(0)
+		r.subtitle.update_time(r.elapsed)
+		if r.flash_tween != null: r.flash_tween.kill()
+		r.flash_rect.color.a = 0
+		r.black.color.a = 0
+		await process_frame
+		await RenderingServer.frame_post_draw
+		root.get_texture().get_image().save_png("res://output/bow_trap/"+str(view.name)+".png")
+	p.stop()
+	quit()
+
+

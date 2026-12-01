@@ -1,0 +1,116 @@
+extends SceneTree
+var failures := 0
+
+func _initialize() -> void:
+	call_deferred("run_checks")
+
+func frames(count: int) -> void:
+	for index: int in range(count):
+		await physics_frame
+		await process_frame
+
+func check(ok: bool, label: String) -> void:
+	print(("PASS: " if ok else "FAIL: ") + label)
+	if not ok:
+		failures += 1
+
+func wait_phase(encounter: Node, desired: String) -> bool:
+	for index: int in range(480):
+		if encounter.phase == desired:
+			return true
+		await frames(1)
+	return false
+
+func run_checks() -> void:
+	check(ProjectSettings.get_setting("application/run/main_scene") == "res://scenes/menu/MainMenu.tscn", "Normal Play starts at the menu instead of the boss test")
+	change_scene_to_file("res://Levels/vikram_main_level.tscn")
+	await scene_changed
+	await frames(60)
+	var level: Node2D = current_scene
+	var player: CharacterBody2D = level.player
+	var encounter: Node = level.get_node("BetalTreeEncounter")
+	check(absf(player.position.x + 352) < 1 and player.is_on_floor(), "Forest starts on the marked bank immediately before the rope bridge")
+	check(level.boss_fight == null and get_nodes_in_group("jungle_enemies").is_empty(), "Forest exploration contains no active boss fight or combat HUD")
+	check(not level.get_node("Final Boss").visible and not level.get_node("Special Summon").visible, "Boss preview sprites stay hidden during the three tales")
+	player.position = Vector2(-170, 13)
+	await frames(2)
+	player.position.x = -225
+	await frames(2)
+	check(not level.boss_transitioning and not level.return_to_boss_armed, "Crossing back over the bridge before the reveal does not start combat")
+	player.position = level.get_node("BetalTreeAnchor").position
+	await frames(30)
+	encounter.in_range = true
+	encounter.try_interact()
+	check(encounter.phase == "tree_cutscene" and encounter.cutscene.playing, "First tree visit starts the existing Betal encounter cutscene")
+	encounter.cutscene.stop()
+	encounter._on_sequence_finished("betal_tree_encounter")
+	check(await wait_phase(encounter, "exploring"), "First tree encounter returns control to Vikram")
+	check(player.carrying_betal and not encounter.betal_at_tree, "First pickup puts Betal on Vikram's shoulder")
+	# The journey smoke tests cover the three playable tales. Here we resume at
+	# each question to exercise all three pickup/answer/reveal transitions.
+	encounter.nachiketa_hell_completed = true
+	encounter.marvi_castle_completed = true
+	encounter.pabuji_desert_completed = true
+	encounter.set_physics_process(false)
+	for tale: int in range(3):
+		if tale > 0:
+			player.position = level.get_node("BetalTreeAnchor").position
+			await frames(25)
+			encounter.in_range = true
+			encounter.try_interact()
+			check(await wait_phase(encounter, "exploring"), "Tree pickup %d returns to exploration" % (tale + 1))
+		check(encounter.story_index == tale and player.carrying_betal, "Tree visit %d preserves the correct tale and carried Betal" % (tale + 1))
+		player.position = encounter.shrine_point
+		encounter.question_checkpoint = player.position
+		encounter.previous_controls = true
+		encounter._present_question()
+		encounter._on_answer(int(encounter.stories[tale].correct_choice))
+		if tale < 2:
+			await frames(45)
+			encounter.question_panel.finish_verdict()
+			check(await wait_phase(encounter, "exploring"), "Correct answer %d returns Betal to the tree" % (tale + 1))
+			check(encounter.betal_at_tree and not player.carrying_betal and not level.return_to_boss_armed, "Earlier answers cannot unlock the boss return")
+		else:
+			check(await wait_phase(encounter, "finale"), "The third correct answer starts the Betal reveal")
+			check(encounter.cutscene.sequence_id == "betal_reveal" and not level.return_to_boss_armed, "Boss handoff stays locked while the reveal plays")
+			encounter.cutscene.renderer.finish()
+			check(await wait_phase(encounter, "finale_complete"), "Reveal finishes back in the forest instead of jumping straight to combat")
+	check(encounter.story_index == 3 and level.return_to_boss_armed and player.control_enabled, "Three completed visits and the reveal arm the return crossing")
+	check(not player.carrying_betal and not encounter.betal_at_tree and is_instance_valid(level.betal_companion), "Revealed Betal floats beside Vikram instead of returning to the tree")
+	check(level.betal_companion.follow_target == player, "Betal accompanies Vikram on the return walk")
+	var gate_x: float = level.get_node("BossReturnGate").position.x
+	player.position = Vector2(gate_x - 30, 13)
+	level.return_previous_x = gate_x - 35
+	await frames(1)
+	player.position = Vector2(gate_x + 35, 13)
+	await frames(2)
+	check(not level.boss_transitioning, "Crossing the gate toward the tree does not start the boss")
+	Input.action_press("vikram_left")
+	for index: int in range(180):
+		if level.boss_transitioning:
+			break
+		await frames(1)
+	check(level.boss_transitioning and not player.control_enabled and is_instance_valid(level.flow_cover), "Returning across the bridge starts a single fade to the boss")
+	for index: int in range(180):
+		if current_scene != null and current_scene.scene_file_path == "res://scenes/levels/JungleBossArena.tscn":
+			break
+		await frames(1)
+	Input.action_release("vikram_left")
+	var arena: Node = current_scene
+	check(arena.scene_file_path == "res://scenes/levels/JungleBossArena.tscn", "The temporary cutscene handoff loads the production boss arena")
+	if arena.scene_file_path != "res://scenes/levels/JungleBossArena.tscn":
+		quit(1)
+		return
+	check(not arena.boss_fight.active and not arena.player.control_enabled, "Arena combat waits until the arrival fade is clear")
+	await frames(75)
+	check(arena.boss_fight.active and arena.player.control_enabled, "The boss fight begins after fading into the arena")
+	check(is_instance_valid(arena.betal_companion) and arena.betal_companion.follow_target == null, "Betal hovers beside the arena starting position during the battle")
+	var anchor: Vector2 = arena.betal_companion.hover_anchor
+	check(anchor.distance_to(arena.player.spawn_point + Vector2(-28, -64)) < 0.1, "Betal's battle perch is beside Vikram's original spawn")
+	arena.player.position.x += 100
+	await frames(10)
+	check(arena.betal_companion.hover_anchor == anchor, "Betal stays at the battle entry when Vikram advances")
+	current_scene.queue_free()
+	await frames(3)
+	print("FOREST BOSS FLOW: %d failure(s)" % failures)
+	quit(1 if failures else 0)

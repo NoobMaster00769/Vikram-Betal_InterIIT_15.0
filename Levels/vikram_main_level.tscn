@@ -15664,3 +15664,9 @@ frame_progress = 0.71541727
 position = Vector2(-528, -47)
 animation = &"vanish attack"
 frame_progress = 0.56399584
+
+[node name="ForestSpawn" type="Marker2D" parent="."]
+position = Vector2(-352, -2)
+
+[node name="BossReturnGate" type="Marker2D" parent="."]
+position = Vector2(-192, 14)

@@ -5,14 +5,11 @@ signal sword_hit(target: Node)
 signal damaged(amount: int)
 signal fell
 
-<<<<<<< Updated upstream
 const SKID_MIN_SPEED_RATIO := 0.6
 const SKID_PLANT_WINDOW := 0.05
 const SKID_CONTACT_X := 10.0
 
-=======
 @export var sword_damage: int = 1
->>>>>>> Stashed changes
 @export var run_speed: float = 115.0
 @export var acceleration: float = 1050.0
 @export var braking: float = 1450.0
@@ -165,15 +162,11 @@ func _physics_process(delta: float) -> void:
 		velocity.y *= 0.48
 	var speed := run_speed
 	var rate := acceleration if absf(direction) > 0.05 else braking
-<<<<<<< Updated upstream
 	var previous_speed := velocity.x
-	if attack_left > 0:
-=======
 	if hurt_motion > 0:
 		hurt_motion = maxf(0.0, hurt_motion - delta)
 		velocity.x = move_toward(velocity.x, 0.0, 260.0 * delta)
 	elif attack_left > 0:
->>>>>>> Stashed changes
 		# Plant the feet through the swing, queued combo, and recovery.
 		velocity.x = 0.0
 		jump_buffer = 0.0
@@ -350,11 +343,8 @@ func take_damage(amount: int = 1, knockback: Vector2 = Vector2.ZERO) -> void:
 	impact.emit(2.0)
 
 func respawn() -> void:
-<<<<<<< Updated upstream
 	_clear_skid()
-=======
 	fell.emit()
->>>>>>> Stashed changes
 	global_position = spawn_point
 	velocity = Vector2.ZERO
 	attack_left = 0

@@ -1,6 +1,8 @@
 extends Node2D
 ## Jungle arena director. The authored level remains the source of terrain/art.
 const ENEMY = preload("res://scripts/level/jungle_combatant.gd")
+const PIXEL_FONT: Font = preload("res://assets/menu/fonts/PixelifySans.ttf")
+const TITLE_FONT: Font = preload("res://assets/menu/fonts/GrenzeGotisch.ttf")
 const HEALTH_BAR = preload("res://scripts/level/jungle_health_bar.gd")
 const ARROW = preload("res://scripts/level/jungle_boss_arrow.gd")
 const MINT := Color("94e0bb")
@@ -617,6 +619,7 @@ func _label(text_value: String, at: Vector2, dimensions: Vector2, font_size: int
 	label.position = at
 	label.size = dimensions
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	label.add_theme_font_override("font", PIXEL_FONT)
 	label.add_theme_font_size_override("font_size", font_size)
 	label.add_theme_color_override("font_color", tint)
 	label.add_theme_color_override("font_shadow_color", Color(0.02, 0.03, 0.03, 0.9))
@@ -648,12 +651,14 @@ func _build_hud() -> void:
 		panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		hud.add_child(panel)
 	result_card.hide()
-	boss_title = _label("ASCETIC", Vector2.ZERO, Vector2.ZERO, 23, GOLD)
+	boss_title = _label("Ascetic", Vector2.ZERO, Vector2.ZERO, 22, Color("d6ccba"))
+	boss_title.add_theme_font_override("font", PIXEL_FONT)
 	phase_label = _label("", Vector2.ZERO, Vector2.ZERO, 14, Color("a6b7a4"))
 	health_label = _label("", Vector2.ZERO, Vector2.ZERO, 19, Color("eee2c4"))
 	health_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
-	health_label.text = "VIKRAM"
-	health_count = _label("", Vector2.ZERO, Vector2.ZERO, 15, Color("d6c39b"))
+	health_label.text = "Vikram"
+	health_label.add_theme_font_size_override("font_size", 18)
+	health_count = _label("", Vector2.ZERO, Vector2.ZERO, 14, Color("ada99b"))
 	health_count.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	player_bar.player_style = true
 	hud.add_child(boss_bar)
@@ -665,6 +670,10 @@ func _build_hud() -> void:
 	player_bar.max_value = PLAYER_MAX_HEALTH
 	player_bar.value = PLAYER_MAX_HEALTH
 	result_label = _label("", Vector2.ZERO, Vector2.ZERO, 32, GOLD)
+	result_label.add_theme_font_override("font", TITLE_FONT)
+	result_label.add_theme_font_size_override("font_size", 42)
+	entrance_name.add_theme_font_override("font", TITLE_FONT)
+	entrance_name.add_theme_font_size_override("font_size", 46)
 	result_label.hide()
 	_layout_hud()
 	hud.hide()
@@ -679,21 +688,21 @@ func _layout_hud() -> void:
 	entrance_name.position = Vector2(0, h * 0.28 + 38)
 	entrance_name.size = Vector2(w, 55)
 	var margin := 32.0
-	var boss_width := minf(680, w * 0.62)
+	var boss_width := minf(600, w * 0.55)
 	var boss_x := (w - boss_width) * 0.5
-	boss_title.position = Vector2(boss_x, h - 113)
-	boss_title.size = Vector2(boss_width, 34)
-	boss_bar.position = Vector2(boss_x, h - 67)
-	boss_bar.size = Vector2(boss_width, 18)
-	phase_label.position = Vector2(boss_x, h - 39)
-	phase_label.size = Vector2(boss_width, 24)
-	var player_width := minf(280, w * 0.32)
+	boss_title.position = Vector2(boss_x, h - 84)
+	boss_title.size = Vector2(boss_width, 28)
+	boss_bar.position = Vector2(boss_x, h - 48)
+	boss_bar.size = Vector2(boss_width, 15)
+	phase_label.position = Vector2(boss_x, h - 29)
+	phase_label.size = Vector2(boss_width, 22)
+	var player_width := minf(260, w * 0.28)
 	health_label.position = Vector2(margin, margin - 8)
 	health_label.size = Vector2(player_width - 85, 27)
 	health_count.position = Vector2(margin + player_width - 85, margin - 4)
 	health_count.size = Vector2(85, 22)
-	player_bar.position = Vector2(margin, margin + 28)
-	player_bar.size = Vector2(player_width, 25)
+	player_bar.position = Vector2(margin, margin + 22)
+	player_bar.size = Vector2(player_width, 17)
 	var card_width := minf(w - 48, 580)
 	result_card.position = Vector2((w - card_width) * 0.5, h * 0.38)
 	result_card.size = Vector2(card_width, 112)

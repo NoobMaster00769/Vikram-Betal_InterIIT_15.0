@@ -25,7 +25,8 @@ func run_checks() -> void:
 	check(f.active and f.phase == 1, "Play boots directly into phase one")
 	check(f.player_health == 24 and p.sword_damage == 2 and b.health == 16, "Tuned balance keeps Vikram health and damage while increasing boss health")
 	check(f.player_bar.max_value == 24 and f.boss_bar.max_value == 16, "Health bars match the easier balance")
-	check(f.boss_title.text == "ASCETIC" and f.phase_label.text == "", "HUD uses Ascetic and omits guard-wave text")
+	check(f.boss_title.text == "Ascetic" and f.phase_label.text == "", "HUD uses Ascetic and omits guard-wave text")
+	check(f.health_label.get_theme_font("font").resource_path.ends_with("PixelifySans.ttf") and f.boss_title.get_theme_font("font").resource_path.ends_with("PixelifySans.ttf"), "Both health labels use the same simple pixel font")
 	check(f.hud.find_children("*", "Button", true, false).is_empty(), "Combat HUD has no restart button")
 	var scene_before_restart_key := current_scene.get_instance_id()
 	var restart_key := InputEventKey.new()
@@ -37,7 +38,7 @@ func run_checks() -> void:
 	Input.parse_input_event(restart_key)
 	check(current_scene.get_instance_id() == scene_before_restart_key, "R no longer restarts the encounter")
 	check(f.hud.find_children("*", "Label", true, false).all(func(label): return not "LMB" in label.text and not "Retry" in label.text), "Top-right control instructions are removed")
-	check(f.player_bar.player_style and not f.boss_bar.player_style and not f.player_card.visible and not f.boss_card.visible, "Player and boss use distinct framed health bars without the old UI boxes")
+	check(f.player_bar.player_style and not f.boss_bar.player_style and not f.player_card.visible and not f.boss_card.visible, "Player and boss health bars have no UI boxes")
 	check(p.is_on_floor() and absf(p.position.y + 4) < 0.2, "Changed top ground row has matching collision")
 	check(p.collision_mask == 5 and b.collision_mask == 7, "Actors collide with terrain and one another")
 	p.invulnerability = 100

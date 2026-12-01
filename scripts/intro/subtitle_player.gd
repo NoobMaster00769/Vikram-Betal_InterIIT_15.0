@@ -54,7 +54,7 @@ func update_time(time: float) -> void:
 		var next_line: Dictionary = lines[cursor]
 		var content: String = str(next_line.get("text", ""))
 		var speaker: String = str(next_line.get("speaker", "narrator"))
-		var character: bool = speaker in ["character", "umar", "marvi", "nachiketa", "father", "yama", "vikram"]
+		var character: bool = speaker in ["character", "umar", "marvi", "nachiketa", "father", "yama", "vikram", "sorcerer", "betal_whisper"]
 		var font_size: int = int(next_line.get("font_size", default_font_size)) + accessibility_size_offset
 		add_theme_font_size_override("normal_font_size", font_size)
 		add_theme_font_size_override("italics_font_size", font_size)
@@ -75,4 +75,4 @@ func update_time(time: float) -> void:
 	var reveal: float = float(line.get("characters_per_second", speed))
 	visible_characters = mini(line_length, int(elapsed * reveal))
 	var end: float = float(line.get("hold", 3.0)) + float(line_length) / reveal
-	modulate.a = 1.0 - clampf((elapsed - end) / fade_seconds, 0.0, 1.0)
+	modulate.a = float(line.get("alpha", 1.0)) * (1.0 - clampf((elapsed - end) / fade_seconds, 0.0, 1.0))

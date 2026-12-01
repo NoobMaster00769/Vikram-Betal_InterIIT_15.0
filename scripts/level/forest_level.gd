@@ -3,6 +3,14 @@ extends Node2D
 const PLAYER = preload("res://scenes/player/Vikram.tscn")
 @export_file("*.tscn") var pabuji_next_level_scene: String = ""
 @export var boss_test_mode: bool = false
+@export var boss_story_entry: bool = false
+const BOSS_ARENA := "res://scenes/levels/JungleBossArena.tscn"
+var return_to_boss_armed := false
+var boss_transitioning := false
+var return_previous_x := 0.0
+var betal_companion: Node2D
+var flow_cover: ColorRect
+signal boss_transition_started
 var boss_fight: Node2D
 var player: CharacterBody2D
 var camera: Camera2D
@@ -47,10 +55,18 @@ func _ready() -> void:
 	for action: StringName in InputMap.get_actions():
 		if String(action).begins_with("vikram_"):
 			Input.action_release(action)
-	boss_fight = preload("res://scripts/level/jungle_boss_fight.gd").new()
-	boss_fight.name = "JungleBossFight"
-	add_child(boss_fight)
+	# The preview actors belong to the arena, not to the three forest journeys.
+	for title: String in ["Final Boss", "Skeleton Summon", "Skeleton Archer", "Special Summon"]:
+		var art := get_node_or_null(title) as CanvasItem
+		if art != null:
+			art.hide()
 	if boss_test_mode:
+		boss_fight = preload("res://scripts/level/jungle_boss_fight.gd").new()
+		boss_fight.name = "JungleBossFight"
+		add_child(boss_fight)
+		_add_betal_companion(false)
+		if boss_story_entry:
+			_reveal_boss_arena()
 		return
 	var encounter: Node = preload("res://scripts/level/betal_tree_encounter.gd").new()
 	encounter.name = "BetalTreeEncounter"
@@ -59,7 +75,8 @@ func _ready() -> void:
 
 func _starting_position() -> Vector2:
 	# Follow the authored starting bank when the level is shortened or moved.
-	var spawn_x := left_edge + 48.0
+	var marker := get_node_or_null("ForestSpawn") as Marker2D
+	var spawn_x := marker.position.x if marker != null else left_edge + 48.0
 	var floor_y := INF
 	for collider: CollisionShape2D in $TerrainCollision.get_children():
 		var rectangle := collider.shape as RectangleShape2D
@@ -147,6 +164,7 @@ func _update_pixel_zoom() -> void:
 	camera.zoom = Vector2.ONE * pixel_scale / maxf(stretch, 0.01)
 
 func _physics_process(delta: float) -> void:
+	_check_boss_return()
 	_update_pixel_zoom()
 	var look: float = player.facing * 25
 	var target := Vector2(player.position.x + look, CAMERA_Y)
@@ -162,3 +180,78 @@ func _process(_delta: float) -> void:
 	# drift between the fixed player steps and create a vibrating silhouette.
 	player.snap_visual_to_pixels(pixel_scale)
 	$ForestBackground.align_to_camera(camera)
+
+func arm_boss_return() -> void:
+	if return_to_boss_armed or boss_transitioning:
+		return
+	return_to_boss_armed = true
+	return_previous_x = player.position.x
+	_add_betal_companion(true)
+
+func _add_betal_companion(follow_player: bool) -> void:
+	if is_instance_valid(betal_companion):
+		return
+	betal_companion = preload("res://scripts/level/betal_companion.gd").new()
+	betal_companion.name = "BetalCompanion"
+	betal_companion.hover_anchor = player.position + Vector2(-28, -64)
+	if follow_player:
+		betal_companion.follow_target = player
+	add_child(betal_companion)
+
+func _check_boss_return() -> void:
+	if not return_to_boss_armed or boss_transitioning or not player.control_enabled:
+		return
+	var gate := get_node("BossReturnGate") as Marker2D
+	var x := player.position.x
+	var crossed_left := return_previous_x > gate.position.x and x <= gate.position.x and x < return_previous_x
+	return_previous_x = x
+	if crossed_left and absf(player.position.y - gate.position.y) < 110:
+		_enter_boss_arena()
+
+func _make_flow_cover(alpha: float) -> ColorRect:
+	var layer := CanvasLayer.new()
+	layer.name = "BossHandoffFade"
+	layer.layer = 150
+	add_child(layer)
+	var cover := ColorRect.new()
+	cover.color = Color(0, 0, 0, alpha)
+	cover.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	layer.add_child(cover)
+	cover.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	return cover
+
+func _enter_boss_arena() -> void:
+	if boss_transitioning:
+		return
+	boss_transitioning = true
+	return_to_boss_armed = false
+	player.control_enabled = false
+	player.velocity = Vector2.ZERO
+	player.attack_left = 0
+	player.combo_queued = false
+	player.sprite.play("Idle")
+	boss_transition_started.emit()
+	flow_cover = _make_flow_cover(0)
+	var fade := create_tween()
+	fade.tween_property(flow_cover, "color:a", 1.0, 0.75).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	await fade.finished
+	# The arena hosts the cinematic behind this completed fade, ready for impact cut.
+	get_tree().change_scene_to_file(BOSS_ARENA)
+
+func _reveal_boss_arena() -> void:
+	boss_fight.active = false
+	player.control_enabled = false
+	flow_cover = _make_flow_cover(1)
+	var cinematic: CanvasLayer = preload("res://scenes/cutscene/CutscenePlayer.tscn").instantiate()
+	add_child(cinematic)
+	var finale: Node = preload("res://scripts/finale/finale_flow.gd").new()
+	finale.cutscene_player = cinematic
+	add_child(finale)
+	finale.on_boss_trigger_reached()
+	flow_cover.hide()
+	await finale.boss_intro_finished
+	player.control_enabled = true
+	boss_fight.active = true
+	cinematic.queue_free()
+	finale.queue_free()
+	flow_cover.get_parent().queue_free()
