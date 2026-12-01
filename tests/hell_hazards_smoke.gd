@@ -32,6 +32,7 @@ func verify_death(surface: Vector2) -> void:
 func run() -> void:
 	level = load("res://Levels/hell_level.tscn").instantiate()
 	root.add_child(level)
+	level.tutorial.close_book()
 	await process_frame
 	level.set_physics_process(false)
 	level.player.set_physics_process(false)

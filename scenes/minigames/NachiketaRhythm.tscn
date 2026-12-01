@@ -921,7 +921,7 @@ mouse_filter = 2
 theme_override_colors/font_color = Color(0.188235, 0.152941, 0.207843, 1)
 theme_override_fonts/font = ExtResource("3_67vah")
 theme_override_font_sizes/font_size = 26
-text = "Press the matching arrow key or W, A, S, D\nwhen it reaches the marker. You can also\nclick the matching instrument button."
+text = "Use arrows or W, A, S, D as notes reach the line.\nThe matching instrument button works too."
 horizontal_alignment = 1
 vertical_alignment = 1
 
@@ -945,7 +945,7 @@ mouse_filter = 2
 theme_override_colors/font_color = Color(0.188235, 0.152941, 0.207843, 1)
 theme_override_fonts/font = ExtResource("3_67vah")
 theme_override_font_sizes/font_size = 26
-text = "Cleared phrases advance automatically.\nGentle timing allows one mistake.\nPrecise timing requires every note.\nPress R to restart the current phrase."
+text = "Reach 75% accuracy to clear a phrase.\nGentle timing gives you a wider window.\nPress R to restart the current phrase."
 horizontal_alignment = 1
 vertical_alignment = 1
 

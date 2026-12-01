@@ -1,0 +1,65 @@
+[
+  {
+    "name": "Mālsarī",
+    "bpm": 84,
+    "notes": [
+      {"beat": 0, "lane": "up", "symbol": "half", "sound": "sa"},
+      {"beat": 1, "lane": "down", "symbol": "quarter", "sound": "ga"},
+      {"beat": 2, "lane": "down", "symbol": "quarter", "sound": "ga"},
+      {"beat": 3, "lane": "right", "symbol": "quarter", "sound": "pa"},
+      {"beat": 4, "lane": "right", "symbol": "quarter", "sound": "pa"},
+      {"beat": 5, "lane": "down", "symbol": "quarter", "sound": "ga"},
+      {"beat": 6, "lane": "up", "symbol": "quarter", "sound": "sa"}
+    ]
+  },
+  {
+    "name": "Bilāval",
+    "bpm": 90,
+    "notes": [
+      {"beat": 0, "lane": "up", "symbol": "half", "sound": "sa"},
+      {"beat": 1, "lane": "down", "symbol": "quarter", "sound": "ga"},
+      {"beat": 1.5, "lane": "right", "symbol": "eighth", "sound": "pa"},
+      {"beat": 2, "lane": "up", "symbol": "quarter", "sound": "ma"},
+      {"beat": 3, "lane": "down", "symbol": "quarter", "sound": "ga"},
+      {"beat": 3.5, "lane": "left", "symbol": "eighth", "sound": "re"},
+      {"beat": 4, "lane": "down", "symbol": "quarter", "sound": "ga"},
+      {"beat": 4.5, "lane": "left", "symbol": "eighth", "sound": "re"},
+      {"beat": 5, "lane": "up", "symbol": "quarter", "sound": "sa"},
+      {"beat": 6, "lane": "down", "symbol": "quarter", "sound": "dhin"},
+      {"beat": 6.5, "lane": "left", "symbol": "eighth", "sound": "na"},
+      {"beat": 8, "lane": "right", "symbol": "quarter", "sound": "pa"},
+      {"beat": 8.5, "lane": "up", "symbol": "eighth", "sound": "ma"},
+      {"beat": 9, "lane": "down", "symbol": "quarter", "sound": "ga"},
+      {"beat": 10, "lane": "left", "symbol": "quarter", "sound": "re"},
+      {"beat": 11, "lane": "up", "symbol": "quarter", "sound": "sa"}
+    ]
+  },
+  {
+    "name": "Bilāval Reprise",
+    "bpm": 92,
+    "notes": [
+      {"beat": 0, "lane": "up", "symbol": "half", "sound": "sa"},
+      {"beat": 1, "lane": "down", "symbol": "quarter", "sound": "ga"},
+      {"beat": 2, "lane": "right", "symbol": "quarter", "sound": "pa"},
+      {"beat": 3, "lane": "up", "symbol": "quarter", "sound": "ma"},
+      {"beat": 4, "lane": "down", "symbol": "quarter", "sound": "ga"},
+      {"beat": 4.5, "lane": "left", "symbol": "eighth", "sound": "re"},
+      {"beat": 5, "lane": "up", "symbol": "quarter", "sound": "sa"},
+      {"beat": 6, "lane": "right", "symbol": "quarter", "sound": "pa"},
+      {"beat": 7, "lane": "left", "symbol": "quarter", "sound": "dha"},
+      {"beat": 8, "lane": "right", "symbol": "quarter", "sound": "ni"},
+      {"beat": 9, "lane": "left", "symbol": "quarter", "sound": "dha"},
+      {"beat": 10, "lane": "right", "symbol": "quarter", "sound": "pa"},
+      {"beat": 11, "lane": "up", "symbol": "quarter", "sound": "ma"},
+      {"beat": 12, "lane": "down", "symbol": "quarter", "sound": "ga"},
+      {"beat": 12.5, "lane": "left", "symbol": "eighth", "sound": "re"},
+      {"beat": 13, "lane": "down", "symbol": "quarter", "sound": "ga"},
+      {"beat": 14, "lane": "left", "symbol": "quarter", "sound": "re"},
+      {"beat": 16, "lane": "up", "symbol": "quarter", "sound": "sa"},
+      {"beat": 17, "lane": "down", "symbol": "quarter", "sound": "ga"},
+      {"beat": 17.5, "lane": "left", "symbol": "eighth", "sound": "dha"},
+      {"beat": 18, "lane": "right", "symbol": "quarter", "sound": "pa"},
+      {"beat": 19, "lane": "up", "symbol": "quarter", "sound": "sa"}
+    ]
+  }
+]

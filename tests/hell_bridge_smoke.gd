@@ -19,6 +19,29 @@ func run() -> void:
 	check(level.get_node("BridgeMotion/DeckCollision").get_child_count() == 9, "Bridge deck has authored collision along all planks")
 	root.add_child(level)
 	current_scene = level
+	check(paused and level.tutorial.visible, "Hell opens its tutorial on entry")
+	var preview = level.tutorial.preview
+	var terrain: Array[Node] = preview.viewport.find_children("*", "TileMapLayer", true, false)
+	check(terrain.any(func(layer): return layer.tile_map_data == level.get_node("Main Layer").tile_map_data and not layer.collision_enabled), "The preview renders the actual Hell terrain without running its collisions")
+	for lesson in range(3):
+		preview.show_lesson(lesson, true)
+		var shape: Texture2D = preview.hero.sprite_frames.get_frame_texture(preview.hero.animation, preview.hero.frame)
+		check(is_equal_approx(preview.hero.position.y + shape.get_height() * preview.hero.scale.y, preview.hero_feet.y), "Preview %d aligns Nachiketa’s feet with the action" % (lesson + 1))
+	preview.show_lesson(0, false)
+	await create_timer(0.43).timeout
+	level.tutorial.next_button.pressed.emit()
+	await create_timer(0.54).timeout
+	check(level.tutorial.page == 1 and level.tutorial.heading.text == "Guardian Trials", "The shared turn opens the guardian lesson")
+	level.tutorial.close_book()
+	await create_timer(0.9).timeout
+	check(not paused and level.tutorial_button.visible, "The closed tome flies into the HUD")
+	var alt := InputEventKey.new()
+	alt.keycode = KEY_ALT
+	alt.pressed = true
+	Input.parse_input_event(alt)
+	await process_frame
+	check(paused and level.tutorial.visible, "Alt reopens the Hell tutorial")
+	level.tutorial.close_book()
 	level.set_physics_process(false)
 	await frames(2)
 	var player = level.player

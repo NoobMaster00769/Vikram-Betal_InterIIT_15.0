@@ -39,6 +39,7 @@ func run() -> void:
 		quit(1)
 		return
 	hell.set_physics_process(false)
+	hell.tutorial.close_book()
 	check(not forest.is_inside_tree(), "Forest is retained outside the tree without active collisions")
 	check(is_instance_valid(hell.boat) and hell.boat_prompt != null, "Boat and paper interaction prompt are present")
 	check(not hell.try_board_boat(), "Boat cannot bypass unfinished guardian challenges")
@@ -80,7 +81,10 @@ func run() -> void:
 	encounter._on_answer(1 - correct)
 	await create_timer(0.7).timeout
 	encounter.question_panel.finish_verdict()
-	await create_timer(1.5).timeout
+	for frame in range(240):
+		if encounter.phase == "question":
+			break
+		await process_frame
 	check(encounter.phase == "question" and encounter.nachiketa_hell_completed, "Wrong answer retries the question without replaying hell")
 	encounter._on_answer(correct)
 	await create_timer(0.7).timeout

@@ -50,6 +50,7 @@ func open_guardian() -> void:
 func run() -> void:
 	level = load("res://Levels/hell_level.tscn").instantiate()
 	root.add_child(level)
+	level.tutorial.close_book()
 	await physics_frame
 	await physics_frame
 	level.set_physics_process(false)
@@ -162,10 +163,15 @@ func run() -> void:
 	check(level._crossed_locked_passage(Vector2(100, 80)), "Second guardian blocks leftward passage")
 	check(not level.atmosphere.liquid_contact(Vector2(450, 240)).is_finite(), "Air below the middle platform has no invisible death plane")
 	await open_guardian()
-	check(level.minigame.has_method("_press_note"), "Second challenge is rhythm")
-	for phrase_index: int in level.minigame.best_hits.size():
-		level.minigame.best_hits[phrase_index] = level.minigame._note_count(phrase_index)
-	level.minigame._complete_phrases()
+	check(level.minigame.has_method("_press_lane"), "Second challenge is rhythm")
+	for phrase in level.minigame.chart:
+		level.minigame._start_round()
+		for note in phrase.notes:
+			level.minigame._advance(note.time)
+			level.minigame._judge(note.lane)
+		level.minigame._advance(float(phrase.notes.back().time) + 0.60)
+		if level.minigame.phase == level.minigame.Phase.RESULT:
+			level.minigame._primary_action()
 	check(level.minigame.result_panel.visible, "Rhythm victory shows Continue popup")
 	level.minigame.continue_button.pressed.emit()
 	await create_timer(0.7).timeout

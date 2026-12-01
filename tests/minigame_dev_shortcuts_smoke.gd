@@ -25,6 +25,7 @@ func f2(pressed: bool = true, echo: bool = false) -> void:
 func run() -> void:
 	var level = load("res://Levels/hell_level.tscn").instantiate()
 	root.add_child(level)
+	level.tutorial.close_book()
 	await frames(3)
 	for index in 3:
 		level.active_index = index
@@ -44,7 +45,7 @@ func run() -> void:
 			game._rotate_tile(0, 1)
 		elif index == 1:
 			game.completed.connect(func(_accuracy: float) -> void: completions[0] += 1)
-			game._listen()
+			game._start_round()
 		else:
 			game.trial_completed.connect(func() -> void: completions[0] += 1)
 			var moved := false
@@ -62,8 +63,8 @@ func run() -> void:
 		if index == 0:
 			check(game.solved and game.tile_steps.all(func(v): return v == 0) and game.tile_nodes.all(func(t): return is_zero_approx(t.rotation)), "F2 restores every mandala tile, including an active turn")
 		elif index == 1:
-			check(game.phase == game.Phase.COMPLETE and game.total_hits == game.total_notes and game.round_index == 2, "F2 completes all rhythm phrases with full accuracy")
-			check(game.sounds.all(func(audio): return not audio.playing) and not game.click.playing, "Rhythm completion stops demonstration audio")
+			check(game.phase == game.Phase.COMPLETE and game._accuracy() == 1.0 and game.round_index == game.chart.size() - 1, "F2 completes all rhythm phrases with full accuracy")
+			check(game.hit_audio.values().all(func(audio): return not audio.playing) and not game.timeline.playing, "Rhythm completion stops demonstration audio")
 		else:
 			await create_timer(0.6).timeout
 			check(game._state == game.State.WON and game._raja.y == 0 and not game._enemy_pending, "F2 wins chess and cancels the pending AI turn")

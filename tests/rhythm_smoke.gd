@@ -1,116 +1,91 @@
 extends SceneTree
-## Standalone: Godot --headless --path . --script res://tests/rhythm_smoke.gd
+
 var failures := 0
-var game: Control
-var completed_count := 0
 
 func _initialize() -> void:
-	call_deferred("_run")
+	run.call_deferred()
 
-func check(value: bool, description: String) -> void:
-	if value: print("PASS: " + description)
-	else:
-		failures += 1
-		push_error("FAIL: " + description)
+func check(ok: bool, message: String) -> void:
+	print(("PASS: " if ok else "FAIL: ") + message)
+	failures += int(not ok)
 
-func _run() -> void:
-	game = load("res://scenes/minigames/NachiketaRhythm.tscn").instantiate()
+func press(key: Key) -> void:
+	var event := InputEventKey.new()
+	event.physical_keycode = key
+	event.pressed = true
+	Input.parse_input_event(event)
+
+func run() -> void:
+	var game = load("res://scenes/minigames/NachiketaRhythm.tscn").instantiate()
 	root.add_child(game)
+	paused = true
+	var opening = game.get_node_or_null("BookOpening")
+	if opening != null:
+		opening.finish()
+	check(game.get_node("BookCanvas/BookSpread").visible and game.get_node("BookCanvas/RightPage/Tabla").is_visible_in_tree(), "Original book spread and instruments are visible")
+	game.get_node("BookCanvas/HelpTab").pressed.emit()
+	check(game.get_node("BookCanvas/HowToPlay").is_visible_in_tree(), "Original How to Play tab opens")
+	game.get_node("BookCanvas/InstrumentsTab").pressed.emit()
+	game.get_node("BookCanvas/RightPage/Bansuri/SaButton").pressed.emit()
+	check(game.hit_audio["sa"].playing, "Original instrument button still previews its sound")
+	check(game.chart.size() == 3 and game.notes.size() == 7, "Playable phrases load from the authored chart")
+	check(game.LANES == ["up", "down", "left", "right"], "Four lanes follow the requested order")
+	game.primary.pressed.emit()
+	check(game.phase == game.Phase.COUNTDOWN and game.timeline.playing, "Start begins a three-beat audio countdown")
+	game._advance(0.0)
+	press(KEY_W)
 	await process_frame
-	game.set_process(false)
-	game.completed.connect(func(_accuracy: float): completed_count += 1)
-	check(game.note_buttons.size() == 6 and game.sounds.size() == 6, "Six playable notes and audio cues")
-	check(game.slots[0].visible and not game.slots[4].visible, "Only current phrase notes are shown")
-	game._listen()
-	game._press_note(0)
-	check(game.hits == 0 and game.next_note == 0, "Input locked during demonstration")
-	advance_to_play()
-	game._process(10)
-	check(game.phase == game.Phase.RESULT and game.hits == 0, "Missed phrase finishes and offers retry")
-	game._primary()
-	check(game.round_index == 0, "Retry preserves current phrase")
-	advance_to_play()
-	game._press_note(1)
-	check(game.hits == 0 and game.marks[0].text == "wrong", "Wrong instrument is rejected")
-	game._process(10)
-	for round_number in range(3):
-		game._primary()
-		advance_to_play()
-		var phrase: Array = game.PHRASES[game.round_index]
-		for i in range(phrase.size()):
-			game.elapsed = i * game.beat_seconds
-			game._process(0)
-			if phrase[i] >= 0:
-				var event := InputEventKey.new()
-				event.physical_keycode = game.KEYS[phrase[i]]
-				event.pressed = true
-				game._unhandled_key_input(event)
-		game._process(game.beat_seconds * 2)
-		if round_number < 2:
-			check(not game.result_panel.visible, "Earlier phrases keep the completion popup hidden")
-		check(game.hits == phrase.filter(func(n): return n >= 0).size(), "Phrase %d matches via keyboard with correct rhythm" % (round_number + 1))
-	check(game.phase == game.Phase.COMPLETE and completed_count == 1, "All phrases emit completion once")
-	var auto_exits: Array = []
-	game.exit_requested.connect(func(): auto_exits.append(true))
-	check(not game.primary.visible and auto_exits.is_empty(), "Completion hides replay and holds the final message")
-	check(game.result_panel.visible and game.result_shade.visible and game.continue_button.has_focus(), "Third rhythm shows a focused Continue popup")
-	await create_timer(1.4).timeout
-	check(auto_exits.is_empty() and not game._closed, "Completion waits for Continue instead of returning automatically")
+	await process_frame
+	check(game.perfect == 1 and game.combo == 1 and game.flash_text[0] == "Perfect", "W matches the first Up note and gives immediate feedback")
+	game._advance(float(game.notes[1].time) + 0.10)
+	press(KEY_DOWN)
+	await process_frame
+	await process_frame
+	check(game.good == 1 and game.combo == 2, "Arrow input inside the outer window gives Good")
+	press(KEY_LEFT)
+	await process_frame
+	await process_frame
+	check(game.strays == 1 and game.combo == 0 and game.flash_text[2] == "Off beat", "An off-beat press resets combo without consuming a different lane")
+	game._advance(float(game.notes[2].time) + game._hit_window() + 0.01)
+	check(game.misses == 1 and game.judgments[2] == game.Judgment.MISS, "A note that passes the window registers Miss")
+	game._advance(float(game.notes.back().time) + 0.65)
+	check(game.phase == game.Phase.RESULT and not game.passed and game.primary.text == "Retry phrase", "A failed run can retry")
+	game.primary.pressed.emit()
+	check(game.perfect == 0 and game.misses == 0 and game.strays == 0, "Retry resets the attempt")
+
+	# Override a single attempt to exercise overlapping windows and a same-time chord.
+	var overlap: Array[Dictionary] = [
+		{"time": 0.0, "lane": 0, "symbol": "quarter", "sound": "sa"},
+		{"time": 0.18, "lane": 0, "symbol": "eighth", "sound": "sa"},
+		{"time": 0.18, "lane": 1, "symbol": "half", "sound": "ga"},
+	]
+	game.notes = overlap
+	var overlap_lanes: Array[Array] = [[0, 1], [2], [], []]
+	game.lane_notes = overlap_lanes
+	game._reset_attempt()
+	game._advance(0.12)
+	game._judge(0)
+	game._judge(1)
+	check(game.judgments == [game.Judgment.PENDING, game.Judgment.PERFECT, game.Judgment.PERFECT], "Closest pending note wins and simultaneous lanes resolve independently")
+
+	game._prepare_round()
+	for round_number in game.chart.size():
+		game._start_round()
+		for note in game.notes:
+			game._advance(note.time)
+			game._judge(note.lane)
+		game._advance(float(game.notes.back().time) + 0.6)
+		if round_number < game.chart.size() - 1:
+			check(game.primary.text == "Next phrase", "A cleared phrase offers the next chart")
+			game._primary_action()
+	check(game.phase == game.Phase.COMPLETE and game.result_panel.visible and game.continue_button.has_focus(), "Final result presents centered Continue")
+	var accuracy := [-1.0]
+	var exits := [0]
+	game.completed.connect(func(value: float): accuracy[0] = value)
+	game.exit_requested.connect(func(): exits[0] += 1)
 	game.continue_button.pressed.emit()
 	game.continue_button.pressed.emit()
-	await create_timer(0.7).timeout
-	check(auto_exits.size() == 1, "Continue closes the book and returns exactly once")
-	game.queue_free()
-	await process_frame
-	game = load("res://scenes/minigames/NachiketaRhythm.tscn").instantiate()
-	root.add_child(game)
-	await process_frame
-	game.set_process(false)
-	game._primary()
-	check(game.note_buttons[0].disabled, "Instrument UI locks during demonstration")
-	game.phase = game.Phase.RESULT
-	game._toggle_timing()
-	check(is_equal_approx(game._window(), .2), "Precise timing changes hit window")
-	# Silent beat must also be respected.
-	game.round_index = 2
-	game._listen()
-	advance_to_play()
-	for i in range(8):
-		game.elapsed = i * game.beat_seconds
-		game._process(0)
-		game._press_note(maxi(game.PHRASES[2][i], 0))
-	game._process(2)
-	check(game.phase == game.Phase.RESULT and game._rest_failed(), "Playing on a rest requires a retry")
-	# Gentle mode accepts slower reactions and one mistake without removing rhythm.
-	game._toggle_timing()
-	game.round_index = 0
-	game._listen()
-	advance_to_play()
-	check(is_equal_approx(game.beat_seconds, 60.0 / 64.0), "Gentle mode uses the slower tempo")
-	for i in range(4):
-		game.elapsed = i * game.beat_seconds + .38
-		game._process(0)
-		if i != 1: game._press_note(game.PHRASES[0][i])
-	game._process(2)
-	check(game.hits == 3 and game.primary.text == "Next phrase", "Gentle mode accepts late notes and passes with one miss")
-	game._listen()
-	advance_to_play()
-	for i in range(2):
-		game.elapsed = i * game.beat_seconds
-		game._process(0)
-		game._press_note(game.PHRASES[0][i])
-	game._process(10)
-	check(game.primary.text == "Try this phrase again", "Multiple misses still require a retry")
-	var exits: Array[bool] = []
-	game.exit_requested.connect(func(): exits.append(true))
-	game._leave()
-	await create_timer(0.7).timeout
-	check(exits.size() == 1, "Host can handle exit without a scene change")
-	print("Rhythm smoke: %d failures" % failures)
-	quit(failures)
-
-func advance_to_play() -> void:
-	game._process(20)
-	check(game.phase == game.Phase.COUNT_IN, "Demonstration transitions to count-in")
-	game._process(game.beat_seconds * 3)
-	check(game.phase == game.Phase.PLAY, "Count-in transitions to player input")
+	await create_timer(0.70).timeout
+	check(accuracy[0] == 1.0 and exits[0] == 1, "Continue commits perfect accuracy and exits once")
+	print("RHYTHM CHECKS: %d failure(s)" % failures)
+	quit(1 if failures else 0)

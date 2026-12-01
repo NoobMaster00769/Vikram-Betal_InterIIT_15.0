@@ -1,6 +1,8 @@
 extends Node2D
 signal boat_departed
 ## Owns the modal pause and the three ordered passage checks.
+const TUTORIAL = preload("res://scripts/level/hell_tutorial_book.gd")
+const BOOK_HUD = preload("res://scripts/level/tutorial_book_hud.gd")
 const PROMPT = preload("res://scripts/level/book_interaction_prompt.gd")
 const DIALOGUE = preload("res://scripts/level/moral_question_panel.gd")
 const JUICE = preload("res://scripts/level/hell_juice.gd")
@@ -38,6 +40,8 @@ var prompt_anchor: Node2D
 var ui: CanvasLayer
 var prompt: Control
 var dialogue: Control
+var tutorial: Control
+var tutorial_button: Button
 var minigame: Control
 var juice: Node2D
 var atmosphere: Node2D
@@ -101,6 +105,29 @@ func _ready() -> void:
 	ui.add_child(death_cover)
 	_setup_boat()
 	_setup_exit_door()
+	var slots := BOOK_HUD.make_row(ui, "HellHUDIcons")
+	slots.offset_left = -120
+	tutorial_button = BOOK_HUD.make_tome_button("Underworld guide", _open_tutorial)
+	tutorial_button.name = "OpenHellTutorial"
+	BOOK_HUD.add_slot(slots, tutorial_button)
+	tutorial = TUTORIAL.new()
+	ui.add_child(tutorial)
+	tutorial.preview.configure(self)
+	tutorial.closed.connect(_on_tutorial_closed, CONNECT_ONE_SHOT)
+	tutorial.open_book()
+
+func _open_tutorial() -> void:
+	if not _tutorial_available():
+		return
+	prompt.set_available(false)
+	boat_prompt.set_available(false)
+	tutorial.open_book()
+
+func _tutorial_available() -> bool:
+	return not busy and not get_tree().paused and attack_windup_left <= 0.0 and stun_left <= 0.0
+
+func _on_tutorial_closed() -> void:
+	BOOK_HUD.fly_tome(self, ui, tutorial_button, tutorial_button.show, func(): pass)
 
 func _setup_boat() -> void:
 	boat = get_node_or_null("Ship") as AnimatedSprite2D
@@ -133,6 +160,7 @@ func _setup_exit_door() -> void:
 	atmosphere.add_door_glow(exit_door)
 
 func _process(delta: float) -> void:
+	tutorial_button.disabled = not _tutorial_available()
 	if boat == null or get_tree().paused:
 		return
 	boat_clock += delta

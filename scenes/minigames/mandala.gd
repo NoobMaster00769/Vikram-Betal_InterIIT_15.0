@@ -588,8 +588,8 @@ func _build_result_ui() -> void:
 	result_shade.z_index = 20
 	canvas.add_child(result_shade)
 	result_panel = PanelContainer.new()
-	result_panel.position = Vector2(RIGHT_CENTER - 340, 370)
-	result_panel.size = Vector2(680, 300)
+	result_panel.position = Vector2(620, 380)
+	result_panel.custom_minimum_size = Vector2(680, 280)
 	result_panel.add_theme_stylebox_override("panel", _panel_style(Color("f0c99b"), BRONZE, 3, 10, 22))
 	result_panel.hide()
 	result_panel.z_index = 21
