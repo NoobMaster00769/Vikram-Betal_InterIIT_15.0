@@ -149,7 +149,7 @@
       "subtitles": [
         {
           "t": 0.5,
-          "text": "Death was away. For three nights the boy waited at his door, hungry, and did not leave.",
+          "text": "Yama was away. For three nights the boy waited at his door, hungry, and did not leave.",
           "speaker": "betal",
           "hold": 2
         }
@@ -340,7 +340,7 @@
         },
         {
           "id": "m1_yama",
-          "path": "res://assets/nachiketa/m1_yama.png",
+          "path": "res://assets/nachiketa/yama_buffalo.png",
           "type": "cutout",
           "depth": "subject",
           "anchor": [
@@ -354,7 +354,8 @@
             ],
             "opacity": 0.35
           },
-          "scale": 0.68,
+          "scale": 0.5,
+          "tint": "#18242B",
           "rim": {
             "color": "#3FD0C9",
             "offset_px": [
@@ -547,7 +548,7 @@
         },
         {
           "id": "m1_yama",
-          "path": "res://assets/nachiketa/m1_yama.png",
+          "path": "res://assets/nachiketa/yama_buffalo.png",
           "type": "cutout",
           "depth": "subject",
           "anchor": [
@@ -561,7 +562,8 @@
             ],
             "opacity": 0.35
           },
-          "scale": 0.68,
+          "scale": 0.5,
+          "tint": "#18242B",
           "rim": {
             "color": "#3FD0C9",
             "offset_px": [
@@ -884,11 +886,11 @@
         },
         {
           "id": "m3_yama",
-          "path": "res://assets/nachiketa/m3_yama.png",
+          "path": "res://assets/nachiketa/yama_buffalo.png",
           "type": "cutout",
           "depth": "subject",
           "anchor": [
-            0.5,
+            0.65,
             0.53
           ],
           "shadow": {
@@ -898,7 +900,8 @@
             ],
             "opacity": 0.35
           },
-          "scale": 0.68,
+          "scale": 0.5,
+          "tint": "#18242B",
           "rim": {
             "color": "#FFB43B",
             "offset_px": [
@@ -1176,7 +1179,7 @@
         },
         {
           "id": "m1_yama",
-          "path": "res://assets/nachiketa/m1_yama.png",
+          "path": "res://assets/nachiketa/yama_buffalo.png",
           "type": "cutout",
           "depth": "subject",
           "anchor": [
@@ -1190,7 +1193,8 @@
             ],
             "opacity": 0.35
           },
-          "scale": 0.68,
+          "scale": 0.5,
+          "tint": "#18242B",
           "rim": {
             "color": "#3FD0C9",
             "offset_px": [

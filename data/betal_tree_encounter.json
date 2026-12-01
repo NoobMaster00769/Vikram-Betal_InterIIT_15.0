@@ -494,7 +494,7 @@
 			"res://assets/intro/s06b_bg.png",
 			"res://assets/intro/s06b_subject.png",
 			"res://assets/intro/s06c_bg.png",
-			"res://assets/intro/s06c_subject.png",
+			"res://assets/intro/s06c_yama_buffalo.png",
 			"res://assets/intro/s07_sky.png",
             "res://assets/intro/s07_ridge.png"
 		  ],
@@ -616,7 +616,7 @@
 			"res://assets/intro/s06b_bg.png",
 			"res://assets/intro/s06b_subject.png",
 			"res://assets/intro/s06c_bg.png",
-			"res://assets/intro/s06c_subject.png",
+			"res://assets/intro/s06c_yama_buffalo.png",
 			"res://assets/intro/s07_sky.png",
             "res://assets/intro/s07_ridge.png"
 		  ],
@@ -685,12 +685,12 @@
 			},
 			{
 			  "id": "s06c_subject",
-			  "path": "res://assets/intro/s06c_subject.png",
+			  "path": "res://assets/intro/s06c_yama_buffalo.png",
 			  "type": "cutout",
 			  "depth": "subject",
 			  "anchor": [
 				0.5,
-				0.56
+				0.5
 			  ],
 			  "rim": {
 				"color": "#3FD0C9",
@@ -706,7 +706,7 @@
 				],
 				"opacity": 0.35
 			  },
-			  "scale": 0.78,
+			  "scale": 0.62,
 			  "drift": 20
 			}
 		  ],
@@ -716,7 +716,7 @@
 			"res://assets/intro/s06b_bg.png",
 			"res://assets/intro/s06b_subject.png",
 			"res://assets/intro/s06c_bg.png",
-			"res://assets/intro/s06c_subject.png",
+			"res://assets/intro/s06c_yama_buffalo.png",
 			"res://assets/intro/s07_sky.png",
             "res://assets/intro/s07_ridge.png"
 		  ],

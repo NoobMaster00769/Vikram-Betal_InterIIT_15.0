@@ -15,7 +15,7 @@ func capture() -> void:
 	r.top_bar.position.y = 0
 	r.bottom_bar.position.y = 990
 	DirAccess.make_dir_recursive_absolute("res://output/bow_trap")
-	for view: Dictionary in [{"scene":0,"t":2.5,"name":"welcome"},{"scene":1,"t":2.8,"name":"whisper"},{"scene":2,"t":7.65,"name":"ward"},{"scene":2,"t":11.9,"name":"sorcerer"}]:
+	for view: Dictionary in [{"scene":0,"t":2.5,"name":"welcome"},{"scene":1,"t":2.8,"name":"whisper"},{"scene":2,"t":7.4,"name":"staff_contact"},{"scene":2,"t":7.65,"name":"staff_recoil"},{"scene":2,"t":11.9,"name":"sorcerer"}]:
 		r.load_scene(int(view.scene))
 		r.elapsed = float(view.t)
 		r.update_visuals(0)

@@ -1241,7 +1241,7 @@
         },
         {
           "id": "s06c_subject",
-          "path": "res://assets/intro/s06c_subject.png",
+          "path": "res://assets/intro/s06c_yama_buffalo.png",
           "type": "cutout",
           "depth": "subject",
           "z": 34,

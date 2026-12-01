@@ -25,6 +25,14 @@ func capture() -> void:
 		r.top_bar.position.y = 0
 		r.bottom_bar.position.y = 990
 		r.elapsed = float(view.t)
+		# Capture the full-text hold after the adaptive reading-time adjustment.
+		if str(view.name) != "title":
+			var caption: Dictionary = {}
+			for line: Dictionary in r.scene_data.get("subtitles", []):
+				if float(line.get("t", 0)) <= float(view.t): caption = line
+			if not caption.is_empty():
+				var reveal_time: float = float(str(caption.get("text", "")).length()) / float(caption.get("characters_per_second", r.subtitle.speed))
+				r.elapsed = float(caption.get("t", 0)) + (reveal_time + 1.0) * r.scene_playback_rate
 		r.update_visuals(0)
 		r.subtitle.update_time(r.elapsed)
 		if r.flash_tween != null: r.flash_tween.kill()

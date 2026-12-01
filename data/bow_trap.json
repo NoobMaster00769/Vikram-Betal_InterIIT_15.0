@@ -1096,8 +1096,37 @@
             "lean": 0.12
           },
           "show_at": 5.2,
-          "hide_at": 8.7,
+          "hide_at": 7.1,
           "swap_flash": true
+        },
+        {
+          "id": "t_ascetic_parry_7.1",
+          "path": "res://assets/finale/t_ascetic_parry.png",
+          "type": "cutout",
+          "depth": "subject",
+          "z": 32,
+          "scale": 0.64,
+          "offset": [
+            0,
+            0.005
+          ],
+          "shadow": {
+            "offset_px": [
+              8,
+              10
+            ],
+            "opacity": 0.35
+          },
+          "rim": {
+            "color": "#C42B2B",
+            "offset_px": [
+              -4,
+              -3
+            ]
+          },
+          "show_at": 7.1,
+          "hide_at": 8.7,
+          "swap_flash": false
         },
         {
           "id": "t_ascetic_rising_8.7",
@@ -1177,15 +1206,6 @@
           "loop": false
         },
         {
-          "t": 7.4,
-          "name": "ward_hum",
-          "action": "play",
-          "type": "sfx",
-          "path": null,
-          "bus": "Master",
-          "loop": false
-        },
-        {
           "t": 8.7,
           "name": "sorcerer_laugh",
           "action": "play",
@@ -1225,8 +1245,8 @@
         {
           "t": 7.4,
           "type": "flash",
-          "color": "#C42B2B",
-          "duration": 0.15
+          "color": "#FFE0A0",
+          "duration": 0.08
         },
         {
           "t": 8.7,
@@ -1400,17 +1420,6 @@
           "z": 60
         }
       ],
-      "ward": {
-        "t": 7.4,
-        "anchor": [
-          0.48,
-          0.52
-        ],
-        "duration": 0.6,
-        "size_px": 540,
-        "color": "#C42B2B",
-        "path": "res://assets/intro/g_sigil.png"
-      },
       "auras": [
         {
           "id": "sorcerer_aura",
@@ -1455,7 +1464,14 @@
         "font_size": 96,
         "color": "#E8DCC3"
       },
-      "score_time": 19.75
+      "score_time": 19.75,
+      "staff_clash": {
+        "t": 7.4,
+        "anchor": [
+          0.606,
+          0.38
+        ]
+      }
     }
   ],
   "handoff": {

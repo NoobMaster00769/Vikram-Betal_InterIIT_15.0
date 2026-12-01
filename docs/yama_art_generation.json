@@ -1,0 +1,14 @@
+{
+  "tool": "built-in image_gen",
+  "assets": [
+    {
+      "path": "assets/nachiketa/yama_buffalo.png",
+      "prompt": "Use case: illustration-story. Asset type: transparent cutout sprite for a Godot shadow-puppet motion-comic of Nachiketa meeting Yama. Reference images are style references only. Create Yama, the Indian lord of dharma, seated side-saddle on one powerful water buffalo, both facing LEFT, with an Indian crown, moustache, a plain danda staff in one hand and a looped noose at his waist, other hand extended toward a child offscreen to the left. The buffalo must be unmistakable with broad swept curved horns, heavy low head, four visible strong legs, hooves, long tail. Full rider, entire buffalo and staff fit with 8 percent clear margins on all sides; centered single cohesive silhouette. Black near-solid silhouette with just very subtle charcoal interior detail and clean negative-space gaps between arms, staff and legs; match reference theatrical Indian folktale paper-cut silhouettes, no rendered environment, no ground plane, no lettering, no halo, no other figures, no scenery. Keep horns and crown readable at small sizes. Genuine transparent background. Landscape 3:2 composition, subject fills about 80 percent of canvas width and 85 percent height."
+    },
+    {
+      "path": "assets/intro/s06c_yama_buffalo.png",
+      "prompt": "Use case: compositing. Edit target Image 1 is the Nachiketa and Yama story-card silhouette. Supporting reference Image 2 is the APPROVED Yama riding a buffalo character design. Replace ONLY the old standing Yama in Image 1 with the complete mounted Yama and water buffalo from Image 2, preserving that exact rider crown, moustache, staff, noose, saddle, buffalo horns and overall appearance. Keep the small Nachiketa child at the left, fully visible and separated by clear negative space, looking toward Yama; Yama and buffalo at right face left toward the boy. Full hooves, horns and crown entirely inside image, ground aligned for boy and buffalo. Rider plus mount about twice the boy's full height. Match the same Indian folktale black paper-cut silhouette artwork, subtle charcoal details only, transparent background, no scene or ground plane, no text, no new props or characters. Landscape 16:9 layout with 6 percent padding. This is the game's introduction and finale story-card art and must be consistent with approved Image 2."
+    }
+  ],
+  "iconography_reference": "https://jameelcentre.ashmolean.org/collection/921/per_page/25/offset/0/sort_by/place/category/sculpture/start/900/end/980/object/11438"
+}

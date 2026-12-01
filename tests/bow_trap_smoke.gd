@@ -41,7 +41,7 @@ func run_checks() -> void:
 		r.elapsed = 7.41 if index == 2 else 2.0
 		r.update_visuals(.016)
 		if index == 2:
-			check(r.hit_stop.remaining > 0 and r.builder.ward.fired, "Ward and hit stop trigger together")
+			check(r.hit_stop.remaining > 0 and r.builder.clash.fired and r.builder.ward == null, "Physical staff clash and hit stop trigger together without a magical shield")
 			var before: float = r.elapsed
 			r._process(.06)
 			check(r.elapsed == before, "Hit stop freezes the motion timeline")

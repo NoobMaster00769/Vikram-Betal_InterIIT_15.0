@@ -34,6 +34,7 @@ var config: Dictionary = {}
 var scene_data: Dictionary = {}
 var shot_data: Dictionary = {}
 var scene_index: int = -1
+var scene_playback_rate: float = 1.0
 var elapsed: float = 0.0
 var total_time: float = 0.0
 var active: bool = false
@@ -143,6 +144,9 @@ func build_hud() -> void:
 	hint.text = "HOLD ANY KEY TO SKIP"
 	hint.position = Vector2(1440, 1007)
 	hint.add_theme_font_size_override("font_size", 20)
+	hint.add_theme_color_override("font_shadow_color", Color.BLACK)
+	hint.add_theme_constant_override("shadow_offset_x", 2)
+	hint.add_theme_constant_override("shadow_offset_y", 4)
 	hint.modulate = Color(0.91, 0.86, 0.76, 0.65)
 	hint.visible = not loop_capture
 	hud.add_child(hint)
@@ -208,7 +212,12 @@ func load_scene(index: int) -> void:
 	if scene_data.get("stop_bgm", false):
 		audio.stop()
 	audio.reset(scene_data.get("audio", []))
-	subtitle.reset([] if loop_capture else scene_data.get("subtitles", []))
+	var captions: Array = [] if loop_capture else scene_data.get("subtitles", [])
+	# The shared scene clock also delays subclass events and transitions.
+	var scene_end: float = minf(float(scene_data.get("duration", 6.0)), minf(float(scene_data.get("advance_at", INF)), float(scene_data.get("finish_at", INF))))
+	scene_playback_rate = subtitle.playback_rate(captions, scene_end)
+	subtitle.timeline_rate = scene_playback_rate
+	subtitle.reset(captions)
 	if cuts.is_empty():
 		build_shot(scene_data)
 	else:
@@ -295,7 +304,7 @@ func _process(delta: float) -> void:
 	builder.poll()
 	if transitioning:
 		return
-	elapsed += delta
+	elapsed += delta * scene_playback_rate
 	while cut_index >= 0 and cut_index + 1 < cuts.size() and elapsed >= cut_start + float(shot_data.get("duration", 2.2)):
 		load_cut(cut_index + 1)
 	update_visuals(delta)

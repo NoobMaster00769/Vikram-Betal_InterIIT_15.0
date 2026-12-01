@@ -1,6 +1,8 @@
 extends "res://scripts/finale/reveal_layer_builder.gd"
 const Ward = preload("res://scripts/finale/ward_flare.gd")
+const StaffClash = preload("res://scripts/finale/staff_clash.gd")
 var ward: Node2D
+var clash: Node2D
 
 func build_layer(root: Node2D, data: Dictionary) -> void:
 	var normalized: Dictionary = data.duplicate(true)
@@ -15,7 +17,13 @@ func build_layer(root: Node2D, data: Dictionary) -> void:
 
 func build(root: Node2D, scene: Dictionary) -> void:
 	ward = null
+	clash = null
 	super.build(root, scene)
+	if scene.has("staff_clash"):
+		clash = StaffClash.new()
+		root.add_child(clash)
+		clash.configure(scene.staff_clash)
+		anchors.append({"name":"staff_contact", "node":clash})
 	if scene.has("ward"):
 		ward = Ward.new()
 		root.add_child(ward)
@@ -53,6 +61,7 @@ func update(time: float, fraction: float, direction: float, stepped: float) -> v
 			var gain: float = smoothstep(float(cue.get("t",8.7)),float(cue.get("t",8.7))+.4,time)
 			flame.scale *= lerpf(float(cue.get("low",.6)),float(cue.get("high",1.3)),gain)
 	if ward != null: ward.update_time(time)
+	if clash != null: clash.update_time(time)
 	for glow: Dictionary in glow_records:
 		var data: Dictionary = glow.data
 		if data.has("whisper_rings"):

@@ -1,8 +1,7 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene format=3 uid="uid://bhngppink0gge"]
 
-[ext_resource type="Script" path="res://scripts/finale/bow_trap_renderer.gd" id="1"]
+[ext_resource type="Script" uid="uid://dggohwhtevl2g" path="res://scripts/finale/bow_trap_renderer.gd" id="1"]
 
-[node name="BowTrapPreview" type="Node2D"]
+[node name="BowTrapPreview" type="Node2D" unique_id=173268575]
 process_mode = 3
 script = ExtResource("1")
-autoplay = true
