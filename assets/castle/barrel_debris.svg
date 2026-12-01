@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="40" height="18" viewBox="0 0 40 18" shape-rendering="crispEdges">
+  <!-- A split section of shell, with ragged ends on each stave. -->
+  <path fill="#262631" d="M3 13h2v-3h2V6h2V3h2V1h2v5h2V4h2V2h2v5h2V6h2V5h2v4h2v6h-3v2H9v-1H5v-1H3z"/>
+  <path fill="#59474a" d="M5 13h2v-3h2V6h2V3h1v6h-1v5h4v-3h1V7h1V4h1v9h3V9h1V7h2v4h2v3h-2v2H9v-1H5z"/>
+  <path fill="#876b58" d="M9 8h1V5h1v4h-1v3H9zm7 0h1V5h1v4h-1v3h-1zm6 2h1V8h1v4h-2z"/>
+  <path fill="#ad9073" d="M11 3h1v2h-1zm6 2h1v2h-1zm6 3h1v2h-1z"/>
+  <path fill="#3a4056" d="M5 12h4v1h7v-1h6v-1h4v2h-4v1h-6v1H9v-1H5z"/>
+  <path fill="#64738a" d="M7 12h2v1h7v-1h6v-1h3v1h-3v1h-6v1H9v-1H7z"/>
+  <!-- Detached stave and the open end of a bent hoop. -->
+  <path fill="#282733" d="M20 16h3v-1h4v-3h3v-1h4v-2h2v2h-1v2h-2v1h-3v2h-4v1h-6z"/>
+  <path fill="#7c6154" d="M22 16h2v-1h4v-2h3v-1h3v-1h1v1h-2v1h-3v2h-4v1z"/>
+  <path fill="#a18369" d="M28 13h3v-1h3v1h-3v1h-3z"/>
+  <path fill="#2d3041" d="M30 16h4v-1h2v-2h2v3h-2v1h-6z"/>
+  <path fill="#64738a" d="M34 16h2v-1h1v-2h1v2h-1v2h-3z"/>
+  <path fill="#745c51" d="M1 15h2v1H1zm10 2h2v1h-2zm24 0h2v1h-2z"/>
+</svg>

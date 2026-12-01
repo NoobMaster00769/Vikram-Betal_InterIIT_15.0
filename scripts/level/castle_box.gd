@@ -1,9 +1,12 @@
 extends CharacterBody2D
 var released: bool = false
-var landed: bool = false
+var broken: bool = false
 var spawn_position: Vector2
 var level: Node2D
 var rope_top: float = -20.0
+var debris_tween: Tween
+@onready var debris: Sprite2D = $Debris
+@onready var debris_offset: Vector2 = debris.position
 
 func _ready() -> void:
 	spawn_position = position
@@ -15,33 +18,58 @@ func release() -> void:
 		return
 	released = true
 	$BarrelGlow.hide()
+	queue_redraw()
 	level.burst(global_position+Vector2(0,-16),8,Color("c8b38c"))
 	level.play_cue("sword",-26)
 
 func _physics_process(delta: float) -> void:
-	if not released or landed:
-		queue_redraw()
+	if not released or broken:
 		return
-	var previous := global_position
 	velocity.y = minf(velocity.y+720*delta,470)
-	move_and_slide()
-	# Swept vertical overlap keeps fast crates from skipping a guard.
-	for guard: CharacterBody2D in level.guards:
-		if not guard.resting and absf(guard.global_position.x-global_position.x)<23 and guard.global_position.y-48*guard.scale.y<=global_position.y+15 and guard.global_position.y>=previous.y-15:
-			guard.knock_down()
-	if is_on_floor():
-		landed = true
-		level.burst(global_position+Vector2(0,15),32,Color("b7a388"))
-		level.shake = 2.4
-		level.play_cue("land",-10)
-	queue_redraw()
+	var impact := move_and_collide(velocity*delta)
+	if impact == null:
+		return
+	broken = true
+	velocity = Vector2.ZERO
+	$BodyCollision.disabled = true
+	var body := impact.get_collider()
+	if body is CharacterBody2D and body in level.guards:
+		body.knock_down()
+	$Animation.hide()
+	debris.show()
+	_settle_debris()
+	level.burst(impact.get_position(),8,Color("8e664d"),Vector2(5,2))
+	level.burst(impact.get_position(),5,Color("a88468"),Vector2(3,2))
+	level.shake = maxf(level.shake,2.4)
+	level.play_cue("land",-10)
+
+func _settle_debris() -> void:
+	var ground := PhysicsRayQueryParameters2D.create(global_position,global_position+Vector2(0,1024),1)
+	var hit := get_world_2d().direct_space_state.intersect_ray(ground)
+	debris_tween = create_tween()
+	if hit.is_empty():
+		debris_tween.tween_property(debris,"modulate:a",0.0,0.3)
+		debris_tween.tween_callback(debris.hide)
+	else:
+		var floor_point: Vector2 = hit.position
+		var target_y := floor_point.y-debris.texture.get_height()*0.5
+		var fall_time := clampf(sqrt(maxf(0.0,target_y-debris.global_position.y)/360.0),0.12,0.65)
+		debris_tween.tween_property(debris,"global_position:y",target_y,fall_time).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 
 func reset_box() -> void:
+	if debris_tween != null:
+		debris_tween.kill()
+	debris.position = debris_offset
+	debris.modulate.a = 1.0
+	debris.hide()
 	position = spawn_position
 	velocity = Vector2.ZERO
 	released = false
-	landed = false
+	broken = false
+	$BodyCollision.disabled = false
+	$Animation.show()
 	$BarrelGlow.show()
+	queue_redraw()
 
 func _draw() -> void:
 	if not released:

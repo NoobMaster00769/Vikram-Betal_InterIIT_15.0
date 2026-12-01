@@ -26026,6 +26026,9 @@ position = Vector2(398.8, -286.1)
 [node name="Surface210" parent="CastleCollision" index="209" unique_id=1274343345]
 position = Vector2(0, -3)
 
+[node name="BodyCollision" parent="CastleCollision" index="210" unique_id=1339920637]
+scale = Vector2(1.2, 1)
+
 [node name="BodyCollision2" parent="CastleCollision" index="221" unique_id=1615232918]
 position = Vector2(245, -431)
 
@@ -26066,8 +26069,10 @@ position = Vector2(400, -724)
 
 [node name="Guards" type="Node2D" parent="." unique_id=398114524]
 
-[node name="LowerPatrol" parent="Guards" unique_id=591197111 instance=ExtResource("9_pagri")]
+[node name="LowerPatrol" parent="Guards" unique_id=591197111 instance=ExtResource("10_helmet")]
 position = Vector2(380, -18)
+point_a = Vector2(380, -18)
+point_b = Vector2(510, -18)
 
 [node name="MiddleHelmet" parent="Guards" unique_id=1204023722 instance=ExtResource("9_pagri")]
 position = Vector2(640, -386)
@@ -26120,7 +26125,7 @@ position = Vector2(744, -403)
 texture = SubResource("AtlasTexture_o7yv3")
 
 [node name="LowerLever" parent="Levers" unique_id=2015161467 instance=ExtResource("12_lever")]
-position = Vector2(314, -131)
+position = Vector2(343, -32)
 texture = SubResource("AtlasTexture_pvbp6")
 
 [node name="UpperLever" parent="Levers" unique_id=1528131524 instance=ExtResource("12_lever")]

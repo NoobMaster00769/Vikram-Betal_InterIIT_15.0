@@ -1,5 +1,6 @@
 extends Node2D
 const Prompt = preload("res://scripts/level/book_interaction_prompt.gd")
+const Keys = preload("res://scripts/level/castle_elemental_keys.gd")
 var player: CharacterBody2D
 var guards: Array[CharacterBody2D] = []
 var boxes: Array[CharacterBody2D] = []
@@ -22,11 +23,15 @@ var camera_position: Vector2
 var finished: bool = false
 var notice_tween: Tween
 var effects_layer := Node2D.new()
-var colour_book: Control
+var key_book: Control
 var clue_viewer: Control
 var clue_button: Button
+var clue_hint: Label
 var modal_open: bool = false
 var clue_page_collected: bool = false
+var clue_in_flight: bool = false
+var clue_seen: bool = false
+var elemental_keys: Array[int] = []
 
 func _ready() -> void:
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
@@ -111,22 +116,44 @@ func _ui() -> void:
 	status.add_theme_constant_override("shadow_offset_x",2)
 	status.add_theme_constant_override("shadow_offset_y",2)
 	layer.add_child(status)
-	colour_book = preload("res://scripts/level/castle_colour_book.gd").new()
-	layer.add_child(colour_book)
-	colour_book.closed.connect(_on_book_closed)
-	colour_book.clue_requested.connect(open_clue_page)
-	colour_book.solved.connect(_unlock_door)
-	clue_viewer = preload("res://scripts/level/castle_colour_book.gd").new()
+	key_book = preload("res://scripts/level/castle_key_book.gd").new()
+	layer.add_child(key_book)
+	key_book.closed.connect(_on_book_closed)
+	key_book.clue_requested.connect(open_clue_page)
+	key_book.solved.connect(_unlock_door)
+	clue_viewer = preload("res://scripts/level/castle_key_book.gd").new()
 	layer.add_child(clue_viewer)
 	clue_viewer.closed.connect(_on_book_closed)
 	clue_button = preload("res://scripts/level/page_icon_button.gd").new()
 	clue_button.name = "OpenCluePage"
-	clue_button.process_mode = Node.PROCESS_MODE_ALWAYS
-	clue_button.position = Vector2(1800,26)
-	clue_button.size = Vector2(72,80)
 	clue_button.pressed.connect(open_clue_page)
 	clue_button.hide()
 	layer.add_child(clue_button)
+	clue_button.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
+	clue_button.offset_left = -120
+	clue_button.offset_top = 26
+	clue_button.offset_right = -48
+	clue_button.offset_bottom = 106
+	clue_button.pivot_offset = clue_button.size*0.5
+	clue_hint = Label.new()
+	clue_hint.name = "PasskeyShortcutHint"
+	clue_hint.text = "Press Tab to open"
+	clue_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	clue_hint.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	clue_hint.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	clue_hint.add_theme_font_override("font",preload("res://assets/menu/fonts/PixelifySans.ttf"))
+	clue_hint.add_theme_font_size_override("font_size",24)
+	clue_hint.add_theme_color_override("font_color",Color("f2dfb8"))
+	clue_hint.add_theme_color_override("font_outline_color",Color("17131b"))
+	clue_hint.add_theme_constant_override("outline_size",5)
+	clue_hint.hide()
+	layer.add_child(clue_hint)
+	clue_hint.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
+	clue_hint.offset_left = -370
+	clue_hint.offset_top = 43
+	clue_hint.offset_right = -108
+	clue_hint.offset_bottom = 89
+	clue_button.visibility_changed.connect(func(): clue_hint.visible = clue_button.visible)
 	veil = ColorRect.new()
 	veil.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	veil.color = Color("17131b")
@@ -142,7 +169,10 @@ func _physics_process(delta: float) -> void:
 	camera.zoom = Vector2.ONE*pixel_scale/maxf(stretch,0.01)
 	camera_position = camera_position.lerp(player.position+Vector2(player.facing*25,-65),1-exp(-delta*6))
 	camera.position = (camera_position+Vector2(sin(elapsed*90),cos(elapsed*75))*shake).snapped(Vector2.ONE/pixel_scale)
-	if retrying or modal_open or finished:
+	if retrying or modal_open or finished or clue_in_flight:
+		return
+	if clue_page_collected and not clue_seen and is_zero_approx(veil.modulate.a):
+		open_clue_page()
 		return
 	_choose_interaction()
 	if Input.is_action_just_pressed("vikram_interact") and player.action_left<=0:
@@ -171,7 +201,7 @@ func _choose_interaction() -> void:
 			caption = "Unlock door"
 		if $CluePage.visible and player.global_position.distance_to($CluePage.global_position+Vector2(0,12))<30:
 			target = $CluePage
-			caption = "Read fallen page"
+			caption = "Collect keys and page"
 		for guard: CharacterBody2D in guards:
 			if guard.can_takedown(player):
 				target = guard
@@ -182,17 +212,14 @@ func _choose_interaction() -> void:
 		prompt.follow_world(target)
 
 func interact() -> void:
-	if retrying or target == null:
+	if retrying or modal_open or finished or clue_in_flight or target == null:
 		return
 	if target == player:
 		player.set_hidden(not player.hidden_in_cover)
 	elif target == $CluePage:
-		clue_page_collected = true
-		clue_button.show()
-		$CluePage.hide()
-		_open_book(true)
+		_collect_clue_page()
 	elif target == $CastleDoor:
-		_open_book(false)
+		_open_lock()
 	elif target in levers:
 		var i := levers.find(target)
 		used[i] = true
@@ -208,38 +235,70 @@ func interact() -> void:
 		player.perform_takedown(target)
 
 func _drop_clue_page() -> void:
-	if clue_page_collected:
+	if clue_page_collected or clue_in_flight:
 		return
 	$CluePage.global_position = $Guards/DoorWatchman.global_position+Vector2(9,-12)
 	$CluePage.show()
 	burst($CluePage.global_position,10,Color("ddc58f"))
 
+func _collect_clue_page() -> void:
+	if not $CluePage.visible:
+		return
+	clue_in_flight = true
+	prompt.set_available(false)
+	var paper: Sprite2D = $CluePage.paper
+	var proxy := Sprite2D.new()
+	proxy.name = "FlyingCluePage"
+	proxy.texture = paper.texture
+	proxy.z_index = 1
+	clue_button.get_parent().add_child(proxy)
+	proxy.transform = proxy.get_canvas_transform().affine_inverse() * paper.get_global_transform_with_canvas()
+	var start := proxy.position
+	$CluePage.hide()
+
+	var flight := create_tween().set_parallel().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
+	flight.tween_method(func(progress: float):
+		var destination := clue_button.get_global_transform() * (clue_button.size*0.5)
+		proxy.position = start.lerp(destination,progress)
+	,0.0,1.0,0.65)
+	flight.tween_property(proxy,"scale",Vector2.ONE*0.72,0.65)
+	flight.chain().tween_callback(func():
+		proxy.queue_free()
+		clue_page_collected = true
+		elemental_keys.assign(Keys.Element.values())
+		clue_button.show()
+		clue_button.scale = Vector2.ONE*1.2
+		clue_button.modulate = Color(1.35,1.24,1.08)
+	)
+	flight.chain().tween_property(clue_button,"scale",Vector2.ONE,0.2)
+	flight.parallel().tween_property(clue_button,"modulate",Color.WHITE,0.2)
+	flight.chain().tween_callback(func(): clue_in_flight = false)
+
 func _near_door() -> bool:
 	return player.is_on_floor() and not player.hidden_in_cover and absf(player.global_position.y-$CastleDoor.global_position.y)<18 and absf(player.global_position.x-$CastleDoor.global_position.x)<38
 
-func _open_book(as_clue: bool) -> void:
-	if as_clue:
-		open_clue_page()
-		return
-	if retrying or finished or modal_open or not _near_door():
+func _open_lock() -> void:
+	if retrying or finished or modal_open or clue_in_flight or not _near_door():
 		return
 	modal_open = true
 	clue_button.hide()
 	prompt.set_available(false)
-	colour_book.present(false,clue_page_collected)
+	key_book.present(false,clue_page_collected,elemental_keys)
 
 func open_clue_page() -> void:
-	if not clue_page_collected or retrying or finished or clue_viewer.visible:
+	if not clue_page_collected or clue_in_flight or retrying or finished or clue_viewer.visible or not is_zero_approx(veil.modulate.a):
 		return
 	modal_open = true
 	clue_button.hide()
 	prompt.set_available(false)
-	colour_book.set_process_input(false)
-	clue_viewer.present(true,true)
+	key_book.set_process_input(false)
+	var first_view := not clue_seen
+	clue_seen = true
+	clue_viewer.present(true,true,elemental_keys,first_view)
 
 func _on_book_closed() -> void:
-	colour_book.set_process_input(not clue_viewer.visible)
-	modal_open = colour_book.visible or clue_viewer.visible
+	key_book.set_process_input(not clue_viewer.visible)
+	modal_open = key_book.visible or clue_viewer.visible
 	clue_button.visible = clue_page_collected and not modal_open and not finished
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -318,9 +377,9 @@ func play_cue(cue: String,volume: float) -> void:
 	sound.volume_db = volume
 	sound.play()
 
-func burst(at: Vector2,count: int,tint: Color) -> void:
+func burst(at: Vector2,count: int,tint: Color,particle_size: Vector2 = Vector2(2,2)) -> void:
 	for i: int in range(count):
-		particles.append({"pos":at,"vel":Vector2(randf_range(-65,65),randf_range(-80,-15)),"life":randf_range(.3,.7),"color":tint})
+		particles.append({"pos":at,"vel":Vector2(randf_range(-65,65),randf_range(-80,-15)),"life":randf_range(.3,.7),"color":tint,"size":particle_size})
 
 func _process(delta: float) -> void:
 	for i: int in range(particles.size()-1,-1,-1):
@@ -337,7 +396,7 @@ func _draw_effects() -> void:
 	for particle: Dictionary in particles:
 		var tint: Color = particle.color
 		tint.a = minf(1,particle.life*2)
-		effects_layer.draw_rect(Rect2(particle.pos,Vector2.ONE*2),tint)
+		effects_layer.draw_rect(Rect2(particle.pos,particle.size),tint)
 	# Sparse warm motes, restrained enough to preserve pixel silhouettes.
 	for i: int in range(45):
 		var at := Vector2(fposmod(i*79.3+sin(elapsed*.15+i)*12,840),-fposmod(i*37.7+elapsed*(2+i%3),850))

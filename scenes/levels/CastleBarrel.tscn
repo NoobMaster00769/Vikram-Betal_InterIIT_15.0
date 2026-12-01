@@ -5,6 +5,7 @@
 
 [ext_resource type="Shader" path="res://shaders/castle_lever_glow.gdshader" id="3_halo"]
 [ext_resource type="Shader" path="res://shaders/castle_interactable_outline.gdshader" id="4_outline"]
+[ext_resource type="Texture2D" path="res://assets/castle/barrel_debris.svg" id="5_debris"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_o6bai"]
 size = Vector2(28, 30)
@@ -42,6 +43,7 @@ shader_parameter/atlas_rect = Vector4(512, 192, 32, 32)
 [node name="CastleBarrel" type="CharacterBody2D" unique_id=726198709]
 z_index = 4
 collision_layer = 8
+collision_mask = 5
 script = ExtResource("1_x57my")
 
 [node name="BodyCollision" type="CollisionShape2D" parent="." unique_id=1092819691]
@@ -49,6 +51,11 @@ shape = SubResource("RectangleShape2D_o6bai")
 
 [node name="Animation" type="AnimatedSprite2D" parent="." unique_id=1725854040]
 sprite_frames = SubResource("SpriteFrames_cxyel")
+
+[node name="Debris" type="Sprite2D" parent="."]
+visible = false
+position = Vector2(0, 4)
+texture = ExtResource("5_debris")
 
 [node name="BarrelGlow" type="Sprite2D" parent="."]
 z_index = -1
