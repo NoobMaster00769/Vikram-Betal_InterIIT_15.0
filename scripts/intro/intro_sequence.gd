@@ -15,6 +15,7 @@ const CinematicText = preload("res://scripts/intro/cinematic_text.gd")
 const IntroScorePlayer = preload("res://scripts/intro/intro_score_player.gd")
 var builder: RefCounted = LayerBuilder.new()
 var prepared_next_scene: PackedScene
+var next_scene_requested := false
 var subtitle: RichTextLabel
 var cinematic_text: Control
 var audio: Node
@@ -61,9 +62,9 @@ var cut_index: int = -1
 var cut_start: float = 0.0
 
 func _ready() -> void:
-	# Prepare the playable scene during the cinematic, before the final cut.
+	# Load gameplay in the background so the opening shot can draw immediately.
 	if not loop_capture and not next_scene_path.is_empty() and ResourceLoader.exists(next_scene_path):
-		prepared_next_scene = load(next_scene_path)
+		next_scene_requested = ResourceLoader.load_threaded_request(next_scene_path, "PackedScene") == OK
 	var file: FileAccess = FileAccess.open(sequence_path, FileAccess.READ)
 	if file == null:
 		push_warning("Intro data missing: " + sequence_path)
@@ -279,6 +280,9 @@ func build_markers() -> void:
 		marker.add_child(label)
 
 func _process(delta: float) -> void:
+	if next_scene_requested and prepared_next_scene == null:
+		if ResourceLoader.load_threaded_get_status(next_scene_path) == ResourceLoader.THREAD_LOAD_LOADED:
+			prepared_next_scene = ResourceLoader.load_threaded_get(next_scene_path) as PackedScene
 	if not active or finishing:
 		return
 	total_time += delta
@@ -382,12 +386,21 @@ func finish() -> void:
 		if score != null and not score.keep_playing:
 			score.stop()
 		intro_finished.emit()
-		if not next_scene_path.is_empty() and ResourceLoader.exists(next_scene_path):
-			if prepared_next_scene != null:
-				get_tree().change_scene_to_packed(prepared_next_scene)
-			else:
-				get_tree().change_scene_to_file(next_scene_path)
+		_complete_intro()
 	)
+
+func _complete_intro() -> void:
+	if next_scene_path.is_empty() or not ResourceLoader.exists(next_scene_path):
+		return
+	# A very early skip may beat the background load; wait behind the black fade.
+	while next_scene_requested and ResourceLoader.load_threaded_get_status(next_scene_path) == ResourceLoader.THREAD_LOAD_IN_PROGRESS:
+		await get_tree().process_frame
+	if next_scene_requested and prepared_next_scene == null and ResourceLoader.load_threaded_get_status(next_scene_path) == ResourceLoader.THREAD_LOAD_LOADED:
+		prepared_next_scene = ResourceLoader.load_threaded_get(next_scene_path) as PackedScene
+	if prepared_next_scene != null:
+		get_tree().change_scene_to_packed(prepared_next_scene)
+	else:
+		get_tree().change_scene_to_file(next_scene_path)
 
 func _input(event: InputEvent) -> void:
 	if not active or finishing:

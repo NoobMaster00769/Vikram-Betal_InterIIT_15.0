@@ -1,5 +1,6 @@
 extends Control
 ## Ink-on-paper menu using Humble Pixel's opening and page-turn animations.
+const INTRO_PATH := "res://scenes/intro/IntroSequence.tscn"
 const INK := Color("302735")
 const MUTED := Color("655143")
 const GOLD := Color("866346")
@@ -21,6 +22,7 @@ var transition: Tween
 var modal: Control
 
 func _ready() -> void:
+	ResourceLoader.load_threaded_request(INTRO_PATH, "PackedScene")
 	canvas = Control.new()
 	canvas.name = "MenuCanvas"
 	canvas.size = Vector2(1920, 1080)
@@ -165,14 +167,65 @@ func _settings() -> void:
 			)
 			_toggle("Mute all audio", "muted", 710)
 		"Display":
-			_toggle("Fullscreen", "fullscreen", 565)
-			_toggle("VSync", "vsync", 665)
-			_label(page, "VSync keeps screen movement smooth.", Rect2(1030, 755, 500, 55), 19, MUTED)
+			_toggle("Fullscreen", "fullscreen", 545)
+			_label(page, "Window resolution", Rect2(1030, 610, 420, 32), 23, INK)
+			_resolution_selector()
+			_toggle("VSync", "vsync", 715)
+			_label(page, "Fullscreen uses your screen's native resolution.\n16:9 layout preserved in every display mode.", Rect2(1030, 778, 420, 52), 18, MUTED)
 		"Comfort":
 			_toggle("Less menu motion", "reduced_motion", 565)
 			_toggle("Larger subtitles", "large_subtitles", 665)
 			_label(page, "Keyboard: Tab / arrows to move, Enter to select.\nHold Space or Enter to skip an introduction.", Rect2(1030, 755, 500, 65), 19, MUTED)
 	_button(page, "Return", Rect2(1040, 844, 405, 55), func(): _show("Journey"))
+
+func _resolution_selector() -> void:
+	var choices := Preferences.available_resolutions()
+	var resolution := OptionButton.new()
+	resolution.name = "Resolution"
+	resolution.tooltip_text = "Exact game window size in pixels."
+	resolution.position = Vector2(1030, 650)
+	resolution.size = Vector2(420, 52)
+	resolution.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	resolution.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	resolution.add_theme_font_override("font", pixel)
+	resolution.add_theme_font_size_override("font_size", 26)
+	for state in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:
+		resolution.add_theme_color_override(state, INK)
+	for state in ["normal", "hover", "pressed"]:
+		resolution.add_theme_stylebox_override(state, _style(Color("c5a27a") if state == "normal" else Color("d0ae85"), GOLD))
+	resolution.add_theme_stylebox_override("focus", _style(Color(0, 0, 0, 0), Color("853c2c"), 2))
+	# Replace the stock white arrow with a small ink chevron.
+	var arrow := Image.create(12, 8, false, Image.FORMAT_RGBA8)
+	arrow.fill(Color.TRANSPARENT)
+	for y in range(5):
+		for x in range(y, 10 - y):
+			arrow.set_pixel(x + 1, y + 1, INK)
+	resolution.add_theme_icon_override("arrow", ImageTexture.create_from_image(arrow))
+	resolution.add_theme_constant_override("modulate_arrow", 0)
+	var popup := resolution.get_popup()
+	popup.transparent_bg = true
+	popup.add_theme_font_override("font", pixel)
+	popup.add_theme_font_size_override("font_size", 26)
+	popup.add_theme_color_override("font_color", INK)
+	popup.add_theme_color_override("font_hover_color", Color("853c2c"))
+	popup.add_theme_color_override("font_accelerator_color", MUTED)
+	var parchment := _style(Color("b99a74"), GOLD, 2)
+	parchment.content_margin_top = 10
+	parchment.content_margin_bottom = 10
+	popup.add_theme_stylebox_override("panel", parchment)
+	popup.add_theme_stylebox_override("hover", _style(Color("d0ae85"), Color("a17b54")))
+	popup.add_theme_constant_override("v_separation", 16)
+	for i in range(choices.size()):
+		var dimensions: Vector2i = choices[i]
+		# Plain items avoid the stock radio circles, keeping the list like ink on paper.
+		resolution.add_item("%d × %d" % [dimensions.x, dimensions.y])
+		popup.set_item_as_radio_checkable(i, false)
+		if dimensions == Preferences.values.resolution:
+			resolution.select(i)
+	resolution.item_selected.connect(func(index: int):
+		Preferences.set_value("resolution", choices[index])
+	)
+	page.add_child(resolution)
 
 func _toggle(title: String, key: String, y: float) -> void:
 	_label(page, title, Rect2(1030, y + 8, 315, 42), 23, INK)
@@ -206,7 +259,31 @@ func _begin() -> void:
 	canvas.add_child(fade)
 	var tween := create_tween()
 	tween.tween_property(fade, "color:a", 1.0, 0.35)
-	tween.tween_callback(func(): get_tree().change_scene_to_file("res://scenes/intro/IntroSequence.tscn"))
+	await tween.finished
+	while ResourceLoader.load_threaded_get_status(INTRO_PATH) == ResourceLoader.THREAD_LOAD_IN_PROGRESS:
+		await get_tree().process_frame
+	var intro := ResourceLoader.load_threaded_get(INTRO_PATH) as PackedScene
+	if intro == null:
+		push_error("Could not load the opening cinematic.")
+		fade.queue_free()
+		page.show()
+		for tab in tabs: tab.show()
+		busy = false
+		return
+	# Scene replacement leaves an empty frame. Keep a root-level black cover
+	# until the incoming scene has completed ready and drawn its first frame.
+	var cover := CanvasLayer.new()
+	cover.layer = 100
+	var black := ColorRect.new()
+	black.color = Color.BLACK
+	black.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	cover.add_child(black)
+	get_tree().root.add_child(cover)
+	var tree := get_tree()
+	tree.scene_changed.connect(func():
+		RenderingServer.frame_post_draw.connect(cover.queue_free, CONNECT_ONE_SHOT)
+	, CONNECT_ONE_SHOT)
+	tree.change_scene_to_packed(intro)
 
 func _quit_animated() -> void:
 	if busy:
@@ -274,6 +351,8 @@ func _unhandled_input(event: InputEvent) -> void:
 func _label(parent: Node, content: String, bounds: Rect2, font_size: int, color: Color, centered := false, use_serif := false) -> Label:
 	var label := Label.new()
 	label.text = content
+	# Smooth font sampling prevents missing strokes at fractional window scales.
+	label.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	label.position = bounds.position
 	label.size = bounds.size
 	label.add_theme_font_override("font", pixel)
@@ -300,6 +379,7 @@ func _style(fill: Color, border: Color, width := 1) -> StyleBoxFlat:
 func _button(parent: Node, title: String, bounds: Rect2, action: Callable, _primary := false) -> Button:
 	var button := Button.new()
 	button.text = title
+	button.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	button.position = bounds.position
 	button.size = bounds.size
 	button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
