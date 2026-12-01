@@ -18,9 +18,10 @@ const CLUE_TITLE := "Elemental Passkey"
 const LOCK_TITLE := "Elemental Lock"
 const STAMP_TIME := 0.24
 const REJECT_TIME := 0.36
+const UNLOCK_TIME := 0.4
 const Keys = preload("res://scripts/level/castle_elemental_keys.gd")
-const CODE: Array[int] = [Keys.Element.VAYU, Keys.Element.AGNI, Keys.Element.PRITHVI, Keys.Element.JAL]
 @export var animate_feedback: bool = true
+var passkey: Array[int] = []
 var entered: Array[int] = []
 var owned_keys: Array[int] = []
 var clue_lines: Array[Label] = []
@@ -29,7 +30,6 @@ var key_icons: Array[TextureRect] = []
 var caption: Label
 var reopen_hint: Label
 var heading: Label
-var confirm: Button
 var undo_button: Button
 var close_button: Button
 var page_button: Button
@@ -78,7 +78,7 @@ func _ready() -> void:
 	page_title = _label(CLUE_TITLE,Rect2(685,170,550,85),52,true)
 	page_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	heading = page_title
-	for i: int in range(CODE.size()):
+	for i: int in range(Keys.NAMES.size()):
 		var line := _label("",Rect2(920,365+i*105,265,72),36)
 		line.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 		clue_lines.append(line)
@@ -88,7 +88,7 @@ func _ready() -> void:
 		entry.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 		entry.add_theme_color_override("font_color",Color("f3dabb"))
 		entry_labels.append(entry)
-	for i: int in range(4):
+	for i: int in range(Keys.NAMES.size()):
 		var button := _button(Keys.NAMES[i],Rect2(745+(i%2)*230,545+(i/2)*112,200,86),false)
 		button.add_theme_font_size_override("font_size",25)
 		for state: String in ["font_color","font_hover_color","font_pressed_color","font_hover_pressed_color","font_focus_color"]:
@@ -114,10 +114,7 @@ func _ready() -> void:
 	caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	reopen_hint = _label("Press Tab to open again",Rect2(720,780,480,38),25)
 	reopen_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	confirm = _button("Unlock",Rect2(730,855,220,50))
-	confirm.pressed.connect(submit)
-	confirm.add_theme_color_override("font_disabled_color",Color("80684f"))
-	undo_button = _button("Undo",Rect2(1030,855,200,50))
+	undo_button = _button("Undo",Rect2(LOCK_CENTER.x-100,855,200,50))
 	undo_button.add_theme_color_override("font_disabled_color",Color("80684f"))
 	undo_button.pressed.connect(undo)
 	close_button = _button("Close",Rect2(850,900,220,55))
@@ -163,9 +160,10 @@ func _button(value: String,rect: Rect2,underline_on_highlight := true) -> Button
 	add_child(button)
 	return button
 
-func present(as_clue: bool,has_page: bool,inventory: Array[int] = [],first_view: bool = false) -> void:
+func present(as_clue: bool,has_page: bool,sequence: Array[int],inventory: Array[int] = [],first_view: bool = false) -> void:
 	clue_mode = as_clue
 	clue_owned = has_page
+	passkey = sequence.duplicate()
 	owned_keys = inventory.duplicate()
 	locked = false
 	unlock_progress = 0
@@ -173,10 +171,11 @@ func present(as_clue: bool,has_page: bool,inventory: Array[int] = [],first_view:
 	reject_left = 0
 	rejected_keys.clear()
 	entered.clear()
-	for i: int in range(4):
+	for i: int in range(clue_lines.size()):
 		clue_lines[i].visible = clue_mode and clue_owned
-		clue_lines[i].text = Keys.NAMES[CODE[i]] if clue_lines[i].visible else ""
-		clue_lines[i].add_theme_color_override("font_color",Keys.COLOURS[CODE[i]])
+		clue_lines[i].text = Keys.NAMES[passkey[i]] if clue_lines[i].visible else ""
+		if clue_lines[i].visible:
+			clue_lines[i].add_theme_color_override("font_color",Keys.COLOURS[passkey[i]])
 	page_title.text = CLUE_TITLE if clue_mode else LOCK_TITLE
 	paper_image.position = Vector2(620,70) if clue_mode else Vector2(500,40)
 	paper_image.size = Vector2(680,940) if clue_mode else Vector2(920,1000)
@@ -186,11 +185,10 @@ func present(as_clue: bool,has_page: bool,inventory: Array[int] = [],first_view:
 	caption.add_theme_color_override("font_color",INK)
 	for i in range(key_buttons.size()):
 		key_buttons[i].visible = not clue_mode
-		key_buttons[i].disabled = i not in owned_keys
+		key_buttons[i].disabled = not clue_owned or i not in owned_keys
 		key_icons[i].scale = Vector2.ONE
 		key_icons[i].modulate.a = 0.45 if key_buttons[i].disabled else 1.0
 	page_button.visible = not clue_mode and clue_owned
-	confirm.visible = not clue_mode
 	undo_button.visible = not clue_mode
 	close_button.text = "Close"
 	close_button.position = Vector2(850,850) if clue_mode else Vector2(1160,125)
@@ -204,16 +202,19 @@ func present(as_clue: bool,has_page: bool,inventory: Array[int] = [],first_view:
 	(close_button if clue_mode or owned_keys.is_empty() else key_buttons[owned_keys[0]]).grab_focus()
 
 func enter_key(index: int) -> void:
-	if locked or clue_mode or index not in owned_keys or entered.size()>=CODE.size():
+	if not visible or locked or clue_mode or not clue_owned or index not in owned_keys or entered.size()>=passkey.size():
 		return
 	reject_left = 0
 	rejected_keys.clear()
 	entered.append(index)
 	stamp_left = STAMP_TIME if animate_feedback else 0
-	_update_progress_caption()
 	select_sound.pitch_scale = 0.86 + entered.size()*0.11
 	select_sound.play()
-	_refresh_slots()
+	if entered.size() == passkey.size():
+		_check_sequence()
+	else:
+		_update_progress_caption()
+		_refresh_slots()
 
 func undo() -> void:
 	if not locked and not entered.is_empty():
@@ -228,8 +229,6 @@ func _update_progress_caption() -> void:
 	caption.add_theme_color_override("font_color",INK)
 	if entered.is_empty():
 		caption.text = "Place the keys in order."
-	elif entered.size()==CODE.size():
-		caption.text = "Ready to unlock."
 	else:
 		caption.text = "Place the remaining keys."
 
@@ -238,20 +237,13 @@ func _refresh_slots() -> void:
 		var filled := not clue_mode and i<entered.size()
 		entry_labels[i].visible = filled
 		entry_labels[i].text = Keys.NAMES[entered[i]] if filled else ""
-	confirm.disabled = locked or entered.size()!=CODE.size()
 	undo_button.disabled = locked or entered.is_empty()
 	ink_layer.queue_redraw()
 
-func submit() -> void:
-	if locked or clue_mode:
-		return
-	caption.add_theme_color_override("font_color",Color("913d32"))
-	if not clue_owned:
-		caption.text = "Find the page first."
-	elif entered.size()!=CODE.size():
-		caption.text = "Fill every socket."
-	elif entered!=CODE:
+func _check_sequence() -> void:
+	if entered != passkey:
 		caption.text = "Wrong order. Try again."
+		caption.add_theme_color_override("font_color",Color("913d32"))
 		if animate_feedback:
 			rejected_keys = entered.duplicate()
 			reject_left = REJECT_TIME
@@ -269,8 +261,11 @@ func submit() -> void:
 		lock_sound.stream = LOCK_RELEASE
 		lock_sound.pitch_scale = 0.72
 		lock_sound.play()
+		for button in key_buttons:
+			button.disabled = true
 		_refresh_slots()
-		await get_tree().create_timer(0.8).timeout
+		if animate_feedback:
+			await get_tree().create_timer(UNLOCK_TIME).timeout
 		close_book(true)
 		solved.emit()
 
@@ -296,8 +291,6 @@ func _input(event: InputEvent) -> void:
 		KEY_3: enter_key(Keys.Element.PRITHVI)
 		KEY_4: enter_key(Keys.Element.VAYU)
 		KEY_BACKSPACE: undo()
-		KEY_ENTER: submit()
-		KEY_KP_ENTER: submit()
 		KEY_TAB:
 			if clue_mode: close_book()
 			elif clue_owned and not locked: clue_requested.emit()
@@ -317,7 +310,7 @@ func _process(delta: float) -> void:
 	if stamp_left>0 or reject_left>0 or (locked and unlock_progress<1):
 		stamp_left = maxf(0,stamp_left-delta)
 		reject_left = maxf(0,reject_left-delta)
-		unlock_progress = move_toward(unlock_progress,1,delta*2.8) if locked else 0.0
+		unlock_progress = move_toward(unlock_progress,1,delta/UNLOCK_TIME) if locked else 0.0
 		ink_layer.queue_redraw()
 
 func _draw_ink() -> void:
@@ -325,10 +318,10 @@ func _draw_ink() -> void:
 	ink_layer.draw_line(Vector2(975,275),Vector2(1150,275),BRONZE,1.5,true)
 	ink_layer.draw_colored_polygon(PackedVector2Array([Vector2(960,269),Vector2(966,275),Vector2(960,281),Vector2(954,275)]),BRONZE)
 	if clue_mode and clue_owned:
-		for i in range(CODE.size()):
+		for i in range(passkey.size()):
 			var at := Vector2(860,401+i*105)
-			_draw_key(at,CODE[i],72)
-			if i<CODE.size()-1:
+			_draw_key(at,passkey[i],72)
+			if i<passkey.size()-1:
 				ink_layer.draw_line(at+Vector2(0,38),at+Vector2(0,65),BRONZE,1.5,true)
 				ink_layer.draw_polyline(PackedVector2Array([at+Vector2(-5,60),at+Vector2(0,66),at+Vector2(5,60)]),BRONZE,1.5,true)
 	elif not clue_mode:
@@ -363,7 +356,7 @@ func _draw_lock() -> void:
 	ink_layer.draw_texture_rect(LOCK_PLATE,Rect2(center-plate_size*0.5,plate_size),false,plate_tint)
 
 	var display_keys := rejected_keys if reject_left>0 else entered
-	for i in range(CODE.size()):
+	for i in range(passkey.size()):
 		var at := center+Vector2((i-1.5)*SOCKET_SPACING,-12)
 		var socket_tint := Color("918078")
 		if i==entered.size() and not owned_keys.is_empty():
