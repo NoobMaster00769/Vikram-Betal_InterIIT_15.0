@@ -34,7 +34,7 @@ height = 56
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_halo"]
 shader = ExtResource("3_halo")
-shader_parameter/strength = 0.14
+shader_parameter/strength = 0.34
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_outline"]
 shader = ExtResource("4_outline")

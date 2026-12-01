@@ -92,7 +92,9 @@ func run_checks() -> void:
 	check(book.page_button.get_script()==level.clue_button.get_script(),"The lock uses the scroll shortcut")
 	for i in range(Keys.ICONS.size()):
 		var key_button: Button = book.key_buttons[i]
-		check(key_button.icon==Keys.ICONS[i] and key_button.text==Keys.NAMES[i] and key_button.get_theme_stylebox("normal") is StyleBoxEmpty,Keys.NAMES[i]+" uses an unnumbered stone icon without a box")
+		check(book.key_icons[i].texture==Keys.ICONS[i] and key_button.text==Keys.NAMES[i] and key_button.get_theme_stylebox("normal") is StyleBoxEmpty,Keys.NAMES[i]+" uses an unnumbered stone icon without a box")
+		check(key_button.get_theme_color("font_hover_color")==key_button.get_theme_color("font_color"),Keys.NAMES[i]+" keeps the same label color on hover")
+	check(book.confirm.get_theme_stylebox("normal") is StyleBoxEmpty and book.confirm.get_theme_stylebox("disabled") is StyleBoxEmpty,"Unlock uses the same flat text style as Undo")
 	check(not level.clue_button.get_parent().has_node("ElementalKeySlots"),"Stone icons stay inside the lock and clue")
 	book.key_buttons[Keys.Element.VAYU].pressed.emit()
 	book.enter_key(Keys.Element.AGNI)

@@ -2,10 +2,12 @@ shader_type canvas_item;
 render_mode unshaded;
 
 uniform vec4 atlas_rect = vec4(0.0, 0.0, 32.0, 32.0);
-uniform vec4 glow_color : source_color = vec4(0.85, 0.67, 0.36, 1.0);
+uniform vec4 glow_color : source_color = vec4(1.0, 0.85, 0.43, 1.0);
 varying vec2 frame_uv;
+varying float aura_alpha;
 
 void vertex() {
+	aura_alpha = COLOR.a;
 	vec2 local_uv = (UV / TEXTURE_PIXEL_SIZE - atlas_rect.xy) / atlas_rect.zw;
 	// A fine one-pixel rim with a restrained glow just outside it.
 	VERTEX += (local_uv * 2.0 - 1.0) * 2.0;
@@ -32,6 +34,5 @@ void fragment() {
 	}
 	float center_alpha = inside_frame(frame_uv) ? texture(TEXTURE, (atlas_rect.xy + frame_uv) * TEXTURE_PIXEL_SIZE).a : 0.0;
 	float outside = 1.0 - center_alpha;
-	float breath = 0.95 + 0.05 * sin(TIME * 2.0);
-	COLOR = vec4(glow_color.rgb, outside * max(rim * 0.5, halo * 0.18) * breath);
+	COLOR = vec4(glow_color.rgb, outside * max(rim * 0.70, halo * 0.24) * aura_alpha);
 }

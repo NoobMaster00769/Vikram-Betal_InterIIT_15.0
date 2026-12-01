@@ -1,10 +1,14 @@
 extends Node2D
 const Prompt = preload("res://scripts/level/book_interaction_prompt.gd")
 const Keys = preload("res://scripts/level/castle_elemental_keys.gd")
+const LOWER_FLOOR_LOOKOUT := Rect2(285,-438,495,75)
+const LOOKOUT_VIEW_HEIGHT := 440.0
+const AURA_PERIOD := 2.4
 var player: CharacterBody2D
 var guards: Array[CharacterBody2D] = []
 var boxes: Array[CharacterBody2D] = []
 var levers: Array[Node2D] = []
+var trap_auras: Array[Sprite2D] = []
 var wells: Array[Rect2] = []
 var cover_names: Array[String] = []
 var camera := Camera2D.new()
@@ -20,6 +24,7 @@ var cover_index: int = -1
 var used: Array[bool] = []
 var sound := AudioStreamPlayer.new()
 var camera_position: Vector2
+var lookout_blend := 0.0
 var finished: bool = false
 var notice_tween: Tween
 var effects_layer := Node2D.new()
@@ -42,8 +47,10 @@ func _ready() -> void:
 	guards.assign($Guards.get_children())
 	boxes.assign($Barrels.get_children())
 	levers.assign($Levers.get_children())
-	for lever: Node2D in levers:
+	for i in range(levers.size()):
 		used.append(false)
+		trap_auras.append(levers[i].get_node("LeverGlow"))
+		trap_auras.append(boxes[i].get_node("BarrelGlow"))
 	player.retry_requested.connect(caught)
 	player.impact.connect(func(strength: float): shake = maxf(shake,strength*0.3))
 	$Hide.z_index = 6
@@ -164,10 +171,19 @@ func _ui() -> void:
 func _physics_process(delta: float) -> void:
 	elapsed += delta
 	shake = move_toward(shake,0,delta*7)
+	var aura_alpha := lerpf(0.10,1.0,0.5-0.5*cos(elapsed*TAU/AURA_PERIOD))
+	for aura in trap_auras:
+		aura.modulate.a = aura_alpha
 	var stretch: float = get_viewport().get_stretch_transform().get_scale().x
 	var pixel_scale := maxf(1,roundf(3*stretch))
-	camera.zoom = Vector2.ONE*pixel_scale/maxf(stretch,0.01)
-	camera_position = camera_position.lerp(player.position+Vector2(player.facing*25,-65),1-exp(-delta*6))
+	var normal_zoom := pixel_scale/maxf(stretch,0.01)
+	var lookout_zoom := minf(normal_zoom,get_viewport_rect().size.y/LOOKOUT_VIEW_HEIGHT)
+	var lookout_target := 1.0 if LOWER_FLOOR_LOOKOUT.has_point(player.position) else 0.0
+	lookout_blend = move_toward(lookout_blend,lookout_target,delta*2.2)
+	var camera_mix := smoothstep(0.0,1.0,lookout_blend)
+	camera.zoom = Vector2.ONE*lerpf(normal_zoom,lookout_zoom,camera_mix)
+	var follow_offset := Vector2(player.facing*25,lerpf(-65,6,camera_mix))
+	camera_position = camera_position.lerp(player.position+follow_offset,1-exp(-delta*6))
 	camera.position = (camera_position+Vector2(sin(elapsed*90),cos(elapsed*75))*shake).snapped(Vector2.ONE/pixel_scale)
 	if retrying or modal_open or finished or clue_in_flight:
 		return
@@ -224,6 +240,7 @@ func interact() -> void:
 		var i := levers.find(target)
 		used[i] = true
 		levers[i].get_node("LeverGlow").hide()
+		boxes[i].get_node("BarrelGlow").hide()
 		player.perform_interaction(signf(target.position.x-player.position.x))
 		var atlas := target.texture as AtlasTexture
 		var tween := create_tween()
@@ -361,6 +378,7 @@ func _reset() -> void:
 		(levers[i].texture as AtlasTexture).region.position.x = 96
 		levers[i].get_node("LeverGlow").show()
 	retrying = false
+	lookout_blend = 0.0
 	camera_position = player.position+Vector2(-25,-65)
 
 func _notice(text_value: String,duration: float) -> void:

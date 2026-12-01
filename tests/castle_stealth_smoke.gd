@@ -166,5 +166,23 @@ func run_checks() -> void:
 	barrel.velocity.x = 300
 	await frames(15)
 	check(barrel.broken and barrel.get_node("BodyCollision").disabled,"A sideways impact against a wall breaks the barrel")
+	var lever: Sprite2D = level.levers[0]
+	var lever_aura: Sprite2D = lever.get_node("LeverGlow")
+	var barrel_aura: Sprite2D = level.boxes[0].get_node("BarrelGlow")
+	check(lever.scale.x>1.0 and lever.material==null,"The lever is enlarged and its sprite uses its original colors")
+	level.elapsed = 0.0
+	await frames(2)
+	var dim_aura := lever_aura.modulate.a
+	check(is_equal_approx(dim_aura,barrel_aura.modulate.a),"Paired auras dim together")
+	player.set_physics_process(false)
+	player.set_hidden(true)
+	player.position = Vector2(470,-386)
+	await frames(70)
+	check(lever_aura.modulate.a>dim_aura+0.5 and is_equal_approx(lever_aura.modulate.a,barrel_aura.modulate.a),"Paired auras brighten together")
+	var lower_floor := level.get_viewport().get_canvas_transform()*Vector2(550,-210)
+	check(level.lookout_blend==1.0 and level.get_viewport_rect().has_point(lower_floor),"The marked middle platform reveals the floor below")
+	player.position = Vector2(470,-563)
+	await frames(65)
+	check(level.lookout_blend==0.0,"The camera restores normal framing off the lookout platform")
 	print("CASTLE CHECKS: "+str(failures)+" failure(s)")
 	quit(1 if failures else 0)

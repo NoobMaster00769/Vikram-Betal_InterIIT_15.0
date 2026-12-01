@@ -24,6 +24,7 @@ var entered: Array[int] = []
 var owned_keys: Array[int] = []
 var clue_lines: Array[Label] = []
 var key_buttons: Array[Button] = []
+var key_icons: Array[TextureRect] = []
 var caption: Label
 var reopen_hint: Label
 var heading: Label
@@ -88,11 +89,23 @@ func _ready() -> void:
 		entry_labels.append(entry)
 	for i: int in range(4):
 		var button := _button(Keys.NAMES[i],Rect2(745+(i%2)*230,545+(i/2)*112,200,86))
-		button.icon = Keys.ICONS[i]
-		button.add_theme_constant_override("icon_max_width",52)
-		button.add_theme_constant_override("h_separation",10)
 		button.add_theme_font_size_override("font_size",25)
-		button.add_theme_color_override("font_color",Keys.COLOURS[i])
+		for state: String in ["font_color","font_hover_color","font_pressed_color","font_hover_pressed_color","font_focus_color"]:
+			button.add_theme_color_override(state,Keys.COLOURS[i])
+		for state: String in ["normal","hover","pressed","focus","disabled"]:
+			var spacing := StyleBoxEmpty.new()
+			spacing.content_margin_left = 68
+			spacing.content_margin_right = 12
+			button.add_theme_stylebox_override(state,spacing)
+		var icon := TextureRect.new()
+		icon.texture = Keys.ICONS[i]
+		icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		icon.position = Vector2(20,17)
+		icon.size = Vector2(52,52)
+		icon.pivot_offset = icon.size*0.5
+		button.add_child(icon)
+		key_icons.append(icon)
 		button.accessibility_name = Keys.NAMES[i]+" key"
 		button.pressed.connect(enter_key.bind(i))
 		key_buttons.append(button)
@@ -106,15 +119,6 @@ func _ready() -> void:
 	undo_button = _button("Undo",Rect2(1030,855,200,50))
 	undo_button.add_theme_color_override("font_disabled_color",Color("80684f"))
 	undo_button.pressed.connect(undo)
-	for state: String in ["normal","hover","pressed","disabled"]:
-		var style := StyleBoxFlat.new()
-		style.bg_color = Color("b88e5c") if state=="hover" or state=="pressed" else Color("c29e72")
-		style.border_color = Color("866749")
-		if state=="disabled":
-			style.bg_color = Color("dfb78f")
-			style.border_color = Color("c69e76")
-		style.set_border_width_all(1)
-		confirm.add_theme_stylebox_override(state,style)
 	close_button = _button("Close",Rect2(850,900,220,55))
 	close_button.pressed.connect(close_book)
 	close_button.add_theme_color_override("font_hover_color",Color("67301e"))
@@ -189,6 +193,8 @@ func present(as_clue: bool,has_page: bool,inventory: Array[int] = [],first_view:
 	for i in range(key_buttons.size()):
 		key_buttons[i].visible = not clue_mode
 		key_buttons[i].disabled = i not in owned_keys
+		key_icons[i].scale = Vector2.ONE
+		key_icons[i].modulate.a = 0.45 if key_buttons[i].disabled else 1.0
 	page_button.visible = not clue_mode and clue_owned
 	confirm.visible = not clue_mode
 	undo_button.visible = not clue_mode
@@ -308,6 +314,11 @@ func _input(event: InputEvent) -> void:
 func _process(delta: float) -> void:
 	if not visible:
 		return
+	if not clue_mode:
+		for i in range(key_buttons.size()):
+			var highlighted := key_buttons[i].is_hovered() and not key_buttons[i].disabled
+			var target_scale := 1.26 if highlighted else 1.0
+			key_icons[i].scale = Vector2.ONE*move_toward(key_icons[i].scale.x,target_scale,delta*2.8)
 	if stamp_left>0 or reject_left>0 or (locked and unlock_progress<1):
 		stamp_left = maxf(0,stamp_left-delta)
 		reject_left = maxf(0,reject_left-delta)
