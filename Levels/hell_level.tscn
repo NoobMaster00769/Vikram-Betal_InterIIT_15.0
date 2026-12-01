@@ -10364,11 +10364,11 @@ position_smoothing_speed = 12.0
 
 [node name="Demon 1" parent="." unique_id=840138975 instance=ExtResource("13_o78kw")]
 position = Vector2(500, -64)
-guardian_name = "The Blood King"
+guardian_name = "Yamadūta"
 
 [node name="Demon 3" parent="." unique_id=1977361212 instance=ExtResource("15_556vj")]
 position = Vector2(427, 288)
-guardian_name = "Lord of the Flames"
+guardian_name = "Yamadūta"
 challenge_index = 2
 
 [node name="RopeBridge" type="TileMapLayer" parent="." unique_id=1678836874]
@@ -10400,5 +10400,6 @@ muddy_water = true
 
 [node name="Demon 2" parent="." unique_id=290610829 instance=ExtResource("20_fdcwv")]
 position = Vector2(123, 80)
+guardian_name = "Yamadūta"
 
 [editable path="BridgeMotion"]

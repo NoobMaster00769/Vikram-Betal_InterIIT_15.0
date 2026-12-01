@@ -80,7 +80,8 @@ func run() -> void:
 	await create_timer(0.25).timeout
 	check(level.juice.liquids[0].frame != liquid_frame and level.juice.liquids.all(func(liquid: AnimatedSprite2D): return liquid.is_playing()), "Fire and all four water sprites animate")
 	check(level.guardians.size() == 3, "All three supplied guardians load")
-	check(level.guardians[1].guardian_name == "Heavy Slicer" and level.guardians[1].challenge_index == 1 and level.guardians[1].sprite.sprite_frames.get_frame_texture("idle", 0).atlas.resource_path.ends_with("heavy_slicer/character.png"), "Heavy Slicer replaces the second guardian and retains the rhythm trial")
+	check(level.guardians.all(func(guardian: Node2D): return guardian.guardian_name == "Yamadūta"), "All three guardians use Yamadūta as their dialogue name")
+	check(level.guardians[1].challenge_index == 1 and level.guardians[1].sprite.sprite_frames.get_frame_texture("idle", 0).atlas.resource_path.ends_with("heavy_slicer/character.png"), "Second guardian retains the Heavy Slicer sprite and rhythm trial")
 	for guardian: Node2D in level.guardians:
 		check(guardian.sprite.sprite_frames.get_frame_count("idle") == 12, guardian.guardian_name + " has animated idle frames")
 	check(level._crossed_locked_passage(Vector2(520, -140)), "Jumping over Blood King is blocked")
