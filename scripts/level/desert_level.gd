@@ -1,6 +1,7 @@
 extends Node2D
 signal level_completed
 @export var return_to_betal_on_completion: bool = true
+@export_range(0, 4, 1) var camera_left_inset_tiles: int = 1
 
 const TUTORIAL = preload("res://scripts/level/desert_tutorial_book.gd")
 const BOOK_HUD = preload("res://scripts/level/tutorial_book_hud.gd")
@@ -43,7 +44,8 @@ func _ready() -> void:
 	camera.name = "DesertCamera"
 	# A 640x360 world view at the project's 1920x1080 design resolution.
 	camera.zoom = Vector2(3, 3)
-	camera.limit_left = bounds.position.x * int(tile_size.x)
+	# Keep the starting bank's vertical edge outside the camera view.
+	camera.limit_left = (bounds.position.x + camera_left_inset_tiles) * int(tile_size.x)
 	camera.limit_right = bounds.end.x * int(tile_size.x)
 	camera.position = player.position + Vector2(75, -75)
 	add_child(camera)

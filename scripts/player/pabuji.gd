@@ -58,6 +58,7 @@ var _quicksand_rescue_left := 0.0
 var _mounted_jump_shape := RectangleShape2D.new()
 var _foot_upper_shape := RectangleShape2D.new()
 var _spear_thrust_started := false
+var _ledge_release_active := false
 var _spear_art: Node2D
 
 @export var run_speed: float = 145.0
@@ -157,7 +158,13 @@ func _physics_process(delta: float) -> void:
 			attack_hit = true
 			get_parent().juice.sword_swing(self)
 			_strike()
-	var was_grounded := is_on_floor()
+	var supported := not mounted or GROUND.has_support(self)
+	var was_grounded := is_on_floor() and supported
+	# Rounded edge contacts must not cancel gravity or snap us back to a ledge.
+	floor_stop_on_slope = true
+	floor_snap_length = 14.0 if supported else 0.0
+	if supported or not is_on_floor():
+		_ledge_release_active = false
 	coyote_time = 0.1 if was_grounded else maxf(0.0, coyote_time - delta)
 	jump_buffer = maxf(0.0, jump_buffer - delta)
 	if control_enabled and Input.is_action_just_pressed("vikram_jump"):
@@ -212,6 +219,12 @@ func _physics_process(delta: float) -> void:
 	if hurt_left <= 0.0:
 		_keep_combat_space()
 		velocity.x = clampf(velocity.x,-movement_limit,movement_limit)
+	if mounted and is_on_floor() and not supported and not jumped_this_frame and hurt_left <= 0.0 and not _ledge_release_active:
+		# One swept correction clears the lip; never add ongoing sideways speed.
+		_ledge_release_active = true
+		move_and_collide(Vector2(facing * 16.0, 0.0))
+		if is_zero_approx(direction):
+			velocity.x = 0.0
 	_check_quicksand_bank(direction, delta, was_grounded and not jumped_this_frame)
 	_update_mounted_upper_body(jumped_this_frame or not was_grounded)
 	var fall_speed := velocity.y
@@ -222,7 +235,7 @@ func _physics_process(delta: float) -> void:
 		apply_floor_snap()
 	if _touching_spikes():
 		die.call_deferred()
-	var grounded := is_on_floor()
+	var grounded := is_on_floor() and (not mounted or GROUND.has_support(self))
 	if not was_grounded and grounded:
 		landed.emit(maxf(0.0, fall_speed))
 	if absf(direction) > 0.01:

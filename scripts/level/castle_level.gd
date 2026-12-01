@@ -7,6 +7,8 @@ const Keys = preload("res://scripts/level/castle_elemental_keys.gd")
 const LOWER_FLOOR_LOOKOUT := Rect2(285,-438,495,75)
 const LOOKOUT_VIEW_HEIGHT := 440.0
 const AURA_PERIOD := 2.4
+const CLUE_DROP_DURATION := 0.4
+const CLUE_PICKUP_RELEASE_TIME := 0.35
 var player: CharacterBody2D
 var guards: Array[CharacterBody2D] = []
 var boxes: Array[CharacterBody2D] = []
@@ -42,6 +44,10 @@ var modal_open: bool = false
 var clue_page_collected: bool = false
 var clue_in_flight: bool = false
 var clue_seen: bool = false
+var clue_pickup_ready := false
+var clue_drop_left := 0.0
+var clue_release_left := CLUE_PICKUP_RELEASE_TIME
+var clue_drop_tween: Tween
 var elemental_keys: Array[int] = []
 
 func _ready() -> void:
@@ -202,6 +208,7 @@ func _physics_process(delta: float) -> void:
 	if clue_page_collected and not clue_seen and is_zero_approx(veil.modulate.a):
 		open_clue_page()
 		return
+	_update_clue_pickup(delta)
 	_choose_interaction()
 	if Input.is_action_just_pressed("vikram_interact") and player.action_left<=0:
 		interact()
@@ -227,7 +234,7 @@ func _choose_interaction() -> void:
 		if _near_door():
 			target = $CastleDoor
 			caption = "Unlock door"
-		if $CluePage.visible and player.global_position.distance_to($CluePage.global_position+Vector2(0,12))<30:
+		if _can_collect_clue_page() and player.global_position.distance_to($CluePage.global_position+Vector2(0,12))<30:
 			target = $CluePage
 			caption = "Collect keys and page"
 		for guard: CharacterBody2D in guards:
@@ -264,14 +271,35 @@ func interact() -> void:
 		player.perform_takedown(target)
 
 func _drop_clue_page() -> void:
-	if clue_page_collected or clue_in_flight:
+	if clue_page_collected or clue_in_flight or $CluePage.visible:
 		return
-	$CluePage.global_position = $Guards/DoorWatchman.global_position+Vector2(9,-12)
+	clue_pickup_ready = false
+	clue_drop_left = CLUE_DROP_DURATION
+	clue_release_left = CLUE_PICKUP_RELEASE_TIME
+	var landing_position: Vector2 = $Guards/DoorWatchman.global_position+Vector2(9,-12)
+	$CluePage.global_position = landing_position+Vector2(0,-22)
 	$CluePage.show()
+	clue_drop_tween = create_tween()
+	clue_drop_tween.tween_property($CluePage,"global_position",landing_position,CLUE_DROP_DURATION).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 	burst($CluePage.global_position,10,Color("ddc58f"))
 
+func _update_clue_pickup(delta: float) -> void:
+	if not $CluePage.visible or clue_pickup_ready:
+		return
+	clue_drop_left = maxf(0,clue_drop_left-delta)
+	# Finish the drop and takedown, then wait for a break in the attack input.
+	# Every spammed press restarts this release period; it cannot pick up the page.
+	if clue_drop_left > 0 or player.action_left > 0 or Input.is_action_pressed("vikram_interact"):
+		clue_release_left = CLUE_PICKUP_RELEASE_TIME
+		return
+	clue_release_left = maxf(0,clue_release_left-delta)
+	clue_pickup_ready = clue_release_left <= 0
+
+func _can_collect_clue_page() -> bool:
+	return $CluePage.visible and clue_pickup_ready and player.action_left <= 0 and not clue_page_collected and not clue_in_flight
+
 func _collect_clue_page() -> void:
-	if not $CluePage.visible:
+	if not _can_collect_clue_page():
 		return
 	clue_in_flight = true
 	prompt.set_available(false)
@@ -366,6 +394,11 @@ func _reset() -> void:
 	player.jump_buffer = 0
 	player.coyote = 0
 	finished = false
+	if is_instance_valid(clue_drop_tween):
+		clue_drop_tween.kill()
+	clue_pickup_ready = false
+	clue_drop_left = 0.0
+	clue_release_left = CLUE_PICKUP_RELEASE_TIME
 	$CluePage.hide()
 	for guard: CharacterBody2D in guards:
 		guard.reset_guard()

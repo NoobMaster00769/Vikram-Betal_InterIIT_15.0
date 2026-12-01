@@ -11,7 +11,15 @@ static func configure(body: CharacterBody2D) -> void:
 
 static func pose(body: CharacterBody2D, sprite: AnimatedSprite2D, mounted: bool, foot_offset: float, delta: float) -> void:
 	var grounded := body.is_on_floor()
-	var angle := body.get_floor_normal().angle() + PI * 0.5 if grounded else 0.0
+	var ground: Dictionary = {}
+	if grounded:
+		var query := PhysicsRayQueryParameters2D.create(body.global_position + Vector2(0,-8),body.global_position + Vector2(0,12),17)
+		query.exclude = [body.get_rid()]
+		ground = body.get_world_2d().direct_space_state.intersect_ray(query)
+	# A capsule touching a square corner reports a diagonal collision normal.
+	# Only the actual terrain beneath the feet can define a visual slope.
+	var supported: bool = not ground.is_empty() and ground.normal.dot(Vector2.UP) >= cos(body.floor_max_angle)
+	var angle: float = ground.normal.angle() + PI * 0.5 if supported else 0.0
 	if not mounted:
 		angle = clampf(angle*0.35,-deg_to_rad(18.0),deg_to_rad(18.0))
 	sprite.rotation = lerp_angle(sprite.rotation,angle,minf(1.0,delta*20.0))
@@ -24,8 +32,11 @@ static func pose(body: CharacterBody2D, sprite: AnimatedSprite2D, mounted: bool,
 			if sprite.frame == 2 and sprite.animation in [&"run", &"attack", &"attack_down"]:
 				foot_offset += 2.0
 	sprite.position = Vector2(0, foot_offset).rotated(sprite.rotation)
-	if grounded and not mounted:
-		var query := PhysicsRayQueryParameters2D.create(body.global_position + Vector2(0,-8),body.global_position + Vector2(0,12),17)
-		var ground := body.get_world_2d().direct_space_state.intersect_ray(query)
-		if not ground.is_empty() and ground.normal.dot(Vector2.UP) > 0.3:
-			sprite.position.y += clampf(ground.position.y-body.global_position.y,-5.0,6.0)
+	if supported and not mounted:
+		sprite.position.y += clampf(ground.position.y-body.global_position.y,-5.0,6.0)
+
+static func has_support(body: CharacterBody2D) -> bool:
+	var query := PhysicsRayQueryParameters2D.create(body.global_position + Vector2(0,-8),body.global_position + Vector2(0,12),17)
+	query.exclude = [body.get_rid()]
+	var ground := body.get_world_2d().direct_space_state.intersect_ray(query)
+	return not ground.is_empty() and ground.normal.dot(Vector2.UP) >= cos(body.floor_max_angle)

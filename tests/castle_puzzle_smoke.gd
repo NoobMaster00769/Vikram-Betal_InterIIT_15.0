@@ -65,6 +65,7 @@ func run_checks() -> void:
 	level.interact()
 	await frames(55)
 	check(watchman.resting and level.get_node("CluePage").visible,"The quiet takedown drops the clue")
+	await create_timer(0.4).timeout
 	level._choose_interaction()
 	check(level.target==level.get_node("CluePage"),"Dropped page offers read interaction")
 	var page: Node2D = level.target
