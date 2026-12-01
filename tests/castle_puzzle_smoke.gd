@@ -185,9 +185,15 @@ func run_checks() -> void:
 	encounter._release_question_pause()
 	# Verify story-hosted return preserves the existing forest, rather than restarting.
 	var forest: Node2D = current_scene
-	encounter.phase="story"
-	encounter.story_index=1
-	encounter.marvi_castle_completed=false
+	encounter.busy = false
+	encounter.marvi_castle_completed = false
+	encounter._start_story()
+	await create_timer(0.7).timeout
+	check(encounter.phase == "story_invitation" and paused and not encounter.cutscene.playing, "Betal introduces the second tale before the cutscene")
+	encounter.question_panel.finish_verdict()
+	await create_timer(1.1).timeout
+	check(encounter.cutscene.playing and encounter.cutscene.sequence_id == "marvi_intro", "Marvi's cutscene follows Betal's dialogue")
+	encounter.cutscene.stop()
 	encounter._on_sequence_finished("marvi_intro")
 	await frames(5)
 	check(current_scene.scene_file_path=="res://Levels/Castle_Level.tscn" and root.has_node("MarviJourney"),"Finishing the hosted Marvi intro enters the castle")

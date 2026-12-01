@@ -67,6 +67,7 @@
     {
       "id": "N0",
       "duration": 4,
+      "fade_in": 1.25,
       "pan": 1,
       "enter": {
         "mode": "dip",

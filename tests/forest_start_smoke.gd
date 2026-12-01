@@ -81,7 +81,14 @@ func run_checks() -> void:
 	encounter._capture_betal()
 	player.global_position = encounter.shrine_point
 	await frames(60)
-	check(encounter.busy and encounter.cutscene.sequence_id == "nachiketa_intro","Story trigger still starts Nachiketa without shrine artwork")
+	check(encounter.phase == "story_invitation" and paused and not player.control_enabled and not encounter.cutscene.playing, "Reaching the shrine holds the cutscene for Betal's dialogue")
+	var panel: Control = encounter.question_panel
+	check(panel.dialogue_box.visible and panel.speaker.text == "Betal" and panel.response.text == "Let me tell you a story, King Vikram.", "Betal uses the verdict dialogue box to introduce the tale")
+	panel.finish_verdict()
+	await create_timer(0.5).timeout
+	check(encounter.phase == "story_fade" and paused and encounter.cover.color.a > 0 and encounter.cover.color.a < 1 and not encounter.cutscene.playing, "Continuing fades the forest to black before the story starts")
+	await create_timer(0.6).timeout
+	check(encounter.cutscene.sequence_id == "nachiketa_intro" and encounter.cutscene.playing and not player.control_enabled and encounter.cutscene.renderer.black.color.a > 0.5, "Nachiketa fades in from black with Vikram's controls disabled")
 	current_scene.queue_free()
 	await process_frame
 	print("FOREST START CHECKS: %d failure(s)" % failures)
