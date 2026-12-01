@@ -4,6 +4,7 @@ signal cycle_finished
 const BACKGROUND = preload("res://scenes/levels/HellBackground.tscn")
 const SKIP_RING = preload("res://scripts/intro/skip_ring.gd")
 const SKIP_HOLD: float = 0.6
+const LEFT_CLICK_INPUT: int = -1
 const NIGHT_DARK: Array[Color] = [Color(0.24, 0.045, 0.08), Color(0.16, 0.025, 0.055), Color(0.07, 0.012, 0.03), Color(0.045, 0.008, 0.02), Color(0.3, 0.045, 0.055)]
 const NIGHT_LIGHT: Array[Color] = [Color(0.48, 0.145, 0.18), Color(0.34, 0.08, 0.12), Color(0.2, 0.04, 0.07), Color(0.115, 0.023, 0.045), Color(0.52, 0.115, 0.1)]
 # Daylight lifts the same crimson palette, keeping the hell atmosphere throughout.
@@ -23,7 +24,7 @@ var palettes: Array[ShaderMaterial] = []
 var cycle_tween: Tween
 var night_title: Label
 var skip_ring: Control
-var held_keys: Dictionary[int, float] = {}
+var held_inputs: Dictionary[int, float] = {}
 
 class CelestialBody extends Node2D:
 	var is_sun: bool = false
@@ -104,7 +105,7 @@ func _ready() -> void:
 	add_child(skip_ring)
 	var hint := Label.new()
 	hint.name = "SkipHint"
-	hint.text = "HOLD ANY KEY TO SKIP"
+	hint.text = "HOLD ANY KEY OR LEFT CLICK TO SKIP"
 	hint.position = Vector2(1440, 1007)
 	hint.add_theme_font_size_override("font_size", 20)
 	hint.modulate = Color(0.91, 0.86, 0.76, 0.65)
@@ -138,32 +139,38 @@ func skip_cycle() -> void:
 	_finish_cycle()
 
 func _input(event: InputEvent) -> void:
-	if not playing or not event is InputEventKey:
+	if not playing:
+		return
+	var input_id: int
+	if event is InputEventKey:
+		input_id = event.physical_keycode if event.physical_keycode != 0 else event.keycode
+	elif event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
+		input_id = LEFT_CLICK_INPUT
+	else:
 		return
 	get_viewport().set_input_as_handled()
-	if event.echo:
+	if event.is_echo():
 		return
-	var key: int = event.physical_keycode if event.physical_keycode != 0 else event.keycode
-	if event.pressed:
-		held_keys.get_or_add(key, 0.0)
+	if event.is_pressed():
+		held_inputs.get_or_add(input_id, 0.0)
 	else:
-		held_keys.erase(key)
-		if held_keys.is_empty():
+		held_inputs.erase(input_id)
+		if held_inputs.is_empty():
 			_reset_skip_hold()
 
 func _process(delta: float) -> void:
 	if not playing:
 		return
 	var longest_hold := 0.0
-	for key: int in held_keys:
-		held_keys[key] += delta
-		longest_hold = maxf(longest_hold, held_keys[key])
+	for key: int in held_inputs:
+		held_inputs[key] += delta
+		longest_hold = maxf(longest_hold, held_inputs[key])
 	skip_ring.progress = clampf(longest_hold / SKIP_HOLD, 0.0, 1.0)
 	if skip_ring.progress >= 1.0:
 		skip_cycle()
 
 func _reset_skip_hold() -> void:
-	held_keys.clear()
+	held_inputs.clear()
 	skip_ring.progress = 0.0
 
 func _notification(what: int) -> void:

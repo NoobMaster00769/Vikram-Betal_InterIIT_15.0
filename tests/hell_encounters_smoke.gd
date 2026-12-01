@@ -133,7 +133,7 @@ func run() -> void:
 	await create_timer(0.7).timeout
 	check(level.active_index == 1 and level.guardians[0].cleared, "Mandala success unlocks only first guardian")
 	check(level.phase == "night_cycle" and level.night_cycle.visible and paused and not level.player.control_enabled, "Moon cutaway keeps the world and player paused after puzzle success")
-	check(level.night_cycle.get_node("SkipHint").text == "HOLD ANY KEY TO SKIP", "Night cycle advertises the new skip control")
+	check(level.night_cycle.get_node("SkipHint").text == "HOLD ANY KEY OR LEFT CLICK TO SKIP", "Night cycle advertises the new skip control")
 	var hold_key := InputEventKey.new()
 	hold_key.keycode = KEY_SPACE
 	hold_key.pressed = true

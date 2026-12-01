@@ -51,7 +51,6 @@ var tile_tweens: Array[Tween] = []
 var cell_size := 0.0
 var board_rect := Rect2(LEFT_CENTER - 270, 320, 540, 540)
 var source_square := Rect2()
-var moves := 0
 var correctly_oriented := 0
 var solved := false
 var busy := false
@@ -61,7 +60,6 @@ var _hover_cell := Vector2i(-1, -1)
 var _rng := RandomNumberGenerator.new()
 
 var heading: Label
-var progress_label: Label
 var feedback: Label
 var puzzle_page: Control
 var tile_overlay: Control
@@ -162,7 +160,6 @@ func _build_book_ui() -> void:
 	canvas.add_child(puzzle_page)
 	_label(puzzle_page, "NACHIKETA / THE PATTERN PAGE", Rect2(195, 126, 660, 32), 21, MUTED)
 	heading = _label(puzzle_page, "The Mandala", Rect2(195, 163, 660, 78), 64, INK, true)
-	_label(puzzle_page, "Restore the sacred pattern, one turn at a time.", Rect2(195, 245, 660, 38), 25, MUTED)
 	_rule(Rect2(230, 300, 590, 1))
 	board_area = Control.new()
 	board_area.position = board_rect.position
@@ -175,8 +172,7 @@ func _build_book_ui() -> void:
 		_hover_cell = Vector2i(-1, -1)
 		if is_instance_valid(tile_overlay): tile_overlay.queue_redraw())
 	puzzle_page.add_child(board_area)
-	progress_label = _label(puzzle_page, "", Rect2(255, 878, 540, 32), 25, INK)
-	feedback = _label(puzzle_page, "Turn the fragments to restore the pattern.", Rect2(205, 920, 640, 30), 22, MUTED)
+	feedback = _label(puzzle_page, "", Rect2(205, 920, 640, 30), 22, MUTED)
 	var track := ColorRect.new()
 	track.position = Vector2(255, 868)
 	track.size = Vector2(540, 4)
@@ -221,12 +217,12 @@ func _build_heritage_page() -> void:
 	_rule(Rect2(1100,275,590,1), true, heritage_page)
 	_label(heritage_page, "A circle with a centre", Rect2(1080,310,630,50), 34, INK, true)
 	_label(heritage_page, "Mandala is a Sanskrit word for a circle.\nRooted in India's sacred traditions, these\nimages give spiritual ideas a visual form.", Rect2(1080,375,630,115), 26, INK)
-	_rule(Rect2(1150,525,490,1), true, heritage_page)
-	_label(heritage_page, "A sacred world", Rect2(1080,555,630,50), 34, INK, true)
-	_label(heritage_page, "In Buddhist art, a mandala can represent\nthe cosmos or a deity's sacred dwelling.\nIts geometry guides meditation.", Rect2(1080,620,630,115), 26, INK)
-	_rule(Rect2(1150,750,490,1), true, heritage_page)
-	_label(heritage_page, "An enduring heritage", Rect2(1080,775,630,50), 34, INK, true)
-	_label(heritage_page, "From India, mandala traditions spread\nwith Buddhism across Asia, connecting\nart, ritual and contemplation.", Rect2(1080,830,630,105), 25, INK)
+	_rule(Rect2(1150,512,490,1), true, heritage_page)
+	_label(heritage_page, "A sacred world", Rect2(1080,535,630,50), 34, INK, true)
+	_label(heritage_page, "In Buddhist art, a mandala can represent\nthe cosmos or a deity's sacred dwelling.\nIts geometry guides meditation.", Rect2(1080,600,630,115), 26, INK)
+	_rule(Rect2(1150,737,490,1), true, heritage_page)
+	_label(heritage_page, "An enduring heritage", Rect2(1080,760,630,50), 34, INK, true)
+	_label(heritage_page, "From India, mandala traditions spread\nwith Buddhism across Asia, connecting\nart, ritual and contemplation.", Rect2(1080,825,630,115), 26, INK)
 
 
 func _build_page_tabs() -> void:
@@ -422,7 +418,6 @@ func _is_center_tile(index: int) -> bool:
 func _scramble() -> void:
 	solved = false
 	busy = false
-	moves = 0
 	_solved_glow = 0.0
 	for i in tile_nodes.size():
 		var steps := 0 if _is_center_tile(i) else _rng.randi_range(1, 3)
@@ -431,7 +426,7 @@ func _scramble() -> void:
 		_target_angles[i] = deg_to_rad(steps * 90.0)
 		tile_nodes[i].rotation = deg_to_rad(steps * 90.0)
 	_update_progress()
-	_set_feedback("Turn the fragments. Let the lines guide you.", MUTED)
+	_set_feedback("", MUTED)
 	heading.text = "The Mandala"
 	if is_instance_valid(result_panel):
 		result_panel.hide()
@@ -487,9 +482,9 @@ func _cell_from_position(pos: Vector2) -> Vector2i:
 func _rotate_tile(index: int, direction: int) -> void:
 	if index < 0 or index >= tile_nodes.size() or busy or solved or _closed: return
 	if tile_steps[index] == 0: return
-	moves += 1
 	tile_steps[index] = posmod(tile_steps[index] + direction, 4)
-	_set_feedback("Tile aligned and locked in place." if tile_steps[index] == 0 else "Follow the lines into the next tile.", GREEN if tile_steps[index] == 0 else MUTED)
+	if tile_steps[index] != 0:
+		_set_feedback("Follow the lines into the next tile.", MUTED)
 	_target_angles[index] += direction * PI * 0.5
 	var tile := tile_nodes[index]
 	if tile_tweens[index] and tile_tweens[index].is_running(): tile_tweens[index].kill()
@@ -548,8 +543,6 @@ func _update_progress() -> void:
 	for step in tile_steps:
 		if step == 0:
 			correctly_oriented += 1
-	if is_instance_valid(progress_label):
-		progress_label.text = "%d / %d tiles aligned   /   %d turns" % [correctly_oriented, tile_steps.size(), moves]
 	if is_instance_valid(progress_fill): progress_fill.size.x = 540.0 * correctly_oriented / maxi(1, tile_steps.size())
 	if is_instance_valid(tile_overlay): tile_overlay.queue_redraw()
 

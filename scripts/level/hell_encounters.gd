@@ -51,6 +51,7 @@ var boat_anchor: Node2D
 var boat_available: bool = false
 var boarding_from: Vector2
 var voyage_from: Vector2
+var voyage_passenger_offset: Vector2
 var dock_position: Vector2
 var shore_position: Vector2
 var voyage_duration: float = 0.0
@@ -61,6 +62,7 @@ var boat_clock: float = 0.0
 var last_liquid_check := Vector2.INF
 @onready var player: CharacterBody2D = $Vikram
 @onready var boat_deck: Marker2D = $Ship/PassengerDeck
+@onready var boat_collider: AnimatableBody2D = $Ship/DeckCollider
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -109,7 +111,6 @@ func _setup_boat() -> void:
 	add_child(boat_anchor)
 	boat_prompt = PROMPT.new()
 	ui.add_child(boat_prompt)
-	boat_prompt.set_caption("Board boat")
 	boat_rest_position = boat.global_position
 
 func _setup_exit_door() -> void:
@@ -144,9 +145,19 @@ func _update_boat_prompt() -> void:
 	if boat == null or boat_prompt == null:
 		return
 	boat_available = active_index >= guardians.size() and not busy and player.control_enabled and player.is_on_floor() and absf(player.global_position.x - boat.global_position.x) <= 95 and absf(player.global_position.y - _boat_deck_position().y) <= 38
+	boat_prompt.set_caption("Depart" if _is_on_boat() else "Board boat")
 	boat_prompt.set_available(boat_available)
 	boat_anchor.global_position = boat.global_position + Vector2(-45, 5)
 	boat_prompt.follow_world(boat_anchor)
+
+func _is_on_boat() -> bool:
+	if not player.is_on_floor():
+		return false
+	for index: int in player.get_slide_collision_count():
+		var collision: KinematicCollision2D = player.get_slide_collision(index)
+		if collision.get_collider() == boat_collider and collision.get_normal().dot(Vector2.UP) > 0.7:
+			return true
+	return false
 
 func _boat_deck_position() -> Vector2:
 	return boat_deck.global_position
@@ -354,6 +365,7 @@ func try_interact() -> bool:
 func try_board_boat() -> bool:
 	if busy or get_tree().paused or not boat_available or active_index < guardians.size():
 		return false
+	var already_aboard := _is_on_boat()
 	busy = true
 	boat_available = false
 	phase = "boarding"
@@ -370,14 +382,16 @@ func try_board_boat() -> bool:
 	boarding_from = player.global_position
 	player.facing = -1
 	player.sprite.flip_h = true
-	player.sprite.play("Jump")
 	boat.z_index = player.z_index + 1
-	_board_and_depart()
+	_board_and_depart(already_aboard)
 	return true
 
-func _board_and_depart() -> void:
-	await create_tween().tween_method(_boarding_step, 0.0, 1.0, 0.65).finished
-	atmosphere.boat_landing()
+func _board_and_depart(already_aboard: bool) -> void:
+	if not already_aboard:
+		player.sprite.play("Jump")
+		await create_tween().tween_method(_boarding_step, 0.0, 1.0, 0.65).finished
+		atmosphere.boat_landing()
+	voyage_passenger_offset = boat.to_local(player.global_position)
 	player.sprite.play("Idle")
 	phase = "sailing"
 	boat.play(&"row_left")
@@ -428,7 +442,7 @@ func _voyage_step(progress: float) -> void:
 	var bob: float = 0.0 if juice.reduced_motion() else sin(progress * TAU * 4) * 1.2
 	boat.rotation = 0.0 if juice.reduced_motion() else sin(progress * TAU * 3) * 0.02
 	boat.global_position = voyage_from.lerp(dock_position, progress) + Vector2(0, bob)
-	player.global_position = _boat_deck_position()
+	player.global_position = boat.to_global(voyage_passenger_offset)
 
 func _disembarking_step(progress: float) -> void:
 	player.global_position = boarding_from.lerp(shore_position, progress) + Vector2(0, -sin(progress * PI) * 28)

@@ -3601,6 +3601,9 @@ sources/0 = SubResource("TileSetAtlasSource_o78kw")
 sources/1 = SubResource("TileSetAtlasSource_n83fm")
 sources/2 = SubResource("TileSetAtlasSource_qm3aw")
 
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_fdcwv"]
+size = Vector2(94, 4)
+
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_mdm35"]
 texture = ExtResource("1_1whic")
 1:0/0 = 0
@@ -10100,6 +10103,15 @@ offset = Vector2(0, 30)
 
 [node name="PassengerDeck" type="Marker2D" parent="Ship" unique_id=1476820707]
 position = Vector2(33, 36)
+
+[node name="DeckCollider" type="AnimatableBody2D" parent="Ship" unique_id=1397796441]
+collision_mask = 0
+sync_to_physics = false
+
+[node name="DeckShape" type="CollisionShape2D" parent="Ship/DeckCollider" unique_id=453236203]
+position = Vector2(6, 37)
+shape = SubResource("RectangleShape2D_fdcwv")
+one_way_collision = true
 
 [node name="Water1" parent="." unique_id=849732182 instance=ExtResource("9_b7k4c")]
 visible = false
