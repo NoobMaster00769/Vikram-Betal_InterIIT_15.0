@@ -45,7 +45,7 @@ var transition_boss_from := Vector2.ZERO
 var transition_boss_to := Vector2.ZERO
 var restore_controls := true
 var wave_rest_left := 0.0
-const WAVE_REST := 3.5
+const WAVE_REST := 2.5
 const REQUIRED_GUARD_WAVES := 2
 var guard_waves_cleared := 0
 var guard_wave_active := false
@@ -110,8 +110,9 @@ func start() -> void:
 	# Enable the scene's saved arena walls without replacing editor changes.
 	for collision: CollisionShape2D in walls.get_children():
 		collision.set_deferred("disabled",false)
-	level.camera.limit_left = int(arena_left - 32)
-	level.camera.limit_right = int(arena_right + 32)
+	# Keep the cut end of the ground outside the camera, with room ahead.
+	level.camera.limit_left = int(level.left_edge + 8)
+	level.camera.limit_right = int(arena_right + 128)
 	hud.show()
 	event_burst(boss.global_position, "summon")
 
@@ -562,10 +563,6 @@ func _draw() -> void:
 		var center := 0.0 if sweep.face > 0 else PI
 		draw_arc(sweep.at, 35 if sweep.heavy else 24, center - 0.95, center + 0.95, 20, Color(1, 0.88, 0.58, alpha), 2.2 if sweep.heavy else 1.2)
 
-	if active:
-		for x: float in [arena_left + 7, arena_right - 7]:
-			draw_line(Vector2(x, -4), Vector2(x, -93), Color(0.5, 0.85, 0.7, 0.3), 2)
-
 func _style(tint: Color) -> StyleBoxFlat:
 	var box := StyleBoxFlat.new()
 	box.bg_color = tint
@@ -639,11 +636,11 @@ func _layout_hud() -> void:
 	var margin := 32.0
 	var boss_width := minf(600, w * 0.55)
 	var boss_x := (w - boss_width) * 0.5
-	boss_bar.position = Vector2(boss_x, h - 48)
-	boss_bar.size = Vector2(boss_width, 22)
+	boss_bar.position = Vector2(boss_x, h - 148)
+	boss_bar.size = Vector2(boss_width, 124)
 	var player_width := minf(260, w * 0.28)
 	player_bar.position = Vector2(margin, margin)
-	player_bar.size = Vector2(player_width, 18)
+	player_bar.size = Vector2(player_width, 64)
 	var card_width := minf(w - 48, 580)
 	result_card.position = Vector2((w - card_width) * 0.5, h * 0.38)
 	result_card.size = Vector2(card_width, 112)

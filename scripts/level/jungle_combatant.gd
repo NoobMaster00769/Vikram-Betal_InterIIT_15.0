@@ -30,8 +30,10 @@ var aim: Vector2
 var flash: ShaderMaterial
 var radius: float = 9.0
 const ARCHER_RANGE := 150.0
-const BOSS_MAX_HEALTH := 16
-const WIDOW_MAX_HEALTH := 10
+const BOSS_MAX_HEALTH := 20
+const WIDOW_MAX_HEALTH := 12
+const BOSS_RECOVERY := 0.8
+const WIDOW_RECOVERY := 1.0
 
 func _ready() -> void:
 	add_to_group("jungle_enemies")
@@ -74,8 +76,8 @@ func _ready() -> void:
 			timer = 1.2
 			summon_bar = HEALTH_BAR.new()
 			summon_bar.summon_style = true
-			summon_bar.position = Vector2(-25, -74)
-			summon_bar.size = Vector2(50, 8)
+			summon_bar.position = Vector2(-38, -87)
+			summon_bar.size = Vector2(76, 22)
 			summon_bar.max_value = max_health
 			summon_bar.value = health
 			add_child(summon_bar)
@@ -193,7 +195,7 @@ func _physics_process(delta: float) -> void:
 		elif absf(offset.x) <= reach and timer <= 0 and absf(offset.y) < 55:
 			_attack("forward attack" if kind == "special" else "attack")
 		elif absf(offset.x) > reach - 4:
-			velocity.x = facing * (48.0 if kind == "boss" else 64.0)
+			velocity.x = facing * (54.0 if kind == "boss" else 72.0)
 		_play_movement()
 	if kind == "special" and state == "attack" and sprite.frame >= 4 and sprite.frame <= 6:
 		velocity.x = facing * 145.0
@@ -293,7 +295,7 @@ func _animation_done() -> void:
 		"charge": pass # Hold the charge pose until the full telegraph time expires.
 		"attack", "landing":
 			special_turn = state != "landing"
-			_idle(1.4 if kind == "special" else (1.0 if kind == "boss" else 0.8))
+			_idle(WIDOW_RECOVERY if kind == "special" else (BOSS_RECOVERY if kind == "boss" else 0.65))
 		"summoning":
 			summon_clock = 6.0
 			_idle(1.2)

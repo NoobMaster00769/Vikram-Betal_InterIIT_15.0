@@ -16013,7 +16013,7 @@ shape = SubResource("RectangleShape2D_jungle_40")
 metadata/level_boundary = true
 
 [node name="RightBoundary" type="CollisionShape2D" parent="TerrainCollision" unique_id=991674441]
-position = Vector2(1000, 87.5)
+position = Vector2(1006, 87)
 shape = SubResource("RectangleShape2D_jungle_41")
 metadata/level_boundary = true
 
@@ -16082,6 +16082,11 @@ polygon = PackedVector2Array(320, 0, 352, 16, 352, 28, 320, 12)
 
 [node name="ArenaBoundaries" type="StaticBody2D" parent="." unique_id=566917638]
 collision_mask = 6
+
+[node name="LeftBoundary" type="CollisionShape2D" parent="ArenaBoundaries" unique_id=546914262]
+position = Vector2(-1128, -150)
+shape = SubResource("RectangleShape2D_jungle_arena_right")
+disabled = true
 
 [node name="RightBoundary" type="CollisionShape2D" parent="ArenaBoundaries" unique_id=1378171923]
 position = Vector2(-496, -150)

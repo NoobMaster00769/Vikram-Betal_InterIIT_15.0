@@ -26029,6 +26029,12 @@ position = Vector2(382.8, -286.1)
 [node name="Surface162" parent="CastleCollision" index="161" unique_id=1567856349]
 position = Vector2(398.8, -286.1)
 
+[node name="Surface168" parent="CastleCollision" index="167" unique_id=525353995]
+position = Vector2(15.8, -607.1)
+
+[node name="Surface169" parent="CastleCollision" index="168" unique_id=1779846618]
+position = Vector2(-0.19999981, -607.1)
+
 [node name="Surface210" parent="CastleCollision" index="209" unique_id=1274343345]
 position = Vector2(0, -3)
 

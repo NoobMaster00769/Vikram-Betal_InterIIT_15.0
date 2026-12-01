@@ -1,0 +1,12 @@
+Generated with the built-in image_gen tool, 2026-12-01.
+Final assets: vikram.png, summoner.png, widow.png (transparent PNG).
+
+Final prompt set:
+Vikram: Refine a long horizontal turban-and-sword healthbar with leafy vines. Use three times finer pixel clusters than the coarse draft, approximately 480x120 native sprite detail. Dark charcoal iron, antique brass, shadowy olive foliage, subdued olive-gold full health channel. No cyan, neon green, aqua, photorealism, text, or backdrop.
+Summoner: Refine a thin long healthbar with small black-brown hooded skeleton crest, bone prongs and hooks. Approximately 600x120 native pixel detail, small clean clusters and four shades per material. Black iron, desaturated bone and tarnished brass; dark amber-gold channel. Match the black-robed summoner and aged gold staff. No cyan, purple, bright neon, realistic texture, or labels.
+Widow: Refine a thin long healthbar with a small black armored spider, eight legs, ember-red eyes and hooked ends. Approximately 500x120 native pixel detail, fine clusters and shaded stepped contours. Blackened charcoal iron and muted crimson; dark blood-red channel. Match the black-and-red Tarnished Widow. No aqua, turquoise, mint, purple, neon or text.
+
+Runtime uses the generated raster art through TextureRect and an AtlasTexture region.
+No procedural crest or frame drawing remains. A shader darkens the health channel
+as HP decreases, preserving the generated frame and crest. Imported losslessly,
+without mipmaps, and displayed with nearest filtering.
