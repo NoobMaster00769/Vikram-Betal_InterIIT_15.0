@@ -1,5 +1,5 @@
 extends Node
-## Shared, softly mixed score for the main menu and tutorial book.
+## Softly mixed score for the main menu.
 
 const SCORE: AudioStreamWAV = preload("res://assets/menu/sounds/ancient_raga_bed.wav")
 const TARGET_DB := -15.0
@@ -29,7 +29,12 @@ func play_bed() -> void:
 		player.play()
 	_fade_to(TARGET_DB)
 
-func stop_bed() -> void:
+func stop_bed(immediate: bool = false) -> void:
+	if immediate:
+		if fade != null and fade.is_running():
+			fade.kill()
+		player.stop()
+		return
 	if not player.playing:
 		return
 	_fade_to(SILENT_DB, true)

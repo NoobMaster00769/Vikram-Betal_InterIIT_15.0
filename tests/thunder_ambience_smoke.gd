@@ -10,14 +10,15 @@ func run():
  var hell = load('res://Levels/hell_level.tscn').instantiate()
  root.add_child(hell)
  current_scene = hell
+ check(thunder.audio.process_mode == Node.PROCESS_MODE_ALWAYS and not thunder.audio.stream_paused, "thunder remains audible during the opening tutorial pause")
  hell.tutorial.close_book()
  await create_timer(1.2).timeout
  paused = false
  hell.set_physics_process(false)
  hell.player.set_physics_process(false)
- check(thunder.audio.playing and thunder.audio.stream.loop, 'entering actual Hell level starts looping thunder')
- check(thunder.audio.volume_db == -14.0, 'thunder rumble is 8 dB louder')
- check(absf(thunder.audio.stream.get_length() - 16.0) < 0.1, 'thunder uses the trimmed 16 second rumble')
+ check(thunder.audio.playing and thunder.audio.stream.loop_mode == AudioStreamWAV.LOOP_FORWARD, 'entering actual Hell level starts looping thunder')
+ check(thunder.audio.volume_db == -11.0, 'thunder base volume is raised by another 3 dB')
+ check(thunder.audio.stream.get_length() < 8.0 and thunder.audio.stream.get_length() > 7.0, 'thunder loop trims soft gaps to less than eight seconds')
  for path in ['res://scenes/minigames/mandala.tscn','res://scenes/minigames/NachiketaRhythm.tscn','res://scenes/minigames/chess.tscn']:
   var game = load(path).instantiate()
   root.add_child(game)

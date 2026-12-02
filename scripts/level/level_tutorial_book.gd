@@ -66,8 +66,8 @@ func _build_pages() -> void:
 	preview.position = Vector2(1035, 435)
 	preview.size = Vector2(425, 297)
 	add_child(preview)
-	previous_button = _navigation_button("‹ Back", Rect2(1035, 780, 120, 52), flip.bind(-1))
-	next_button = _navigation_button("Next ›", Rect2(1340, 780, 120, 52), flip.bind(1))
+	previous_button = _navigation_button("â€¹ Back", Rect2(1035, 780, 120, 52), flip.bind(-1))
+	next_button = _navigation_button("Next â€º", Rect2(1340, 780, 120, 52), flip.bind(1))
 	close_button = _navigation_button("Close", Rect2(1183, 836, 130, 46), close_book)
 
 func _draw_rangoli_frame() -> void:
@@ -149,7 +149,10 @@ func open_book() -> void:
 	opened_frame = Engine.get_process_frames()
 	if visible or closing:
 		return
-	_raga_music().play_bed()
+	# Also silence any menu fade still running during a level transition.
+	var menu_music := get_node_or_null("/root/AncientRagaMusic")
+	if menu_music != null:
+		menu_music.stop_bed(true)
 	get_node("TutorialCloseHint").show()
 	paper_sound.stream = preload("res://assets/menu/sounds/paper.wav")
 	paper_sound.volume_db = -8
@@ -165,7 +168,7 @@ func _show_page() -> void:
 	details.text = lesson_details[page]
 	counter.text = "%d / %d" % [page + 1, titles.size()]
 	previous_button.disabled = page == 0
-	next_button.text = "Done" if page == titles.size() - 1 else "Next ›"
+	next_button.text = "Done" if page == titles.size() - 1 else "Next â€º"
 	preview.show_lesson(page, _reduced_motion())
 
 func flip(direction: int) -> void:
@@ -226,7 +229,6 @@ func _finish_closing() -> void:
 	_restore_pause()
 	closing = false
 	locked = false
-	_raga_music().stop_bed()
 	closed.emit()
 
 func _restore_pause() -> void:
@@ -236,7 +238,6 @@ func _restore_pause() -> void:
 
 func _exit_tree() -> void:
 	_restore_pause()
-	_raga_music().stop_bed()
 
 func _input(event: InputEvent) -> void:
 	if visible and event.is_action_released("tutorial_book"):
@@ -273,12 +274,3 @@ func _input(event: InputEvent) -> void:
 
 func _unhandled_key_input(_event: InputEvent) -> void:
 	pass
-
-# Resolve at runtime so a newly added autoload does not break loaded scripts.
-func _raga_music() -> Node:
-	var music := get_tree().root.get_node_or_null("AncientRagaMusic")
-	if music == null:
-		music = preload("res://scripts/menu/ancient_raga_music.gd").new()
-		music.name = "AncientRagaMusic"
-		get_tree().root.add_child(music)
-	return music
