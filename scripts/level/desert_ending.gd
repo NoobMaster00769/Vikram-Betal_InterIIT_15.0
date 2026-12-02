@@ -6,7 +6,8 @@ const CAGE_ART = preload("res://assets/desert_ending/cattle_cage_round_hinge.svg
 const HINGE_POSITION := Vector2(8,6)
 const OPEN_ANGLE := 90.0
 const BAR_SECTION_WIDTH := 21
-const EXTRA_BAR_SECTIONS := 7
+const CAGE_LEFT := -243.0
+const EXTRA_BAR_SECTIONS := 2
 const CAGE_EXTENSION := BAR_SECTION_WIDTH * EXTRA_BAR_SECTIONS
 var active: bool = false
 var completed: bool = false
@@ -27,7 +28,7 @@ func _ready() -> void:
  cage_window = Control.new()
  cage_window.name = "CageRiseWindow"
  # The lower beam starts at texture row 50, three pixels above the floor.
- cage_window.position = Vector2(-96-CAGE_EXTENSION,-53)
+ cage_window.position = Vector2(CAGE_LEFT,-53)
  cage_window.size = Vector2(192+CAGE_EXTENSION,60)
  cage_window.clip_contents = false
  cage_window.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -92,14 +93,19 @@ func _free_cows() -> void:
  if cows_remaining == 0:
   _complete()
   return
+ # Start the cows nearest the opening first, in groups of three.
+ cows.sort_custom(func(a: Node2D, b: Node2D) -> bool: return a.position.x < b.position.x)
+ var gate_x := cage_window.position.x
  for i in cows.size():
   var cow = cows[i]
-  cow.escaped.connect(_on_cow_escaped,CONNECT_ONE_SHOT)
+  var group := floori(float(i) / 3.0)
+  cow.escaped.connect(_on_cow_escaped, CONNECT_ONE_SHOT)
   var release := create_tween()
-  release.tween_interval(float(i)*0.12)
-  var gate_x := cage_window.position.x
-  var exit_x := gate_x - 32.0 - (cows.size() - 1 - i) * 28.0
-  release.tween_callback(cow.release_to.bind(Vector2(exit_x,0), gate_x))
+  release.tween_interval(group * 0.24 + fmod(cow.phase, 1.0) * 0.10)
+  # Spread the herd across uneven stopping points beyond the gate.
+  var exit_x := gate_x - 46.0 - (cows.size() - 1 - i) * 15.0 + randf_range(-8.0, 8.0)
+  var exit_y := randf_range(-7.0, 2.0)
+  release.tween_callback(cow.release_to.bind(Vector2(exit_x, exit_y), gate_x))
 
 func _on_cow_escaped() -> void:
  cows_remaining -= 1

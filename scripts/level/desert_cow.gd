@@ -41,12 +41,13 @@ func _process(delta: float) -> void:
   return
  if walking_out:
   position = position.move_toward(escape_target,88.0*delta)
-  if position.x < escape_gate_x:
-   z_index = 13
+  if position.x < escape_gate_x and z_index < 12:
+   z_index += 13
   if position.distance_to(escape_target) < 0.1:
    walking_out = false
    freed = true
    cycle = 1.5+phase
+   sprite.flip_h = face_left
    sprite.play("idle")
    escaped.emit()
   return

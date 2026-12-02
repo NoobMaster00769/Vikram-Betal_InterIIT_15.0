@@ -1,40 +1,70 @@
-[gd_scene format=3]
-[ext_resource type="Script" path="res://scripts/level/desert_ending.gd" id="1"]
+[gd_scene format=3 uid="uid://bousds5i3eua2"]
+
+[ext_resource type="Script" uid="uid://cyud6126xc57b" path="res://scripts/level/desert_ending.gd" id="1"]
 [ext_resource type="PackedScene" path="res://scenes/levels/DesertCow.tscn" id="2"]
-[node name="DesertEnding" type="Node2D"]
+
+[node name="DesertEnding" type="Node2D" unique_id=29614938]
+texture_filter = 1
 script = ExtResource("1")
-[node name="BrownCow" parent="." instance=ExtResource("2")]
-position = Vector2(-219,0)
+
+[node name="BrownCow" parent="." unique_id=704207849 instance=ExtResource("2")]
+z_index = 1
+texture_filter = 1
+position = Vector2(-42, -1)
 phase = 0.4
-[node name="SpottedCow" parent="." instance=ExtResource("2")]
-position = Vector2(-186,0)
+
+[node name="SpottedCow" parent="." unique_id=1978129096 instance=ExtResource("2")]
+z_index = 3
+texture_filter = 1
+position = Vector2(-119, 1)
 coat = "Spotted"
 phase = 1.5
-[node name="BrownCow2" parent="." instance=ExtResource("2")]
-position = Vector2(-153,0)
+
+[node name="BrownCow2" parent="." unique_id=1321321690 instance=ExtResource("2")]
+z_index = 2
+texture_filter = 1
+position = Vector2(-209, 0)
 face_left = true
 phase = 2.2
-[node name="SpottedCow2" parent="." instance=ExtResource("2")]
-position = Vector2(-120,0)
+
+[node name="SpottedCow2" parent="." unique_id=834945634 instance=ExtResource("2")]
+z_index = 1
+texture_filter = 1
+position = Vector2(-161, -5)
 coat = "Spotted"
 phase = 0.9
-[node name="BrownCow3" parent="." instance=ExtResource("2")]
-position = Vector2(-87,0)
+
+[node name="BrownCow3" parent="." unique_id=910059115 instance=ExtResource("2")]
+z_index = 3
+texture_filter = 1
+position = Vector2(-172, 3)
 face_left = true
 phase = 3.1
-[node name="SpottedCow3" parent="." instance=ExtResource("2")]
-position = Vector2(-54,0)
+
+[node name="SpottedCow3" parent="." unique_id=2054573694 instance=ExtResource("2")]
+z_index = 2
+texture_filter = 1
+position = Vector2(-147, -1)
 coat = "Spotted"
 phase = 4.0
-[node name="BrownCow4" parent="." instance=ExtResource("2")]
-position = Vector2(-21,0)
+
+[node name="BrownCow4" parent="." unique_id=321023852 instance=ExtResource("2")]
+z_index = 1
+texture_filter = 1
+position = Vector2(-97, -4)
 phase = 2.8
-[node name="SpottedCow4" parent="." instance=ExtResource("2")]
-position = Vector2(12,0)
+
+[node name="SpottedCow4" parent="." unique_id=512703151 instance=ExtResource("2")]
+z_index = 2
+texture_filter = 1
+position = Vector2(-66, 0)
 coat = "Spotted"
 face_left = true
 phase = 5.3
-[node name="BrownCow5" parent="." instance=ExtResource("2")]
-position = Vector2(45,0)
+
+[node name="BrownCow5" parent="." unique_id=2020099095 instance=ExtResource("2")]
+z_index = 3
+texture_filter = 1
+position = Vector2(-81, 3)
 face_left = true
 phase = 4.7
