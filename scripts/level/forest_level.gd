@@ -80,6 +80,11 @@ func _ready() -> void:
 		elif boss_story_entry:
 			_reveal_boss_arena()
 		return
+	preload("res://scripts/level/forest_sword_monument.gd").add_to_layer($"BG L2")
+	var breakable := preload("res://scripts/level/forest_breakable.gd")
+	breakable.replace_tiles($"BG L1", 1, Vector2i(8, 11), Vector2i(3, 3), true)
+	breakable.replace_tiles($"BG L1", 1, Vector2i(27, 7), Vector2i(2, 3), false)
+	breakable.replace_tiles($"BG L2", 0, Vector2i(22, 12), Vector2i(2, 2), false)
 	_build_travel_health_hud()
 	var encounter: Node = preload("res://scripts/level/betal_tree_encounter.gd").new()
 	encounter.name = "BetalTreeEncounter"

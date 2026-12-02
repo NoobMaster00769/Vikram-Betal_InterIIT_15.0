@@ -2,6 +2,9 @@ extends AnimatedSprite2D
 
 signal struck(at: Vector2, direction: Vector2, ground_y: float, toppled: bool)
 
+const COMBAT_AUDIO = preload("res://scripts/combat_audio.gd")
+const SNAP = preload("res://assets/audio/combat/scarecrow_snap.wav")
+const COLLAPSE = preload("res://assets/audio/combat/scarecrow_collapse.wav")
 const ART = preload("res://scripts/level/desert_scarecrow_art.gd")
 const CELL_SIZE := Vector2i(160, 88)
 const GROUND_ANCHOR := Vector2i(64, 76)
@@ -77,6 +80,7 @@ func strike_with_spear(tip: Vector2, direction: Vector2) -> bool:
 			play(&"break_arm" if _stage == 0 else &"topple")
 			set_frame_and_progress(1, 0.0)
 			_stage += 1
+			COMBAT_AUDIO.play_prop_impact(self, SNAP if _stage == 1 else COLLAPSE, to_local(tip), -8.0)
 			struck.emit(tip - direction * distance, direction, global_position.y, _stage == 2)
 			return true
 	return false

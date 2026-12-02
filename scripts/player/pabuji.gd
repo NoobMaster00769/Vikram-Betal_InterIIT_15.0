@@ -711,7 +711,7 @@ func _strike_desert_prop(tip: Vector2) -> bool:
 		return false
 	for prop in props:
 		if prop.strike_with_spear(tip, direction):
-			get_parent().juice.combat_hit(tip, facing, false)
+			get_parent().juice.combat_hit(tip, facing, false, false)
 			if not get_parent().juice.reduced_motion():
 				hit_pause = maxf(hit_pause, 0.04)
 			return true

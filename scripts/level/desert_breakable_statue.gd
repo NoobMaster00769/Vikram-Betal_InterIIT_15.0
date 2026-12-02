@@ -1,5 +1,8 @@
 extends AnimatedSprite2D
 
+const COMBAT_AUDIO = preload("res://scripts/combat_audio.gd")
+const STONE_CRACK = preload("res://assets/audio/combat/stone_crack.wav")
+const STONE_CRUMBLE = preload("res://assets/audio/combat/stone_crumble.wav")
 const SHEET := preload("res://assets/desert_ending/desert_statue_break.png")
 const CELL := Vector2i(96, 72)
 const FOOT := Vector2i(48, 68)
@@ -86,5 +89,6 @@ func strike_with_spear(tip: Vector2, direction: Vector2) -> bool:
 			play(&"crack" if _damage == 0 else &"crumble")
 			set_frame_and_progress(1, 0.0)
 			_damage += 1
+			COMBAT_AUDIO.play_prop_impact(self, STONE_CRACK if _damage == 1 else STONE_CRUMBLE, to_local(tip), -8.0)
 			return true
 	return false

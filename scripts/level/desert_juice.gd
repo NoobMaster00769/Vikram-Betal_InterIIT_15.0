@@ -170,7 +170,7 @@ func spear_thrust(tip: Vector2) -> void:
 func sword_ready(at: Vector2) -> void:
 	_play_sound("sword_ready", at, -17.0)
 
-func combat_hit(at: Vector2, direction: float, player_hurt: bool) -> void:
+func combat_hit(at: Vector2, direction: float, player_hurt: bool, play_impact_sound: bool = true) -> void:
 	if combat_effects.size() < 24:
 		combat_effects.append({"kind":"hit","at":at,"facing":direction,"age":0.0,"life":0.22})
 	if player_hurt:
@@ -179,7 +179,8 @@ func combat_hit(at: Vector2, direction: float, player_hurt: bool) -> void:
 			hurt_shake_left = 0.10
 	else:
 		add_shake(1.6)
-	_play_sound("hit",at,-14.0)
+	if play_impact_sound:
+		_play_sound("hit",at,-14.0)
 	if not reduced_motion():
 		emit_dust(at+Vector2(0,17),6,30.0,Vector2(direction,-0.5))
 

@@ -379,6 +379,11 @@ func _start_attack(index: int) -> void:
 	if is_on_floor():
 		velocity.x = 0.0
 	_play_sound("sword", -8)
+	# Check the whole swing before drawing the arc, including the backswing.
+	var reach := Rect2(global_position + Vector2(-80, -80), Vector2(160, 82))
+	for deflector in get_tree().get_nodes_in_group(&"sword_deflectors"):
+		if deflector.intersects_sword_reach(reach):
+			return
 	effects.append({"kind": "slash", "pos": global_position + Vector2(facing * 8, -18), "life": 0.20, "max": 0.20, "face": facing})
 
 func sword_parry_active() -> bool:
@@ -422,12 +427,22 @@ func _sword_query(sweep: Rect2 = Rect2()) -> void:
 		if target in struck:
 			continue
 		struck.append(target)
+		if target.has_method("deflect_sword"):
+			var side := signf((target as Node2D).global_position.x - global_position.x)
+			if side == 0.0:
+				side = facing
+			_clear_slash_effects()
+			target.deflect_sword(Rect2(global_position + sweep.position, sweep.size), side)
+			_input_devices.pulse("hit")
+			receive_pushback.call_deferred(Vector2(-side * 88.0, -24.0), 0.16)
+			continue
 		if target.has_method("take_damage"):
 			var away := signf((target as Node2D).global_position.x - global_position.x)
 			target.take_damage(sword_damage, Vector2((away if away != 0 else facing) * 100, -50))
 		_input_devices.pulse("hit")
 		sword_hit.emit(target)
-		sword_impact_sound.play()
+		if not target.is_in_group(&"forest_breakable_props"):
+			sword_impact_sound.play()
 		impact.emit(1.4)
 
 func receive_pushback(impulse: Vector2, duration: float = 0.38) -> void:
@@ -586,14 +601,18 @@ func set_carrying_betal(enabled: bool) -> void:
 	combo_queued = false
 	hit_done = false
 	struck.clear()
-	for index: int in range(effects.size()-1,-1,-1):
-		if effects[index].kind == "slash":
-			effects.remove_at(index)
+	_clear_slash_effects()
 	sprite.play("Idle")
 	carrying_betal = enabled
 	sprite.sprite_frames = carry_frames if enabled else normal_frames
 	_align_feet()
 	_update_animation()
+
+func _clear_slash_effects() -> void:
+	for index: int in range(effects.size()-1,-1,-1):
+		if effects[index].kind == "slash":
+			effects.remove_at(index)
+	queue_redraw()
 
 func betal_release_point() -> Vector2:
 	# Betal's torso in the last dismount cell, relative to Vikram's feet.

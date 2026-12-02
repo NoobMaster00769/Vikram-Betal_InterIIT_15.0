@@ -15,6 +15,17 @@ static func bus() -> StringName:
   AudioServer.add_bus_effect(index, limiter)
  return BUS
 
+static func play_prop_impact(source: Node2D, clip: AudioStream, local_position: Vector2, volume: float) -> void:
+ var audio := AudioStreamPlayer2D.new()
+ audio.name = "PropImpactSound"
+ audio.stream = clip
+ audio.position = local_position
+ audio.volume_db = volume
+ audio.bus = bus()
+ source.add_child(audio)
+ audio.finished.connect(audio.queue_free)
+ audio.play()
+
 static func play_death(source: Node) -> void:
  var tree := source.get_tree()
  if tree == null:
