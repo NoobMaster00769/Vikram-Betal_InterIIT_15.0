@@ -33,6 +33,7 @@ var cover_index: int = -1
 var used: Array[bool] = []
 var lever_push: Tween
 var sound := AudioStreamPlayer.new()
+var background_music := preload("res://scripts/level/castle_background_music.gd").new()
 var camera_position: Vector2
 var lookout_blend := 0.0
 var finished: bool = false
@@ -93,6 +94,7 @@ func _ready() -> void:
 	_ui()
 	$Guards/DoorWatchman.knocked_down.connect(_drop_clue_page)
 	open_tutorial()
+	add_child(background_music)
 
 func _find_cover() -> void:
 	# Group only connected pieces of the authored Hide layer. No new props.

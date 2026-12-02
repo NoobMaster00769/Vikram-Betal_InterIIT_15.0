@@ -31,6 +31,7 @@ func configure(data: Dictionary) -> void:
 	for index: int in range(2):
 		var voice: AudioStreamPlayer = AudioStreamPlayer.new()
 		voice.name = "ScoreVoice%d" % index
+		voice.set_meta("audio_source_path", path)
 		voice.stream = stream
 		voice.bus = bus if AudioServer.get_bus_index(bus) >= 0 else "Master"
 		voice.volume_db = -70

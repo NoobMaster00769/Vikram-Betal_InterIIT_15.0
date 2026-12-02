@@ -1,0 +1,8 @@
+Epic March Loop (the_march_of_devils_dome_loop.wav)
+Creator: Eldritch Grim
+Source: https://opengameart.org/content/epic-war-loop
+Download: https://opengameart.org/sites/default/files/the_march_of_devils_dome_loop.wav
+License: CC0 1.0 Universal
+https://creativecommons.org/publicdomain/zero/1.0/
+Attribution is appreciated but not required by the creator.
+Downloaded on 2026-12-03. Corrected RIFF container size header; audio samples unchanged.

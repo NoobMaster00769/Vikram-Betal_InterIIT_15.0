@@ -25,8 +25,7 @@
 [ext_resource type="Script" uid="uid://d02vdjpaj8jaj" path="res://scripts/level/hell_bridge.gd" id="21_ledge_motion"]
 [ext_resource type="PackedScene" path="res://Levels/Level Sprites/blood_tree_1.tscn" id="blood_tree_1"]
 [ext_resource type="PackedScene" path="res://Levels/Level Sprites/blood_tree_2.tscn" id="blood_tree_2"]
-
-[ext_resource type="PackedScene" path="res://scenes/AudioSettings.tscn" id="scene_audio_settings"]
+[ext_resource type="PackedScene" uid="uid://1xi107dbba8d" path="res://scenes/AudioSettings.tscn" id="scene_audio_settings"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_ca5jy"]
 texture = ExtResource("4_prd1v")
@@ -11372,7 +11371,6 @@ tile_set = SubResource("TileSet_nbig2")
 
 [node name="HellBackground" parent="." unique_id=2101136350 instance=ExtResource("18_556vj")]
 position = Vector2(15, -4)
-script = null
 
 [node name="LavaPools" type="Node2D" parent="." unique_id=1804827160]
 
@@ -11398,7 +11396,8 @@ muddy_water = true
 position = Vector2(123, 80)
 guardian_name = "Yamadūta"
 
-[editable path="BridgeMotion"]
-
-[node name="AudioSettings" parent="." instance=ExtResource("scene_audio_settings")]
+[node name="AudioSettings" parent="." unique_id=458922512 instance=ExtResource("scene_audio_settings")]
 scene_audio_level = 2
+preview_sound = -1
+
+[editable path="BridgeMotion"]

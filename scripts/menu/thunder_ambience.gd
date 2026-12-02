@@ -7,11 +7,13 @@ var _hell_levels: Dictionary = {}
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	audio.name = "DistantThunder"
-	audio.process_mode = Node.PROCESS_MODE_PAUSABLE
-	var clip := preload("res://assets/audio/ambience/distant_thunder.ogg").duplicate() as AudioStreamOggVorbis
-	clip.loop = true
+	audio.process_mode = Node.PROCESS_MODE_ALWAYS
+	var clip := preload("res://assets/audio/ambience/hell_thunder.wav").duplicate() as AudioStreamWAV
+	clip.loop_mode = AudioStreamWAV.LOOP_FORWARD
+	clip.loop_begin = 0
+	clip.loop_end = roundi(clip.get_length() * clip.mix_rate)
 	audio.stream = clip
-	audio.volume_db = -14.0 + preload("res://scripts/combat_audio.gd").LIGHTNING_BOOST_DB
+	audio.volume_db = -11.0 + preload("res://scripts/combat_audio.gd").LIGHTNING_BOOST_DB
 	audio.bus = preload("res://scripts/combat_audio.gd").bus()
 	add_child(audio)
 

@@ -51,6 +51,10 @@ func run():
  marvi.set_physics_process(false)
  check(marvi.quiet_stone_footsteps, 'Marvi uses quiet stone configuration')
  check(marvi.get_viewport().get_audio_listener_2d().get_parent() == marvi, 'NPC proximity listener follows Marvi')
+ marvi._play_sound("jump", -21.0)
+ check(marvi._jump_sound.playing and marvi._jump_sound.stream == load("res://assets/audio/castle/marvi_jump.wav"), 'Marvi jump plays supplied voice')
+ marvi.play_caught()
+ check(marvi._alert_voice.playing and marvi._alert_voice.stream == marvi.CAUGHT_VOICE, 'guard catch plays fourth groan immediately')
  marvi.queue_free()
  await process_frame
  var desert = load('res://Levels/desert_level.tscn').instantiate()
@@ -59,6 +63,18 @@ func run():
  paused = false
  var rider = desert.player
  check(rider.get_viewport().get_audio_listener_2d().get_parent() == rider, 'desert NPC proximity listener follows Pabuji')
+ check(is_equal_approx(rider._horse_step_players[0].volume_db, -9.0), 'Pabuji hoofsteps raised by 4 dB')
+ rider.jumped.emit()
+ check(rider._jump_neigh.playing and rider._jump_neigh_cooldown == 3.0, 'mounted jump starts neigh immediately')
+ rider._jump_neigh_cooldown = 2.0
+ rider.jumped.emit()
+ check(rider._jump_neigh_cooldown == 2.0, 'rapid jump skips neigh without extending cooldown')
+ rider._jump_neigh.stop()
+ rider._jump_neigh_cooldown = 0.0
+ rider.mounted = false
+ rider.jumped.emit()
+ check(not rider._jump_neigh.playing, 'on-foot jump does not neigh')
+ rider.mounted = true
  rider.set_physics_process(false)
  rider._quicksand_bank_direction = 1.0
  rider.sprite.play("raise")
@@ -75,7 +91,7 @@ func run():
  for enemy in desert.bandits:
   if enemy.mounted:
    mounted_count += 1
-   check(enemy._horse_step_players.size() == 2 and enemy._horse_step_players[0].max_distance == 520.0, 'mounted bandit has both proximity hoof clips')
+   check(enemy._horse_step_players.size() == 2 and enemy._horse_step_players[0].max_distance == 360.0 and enemy._horse_step_players[0].attenuation == 3.0, 'mounted bandit has both hoof clips with stronger proximity fade')
  check(mounted_count > 0, 'desert mounted bandits instantiated')
  desert.queue_free()
  await process_frame
@@ -87,6 +103,20 @@ func run():
  for guard in castle.guards:
   check(guard._step_audio.max_distance == 300.0 and guard._step_audio.attenuation == 3.0, 'castle guard retains stronger distance attenuation')
   check(guard._step_audio.stream == load('res://assets/audio/movement/step_stone_guard.wav'), 'castle guard uses loud stone impact')
+ var test_guard = castle.guards[0]
+ test_guard.set_physics_process(false)
+ var saved_player_position: Vector2 = castle.player.global_position
+ castle.player.global_position = test_guard.global_position + Vector2(30, 0)
+ test_guard._update_step_floor_volume()
+ var same_floor_db: float = test_guard._step_audio.volume_db
+ check(is_equal_approx(same_floor_db, -3.0), 'same floor retains normal proximity volume')
+ castle.player.global_position = test_guard.global_position + Vector2(30, 170)
+ test_guard._update_step_floor_volume()
+ check(test_guard._step_audio.volume_db <= same_floor_db - 27.0, 'other floor footsteps are at least 27 dB quieter')
+ castle.player.global_position = test_guard.global_position + Vector2(30, -170)
+ test_guard._update_step_floor_volume()
+ check(test_guard._step_audio.volume_db <= same_floor_db - 27.0, 'floor muffling works above and below Marvi')
+ castle.player.global_position = saved_player_position
  castle.queue_free()
  await process_frame
  floor_body.queue_free()
