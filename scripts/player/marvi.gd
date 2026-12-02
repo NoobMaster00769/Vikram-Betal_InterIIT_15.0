@@ -116,7 +116,7 @@ func perform_takedown(guard: CharacterBody2D) -> void:
 	guard.turn_wait = action_left+0.1
 	sprite.play(action_clip)
 
-func respawn() -> void:
+func respawn(_play_death_rumble: bool = true) -> void:
 	retry_requested.emit()
 
 func set_guard_alert_voice(active: bool) -> void:

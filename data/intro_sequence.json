@@ -56,7 +56,9 @@
 	  "crossfade": 1.2,
 	  "source_tracks": [
 	    "Ritual",
-	    "Night of Chaos"
+	    "Night of Chaos",
+	    "Exotic Battle",
+	    "Five Armies"
 	  ]
 	}
   },

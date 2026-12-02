@@ -1,8 +1,0 @@
-WARNING: Intro layer missing: res://assets/finale/intentionally_missing.png
-   at: push_warning (core/variant/variant_utility.cpp:1033)
-   GDScript backtrace (most recent call first):
-       [0] build_layer (res://scripts/intro/layer_builder.gd:169)
-       [1] build_layer (res://scripts/intro/pabuji_layer_builder.gd:69)
-       [2] build_layer (res://scripts/intro/marvi_layer_builder.gd:73)
-       [3] build_layer (res://scripts/finale/bow_trap_layer_builder.gd:16)
-       [4] run_checks (res://tests/bow_trap_smoke.gd:33)

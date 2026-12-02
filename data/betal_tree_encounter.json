@@ -55,7 +55,9 @@
 	  "fade_out": 1.8,
 	  "crossfade": 1.2,
 	  "source_tracks": [
-	    "Night of Chaos"
+	    "Night of Chaos",
+	    "Exotic Battle",
+	    "Five Armies"
 	  ]
 	}
   },
