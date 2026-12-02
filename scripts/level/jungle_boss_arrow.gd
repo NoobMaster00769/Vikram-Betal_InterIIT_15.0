@@ -18,6 +18,7 @@ func _physics_process(delta: float) -> void:
 	if fight.player.sword_parry_active() and direction.x * fight.player.facing < 0 and _crosses_guard(global_position, next, fight.player.sword_parry_rect()):
 		_input_devices.pulse("parry")
 		fight.event_burst(global_position, "parry")
+		fight.play_arrow_parry(global_position)
 		queue_free()
 		return
 	var ray := PhysicsRayQueryParameters2D.create(global_position, next, 3)

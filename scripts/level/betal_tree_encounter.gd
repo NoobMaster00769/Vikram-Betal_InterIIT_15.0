@@ -75,6 +75,7 @@ func _ready() -> void:
 	add_child(finale_flow)
 	atmosphere = AudioStreamPlayer.new()
 	atmosphere.name = "ForestMusicBed"
+	atmosphere.bus = preload("res://scripts/combat_audio.gd").bus()
 	atmosphere.stream = FOREST_BED.duplicate()
 	(atmosphere.stream as AudioStreamOggVorbis).loop = true
 	add_child(atmosphere)
@@ -369,7 +370,7 @@ func _start_atmosphere() -> void:
 	if not atmosphere.playing:
 		atmosphere.play()
 	music_fade = create_tween()
-	music_fade.tween_property(atmosphere,"volume_db",-12.0,1.3)
+	music_fade.tween_property(atmosphere,"volume_db",-12.0 + preload("res://scripts/combat_audio.gd").AMBIENCE_BOOST_DB,1.3)
 
 func _exit_tree() -> void:
 	if is_instance_valid(atmosphere):

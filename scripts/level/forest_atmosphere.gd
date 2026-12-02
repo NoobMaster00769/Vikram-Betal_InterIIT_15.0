@@ -6,6 +6,7 @@ var mist: ShaderMaterial
 var wind_direction: float = 1.0
 var wind_offset: float = 0.0
 const WIND_SPEED := 28.0
+var wind_audio := AudioStreamPlayer.new()
 
 func _guidance_direction() -> float:
 	var level: Node2D = get_parent()
@@ -32,6 +33,13 @@ func _guidance_direction() -> float:
 
 func _ready() -> void:
 	name = "TreeAtmosphere"
+	wind_audio.name = "WindSound"
+	var wind_clip := preload("res://assets/audio/ambience/vikram_wind.ogg").duplicate() as AudioStreamOggVorbis
+	wind_clip.loop = true
+	wind_audio.stream = wind_clip
+	wind_audio.bus = preload("res://scripts/combat_audio.gd").bus()
+	wind_audio.volume_db = -18.0 + preload("res://scripts/combat_audio.gd").AMBIENCE_BOOST_DB
+	add_child(wind_audio)
 	z_index = 3
 	wind_direction = _guidance_direction()
 	mist = ShaderMaterial.new()
@@ -64,7 +72,20 @@ func _process(delta: float) -> void:
 	mist.set_shader_parameter("wind_direction", wind_direction)
 	mist.set_shader_parameter("motion_time", clock)
 	mist.set_shader_parameter("guidance_strength", 0.0 if reduced else absf(wind_direction))
+	_update_wind_audio(reduced)
 	queue_redraw()
+
+func _update_wind_audio(reduced: bool) -> void:
+	var strength := 0.0 if reduced else absf(wind_direction)
+	if strength <= 0.05:
+		wind_audio.stop()
+		return
+	wind_audio.volume_db = -18.0 + preload("res://scripts/combat_audio.gd").AMBIENCE_BOOST_DB + linear_to_db(strength)
+	if not wind_audio.playing:
+		wind_audio.play()
+
+func _exit_tree() -> void:
+	wind_audio.stop()
 
 func _draw() -> void:
 	for mote: Dictionary in motes:

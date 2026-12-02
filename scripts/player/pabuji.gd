@@ -491,6 +491,7 @@ func die(quicksand_failure: bool = false) -> void:
 		return
 	_input_devices.pulse("death")
 	dying = true
+	preload("res://scripts/combat_audio.gd").play_death(self)
 	_quicksand_rescue_left = 0.0
 	control_enabled = false
 	velocity = Vector2.ZERO
