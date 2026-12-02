@@ -285,7 +285,7 @@ func _on_answer(choice: int) -> void:
 		await judgment.finished
 		await _fade_cover(1.0,.35).finished
 		judgment.queue_free()
-		player.respawn()
+		player.respawn(false)
 		player.global_position = question_checkpoint
 		player.invulnerability = 0
 		player.sprite.play("Idle")

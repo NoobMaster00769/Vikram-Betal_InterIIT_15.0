@@ -75,6 +75,7 @@ func _build_sparks() -> void:
 func _on_frame_changed() -> void:
 	if animation.frame == 2 and impact_at < 0:
 		impact_at = elapsed
+		get_node("/root/InputDevices").pulse("death")
 		sparks.restart()
 		sparks.emitting = true
 		victim.impact.emit(2.0)

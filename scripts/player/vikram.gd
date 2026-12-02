@@ -470,8 +470,8 @@ func take_damage(amount: int = 1, knockback: Vector2 = Vector2.ZERO, heavy_recoi
 	damaged.emit(amount)
 	impact.emit(2.0)
 
-func respawn() -> void:
-	if not has_method("begin_guardian_block"):
+func respawn(play_death_rumble: bool = true) -> void:
+	if play_death_rumble and not has_method("begin_guardian_block"):
 		_input_devices.pulse("death")
 	_end_dash()
 	_dash_requested = false

@@ -859,15 +859,36 @@ func _build_controller_settings() -> void:
 			tab.set_meta("settings_tab", title)
 			if tab.get_child_count() > 0 and tab.get_child(0) is TextureRect: tab.get_child(0).modulate.a = 0.0
 	_label(spread, "In your hands", Rect2(437, 260, 450, 90), 53, INK, true, true)
-	_label(spread, "Every tale, every controller", Rect2(440, 389, 445, 65), 33, INK, true, true)
-	controller_status = _label(spread, "", Rect2(465, 480, 400, 100), 24, MUTED, true)
-	controller_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	var notes := ["Auto follows your last input.", "Disconnect pauses the journey.", "Reconnect, then resume when ready."]
-	for i in notes.size():
-		_label(spread, notes[i], Rect2(465, 585 + i * 30, 415, 28), 21, MUTED)
-	var bindings := ["South button · Jump / confirm", "West button · Attack", "North button · Interact", "Right shoulder · Dash", "Left trigger · Sneak", "Alt · Tutorial", "Tab · Clues", "Menu / Options · Pause"]
-	for i in bindings.size():
-		_label(spread, bindings[i], Rect2(465, 700 + i * 24, 415, 26), 21, MUTED)
+	_ornament(spread, Vector2(465, 357), 395)
+	_label(spread, "Play your way", Rect2(440, 389, 445, 65), 39, INK, true, true)
+	var emblem := Control.new()
+	emblem.name = "InputIllustration"
+	emblem.position = Vector2(455, 470)
+	emblem.size = Vector2(420, 240)
+	emblem.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	spread.add_child(emblem)
+	emblem.draw.connect(func():
+		var center := Vector2(210, 120)
+		emblem.draw_arc(center, 100, 0, TAU, 96, GOLD, 2)
+		emblem.draw_arc(center, 92, 0, TAU, 96, GOLD, 1)
+		var outline := PackedVector2Array([
+			Vector2(154, 86), Vector2(174, 78), Vector2(190, 85),
+			Vector2(230, 85), Vector2(246, 78), Vector2(266, 86),
+			Vector2(282, 150), Vector2(278, 164), Vector2(264, 168),
+			Vector2(239, 142), Vector2(181, 142), Vector2(156, 168),
+			Vector2(142, 164), Vector2(138, 150), Vector2(154, 86)])
+		emblem.draw_polyline(outline, INK, 4, true)
+		emblem.draw_line(Vector2(159, 109), Vector2(183, 109), INK, 5)
+		emblem.draw_line(Vector2(171, 97), Vector2(171, 121), INK, 5)
+		for point in [Vector2(249, 98), Vector2(260, 109), Vector2(249, 120), Vector2(238, 109)]:
+			emblem.draw_circle(point, 4, INK)
+		emblem.draw_circle(Vector2(192, 128), 8, INK, false, 3)
+		emblem.draw_circle(Vector2(228, 128), 8, INK, false, 3)
+		emblem.draw_line(Vector2(204, 107), Vector2(216, 107), GOLD, 3)
+	)
+	_ornament(spread, Vector2(475, 735), 375)
+	_label(spread, "Keyboard or controller, your choice.", Rect2(440, 768, 445, 38), 24, INK, true)
+	_label(spread, "Fine-tune the feel of your journey.", Rect2(440, 816, 445, 38), 24, MUTED, true)
 	_label(spread, "Input", Rect2(1030, 260, 450, 90), 53, INK, false, true)
 	_label(spread, "Preferences are saved automatically.", Rect2(1030, 389, 445, 42), 23, MUTED)
 	_controller_choice(spread, "Input mode", "input_mode", ["Auto", "Keyboard", "Controller"], 530)
