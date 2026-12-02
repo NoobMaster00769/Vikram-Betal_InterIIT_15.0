@@ -27,7 +27,7 @@ const UI_BUTTONS := {"ui_accept": JOY_BUTTON_A, "ui_cancel": JOY_BUTTON_B,
 	"ui_left": JOY_BUTTON_DPAD_LEFT, "ui_right": JOY_BUTTON_DPAD_RIGHT,
 	"ui_up": JOY_BUTTON_DPAD_UP, "ui_down": JOY_BUTTON_DPAD_DOWN,
 	"ui_focus_next": JOY_BUTTON_RIGHT_SHOULDER, "ui_focus_prev": JOY_BUTTON_LEFT_SHOULDER}
-const RHYTHM_BUTTONS := [JOY_BUTTON_Y, JOY_BUTTON_X, JOY_BUTTON_A, JOY_BUTTON_B]
+const RHYTHM_BUTTONS := [JOY_BUTTON_LEFT_SHOULDER, JOY_BUTTON_A, JOY_BUTTON_B, JOY_BUTTON_RIGHT_SHOULDER]
 const CUES := { # weak, strong, seconds, priority
 	"focus": [0.09, 0.0, 0.025, 0], "select": [0.19, 0.06, 0.045, 1],
 	"jump": [0.12, 0.03, 0.055, 1], "land": [0.12, 0.22, 0.09, 2],

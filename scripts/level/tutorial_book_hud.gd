@@ -29,7 +29,12 @@ static func make_tome_button(caption: String, open_book: Callable) -> Button:
 	button.shortcut = Shortcut.new()
 	button.shortcut.events = InputMap.action_get_events("tutorial_book")
 	button.shortcut_in_tooltip = false
-	button.pressed.connect(open_book)
+	button.pressed.connect(func() -> void:
+		for game: Node in button.get_tree().get_nodes_in_group("pausable_minigame"):
+			if game is CanvasItem and game.is_visible_in_tree():
+				return
+		open_book.call()
+	)
 	add_key_hint(button, "Press Alt\nto open", "TutorialShortcutHint")
 	return button
 

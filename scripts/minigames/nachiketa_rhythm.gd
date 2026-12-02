@@ -171,7 +171,9 @@ func _start_round() -> void:
 	success_prompt.hide()
 	_stop_audio()
 	_reset_attempt()
+	controller_lane_down.fill(false)
 	phase = Phase.PLAY
+	_set_round_focus(true)
 	_update_guide()
 	primary.hide()
 	timeline.volume_db = BACKING_GAIN_DB + PERFORMANCE_HEADROOM_DB
@@ -189,6 +191,7 @@ func _clock() -> float:
 	return maxf(elapsed, timeline.get_playback_position() + AudioServer.get_time_since_last_mix() - output_latency)
 
 func _process(delta: float) -> void:
+	_poll_bumpers()
 	var redraw := false
 	for lane in LETTERS.size():
 		if press_left[lane] > 0.0:
@@ -209,6 +212,16 @@ func _process(delta: float) -> void:
 
 func _advance(time: float) -> void:
 	elapsed = maxf(elapsed, time)
+	# A bumper already held as a long note arrives must activate that note.
+	# Do not require a second button-down edge at the hit line.
+	for lane: int in [0, 3]:
+		if not controller_lane_down[lane] or active_holds.has(lane): continue
+		for index: int in lane_notes[lane]:
+			if judgments[index] != Judgment.PENDING: continue
+			var note := notes[index]
+			if note.hold and elapsed >= float(note.time) and elapsed <= float(note.time) + hit_window:
+				_begin_hold(index, elapsed-float(note.time) <= perfect_window)
+			break
 	_play_due_hits()
 	while track_cursor < notes.size() and elapsed - notes[track_cursor].time > hit_window:
 		if judgments[track_cursor] == Judgment.PENDING:
@@ -227,7 +240,21 @@ func _press_lane(lane: int) -> void:
 	if phase != Phase.PLAY:
 		return
 	press_left[lane] = PRESS_TIME
+	if active_holds.has(lane): return
+	if lane in [0, 3] and controller_lane_down[lane]:
+		for index: int in lane_notes[lane]:
+			if judgments[index] != Judgment.PENDING: continue
+			if notes[index].hold and elapsed < float(notes[index].time) - hit_window:
+				return
+			break
 	_judge(lane)
+
+func _begin_hold(index: int, perfect: bool) -> void:
+	var lane: int = notes[index].lane
+	judgments[index] = Judgment.HOLDING
+	active_holds[lane] = {"index": index, "perfect": perfect, "voice_id": -1}
+	_feedback(lane, "Hold", GOLD, HIT_FLASH_TIME)
+	if index not in pending_hits: pending_hits.append(index)
 
 func _release_lane(lane: int) -> void:
 	if not active_holds.has(lane):
@@ -252,12 +279,10 @@ func _judge(lane: int) -> void:
 		return
 	var perfect := best_delta <= perfect_window
 	if notes[closest].hold:
-		judgments[closest] = Judgment.HOLDING
-		active_holds[lane] = {"index": closest, "perfect": perfect, "voice_id": -1}
-		_feedback(lane, "Hold", GOLD, HIT_FLASH_TIME)
+		_begin_hold(closest, perfect)
 	else:
 		_record_hit(closest, perfect)
-	pending_hits.append(closest)
+	if closest not in pending_hits: pending_hits.append(closest)
 	_play_due_hits()
 
 func _finish_hold(lane: int, success: bool) -> void:
@@ -316,6 +341,7 @@ func _feedback(lane: int, message: String, tint: Color, duration: float) -> void
 func _complete() -> void:
 	_stop_audio()
 	phase = Phase.COMPLETE
+	_set_round_focus(false)
 	stage_passed = correct >= required_hits
 	_input_devices.pulse("success" if stage_passed else "error")
 	sequence_passed = stage_passed and stage == CHART.data.stages.size() - 1
@@ -365,16 +391,48 @@ func _leave() -> void:
 	if standalone:
 		get_tree().change_scene_to_file("res://scenes/menu/MainMenu.tscn")
 
+var controller_lane_down := [false, false, false, false]
+
+func _poll_bumpers() -> void:
+	var device: int = _input_devices.active_device
+	if phase != Phase.PLAY or device not in Input.get_connected_joypads() or Preferences.values.input_mode == "Keyboard": return
+	for lane: int in [0, 3]:
+		var down: bool = Input.is_joy_button_pressed(device, _input_devices.RHYTHM_BUTTONS[lane])
+		if down == controller_lane_down[lane]: continue
+		controller_lane_down[lane] = down
+		if down: _press_lane(lane)
+		else: _release_lane(lane)
+
+var round_focus_modes: Dictionary = {}
+
+func _set_round_focus(playing: bool) -> void:
+	if playing:
+		for button: Node in find_children("*", "BaseButton", true, false):
+			if not round_focus_modes.has(button): round_focus_modes[button] = button.focus_mode
+			button.release_focus()
+			button.focus_mode = Control.FOCUS_NONE
+	else:
+		for button: BaseButton in round_focus_modes:
+			if is_instance_valid(button): button.focus_mode = round_focus_modes[button]
+		round_focus_modes.clear()
+	$BookCanvas/HelpTab.disabled = playing
+	$BookCanvas/InstrumentsTab.disabled = playing
+
 func _input(event: InputEvent) -> void:
+	if event is InputEventJoypadMotion and _input_devices.accepts(event):
+		if event.axis in [JOY_AXIS_TRIGGER_LEFT, JOY_AXIS_TRIGGER_RIGHT]:
+			get_viewport().set_input_as_handled()
+			return
 	if event is InputEventJoypadButton and _input_devices.accepts(event) and phase != Phase.CLOSED:
 		var lane: int = _input_devices.RHYTHM_BUTTONS.find(event.button_index)
 		if phase == Phase.PLAY and lane >= 0:
-			if event.pressed: _press_lane(lane)
-			else: _release_lane(lane)
+			if event.pressed != controller_lane_down[lane]:
+				controller_lane_down[lane] = event.pressed
+				if event.pressed: _press_lane(lane)
+				else: _release_lane(lane)
 			get_viewport().set_input_as_handled()
 			return
-		if event.is_action_pressed("puzzle_retry") and not notes.is_empty() and not stage_passed:
-			_start_round()
+		if event.button_index == JOY_BUTTON_Y:
 			get_viewport().set_input_as_handled()
 			return
 	if not event is InputEventKey or event.echo or phase == Phase.CLOSED:
