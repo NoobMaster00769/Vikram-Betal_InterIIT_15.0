@@ -3,21 +3,21 @@ extends Control
 signal completed
 signal exit_requested
 
-enum Phase { READY, COUNTDOWN, PLAY, COMPLETE, CLOSED }
-enum Judgment { PENDING, PERFECT, GOOD, MISS }
+enum Phase { READY, PLAY, COMPLETE, CLOSED }
+enum Judgment { PENDING, HOLDING, PERFECT, GOOD, MISS }
 
 const CHART = preload("res://data/nachiketa_rhythm_chart.json")
 const SONG_MIXES = [
-	preload("res://assets/minigames/echoes/audio/raga/stage_1_mix.tres"),
-	preload("res://assets/minigames/echoes/audio/raga/stage_2_mix.tres"),
-	preload("res://assets/minigames/echoes/audio/raga/stage_3_mix.tres"),
+	preload("res://assets/audio/indian_classical/yaman/backing.tres"),
+	preload("res://assets/audio/indian_classical/kafi/backing.tres"),
+	preload("res://assets/audio/indian_classical/bhairav/backing.tres"),
 ]
 const SONG_HITS = [
-	preload("res://assets/minigames/echoes/audio/raga/stage_1_hits.tres"),
-	preload("res://assets/minigames/echoes/audio/raga/stage_2_hits.tres"),
-	preload("res://assets/minigames/echoes/audio/raga/stage_3_hits.tres"),
+	preload("res://assets/audio/indian_classical/yaman/notes.tres"),
+	preload("res://assets/audio/indian_classical/kafi/notes.tres"),
+	preload("res://assets/audio/indian_classical/bhairav/notes.tres"),
 ]
-const HIT_CLIP_BYTES := 37440
+const INSTRUMENT_PREVIEWS = preload("res://assets/audio/indian_classical/instrument_previews.tres")
 const FONT = preload("res://assets/menu/fonts/PixelifySans.ttf")
 const TITLE_FONT = preload("res://assets/menu/fonts/GrenzeGotisch.ttf")
 const OPENING = preload("res://scripts/minigames/book_opening.gd")
@@ -26,7 +26,6 @@ const PAGE_FLIP_PATH := "res://addons/Super Asset Bundle #2 - Adventure Time v1.
 const INSTRUMENT_PAGES := ["Bansuri", "Sitar", "Tabla"]
 const LETTERS := ["W", "A", "S", "D"]
 const LETTER_KEYS := [KEY_W, KEY_A, KEY_S, KEY_D]
-const LANE_SOUNDS := [["sa", "re", "dha", "ni"], ["ga", "ma", "pa"], ["tabla_low", "tabla_high"], ["drone_sa", "drone_pa"]]
 const LANE_ART := ["Bansuri", "Sitar", "Tabla", "Tanpura"]
 const INK := Color("302735")
 const RULE := Color("a5815c")
@@ -34,10 +33,6 @@ const MUTED := Color("655143")
 const GOLD := Color("845126")
 const GREEN := Color("385b4b")
 const RED := Color("913d32")
-const PERFECT_WINDOW := 0.080
-const HIT_WINDOW := 0.23
-const COUNT_IN_BEATS := 3
-const NEXT_STAGE_DELAY := 4.0
 const MIX_RATE := 24000
 const SCREEN := Vector2(1920, 1080)
 const TRACK := Rect2(0, 0, 560, 405)
@@ -46,10 +41,13 @@ const HIT_Y := 350.0
 const NOTE_ENTRY_Y := 18.0
 const PRESS_TIME := 0.12
 
+@export_range(0.02, 0.15, 0.005) var perfect_window := 0.08
+@export_range(0.08, 0.25, 0.005) var hit_window := 0.15
+const HOLD_RELEASE_GRACE := 0.105
+
 var show_level_behind := false
 var phase := Phase.READY
 var stage := 0
-var showing_stage_transition := false
 var required_hits := 0
 var note_speed := 0.0
 var notes: Array[Dictionary] = []
@@ -57,7 +55,6 @@ var lane_notes: Array[Array] = [[], [], [], []]
 var judgments: Array[int] = []
 var track_cursor := 0
 var beat_seconds := 0.0
-var lead_in := 0.0
 var note_approach := 0.0
 var sequence_duration := 0.0
 var elapsed := 0.0
@@ -77,6 +74,10 @@ var flash_text := ["", "", "", ""]
 var press_left := PackedFloat32Array([0.0, 0.0, 0.0, 0.0])
 var lane_art: Array[Texture2D] = []
 var pending_hits: Array[int] = []
+var active_holds: Dictionary = {}
+var combo := 0
+var score := 0
+var last_wrong_note := -1.0
 @onready var guide: VBoxContainer = $BookCanvas/HowToPlay
 @onready var pulse: Control = $BookCanvas/HowToPlay/Pulse
 @onready var guide_heading: Label = $BookCanvas/HowToPlay/Heading
@@ -117,63 +118,66 @@ func _ready() -> void:
 func _load_chart(stage_index: int) -> void:
 	stage = stage_index
 	var pattern: Dictionary = CHART.data.stages[stage]
-	status.text = "Stage %d" % (stage + 1)
 	required_hits = int(pattern.target)
-	note_speed = float(pattern.speed)
 	beat_seconds = 60.0 / float(pattern.bpm)
-	lead_in = NEXT_STAGE_DELAY if stage > 0 else COUNT_IN_BEATS * beat_seconds
-	note_approach = (HIT_Y - NOTE_ENTRY_Y) / note_speed
-	sequence_duration = note_approach + float(pattern.beats) * beat_seconds
+	note_approach = float(pattern.approach_beats) * beat_seconds
+	note_speed = (HIT_Y - NOTE_ENTRY_Y) / note_approach
+	sequence_duration = SONG_MIXES[stage].get_length() - 0.05
 	notes.clear()
 	for lane in lane_notes:
 		lane.clear()
 	var hit_pcm: PackedByteArray = SONG_HITS[stage].data
-	for cue_index in pattern.notes.size():
-		var cue: Array = pattern.notes[cue_index]
-		var lane := LETTERS.find(cue[1])
-		var sound: String = cue[2]
-		var time := note_approach + float(cue[0]) * beat_seconds
-		if lane < 0 or sound not in LANE_SOUNDS[lane] or time < note_approach or time + HIT_WINDOW >= sequence_duration:
+	for cue: Dictionary in pattern.notes:
+		var lane := LETTERS.find(cue.lane)
+		var time := note_approach + float(cue.beat) * beat_seconds
+		var duration := float(cue.duration) * beat_seconds
+		var start := int(cue.offset)
+		var end := start + int(cue.bytes)
+		if lane < 0 or time < note_approach or end > hit_pcm.size() or end <= start:
 			continue
-		var start: int = cue_index * HIT_CLIP_BYTES
-		var voice := _pcm_stream(hit_pcm.slice(start, start + HIT_CLIP_BYTES))
-		notes.append({"time": time, "lane": lane, "sound": sound, "voice": voice})
-	notes.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a.time < b.time)
-	for index in notes.size():
-		var note := notes[index]
-		var next_time: float = notes[index + 1].time if index + 1 < notes.size() else sequence_duration
-		var interval := next_time - float(note.time)
-		note.beats = interval / beat_seconds
-		lane_notes[note.lane].append(index)
+		var voice := _pcm_stream(hit_pcm.slice(start, end))
+		lane_notes[lane].append(notes.size())
+		notes.append({"time": time, "lane": lane, "pitch": int(cue.pitch), "voice": voice,
+			"beats": float(cue.duration), "duration": duration, "hold": cue.type == "hold"})
+	_update_status()
+
+func _update_status() -> void:
+	var raga: String = CHART.data.stages[stage].raga
+	status.text = "Stage %d · %s" % [stage + 1, raga]
+	if combo > 1:
+		status.text += " · ×%d" % combo
 
 func _reset_attempt() -> void:
 	correct = 0
+	combo = 0
+	score = 0
+	last_wrong_note = -1.0
 	stage_passed = false
 	sequence_passed = false
 	track_cursor = 0
-	elapsed = -lead_in
+	elapsed = 0.0
 	judgments.resize(notes.size())
 	judgments.fill(Judgment.PENDING)
 	flash_left.fill(0.0)
 	press_left.fill(0.0)
+	_update_status()
 
-func _start_round(from_clear: bool = false) -> void:
+func _start_round() -> void:
 	if notes.is_empty():
 		return
 	success_prompt.hide()
 	_stop_audio()
 	_reset_attempt()
-	showing_stage_transition = from_clear
-	phase = Phase.COUNTDOWN
+	phase = Phase.PLAY
 	_update_guide()
 	primary.hide()
 	timeline.stream = SONG_MIXES[stage]
 	output_latency = AudioServer.get_output_latency()
 	timeline.play()
-	_advance(-lead_in)
+	_advance(0.0)
 
 func _clock() -> float:
-	return maxf(elapsed, timeline.get_playback_position() + AudioServer.get_time_since_last_mix() - output_latency - lead_in)
+	return maxf(elapsed, timeline.get_playback_position() + AudioServer.get_time_since_last_mix() - output_latency)
 
 func _process(delta: float) -> void:
 	var redraw := false
@@ -184,70 +188,122 @@ func _process(delta: float) -> void:
 		if flash_left[lane] > 0.0:
 			flash_left[lane] = maxf(0.0, flash_left[lane] - delta)
 			redraw = true
-	if phase in [Phase.COUNTDOWN, Phase.PLAY]:
+	if phase == Phase.PLAY:
 		_advance(_clock())
 	elif redraw:
 		lane_canvas.queue_redraw()
 
 func _advance(time: float) -> void:
 	elapsed = maxf(elapsed, time)
-	if elapsed >= 0.0 and phase == Phase.COUNTDOWN:
-		phase = Phase.PLAY
-		showing_stage_transition = false
-		_update_guide()
 	_play_due_hits()
-	while track_cursor < notes.size() and elapsed - notes[track_cursor].time > HIT_WINDOW:
+	while track_cursor < notes.size() and elapsed - notes[track_cursor].time > hit_window:
 		if judgments[track_cursor] == Judgment.PENDING:
-			judgments[track_cursor] = Judgment.MISS
+			_miss(track_cursor)
 		track_cursor += 1
+	for lane: int in active_holds.keys():
+		var hold: Dictionary = active_holds[lane]
+		var note := notes[int(hold.index)]
+		if elapsed >= float(note.time) + float(note.duration):
+			_finish_hold(lane, true)
 	if track_cursor == notes.size() and elapsed >= sequence_duration:
 		_complete()
 	lane_canvas.queue_redraw()
 	pulse.queue_redraw()
 
 func _press_lane(lane: int) -> void:
-	if phase != Phase.PLAY:
-		return
 	_advance(_clock())
 	if phase != Phase.PLAY:
 		return
 	press_left[lane] = PRESS_TIME
-	lane_canvas.queue_redraw()
 	_judge(lane)
+
+func _release_lane(lane: int) -> void:
+	if not active_holds.has(lane):
+		return
+	_advance(_clock())
+	if active_holds.has(lane):
+		var note := notes[int(active_holds[lane].index)]
+		_finish_hold(lane, elapsed + HOLD_RELEASE_GRACE >= float(note.time) + float(note.duration))
 
 func _judge(lane: int) -> void:
 	var closest := -1
+	var nearest := -1
 	var best_delta := INF
+	var nearest_delta := INF
 	for index: int in lane_notes[lane]:
-		if judgments[index] != Judgment.PENDING:
-			continue
-		var delta := absf(elapsed - notes[index].time)
-		if delta <= HIT_WINDOW and delta < best_delta:
+		var delta := absf(elapsed - float(notes[index].time))
+		if delta < nearest_delta:
+			nearest = index
+			nearest_delta = delta
+		if judgments[index] == Judgment.PENDING and delta <= hit_window and delta < best_delta:
 			closest = index
 			best_delta = delta
 	if closest < 0:
+		if elapsed - last_wrong_note >= 0.16:
+			last_wrong_note = elapsed
+			if nearest >= 0:
+				_play_voice(notes[nearest].voice, -15.0)
+			_miss(-1, lane, "Off beat")
 		return
-	var on_beat := best_delta <= PERFECT_WINDOW
-	judgments[closest] = Judgment.PERFECT if on_beat else Judgment.GOOD
-	correct += 1
+	var perfect := best_delta <= perfect_window
+	if notes[closest].hold:
+		judgments[closest] = Judgment.HOLDING
+		active_holds[lane] = {"index": closest, "perfect": perfect, "voice_id": -1}
+		_feedback(lane, "Hold", GOLD, HIT_FLASH_TIME)
+	else:
+		_score_hit(closest, perfect)
 	pending_hits.append(closest)
 	_play_due_hits()
-	_feedback(lane, "Perfect!" if on_beat else "Good", GREEN, HIT_FLASH_TIME)
 
-# Early keypresses arm the cue. Late keypresses join its remaining tail
-# instead of replaying an attack behind the original recording.
+func _finish_hold(lane: int, success: bool) -> void:
+	var hold: Dictionary = active_holds[lane]
+	active_holds.erase(lane)
+	if success:
+		_score_hit(hold.index, hold.perfect)
+	else:
+		pending_hits.erase(hold.index)
+		if hold.voice_id >= 0 and lead.playing:
+			var voices := lead.get_stream_playback() as AudioStreamPlaybackPolyphonic
+			voices.stop_stream(hold.voice_id)
+		_miss(hold.index)
+
+func _miss(index: int, lane: int = -1, message: String = "Miss") -> void:
+	if index >= 0:
+		judgments[index] = Judgment.MISS
+		lane = notes[index].lane
+	combo = 0
+	_update_status()
+	_feedback(lane, message, RED, MISS_FADE_TIME)
+
+func _score_hit(index: int, perfect: bool) -> void:
+	judgments[index] = Judgment.PERFECT if perfect else Judgment.GOOD
+	correct += 1
+	combo += 1
+	score += (100 if perfect else 70) + mini(combo - 1, 10) * 5
+	_update_status()
+	_feedback(notes[index].lane, "Perfect!" if perfect else "Good", GOLD if perfect else GREEN, HIT_FLASH_TIME)
+
+# Early hits are queued for their musical onset. Late hits get the sampled attack immediately.
 func _play_due_hits() -> void:
 	var mix_time := elapsed + output_latency
 	for queue_index in range(pending_hits.size() - 1, -1, -1):
-		var note := notes[pending_hits[queue_index]]
-		var offset := mix_time - float(note.time)
-		if offset < 0.0:
+		var index := pending_hits[queue_index]
+		var note := notes[index]
+		if mix_time < float(note.time):
 			continue
 		pending_hits.remove_at(queue_index)
-		if not lead.playing:
-			lead.play()
-		var voices := lead.get_stream_playback() as AudioStreamPlaybackPolyphonic
-		voices.play_stream(note.voice, offset)
+		var perfect: bool = judgments[index] == Judgment.PERFECT
+		if active_holds.has(note.lane) and active_holds[note.lane].index == index:
+			perfect = active_holds[note.lane].perfect
+			active_holds[note.lane].voice_id = _play_voice(note.voice, 0.0 if perfect else -2.0)
+		else:
+			_play_voice(note.voice, 0.0 if perfect else -2.0)
+
+func _play_voice(voice: AudioStreamWAV, volume: float) -> int:
+	if not lead.playing:
+		lead.play()
+	var voices := lead.get_stream_playback() as AudioStreamPlaybackPolyphonic
+	return voices.play_stream(voice, 0.0, volume)
 
 func _feedback(lane: int, message: String, tint: Color, duration: float) -> void:
 	flash_left[lane] = duration
@@ -263,7 +319,7 @@ func _complete() -> void:
 	_show_help(true)
 	if stage_passed and not sequence_passed:
 		_load_chart(stage + 1)
-		_start_round(true)
+		_start_round()
 		return
 	_update_guide()
 	if sequence_passed:
@@ -309,56 +365,53 @@ func _leave() -> void:
 		get_tree().change_scene_to_file("res://scenes/menu/MainMenu.tscn")
 
 func _input(event: InputEvent) -> void:
-	if not event is InputEventKey or not event.pressed or event.echo or phase == Phase.CLOSED:
+	if not event is InputEventKey or event.echo or phase == Phase.CLOSED:
 		return
 	var key: int = event.physical_keycode if event.physical_keycode != KEY_NONE else event.keycode
+	var lane := LETTER_KEYS.find(key)
+	if not event.pressed:
+		if phase == Phase.PLAY and lane >= 0:
+			_release_lane(lane)
+		return
 	if key == KEY_F2 and OS.is_debug_build() and not notes.is_empty() and not sequence_passed:
 		_debug_complete()
-	elif key == KEY_R and not notes.is_empty() and not sequence_passed and not showing_stage_transition:
+	elif key == KEY_R and not notes.is_empty() and not sequence_passed:
 		_start_round()
-	elif phase == Phase.PLAY:
-		var lane := LETTER_KEYS.find(key)
-		if lane < 0:
-			return
+	elif phase == Phase.PLAY and lane >= 0:
 		_press_lane(lane)
 	else:
 		return
 	get_viewport().set_input_as_handled()
 
 func _build_audio() -> void:
-	paper_audio.stream = _synthesize_paper()
+	paper_audio.stream = preload("res://assets/menu/sounds/paper.wav")
 	paper_audio.volume_db = -12
 	add_child(paper_audio)
 	paper_audio.play()
 	timeline.finished.connect(func():
-		if phase in [Phase.COUNTDOWN, Phase.PLAY]:
-			_advance(timeline.stream.get_length() - lead_in)
+		if phase == Phase.PLAY:
+			_advance(timeline.stream.get_length())
 	)
 	for audio in $Audio.get_children():
-		if audio != timeline and audio != lead:
-			hit_audio[String(audio.name).to_lower()] = audio
+		if audio == timeline or audio == lead:
+			continue
+		var key := String(audio.name).to_lower()
+		hit_audio[key] = audio
+		if CHART.data.previews.has(key):
+			var region: Dictionary = CHART.data.previews[key]
+			var start := int(region.offset)
+			audio.stream = _pcm_stream(INSTRUMENT_PREVIEWS.data.slice(start, start + int(region.bytes)))
 	lead.stream = AudioStreamPolyphonic.new()
 
 func _stop_audio() -> void:
 	timeline.stop()
 	lead.stop()
 	pending_hits.clear()
+	active_holds.clear()
 	for audio: AudioStreamPlayer in hit_audio.values():
 		audio.stop()
 
-func _synthesize_paper() -> AudioStreamWAV:
-	var data := PackedByteArray()
-	data.resize(roundi(MIX_RATE * 0.28) * 2)
-	var rng := RandomNumberGenerator.new()
-	rng.seed = 81
-	var previous := 0.0
-	for index in data.size() >> 1:
-		var time := float(index) / MIX_RATE
-		var noise := rng.randf_range(-1.0, 1.0)
-		var envelope := sin(PI * time / 0.28) * (0.65 + 0.35 * sin(TAU * 17.0 * time))
-		data.encode_s16(index * 2, roundi(10500.0 * envelope * (0.55 * noise + 0.45 * previous)))
-		previous = noise
-	return _pcm_stream(data)
+
 
 func _pcm_stream(data: PackedByteArray) -> AudioStreamWAV:
 	var stream := AudioStreamWAV.new()
@@ -510,10 +563,10 @@ func _show_help(show_help: bool, play_sound: bool = true) -> void:
 func _update_guide() -> void:
 	var complete := phase == Phase.COMPLETE
 	guide_heading.text = "How to Play"
-	guide_cue.text = "Hit tiles at the gold line with W, A, S, or D.\nEach tile plays the next note of the melody."
+	guide_cue.text = "Hit tiles at the gold line with W, A, S or D.\nHold the key until a long tile’s tail clears."
 	if complete:
 		guide_heading.text = "Stage %d cleared" % (stage + 1) if stage_passed else "Try the melody again"
-		guide_cue.text = "%d of %d tiles hit.\n%d needed to clear this stage." % [correct, notes.size(), required_hits]
+		guide_cue.text = "%d / %d hits · Score %d\n%d hits needed to clear this stage." % [correct, notes.size(), score, required_hits]
 	closing_note.text = "Select Retry for another attempt."
 	if sequence_passed:
 		closing_note.text = "All stages cleared."
@@ -540,9 +593,6 @@ func _play_instrument(sound: String) -> void:
 		hit_audio[sound].play()
 
 func _draw_tracks() -> void:
-	if showing_stage_transition and phase == Phase.COUNTDOWN:
-		_draw_stage_transition()
-		return
 	for index in range(1, LETTERS.size()):
 		var x := COLUMN * index
 		lane_canvas.draw_line(Vector2(x, 4), Vector2(x, HIT_Y + 30), Color(RULE, 0.28), 1.5, true)
@@ -551,7 +601,8 @@ func _draw_tracks() -> void:
 		var flare := flash_left[index] / HIT_FLASH_TIME
 		if flare > 0.0:
 			var wash := Rect2(center - COLUMN * 0.5 + 4.0, 4.0, COLUMN - 8.0, HIT_Y - 4.0)
-			lane_canvas.draw_rect(wash, Color("ffebbd", 0.54 * flare * flare))
+			var light_ink := RED if flash_color[index] == RED else Color("ffebbd")
+			lane_canvas.draw_rect(wash, Color(light_ink, (0.16 if light_ink == RED else 0.54) * flare * flare))
 		var press := press_left[index] / PRESS_TIME
 		var strike := Vector2(center, HIT_Y)
 		lane_canvas.draw_line(strike - Vector2(53, 0), strike + Vector2(53, 0), GOLD, 2.5, true)
@@ -569,24 +620,14 @@ func _draw_tracks() -> void:
 		var flare := flash_left[index] / HIT_FLASH_TIME
 		if flare > 0.0:
 			var rise := 0.0 if reduced_motion else 20.0 * (1.0 - flare)
-			if not reduced_motion:
+			if not reduced_motion and flash_text[index] == "Perfect!":
 				var sweep := 23.0 + 37.0 * (1.0 - flare)
 				for side in [-1.0, 1.0]:
 					var spark := Vector2(center + side * sweep, HIT_Y - 7.0 - rise * 0.65)
 					lane_canvas.draw_line(spark + Vector2(-4 * side, 3), spark + Vector2(4 * side, -3), Color(GOLD, flare), 2, true)
 			_center_text(flash_text[index], Vector2(center, HIT_Y - 20 - rise), 23, Color(tint, minf(1.0, flare * 2.5)))
 
-func _draw_stage_transition() -> void:
-	var center := Vector2(TRACK.size.x * 0.5, HIT_Y * 0.52)
-	var opacity := 1.0 if reduced_motion else smoothstep(0.0, 0.25, elapsed + lead_in)
-	_center_text("Stage %d cleared" % stage, center - Vector2(0, 27), 42, Color(INK, opacity))
-	var gold_ink := Color(GOLD, opacity * 0.75)
-	lane_canvas.draw_line(center - Vector2(110, 0), center + Vector2(110, 0), gold_ink, 1.0, true)
-	lane_canvas.draw_colored_polygon(PackedVector2Array([
-		center - Vector2(0, 6), center + Vector2(6, 0),
-		center + Vector2(0, 6), center - Vector2(6, 0),
-	]), gold_ink)
-	_center_text("Next  ·  Stage %d" % (stage + 1), center + Vector2(0, 40), 27, Color(MUTED, opacity))
+
 
 func _draw_lane_icon(index: int, center: float, flare: float, press: float) -> void:
 	var art := lane_art[index]
@@ -603,12 +644,12 @@ func _draw_notes() -> void:
 	var previous := track_cursor - 1
 	while previous >= 0:
 		var missed := notes[previous]
-		var age := elapsed - float(missed.time) - HIT_WINDOW
+		var age := elapsed - float(missed.time) - hit_window
 		if age >= MISS_FADE_TIME:
 			break
 		if judgments[previous] == Judgment.MISS:
 			var x := COLUMN * (int(missed.lane) + 0.5)
-			var y := HIT_Y + HIT_WINDOW * note_speed
+			var y := HIT_Y + hit_window * note_speed
 			if not reduced_motion:
 				y += age * 35.0
 			_draw_music_tile(Vector2(x, y), missed.beats, Color(MUTED, 1.0 - smoothstep(0.0, MISS_FADE_TIME, age)))
@@ -621,7 +662,18 @@ func _draw_notes() -> void:
 		if judgments[index] != Judgment.PENDING:
 			continue
 		var x := TRACK.position.x + COLUMN * (int(note.lane) + 0.5)
+		if note.hold:
+			_draw_hold_tail(x, y, note.duration)
 		_draw_music_tile(Vector2(x, y), note.beats)
+	for lane: int in active_holds:
+		var note := notes[int(active_holds[lane].index)]
+		var remaining := maxf(0.0, float(note.time) + float(note.duration) - elapsed)
+		_draw_hold_tail(COLUMN * (lane + 0.5), HIT_Y, remaining)
+
+func _draw_hold_tail(x: float, y: float, duration: float) -> void:
+	var end := maxf(4.0, y - duration * note_speed)
+	lane_canvas.draw_line(Vector2(x, end), Vector2(x, y), Color(GOLD, 0.48), 7.0, true)
+	lane_canvas.draw_line(Vector2(x, end), Vector2(x, y), GOLD, 2.0, true)
 
 func _draw_music_tile(center: Vector2, beats: float, ink: Color = INK) -> void:
 	var head := center + Vector2(-4, 7)
