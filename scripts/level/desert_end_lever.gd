@@ -40,7 +40,6 @@ func _ready() -> void:
  art.material = outline
  art.stop()
  art.frame = 0
- queue_redraw()
  if Engine.is_editor_hint():
   return
  ending = get_node(ending_path)
@@ -65,7 +64,6 @@ func try_pull(player: CharacterBody2D) -> bool:
  used = true
  art.play(PULL_ANIMATION)
  prompt.set_available(false)
- queue_redraw()
  return ending.activate(player)
 
 func _process(_delta: float) -> void:
@@ -75,9 +73,3 @@ func _process(_delta: float) -> void:
  if is_instance_valid(player):
   prompt.set_available(can_interact(player))
   prompt.follow_world(anchor)
-
-func _draw() -> void:
- draw_set_transform(Vector2(0,16),0,Vector2(1,0.2))
- draw_circle(Vector2.ZERO,21,Color(0.94,0.66,0.24,0.12))
- draw_arc(Vector2.ZERO,18,0,TAU,20,Color(0.94,0.70,0.33,0.85),2)
- draw_set_transform(Vector2.ZERO)

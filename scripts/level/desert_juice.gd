@@ -132,8 +132,52 @@ func combat_hit(at: Vector2, direction: float, player_hurt: bool) -> void:
 	if not reduced_motion():
 		emit_dust(at+Vector2(0,17),6,30.0,Vector2(direction,-0.5))
 
+func scarecrow_hay(at: Vector2, direction: Vector2, ground_y: float, toppled: bool) -> void:
+	if combat_effects.size() >= 24:
+		return
+	var count := 40 if toppled else 24
+	if reduced_motion():
+		count = 14 if toppled else 8
+	var palette := [Color("#ffd78a"), Color("#e5ab52"), Color("#bb8036"), Color("#8b5427")]
+	var gravity := 300.0
+	var strands: Array[Dictionary] = []
+	for i in count:
+		var start := at + Vector2(randf_range(-4.0, 4.0), randf_range(-4.0, 4.0))
+		var velocity := Vector2(randf_range(-65.0, 108.0) * signf(direction.x), randf_range(-95.0, -20.0))
+		var drop := maxf(0.0, ground_y - 1.0 - start.y)
+		var landing := (-velocity.y + sqrt(velocity.y * velocity.y + 2.0 * gravity * drop)) / gravity
+		strands.append({
+			"start": start, "velocity": velocity, "delay": randf_range(0.0, 0.12),
+			"landing": landing, "angle": randf_range(-PI, PI), "spin": randf_range(-15.0, 15.0),
+			"length": randi_range(1, 3), "color": palette[i % palette.size()],
+		})
+	combat_effects.append({
+		"kind": "hay", "age": 0.0, "life": 1.0, "strands": strands,
+		"gravity": gravity, "ground_y": ground_y,
+	})
+	queue_redraw()
+
+func _draw_hay(effect: Dictionary) -> void:
+	for strand: Dictionary in effect.strands:
+		var age: float = effect.age - strand.delay
+		if age < 0.0:
+			continue
+		var flight := minf(age, strand.landing)
+		var point: Vector2 = strand.start + strand.velocity * flight
+		point.y += 0.5 * effect.gravity * flight * flight
+		var landed: bool = age >= strand.landing
+		var angle: float = 0.0 if landed else strand.angle + strand.spin * flight
+		var end: Vector2 = point + Vector2.from_angle(angle) * strand.length
+		end.y = minf(end.y, effect.ground_y - 1.0)
+		var color: Color = strand.color
+		color.a *= 1.0 - smoothstep(0.67, effect.life, effect.age)
+		draw_line(to_local(point).round(), to_local(end).round(), color, 1.0, false)
+
 func _draw() -> void:
 	for effect in combat_effects:
+		if effect.kind == "hay":
+			_draw_hay(effect)
+			continue
 		var progress: float = effect.age / effect.life
 		var fade: float = 1.0-progress
 		var color := Color(1.0,0.86,0.58,fade)
