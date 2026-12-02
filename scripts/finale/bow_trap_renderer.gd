@@ -102,7 +102,8 @@ func finish() -> void:
 	finishing = true
 	if score != null:
 		score.set_motion_paused(false)
-		score.fade_out(float(config.get("impact_duration",.15)))
+		score.release_tail(1.2)
+		score = null
 	if fade_tween != null: fade_tween.kill()
 	if flash_tween != null: flash_tween.kill()
 	black.color.a = 0

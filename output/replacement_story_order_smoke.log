@@ -1,0 +1,48 @@
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+
+[godot_ai game_helper] registered mcp capture (debugger active=false, logger=true)
+PASS: Playable tale 1 is nachiketa
+PASS: Playable tale 2 is marvi
+PASS: Playable tale 3 is pabuji
+PASS: intro_sequence panel 1 matches the playable order
+PASS: intro_sequence panel 1 fades without a flash
+PASS: intro_sequence panel 2 matches the playable order
+PASS: intro_sequence panel 2 fades without a flash
+PASS: intro_sequence panel 3 matches the playable order
+PASS: intro_sequence panel 3 fades without a flash
+PASS: betal_tree_encounter panel 1 matches the playable order
+PASS: betal_tree_encounter panel 1 fades without a flash
+PASS: betal_tree_encounter panel 2 matches the playable order
+PASS: betal_tree_encounter panel 2 fades without a flash
+PASS: betal_tree_encounter panel 3 matches the playable order
+PASS: betal_tree_encounter panel 3 fades without a flash
+PASS: Outro portrait 1 shows nachiketa
+PASS: Outro caption 1 matches its portrait
+PASS: Outro portrait 2 shows marvi
+PASS: Outro caption 2 matches its portrait
+PASS: Outro portrait 3 shows pabuji
+PASS: Outro caption 3 matches its portrait
+PASS: Outro narration follows the same order
+PASS: intro_opening uses the approved replacement
+PASS: betal_tree_encounter uses the approved replacement
+PASS: nachiketa_intro uses the approved replacement
+PASS: nachiketa_mid uses the approved replacement
+PASS: marvi_intro uses the approved replacement
+PASS: pabuji_intro uses the approved replacement
+PASS: betal_reveal uses the approved replacement
+PASS: bow_trap uses the approved replacement
+PASS: boss_defeat uses the approved replacement
+PASS: credits uses the approved replacement
+PASS: Credits list the tales in playable order
+PASS: Credits attribute Ritual
+PASS: Credits attribute Night of Chaos
+PASS: Credits attribute Thunderbird
+PASS: Credits attribute Long Note Two
+PASS: Credits attribute Sovereign
+PASS: Credits attribute Eastern Thought
+PASS: Credits attribute Lightless Dawn
+PASS: Credits attribute Intrepid
+PASS: Credits attribute At Rest
+PASS: Credits attribute At Rest
+PASS: Credits include the music license
+STORY ORDER CHECKS: 0 failure(s)

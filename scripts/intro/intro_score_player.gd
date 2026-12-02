@@ -86,6 +86,16 @@ func stop() -> void:
 		voice.stream_paused = false
 		voice.volume_db = -70
 
+func release_tail(duration: float = 1.2) -> void:
+	# A short visual handoff may remove its renderer before a musical fade completes.
+	reparent(get_tree().root)
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	fade_out(duration)
+	var cleanup: Tween = create_tween()
+	cleanup.tween_interval(duration + .05)
+	cleanup.tween_callback(queue_free)
+	ramps.append(cleanup)
+
 func consume_continuation() -> bool:
 	var carried: bool = continuation
 	continuation = false

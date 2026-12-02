@@ -62,7 +62,14 @@
       "fade_in": 1.5,
       "bus": "Master",
       "fade_out": 1.8,
-      "crossfade": 1.2
+      "crossfade": 1.2,
+      "title": "Long Note Two",
+      "artist": "Kevin MacLeod",
+      "source_url": "https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100420",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "source_tracks": [
+        "Long Note Two"
+      ]
     }
   },
   "scenes": [
