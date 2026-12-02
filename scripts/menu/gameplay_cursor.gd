@@ -1,13 +1,67 @@
 extends Node
 ## Keep the pointer available for screens and controls layered over gameplay.
 
+const QUILL := preload("res://assets/menu/cursor_quill.svg")
+const TILT_FRAMES := [
+	QUILL,
+	preload("res://assets/menu/cursor_tilt/01.svg"),
+	preload("res://assets/menu/cursor_tilt/02.svg"),
+	preload("res://assets/menu/cursor_tilt/03.svg"),
+	preload("res://assets/menu/cursor_tilt/04.svg"),
+	preload("res://assets/menu/cursor_tilt/05.svg"),
+	preload("res://assets/menu/cursor_tilt/06.svg"),
+	preload("res://assets/menu/cursor_tilt/07.svg"),
+	preload("res://assets/menu/cursor_tilt/08.svg"),
+]
+const HOTSPOT := Vector2(2, 2)
+var applied_arrow: Texture2D
+var applied_hover: Texture2D
+
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	Input.set_custom_mouse_cursor(QUILL, Input.CURSOR_ARROW, HOTSPOT)
+	Input.set_custom_mouse_cursor(QUILL, Input.CURSOR_POINTING_HAND, HOTSPOT)
+	Input.set_custom_mouse_cursor(QUILL, Input.CURSOR_CAN_DROP, HOTSPOT)
+	Input.set_custom_mouse_cursor(QUILL, Input.CURSOR_DRAG, HOTSPOT)
+	applied_arrow = QUILL
+	applied_hover = QUILL
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
 	var mode := Input.MOUSE_MODE_VISIBLE if _show_cursor() else Input.MOUSE_MODE_HIDDEN
 	if Input.mouse_mode != mode:
 		Input.mouse_mode = mode
+	_update_hover(delta, mode == Input.MOUSE_MODE_VISIBLE)
+
+func _update_hover(delta: float, visible: bool) -> void:
+	var interactive := visible and _is_interactive(get_viewport().gui_get_hovered_control())
+	var texture := _advance_tilt(delta, interactive)
+	# Update hardware cursors only when their frame changes. The tip never moves.
+	if texture != applied_hover:
+		Input.set_custom_mouse_cursor(texture, Input.CURSOR_POINTING_HAND, HOTSPOT)
+		Input.set_custom_mouse_cursor(texture, Input.CURSOR_CAN_DROP, HOTSPOT)
+		applied_hover = texture
+	var arrow: Texture2D = texture
+	if arrow != applied_arrow:
+		Input.set_custom_mouse_cursor(arrow, Input.CURSOR_ARROW, HOTSPOT)
+		applied_arrow = arrow
+
+func _advance_tilt(_delta: float, interactive: bool) -> Texture2D:
+	# Snap to the full tilt or resting pose on the first hover update.
+	return TILT_FRAMES[-1] if interactive else QUILL
+
+func _is_interactive(control: Control) -> bool:
+	# Decorative children can be hovered instead of the button containing them.
+	while control != null:
+		if control is BaseButton:
+			return not control.disabled
+		if control is Slider:
+			return control.editable
+		if control.mouse_default_cursor_shape == Control.CURSOR_POINTING_HAND:
+			return true
+		if control.mouse_filter == Control.MOUSE_FILTER_STOP:
+			return false
+		control = control.get_parent_control()
+	return false
 
 func _show_cursor() -> bool:
 	var tree := get_tree()

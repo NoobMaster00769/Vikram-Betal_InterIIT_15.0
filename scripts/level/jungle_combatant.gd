@@ -189,14 +189,13 @@ func _physics_process(delta: float) -> void:
 		elif kind == "special" and timer > 0:
 			velocity.x = 0 # A planted recovery window lets Vikram punish the attack.
 		elif kind == "archer":
-			var can_retreat: bool = global_position.x > fight.arena_left + 20.0 if facing > 0 else global_position.x < fight.arena_right - 20.0
-			if absf(offset.x) < 70.0 and can_retreat:
-				velocity.x = -facing * 42
-			elif absf(offset.x) > ARCHER_RANGE:
-				velocity.x = facing * 46
-			elif timer <= 0 and absf(offset.y) < 55 and fight.claim_archer_windup():
+			if can_start_archer_shot() and fight.claim_archer_windup(self):
 				aim = target.global_position + Vector2(0, -19)
 				_attack("attack")
+			elif absf(offset.x) < 94.0 and _archer_can_retreat(facing):
+				velocity.x = -facing * 42.0
+			elif absf(offset.x) > 170.0:
+				velocity.x = facing * 46.0
 		elif absf(offset.x) <= reach and timer <= 0 and absf(offset.y) < 55:
 			_attack("forward attack" if kind == "special" else "attack")
 		elif absf(offset.x) > reach - 4:
@@ -222,6 +221,16 @@ func _physics_process(delta: float) -> void:
 	_align_art()
 	if kind == "archer" and state == "attack":
 		queue_redraw()
+
+func can_start_archer_shot() -> bool:
+	if state != "idle" or timer > 0.0:
+		return false
+	var offset: Vector2 = fight.player.global_position - global_position
+	var toward := -1.0 if offset.x < 0.0 else 1.0
+	return absf(offset.y) < 55.0 and absf(offset.x) <= ARCHER_RANGE and (absf(offset.x) >= 70.0 or not _archer_can_retreat(toward))
+
+func _archer_can_retreat(toward: float) -> bool:
+	return global_position.x > fight.arena_left + 20.0 if toward > 0.0 else global_position.x < fight.arena_right - 20.0
 
 func _draw() -> void:
 	if kind != "archer" or state != "attack" or hit_done:

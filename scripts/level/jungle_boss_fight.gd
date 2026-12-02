@@ -6,6 +6,7 @@ const PIXEL_FONT: Font = preload("res://assets/menu/fonts/PixelifySans.ttf")
 const TITLE_FONT: Font = preload("res://assets/menu/fonts/GrenzeGotisch.ttf")
 const HEALTH_BAR = preload("res://scripts/level/jungle_health_bar.gd")
 const ARROW = preload("res://scripts/level/jungle_boss_arrow.gd")
+const LANDING_MARK = preload("res://scripts/level/widow_landing_warning.gd")
 const MINT := Color("94e0bb")
 const GOLD := Color("e6bf7a")
 var player: CharacterBody2D
@@ -47,8 +48,10 @@ var restore_controls := true
 var wave_rest_left := 0.0
 const WAVE_REST := 2.5
 const REQUIRED_GUARD_WAVES := 2
-const ARCHER_WINDUP_GAP := 0.50
+const ARCHER_WINDUP_GAP := 0.85
+const ARCHER_VOLLEY_REST := 1.9
 var archer_windup_left := 0.0
+var archers_in_volley: Array[int] = []
 var guard_waves_cleared := 0
 var guard_wave_active := false
 var entrance_cover := ColorRect.new()
@@ -166,6 +169,8 @@ func summon_pair() -> void:
 	var staff := ground_point(boss.position.x + side * 26.0)
 	event_burst(staff, "summon")
 	guard_wave_active = true
+	archers_in_volley.clear()
+	archer_windup_left = 0.0
 	var lineup := ["skeleton", "skeleton", "archer", "archer"]
 	if guard_waves_cleared > 0:
 		lineup.append("archer")
@@ -175,11 +180,22 @@ func summon_pair() -> void:
 		spawn_enemy(lineup[index], at)
 		event_burst(at, "summon")
 
-func claim_archer_windup() -> bool:
+func claim_archer_windup(archer: CharacterBody2D) -> bool:
 	if archer_windup_left > 0.0:
 		return false
-	archer_windup_left = ARCHER_WINDUP_GAP
-	return true
+	var archer_id := archer.get_instance_id()
+	var already_fired := archer_id in archers_in_volley
+	for actor in get_tree().get_nodes_in_group("jungle_enemies"):
+		if actor != archer and actor.kind == "archer" and actor.get_instance_id() not in archers_in_volley and actor.can_start_archer_shot():
+			if already_fired:
+				return false
+			archers_in_volley.append(archer_id)
+			archer_windup_left = ARCHER_WINDUP_GAP
+			return true
+	# If a volley lost its remaining shooters, count the gap already elapsed toward the rest.
+	archers_in_volley.clear()
+	archer_windup_left = ARCHER_VOLLEY_REST - ARCHER_WINDUP_GAP if already_fired else ARCHER_VOLLEY_REST
+	return not already_fired
 
 func combatant_defeated(actor: CharacterBody2D) -> void:
 	if phase == 1 and actor.kind in ["skeleton", "archer"] and basic_count() == 0 and guard_wave_active:
@@ -554,12 +570,7 @@ func event_burst(at: Vector2, cue: String) -> void:
 
 func _draw() -> void:
 	if landing_warning and is_instance_valid(special):
-		var at: Vector2 = to_local(special.landing_point)
-		var width: float = special.LANDING_REACH
-		draw_set_transform(at, 0.0, Vector2(1.0, 0.17))
-		draw_circle(Vector2.ZERO, width, Color(GOLD, 0.22))
-		draw_arc(Vector2.ZERO, width, 0.0, TAU, 40, Color(GOLD, 0.85), 2.0)
-		draw_set_transform(Vector2.ZERO)
+		LANDING_MARK.draw_on(self, to_local(special.landing_point), special.LANDING_REACH)
 	for ring: Dictionary in rings:
 		draw_set_transform(Vector2.ZERO)
 		var progress: float = ring.age / ring.life
