@@ -6,7 +6,16 @@ func check(ok, label):
  if not ok: failures += 1
 func run():
  var thunder = root.get_node('ThunderAmbience')
- check(thunder.audio.playing and thunder.audio.stream.loop, 'thunder starts globally and loops')
+ check(not thunder.audio.playing, 'thunder stays silent outside Hell')
+ var hell = load('res://Levels/hell_level.tscn').instantiate()
+ root.add_child(hell)
+ current_scene = hell
+ hell.tutorial.close_book()
+ await create_timer(1.2).timeout
+ paused = false
+ hell.set_physics_process(false)
+ hell.player.set_physics_process(false)
+ check(thunder.audio.playing and thunder.audio.stream.loop, 'entering actual Hell level starts looping thunder')
  check(thunder.audio.volume_db == -14.0, 'thunder rumble is 8 dB louder')
  check(absf(thunder.audio.stream.get_length() - 16.0) < 0.1, 'thunder uses the trimmed 16 second rumble')
  for path in ['res://scenes/minigames/mandala.tscn','res://scenes/minigames/NachiketaRhythm.tscn','res://scenes/minigames/chess.tscn']:
@@ -31,5 +40,14 @@ func run():
  second.queue_free()
  await process_frame
  check(not thunder.audio.stream_paused, 'last closing minigame restores ambience')
+ root.remove_child(hell)
+ check(not thunder.audio.playing, 'leaving Hell stops thunder immediately')
+ hell.free()
+ var standalone = load('res://scenes/minigames/chess.tscn').instantiate()
+ root.add_child(standalone)
+ standalone.queue_free()
+ await process_frame
+ paused = false
+ check(not thunder.audio.playing, 'closing a standalone minigame outside Hell cannot start thunder')
  print('THUNDER AMBIENCE: %d failures' % failures)
  quit(1 if failures else 0)

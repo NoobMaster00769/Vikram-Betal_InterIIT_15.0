@@ -1,7 +1,8 @@
 extends Node
-## Persistent ambience; minigames keep their own music and timing audible.
+## Hell-only ambience; minigames keep their own music and timing audible.
 var audio := AudioStreamPlayer.new()
 var _minigames: Dictionary = {}
+var _hell_levels: Dictionary = {}
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -12,7 +13,21 @@ func _ready() -> void:
 	audio.stream = clip
 	audio.volume_db = -14.0
 	add_child(audio)
-	audio.play()
+
+func enter_hell(level: Node) -> void:
+	var id := level.get_instance_id()
+	if _hell_levels.has(id):
+		return
+	_hell_levels[id] = true
+	level.tree_exited.connect(_leave_hell.bind(id), CONNECT_ONE_SHOT)
+	if not audio.playing:
+		audio.play()
+	audio.stream_paused = not _minigames.is_empty()
+
+func _leave_hell(id: int) -> void:
+	_hell_levels.erase(id)
+	if _hell_levels.is_empty():
+		audio.stop()
 
 func suspend_for_minigame(minigame: Node) -> void:
 	var id := minigame.get_instance_id()

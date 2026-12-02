@@ -76,6 +76,9 @@ var _lake_ambience_finished := false
 @onready var boat_collider: AnimatableBody2D = $Ship/DeckCollider
 
 func _ready() -> void:
+	var thunder := get_node_or_null("/root/ThunderAmbience")
+	if thunder != null:
+		thunder.enter_hell(self)
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	for index: int in range(3):
 		guardians.append(get_node("Demon %d" % (index + 1)))
