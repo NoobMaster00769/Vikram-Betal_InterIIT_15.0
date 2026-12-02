@@ -38,7 +38,7 @@ func _process(_delta: float) -> void:
 func apply_heavy_knockback(actor: CharacterBody2D) -> float:
 	var away := signf(actor.global_position.x - global_position.x)
 	if is_zero_approx(away):
-		away = signf(scale.x)
+		away = signf(global_transform.x.x)
 	actor.begin_guardian_knockback(Vector2(away * knockback_speed, 0), knockback_duration, knockback_braking)
 	return knockback_duration
 

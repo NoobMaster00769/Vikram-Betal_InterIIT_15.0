@@ -18,6 +18,7 @@ func run() -> void:
 	level.set_physics_process(false)
 	level.player.set_physics_process(false)
 	var guardian = level.guardians[1]
+	check(guardian.global_transform.x.x > 0, "Second Yamadūta faces the right-hand approach at startup")
 	var preferences = root.get_node("Preferences")
 	var saved_motion: bool = preferences.values.reduced_motion
 	preferences.values.reduced_motion = false
@@ -47,6 +48,8 @@ func run() -> void:
 	guardian.attack()
 	guardian.show_attack_impact()
 	check(guardian.slash.to_global(Vector2(52,20)).x < guardian.position.x, "Slash mirrors with the weapon when facing left")
+	guardian.face_toward(guardian.position.x + 100)
+	check(guardian.slash.to_global(Vector2(52,20)).x > guardian.position.x, "Slash mirrors back when facing right again")
 	guardian.allow_passage()
 	check(not guardian.slash.visible and not guardian.slash.is_playing() and not guardian.whoosh.playing, "Granting passage clears slash effects and sound")
 	level.juice.clear_impact_effects()

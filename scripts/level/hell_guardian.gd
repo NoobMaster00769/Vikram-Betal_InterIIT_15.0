@@ -16,8 +16,9 @@ func attack() -> void:
 func face_toward(world_x: float) -> void:
 	# Mirror about the feet, including the sheet's off-centre artwork.
 	# flip_h alone would reflect around the full padded frame's centre.
-	if absf(world_x - global_position.x) > 2:
-		scale.x = absf(scale.x) * (1.0 if world_x > global_position.x else -1.0)
+	var distance := world_x - global_position.x
+	if absf(distance) > 2 and signf(global_transform.x.x) != signf(distance):
+		transform = transform.scaled_local(Vector2(-1, 1))
 
 func _return_to_idle() -> void:
 	sprite.play("idle")

@@ -77,7 +77,9 @@ func _ready() -> void:
 	for index: int in range(3):
 		guardians.append(get_node("Demon %d" % (index + 1)))
 		guardians[-1].process_mode = Node.PROCESS_MODE_PAUSABLE
-		guardians[-1].face_toward(player.global_position.x)
+		# The middle walkway approaches its guardian from the right.
+		var approach_offset := 3.0 if index == 1 else -3.0
+		guardians[-1].face_toward(guardians[-1].global_position.x + approach_offset)
 	player.process_mode = Node.PROCESS_MODE_PAUSABLE
 	get_node("Main Layer").process_mode = Node.PROCESS_MODE_PAUSABLE
 	safe_position = player.global_position
