@@ -582,7 +582,9 @@ func _strike() -> bool:
 	var damage := 25
 	if mounted:
 		var tip: Vector2 = _spear_art.tip_world(facing)
+		damaged = _strike_scarecrow(tip)
 		reach = (tip.x - global_position.x) * facing + SPEAR_TARGET_MARGIN
+
 		var stride := get_real_velocity()
 		var galloping := sprite.animation == &"attack" and is_on_floor() and stride.x * facing > 0.0 and stride.length() >= run_speed * 0.5
 		damage = SPEAR_GALLOP_DAMAGE if galloping else SPEAR_STANDING_DAMAGE
@@ -598,6 +600,23 @@ func _strike() -> bool:
 					if not get_parent().juice.reduced_motion():
 						hit_pause = maxf(hit_pause,0.04)
 	return damaged
+
+func _strike_scarecrow(tip: Vector2) -> bool:
+	var scarecrows := get_tree().get_nodes_in_group(&"desert_scarecrows")
+	if scarecrows.is_empty():
+		return false
+	var direction := Vector2(facing, 0).rotated(sprite.global_rotation)
+	var grip := sprite.to_global(Vector2(facing * 8, -3))
+	var ray := PhysicsRayQueryParameters2D.create(grip, tip, 1)
+	if not get_world_2d().direct_space_state.intersect_ray(ray).is_empty():
+		return false
+	for scarecrow in scarecrows:
+		if scarecrow.strike_with_spear(tip, direction):
+			get_parent().juice.combat_hit(tip, facing, false)
+			if not get_parent().juice.reduced_motion():
+				hit_pause = maxf(hit_pause, 0.04)
+			return true
+	return false
 
 func take_damage(amount: int, from_direction: float = 0.0) -> bool:
 	if dying or not control_enabled or invulnerability > 0.0 or dismount_left > 0.0 or mount_left > 0.0:

@@ -58,6 +58,9 @@ func _ready() -> void:
 	juice.name = "DesertJuice"
 	add_child(juice)
 	_build_combat()
+	var scarecrow := preload("res://scripts/level/desert_scarecrow.gd")
+	scarecrow.replace_tiles($Background, 3, juice.scarecrow_hay)
+	scarecrow.replace_tiles($Decoration, 0, juice.scarecrow_hay)
 
 func _build_combat() -> void:
 	var hud_layer := CanvasLayer.new()
