@@ -16,7 +16,6 @@ var focus_before: WeakRef
 
 func _ready() -> void:
 	name = "BookOpening"
-	process_mode = Node.PROCESS_MODE_ALWAYS
 	z_index = 100
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -59,8 +58,10 @@ func finish() -> void:
 func _input(event: InputEvent) -> void:
 	if not active:
 		return
+	if event.is_action_pressed("ui_cancel"):
+		return
 	if event is InputEventKey and event.pressed and not event.echo:
-		if event.keycode == KEY_ESCAPE or (OS.is_debug_build() and (event.keycode == KEY_F2 or event.physical_keycode == KEY_F2)):
+		if OS.is_debug_build() and (event.keycode == KEY_F2 or event.physical_keycode == KEY_F2):
 			finish()
 			return
 	get_viewport().set_input_as_handled()

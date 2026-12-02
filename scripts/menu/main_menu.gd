@@ -83,6 +83,8 @@ func _ready_baked() -> void:
 	book = $MenuCanvas/AnimatedBook
 	page = $MenuCanvas/BookContent
 	paper_sound = $PaperSound
+	if pause_mode:
+		_configure_pause_spreads()
 	for button: Button in canvas.find_children("*", "Button", true, false):
 		if not button.has_meta("menu_action"):
 			continue
@@ -122,11 +124,31 @@ func _ready_baked() -> void:
 	busy = false
 	_focus_page()
 
+func _configure_pause_spreads() -> void:
+	var journey := page.get_node("Journey")
+	journey.get_node("TheChronicle").text = "A quiet moment"
+	journey.get_node("MainMenu").text = "Tale paused"
+	journey.get_node("WhereShallTheStoryTakeYou?").text = "Your place in the story is held."
+	journey.get_node("AKingBoundByAPromise_").text = "The tale can wait a little."
+	journey.get_node("ASpiritWithAStoryToTell_").text = "Return when you are ready."
+	_label(journey, "Your journey will continue.", Rect2(440, 863, 445, 38), 24, MUTED, true)
+	var resume: Button = journey.get_node("BeginTheTale")
+	resume.text = "Resume the tale"
+	resume.set_meta("menu_action", "resume")
+	var main_menu: Button = journey.get_node("CloseTheBook")
+	main_menu.text = "Main menu"
+	main_menu.set_meta("menu_action", "confirm_leave")
+
+	var hint: Label = $"MenuCanvas/↑↓_TabChooseEnterSelectEscBack"
+	hint.text = "↑ ↓ / Tab  Choose     Enter  Select     Esc  Resume / Back"
+
 func _baked_action(action: String) -> void:
 	var value := action.get_slice(":", 1)
 	match action.get_slice(":", 0):
 		"begin": _begin()
 		"quit": _quit_animated()
+		"resume": _resume_tale()
+		"confirm_leave": _confirm_quit()
 		"section": _show(value)
 		"settings":
 			settings_tab = value

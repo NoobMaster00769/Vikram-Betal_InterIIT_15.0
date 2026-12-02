@@ -36,7 +36,7 @@ func run_checks() -> void:
 	var combat_book: Control = load("res://scripts/level/forest_tutorial_book.gd").new(true)
 	level.tutorial_hud.add_child(combat_book)
 	combat_book.preview.configure(level, true)
-	for page: int in range(4):
+	for page: int in range(combat_book.titles.size()):
 		combat_book.preview.show_lesson(page, true)
 		check(combat_book.preview.background.get_node("FarTrees/Forest").texture == preview.background.get_node("FarTrees/Forest").texture, "Combat preview page %d uses the jungle background" % (page + 1))
 	combat_book.queue_free()

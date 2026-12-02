@@ -174,6 +174,7 @@ var _result_body: Label
 var _result_button: Button
 var _was_tree_paused := false
 var _closed := false
+var _page_turn_audio := AudioStreamPlayer.new()
 var _position_counts: Dictionary = {}
 var _dev_solving: bool = false
 
@@ -182,9 +183,12 @@ var show_level_behind := false
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	add_to_group("pausable_minigame")
 	_was_tree_paused = get_tree().paused
 	if pause_level_while_open:
 		get_tree().paused = true
+	_page_turn_audio.stream = preload("res://assets/menu/sounds/paper.wav")
+	add_child(_page_turn_audio)
 
 	# Fill the parent viewport so the hand-made Control cannot remain 0x0.
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -372,7 +376,7 @@ func _try_move(target: Vector2i) -> void:
 	# move that immediately places Nachiketa in check.
 	_enemy_pending = true
 	var move_attempt: int = _attempt_serial
-	await get_tree().create_timer(0.45).timeout
+	await create_tween().tween_interval(0.45).finished
 	if _closed or not is_inside_tree() or move_attempt != _attempt_serial or _state != State.PLAYING:
 		return
 	_enemy_take_turn()
@@ -575,7 +579,7 @@ func _lose(title: String = "No Safe Moves Remain", reason: String = "The guardia
 	attempt_failed.emit()
 	var failed_attempt := _attempt_serial
 	_show_result(title, reason, "")
-	await get_tree().create_timer(1.8).timeout
+	await create_tween().tween_interval(1.8).finished
 	if not _closed and _state == State.LOST and _attempt_serial == failed_attempt:
 		_load_layout(_current_index)
 
@@ -683,12 +687,6 @@ func _input(event: InputEvent) -> void:
 		if OS.is_debug_build() and is_visible_in_tree() and (event.keycode == KEY_F2 or event.physical_keycode == KEY_F2):
 			get_viewport().set_input_as_handled()
 			_dev_solve()
-		elif event.keycode == KEY_ESCAPE:
-			if _rules_open:
-				_turn_page()
-			else:
-				close_book()
-			get_viewport().set_input_as_handled()
 		elif event.keycode == KEY_F1 and _state != State.LOST:
 			_turn_page()
 			get_viewport().set_input_as_handled()
@@ -851,6 +849,7 @@ func _turn_page() -> void:
 	if _turning or _enemy_pending or _state == State.LOST:
 		return
 	_turning = true
+	_page_turn_audio.play()
 	if _state == State.WON:
 		_panel.hide()
 		_result_shade.hide()
@@ -867,7 +866,7 @@ func _turn_page() -> void:
 		for frame in _flip_frames[direction]:
 			_turn_texture = frame
 			queue_redraw()
-			await get_tree().create_timer(0.055).timeout
+			await create_tween().tween_interval(0.055).finished
 	_turn_texture = null
 	_rules_open = not _rules_open
 	_update_tabs()

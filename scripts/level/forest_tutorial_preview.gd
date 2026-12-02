@@ -139,14 +139,15 @@ func _label(at: Vector2) -> Label:
 func show_lesson(index: int, reduced_motion: bool) -> void:
 	page = index
 	reduced = reduced_motion
-	var still_times := [1.5, 2.3, 4.38, 3.5] if combat else [1.5, 2.0, 2.4, 3.3]
+	var still_times := [1.5, 2.3, 1.7, 1.58, 3.5] if combat else [1.5, 2.0, 2.4, 3.3]
 	elapsed = still_times[index] if reduced else 0.0
 	_pose()
 
 func _process(delta: float) -> void:
 	if not is_visible_in_tree() or reduced:
 		return
-	elapsed = fposmod(elapsed + delta, 5.6)
+	var loop_length := ARCHER_DEMO_LENGTH if combat and page in [2, 3] else 5.6
+	elapsed = fposmod(elapsed + delta, loop_length)
 	_pose()
 
 func _pose() -> void:
@@ -250,10 +251,10 @@ func _pose_combat(t: float) -> void:
 				clip = &"Attack1"
 				clip_time = t - 1.62
 			caption.text = "Let the guard come into sword range"
-		2:
-			_pose_archer(t, x, foe)
+		2, 3:
+			_pose_archer(t, x, foe, page == 3)
 			return
-		3:
+		4:
 			if t < 1.55:
 				_enemy(3, foe, &"charge", t)
 			elif t < 2.05:
@@ -267,14 +268,12 @@ func _pose_combat(t: float) -> void:
 			elif (t >= 1.65 and t < 2.56) or (t >= 3.25 and t < 3.75):
 				clip = &"Run"
 			caption.text = "Keep moving when she vanishes" if t < 3.25 else "Strike after the landing"
-	_place_hero(x, clip, clip_time, (page == 0 and t < 1.05) or (page == 3 and t >= 3.25))
+	_place_hero(x, clip, clip_time, (page == 0 and t < 1.05) or (page == 4 and t >= 3.25))
 
-func _pose_archer(t: float, hero_x: float, archer_x: float) -> void:
+func _pose_archer(demo_time: float, hero_x: float, archer_x: float, parrying: bool) -> void:
 	const SHOT_TIME := 1.2
 	const ARROW_SPEED := 200.0
 	const ARROW_FLIGHT := 0.75
-	var parrying := t >= ARCHER_DEMO_LENGTH
-	var demo_time := fposmod(t, ARCHER_DEMO_LENGTH)
 	var bow_x := archer_x + 24 * smoothstep(0.1, 0.7, demo_time)
 	_enemy(2, bow_x, &"run" if demo_time < 0.7 else (&"attack" if demo_time < 2.08 else &"idle"), maxf(demo_time - 0.7, 0))
 	var launch := Vector2(archer_x + 24 - 17, ground - 23)

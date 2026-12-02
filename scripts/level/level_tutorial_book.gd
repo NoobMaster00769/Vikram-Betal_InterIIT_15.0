@@ -30,6 +30,9 @@ func _ready() -> void:
 	var tutorial_name := name
 	super._ready()
 	name = tutorial_name
+	var hint := _label("Press Alt to close", Rect2(740, 990, 440, 35), 24)
+	hint.name = "TutorialCloseHint"
+	hint.add_theme_color_override("font_color", Color("f2dfb8"))
 	for index in range(1, 9):
 		flip_left.append(load(PAGE_FLIP + "Flip Left/%d.png" % index))
 		flip_right.append(load(PAGE_FLIP + "Flip Right/%d.png" % index))
@@ -201,10 +204,14 @@ func _exit_tree() -> void:
 func _input(event: InputEvent) -> void:
 	if not visible or not event is InputEventKey or not event.pressed or event.echo:
 		return
+	if event.keycode == KEY_ALT or event.physical_keycode == KEY_ALT:
+		get_viewport().set_input_as_handled()
+		close_book()
+		return
 	match event.keycode:
 		KEY_ESCAPE: close_book()
-		KEY_LEFT: flip(-1)
-		KEY_RIGHT: flip(1)
+		KEY_LEFT, KEY_A: flip(-1)
+		KEY_RIGHT, KEY_D: flip(1)
 		_: return
 	get_viewport().set_input_as_handled()
 

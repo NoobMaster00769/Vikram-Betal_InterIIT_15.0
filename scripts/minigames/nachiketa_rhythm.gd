@@ -11,6 +11,7 @@ const FONT = preload("res://assets/menu/fonts/PixelifySans.ttf")
 const TITLE_FONT = preload("res://assets/menu/fonts/GrenzeGotisch.ttf")
 const OPENING = preload("res://scripts/minigames/book_opening.gd")
 const CLOSING = preload("res://scripts/minigames/book_closing.gd")
+const PAGE_FLIP_PATH := "res://addons/Super Asset Bundle #2 - Adventure Time v1.5/Updated Paper Book/Sprites/Inventory Book/Book Page Flip/Style 1/"
 const INSTRUMENT_PAGES := ["Bansuri", "Sitar", "Tabla"]
 const LANES := ["up", "left", "down", "right"]
 const LETTERS := ["W", "A", "S", "D"]
@@ -69,9 +70,12 @@ var flash_text := ["", "", "", ""]
 var hit_audio: Dictionary = {}
 var miss_audio := AudioStreamPlayer.new()
 var paper_audio := AudioStreamPlayer.new()
+var page_flip: TextureRect
+var page_turn: Tween
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	add_to_group("pausable_minigame")
 	var preferences := get_node_or_null("/root/Preferences")
 	reduced_motion = preferences != null and bool(preferences.values.get("reduced_motion", false))
 	_load_chart()
@@ -240,6 +244,7 @@ func _leave() -> void:
 	if phase == Phase.CLOSED:
 		return
 	phase = Phase.CLOSED
+	_cancel_page_turn()
 	success_prompt.hide()
 	_stop_audio()
 	var opening := get_node_or_null("BookOpening")
@@ -261,9 +266,7 @@ func _input(event: InputEvent) -> void:
 	if not event is InputEventKey or not event.pressed or event.echo or phase == Phase.CLOSED:
 		return
 	var key: int = event.physical_keycode if event.physical_keycode != KEY_NONE else event.keycode
-	if key == KEY_ESCAPE:
-		_leave()
-	elif key == KEY_F2 and OS.is_debug_build() and not notes.is_empty() and phase != Phase.COMPLETE:
+	if key == KEY_F2 and OS.is_debug_build() and not notes.is_empty() and phase != Phase.COMPLETE:
 		_debug_complete()
 	elif key == KEY_R and not notes.is_empty() and not sequence_passed:
 		_start_round()
@@ -400,8 +403,58 @@ func _build_success_prompt() -> void:
 	column.add_child(continue_button)
 	success_prompt.hide()
 
-func _show_help(show_help: bool) -> void:
-	if paper_audio.is_inside_tree() and guide.visible != show_help:
+func _turn_page(show_help: bool) -> void:
+	if phase == Phase.CLOSED or page_turn != null or guide.visible == show_help:
+		return
+	if reduced_motion:
+		_show_help(show_help)
+		return
+
+	var direction := "Flip Left" if show_help else "Flip Right"
+	var spread: TextureRect = $BookCanvas/BookSpread
+	var frame := AtlasTexture.new()
+	frame.region = Rect2(112, 140, 672, 460)
+	var scale_y := spread.size.y / 428.0
+	page_flip = TextureRect.new()
+	page_flip.name = "PageTurn"
+	page_flip.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	page_flip.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	page_flip.position = spread.position - Vector2(0, 32 * scale_y)
+	page_flip.size = Vector2(spread.size.x, frame.region.size.y * scale_y)
+	page_flip.texture = frame
+	canvas.add_child(page_flip)
+	canvas.move_child(page_flip, spread.get_index() + 1)
+	$BookCanvas/LeftPage.hide()
+	correct_bar.hide()
+	correct_count.hide()
+	guide.hide()
+	$BookCanvas/RightPage.hide()
+
+	page_turn = create_tween()
+	for index in range(1, 10):
+		var texture := load(PAGE_FLIP_PATH + "%s/%d.png" % [direction, index]) as Texture2D
+		if index == 1:
+			frame.atlas = texture
+		else:
+			page_turn.tween_callback(frame.set_atlas.bind(texture))
+		page_turn.tween_interval(0.05)
+	page_turn.tween_callback(_show_help.bind(show_help, false))
+	paper_audio.play()
+
+func _cancel_page_turn() -> void:
+	if page_turn != null:
+		page_turn.kill()
+		page_turn = null
+		page_flip.hide()
+		page_flip.queue_free()
+		page_flip = null
+		$BookCanvas/LeftPage.show()
+		correct_bar.show()
+		correct_count.show()
+
+func _show_help(show_help: bool, play_sound: bool = true) -> void:
+	_cancel_page_turn()
+	if play_sound and paper_audio.is_inside_tree() and guide.visible != show_help:
 		paper_audio.play()
 	$BookCanvas/RightPage.visible = not show_help
 	$BookCanvas/HowToPlay.visible = show_help

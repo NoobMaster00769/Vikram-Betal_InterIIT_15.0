@@ -8,7 +8,6 @@ var done := false
 
 func _ready() -> void:
 	name = "BookClosing"
-	process_mode = Node.PROCESS_MODE_ALWAYS
 	z_index = 110
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)

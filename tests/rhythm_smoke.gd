@@ -31,6 +31,12 @@ func run() -> void:
 		var image: TextureRect = game.guide.get_node(instrument + "/Artwork")
 		check(image.size.x >= 220 and image.get_global_rect().position.x == game.guide.get_global_rect().position.x, "%s guide illustration is larger and left aligned" % instrument)
 	game.get_node("BookCanvas/InstrumentsTab").pressed.emit()
+	check(game.page_flip != null and game.paper_audio.playing and not game.guide.visible, "Rhythms starts an animated turn with the paper sound")
+	check(not game.lane_canvas.is_visible_in_tree() and not game.correct_count.visible and not game.correct_bar.visible, "Both pages and the score are hidden during the turn")
+	while game.page_turn != null:
+		await process_frame
+	check(game.get_node("BookCanvas/RightPage").is_visible_in_tree(), "The turn reveals Rhythms while the tree is paused")
+	check(game.lane_canvas.is_visible_in_tree() and game.correct_count.visible and game.correct_bar.visible, "The left page and score return after the turn")
 	game.get_node("BookCanvas/RightPage/Bansuri/Row/Sounds/SaButton").pressed.emit()
 	check(game.hit_audio["sa"].playing, "Original instrument button still previews its sound")
 	await process_frame
@@ -44,6 +50,16 @@ func run() -> void:
 		var sounds: Control = section.get_node("Row/Sounds")
 		check(last_bottom < section.get_global_rect().position.y and not art.get_global_rect().intersects(sounds.get_global_rect()), "%s artwork and sounds have separate space" % instrument)
 		last_bottom = section.get_global_rect().end.y
+	game.get_node("BookCanvas/HelpTab").pressed.emit()
+	check(game.page_flip != null and game.paper_audio.playing, "How to Play starts the reverse turn with sound")
+	while game.page_turn != null:
+		await process_frame
+	check(game.guide.visible and not instruments.visible, "The reverse turn restores How to Play")
+	game.reduced_motion = true
+	game.get_node("BookCanvas/InstrumentsTab").pressed.emit()
+	check(instruments.visible and game.page_turn == null and game.paper_audio.playing, "Reduced motion switches tabs immediately with sound")
+	game.get_node("BookCanvas/HelpTab").pressed.emit()
+	game.reduced_motion = false
 	var action_rect: Rect2 = game.primary.get_global_rect()
 	check(game.primary.position == Vector2(100, 615) and game.primary.text == "Start", "Start uses the original action slot")
 	check(not game.canvas.has_node("CloseButton"), "The book has no on-page Close action")

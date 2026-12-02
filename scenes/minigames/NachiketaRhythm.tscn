@@ -957,5 +957,5 @@ max_polyphony = 3
 
 [node name="Timeline" type="AudioStreamPlayer" parent="Audio" unique_id=280573660]
 
-[connection signal="pressed" from="BookCanvas/HelpTab" to="." method="_show_help" binds= [true]]
-[connection signal="pressed" from="BookCanvas/InstrumentsTab" to="." method="_show_help" binds= [false]]
+[connection signal="pressed" from="BookCanvas/HelpTab" to="." method="_turn_page" binds= [true]]
+[connection signal="pressed" from="BookCanvas/InstrumentsTab" to="." method="_turn_page" binds= [false]]

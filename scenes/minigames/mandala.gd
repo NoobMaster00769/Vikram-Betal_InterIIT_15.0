@@ -74,6 +74,7 @@ var _glow: Array[float] = []
 var _glow_texture: GradientTexture2D
 var _solved_glow := 0.0
 var _turn_audio: Array[AudioStreamPlayer] = []
+var _page_turn_audio: AudioStreamPlayer
 var reference_image: TextureRect
 var result_panel: PanelContainer
 var result_title: Label
@@ -91,6 +92,7 @@ var show_level_behind := false
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	add_to_group("pausable_minigame")
 	_was_tree_paused = get_tree().paused
 	if pause_level_while_open:
 		get_tree().paused = true
@@ -99,6 +101,9 @@ func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	_rng.randomize()
+	_page_turn_audio = AudioStreamPlayer.new()
+	_page_turn_audio.stream = preload("res://assets/menu/sounds/paper.wav")
+	add_child(_page_turn_audio)
 
 	canvas = Control.new()
 	canvas.size = Vector2(1920, 1080)
@@ -279,6 +284,7 @@ func _set_reference_open(value: bool) -> void:
 	if _page_turning or _closed or value == reference_open:
 		return
 	_page_turning = true
+	_page_turn_audio.play()
 	if not _reduced_motion():
 		var direction := "Flip Right" if value else "Flip Left"
 		if not _flip_frames.has(direction):
@@ -302,7 +308,7 @@ func _set_reference_open(value: bool) -> void:
 			atlas.atlas = frame
 			atlas.region = Rect2(112,140,672,460)
 			_page_flip.texture = atlas
-			await get_tree().create_timer(0.05, true).timeout
+			await create_tween().tween_interval(0.05).finished
 			if _closed:
 				break
 		_page_flip.queue_free()
@@ -621,11 +627,6 @@ func _draw_board_overlay() -> void:
 			if glow > 0.0:
 				_draw_match_glow(r.get_center(), glow, reduced_motion)
 	if not solved:
-		for i in tile_steps.size():
-			if tile_steps[i] != 0: continue
-			var at := Vector2(i % grid_size, floori(float(i) / grid_size)) * cell_size + Vector2(5, 5)
-			tile_overlay.draw_line(at, at + Vector2(14, 0), GREEN, 3)
-			tile_overlay.draw_line(at, at + Vector2(0, 14), GREEN, 3)
 		var selected := _selected_cell if _keyboard_selection else _hover_cell
 		if selected.x >= 0:
 			var r := Rect2(Vector2(selected) * cell_size, Vector2.ONE * cell_size)
@@ -771,10 +772,7 @@ func _dev_solve() -> void:
 
 func _unhandled_key_input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo:
-		if event.keycode == KEY_ESCAPE:
-			close_book()
-			get_viewport().set_input_as_handled()
-		elif event.keycode == KEY_F1:
+		if event.keycode == KEY_F1:
 			_set_reference_open(not reference_open)
 			get_viewport().set_input_as_handled()
 		elif _handle_board_key(event):

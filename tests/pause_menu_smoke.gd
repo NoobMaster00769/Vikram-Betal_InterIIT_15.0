@@ -31,13 +31,41 @@ func _run() -> void:
 	var reduced_before: bool = preferences.values.reduced_motion
 	preferences.values.reduced_motion = true
 	var pause := root.get_node("PauseMenu")
+	for path in ["mandala", "NachiketaRhythm", "chess"]:
+		var game: Control = load("res://scenes/minigames/%s.tscn" % path).instantiate()
+		paused = true
+		root.add_child(game)
+		if path == "NachiketaRhythm":
+			game._start_round()
+			await frames()
+		escape()
+		await frames()
+		check(is_instance_valid(pause.menu) and game.process_mode == Node.PROCESS_MODE_DISABLED, "Escape opens the level pause book and freezes " + path)
+		var frozen_time: float = game.elapsed if path == "NachiketaRhythm" else 0.0
+		if path == "NachiketaRhythm":
+			await create_timer(0.15).timeout
+			check(game.elapsed == frozen_time, "Pause freezes the rhythm clock")
+			check(game.timeline.stream_paused or not game.timeline.playing, "Pause silences the rhythm soundtrack")
+		escape()
+		await frames()
+		check(not is_instance_valid(pause.menu) and paused and game.can_process() and game.visible, "Resume restores the minigame and preserves the host pause for " + path)
+		if path == "NachiketaRhythm":
+			await create_timer(0.15).timeout
+			check(game.elapsed > frozen_time and game.timeline.playing and not game.timeline.stream_paused, "Resume restarts the rhythm clock and soundtrack from the paused round")
+		game.queue_free()
+		await frames()
+	paused = false
 	for path in pause.PLAYABLE.slice(1, 5):
 		change_scene_to_file(path)
 		await frames(5)
-		if current_scene.get("tutorial") != null:
+		var tutorial: Control = current_scene.get("tutorial")
+		var forest_hud: Node = current_scene.get("tutorial_hud")
+		if forest_hud != null:
+			tutorial = forest_hud.book
+		if tutorial != null and tutorial.visible:
 			escape()
 			await frames()
-			check(not paused and not current_scene.tutorial.visible, "Escape closes the entry guide before pausing " + path)
+			check(not paused and not tutorial.visible, "Escape closes the entry guide before pausing " + path)
 		escape()
 		await frames()
 		check(paused and is_instance_valid(pause.menu), "Escape pauses " + path)
@@ -50,7 +78,9 @@ func _run() -> void:
 		Input.action_release("vikram_right")
 		check(player.position == position_before, "Gameplay remains frozen while the book is open")
 		var book: Control = pause.menu
-		book._show("Settings")
+		check(book.scene_file_path == pause.MENU_PATH, "Pause uses the main menu's book scene")
+		check(book.page.get_node("Journey/TheChronicle").text == "A quiet moment" and book.page.get_node("Journey/BeginTheTale").text == "Resume the tale", "The shared layout keeps the pause copy")
+		book.page.get_node("Journey/Settings").pressed.emit()
 		await frames(15)
 		check(paused and book.section == "Settings", "Settings work while gameplay is paused")
 		if DisplayServer.get_name() != "headless" and path == pause.PLAYABLE[1]:
@@ -66,13 +96,13 @@ func _run() -> void:
 		check(paused and book.section == "Journey", "Escape returns from settings without resuming")
 		book._show("Controls")
 		await frames(15)
-		check(book.find_children("ControlBinding*", "Label", true, false).size() >= 5, "Controls display the selected tale's bindings")
+		check(book.find_children("ControlBinding*", "Label", true, false).filter(func(label: Label): return label.is_visible_in_tree()).size() >= 5, "Controls display the selected tale's bindings")
 		if path == pause.PLAYABLE[1]:
 			for tale: String in ["Vikram", "Nachiketa", "Marvi", "Pabuji"]:
 				book.controls_tale = tale
 				book._show("Controls")
 				await frames(15)
-				check(book.find_children("ControlBinding*", "Label", true, false).size() == (6 if tale == "Nachiketa" else 5), "Tale controls: " + tale)
+				check(book.find_children("ControlBinding*", "Label", true, false).filter(func(label: Label): return label.is_visible_in_tree()).size() == (6 if tale == "Nachiketa" else 5), "Tale controls: " + tale)
 				if DisplayServer.get_name() != "headless":
 					await RenderingServer.frame_post_draw
 					root.get_texture().get_image().save_png("user://controls-" + tale.to_lower() + "-preview.png")

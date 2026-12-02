@@ -26,6 +26,7 @@ func _run() -> void:
 	var before_turn: Array = game.tile_steps.duplicate()
 	game._set_reference_open(true)
 	check(game._page_turning and not game.puzzle_page.visible, "Bookmark starts a physical page turn")
+	check(game._page_turn_audio.playing and game._page_turn_audio.stream.resource_path == "res://assets/menu/sounds/paper.wav", "Bookmark plays the main menu paper cue")
 	while game._page_turning:
 		await process_frame
 	check(game.reference_open and game.reference_page.visible and not game.heritage_page.visible and game.puzzle_page.visible and game.tile_steps == before_turn, "Page turn reveals reference without changing puzzle state")
@@ -120,6 +121,7 @@ func _run() -> void:
 	check(game.heritage_page.visible and not game.reference_page.visible, "Reduced motion starts on a single heritage page")
 	game._set_reference_open(true)
 	check(game.reference_page.visible and not game.heritage_page.visible, "Reduced motion reference tab hides heritage immediately")
+	check(game._page_turn_audio.playing, "Reduced motion still plays the page turn cue")
 	game._set_reference_open(false)
 	check(game.heritage_page.visible and not game.reference_page.visible, "Reduced motion heritage tab hides reference immediately")
 	game._rotate_tile(0, 1)

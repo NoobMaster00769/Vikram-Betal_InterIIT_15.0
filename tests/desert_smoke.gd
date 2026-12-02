@@ -42,7 +42,7 @@ func run() -> void:
 	guide.close_book()
 	check(not paused and not editable_scene.tutorial_button.visible, "Closing the first guide resumes play and starts the book flight")
 	await create_timer(0.9).timeout
-	check(editable_scene.tutorial_button.get_node("TutorialShortcutHint").text == "Alt", "The tome shows its Alt shortcut")
+	check(editable_scene.tutorial_button.get_node("TutorialShortcutHint").text == "Press Alt\nto open", "The tome shows its Alt shortcut")
 	var alt := InputEventKey.new()
 	alt.keycode = KEY_ALT
 	alt.pressed = true

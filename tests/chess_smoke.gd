@@ -31,7 +31,10 @@ func _run() -> void:
 
 	game.start(0)
 	var original: Vector2i = game._raja
-	await game._turn_page()
+	game._turn_page()
+	check(game._page_turn_audio.playing and game._page_turn_audio.stream.resource_path == "res://assets/menu/sounds/paper.wav", "A chess page turn starts the shared paper sound")
+	while game._turning:
+		await process_frame
 	game._try_move(original + Vector2i.LEFT)
 	check(game._rules_open and game._raja == original, "Rules spread locks board input")
 	await game._turn_page()

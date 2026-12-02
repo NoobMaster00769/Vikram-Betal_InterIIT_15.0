@@ -48,14 +48,20 @@ func run_checks() -> void:
 	check(not paused and not level.tutorial_button.visible, "Closing the first guide resumes gameplay and starts the flight")
 	await create_timer(0.9).timeout
 	check(level.tutorial_button.visible, "The guide lands in its HUD slot")
-	check(level.tutorial_button.get_node("TutorialShortcutHint").text == "Alt", "The tome shows its Alt shortcut")
+	check(level.tutorial_button.get_node("TutorialShortcutHint").text == "Press Alt\nto open", "The tome shows its Alt shortcut")
 	var alt := InputEventKey.new()
 	alt.keycode = KEY_ALT
 	alt.pressed = true
 	Input.parse_input_event(alt)
 	await process_frame
 	check(paused and level.tutorial.visible, "Alt reopens the Castle guide")
-	level.tutorial.close_book()
+	check(level.tutorial.get_node("TutorialCloseHint").is_visible_in_tree(), "The open guide displays its close shortcut during the opening animation")
+	var release := InputEventKey.new()
+	release.keycode = KEY_ALT
+	Input.parse_input_event(release)
+	Input.parse_input_event(alt)
+	await process_frame
+	check(not paused and not level.tutorial.visible, "A second Alt press closes the Castle guide and resumes gameplay")
 	var watchman: CharacterBody2D = level.get_node("Guards/DoorWatchman")
 	check(watchman.kind=="pagri" and watchman.stationary and watchman.facing==-1,"The stationary clue carrier is a pagri guard")
 	var exit_patrol: CharacterBody2D = level.get_node("Guards/LowerPatrol")

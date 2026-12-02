@@ -139,7 +139,7 @@ func run_checks() -> void:
 		await frames(1)
 	check(level.boss_transitioning and not player.control_enabled and paused and level.boss_fight == null, "Returning across the bridge pauses at the boss guide before combat")
 	var tutorial: CanvasLayer = level.tutorial_hud
-	check(tutorial.book.visible and tutorial.book.titles == ["The Ascetic", "Skeleton Guards", "Skeleton Archers", "Tarnished Widow"], "The threshold opens four lessons with no separate phase page")
+	check(tutorial.book.visible and tutorial.book.titles == ["The Ascetic", "Skeleton Guards", "Skeleton Archers", "Parry the Arrows", "Tarnished Widow"], "The boss guide gives arrow parrying its own page")
 	await frames(85)
 	for page: int in range(1, tutorial.book.titles.size()):
 		tutorial.book.flip(1)
@@ -149,10 +149,12 @@ func run_checks() -> void:
 			var preview: Control = tutorial.book.preview
 			preview.elapsed = 1.7
 			preview._pose()
-			check(preview.hero.animation == &"Jump" and preview.arrow.visible, "The archer preview shows Vikram jumping over the first arrow")
-			preview.elapsed = 4.26
+			check(preview.hero.animation == &"Jump" and preview.arrow.visible and preview.controls.text == "Space · Jump", "The archer page teaches jumping over an arrow")
+		if page == 3:
+			var preview: Control = tutorial.book.preview
+			preview.elapsed = 1.46
 			preview._pose()
-			check(preview.hero.animation == &"Attack1" and preview.arrow.visible and not preview.parry_spark.visible, "Vikram faces the second arrow and begins his parry")
+			check(preview.hero.animation == &"Attack1" and preview.arrow.visible and not preview.parry_spark.visible, "The dedicated parry page shows Vikram facing the arrow and beginning his swing")
 			preview.show_lesson(page, true)
 			check(preview.hero.animation == &"Attack1" and not preview.hero.flip_h and not preview.arrow.visible and preview.parry_spark.visible, "The sword intercepts the arrow, including in the reduced-motion pose")
 	tutorial.book.flip(1)
@@ -181,7 +183,7 @@ func run_checks() -> void:
 	check(arena.boss_fight.active and arena.player.control_enabled, "The boss fight begins after its introduction finishes")
 	check(arena.boss_fight.hud.visible and arena.tutorial_hud.tome.visible, "Combat and the guide HUD appear together")
 	arena.tutorial_hud.tome.pressed.emit()
-	check(paused and arena.tutorial_hud.book.visible and arena.tutorial_hud.book.page == 3, "The arena reopens the last combat lesson")
+	check(paused and arena.tutorial_hud.book.visible and arena.tutorial_hud.book.page == 4, "The arena reopens the last combat lesson")
 	arena.tutorial_hud.book.close_book()
 	check(not paused and arena.boss_fight.active and arena.player.control_enabled, "Closing a reopened lesson resumes the same fight")
 	check(is_instance_valid(arena.betal_companion) and arena.betal_companion.follow_target == null, "Betal hovers beside the arena starting position during the battle")

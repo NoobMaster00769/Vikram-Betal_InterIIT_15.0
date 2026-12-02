@@ -31,7 +31,7 @@ static func make_tome_button(caption: String, open_book: Callable) -> Button:
 	button.shortcut.events = [alt]
 	button.shortcut_in_tooltip = false
 	button.pressed.connect(open_book)
-	add_key_hint(button, "Alt", "TutorialShortcutHint")
+	add_key_hint(button, "Press Alt\nto open", "TutorialShortcutHint")
 	return button
 
 static func add_slot(row: HBoxContainer, button: Button) -> void:
