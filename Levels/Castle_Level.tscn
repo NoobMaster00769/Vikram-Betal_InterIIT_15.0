@@ -26148,7 +26148,7 @@ texture = SubResource("AtlasTexture_pvbp6")
 offset = Vector2(2, -5.5)
 
 [node name="UpperLever" parent="Levers" unique_id=1528131524 instance=ExtResource("12_lever")]
-position = Vector2(452, -734)
+position = Vector2(433, -575)
 scale = Vector2(0.55, 0.55)
 texture = SubResource("AtlasTexture_k1my1")
 offset = Vector2(2, -5.5)
