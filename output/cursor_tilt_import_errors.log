@@ -1,0 +1,20 @@
+SCRIPT ERROR: Parse Error: Preload file "res://assets/menu/cursor_tilt/01.svg" has no resource loaders (unrecognized file extension).
+   at: GDScript::reload (res://scripts/menu/gameplay_cursor.gd:7)
+SCRIPT ERROR: Parse Error: Preload file "res://assets/menu/cursor_tilt/02.svg" has no resource loaders (unrecognized file extension).
+   at: GDScript::reload (res://scripts/menu/gameplay_cursor.gd:8)
+SCRIPT ERROR: Parse Error: Preload file "res://assets/menu/cursor_tilt/03.svg" has no resource loaders (unrecognized file extension).
+   at: GDScript::reload (res://scripts/menu/gameplay_cursor.gd:9)
+SCRIPT ERROR: Parse Error: Preload file "res://assets/menu/cursor_tilt/04.svg" has no resource loaders (unrecognized file extension).
+   at: GDScript::reload (res://scripts/menu/gameplay_cursor.gd:10)
+SCRIPT ERROR: Parse Error: Preload file "res://assets/menu/cursor_tilt/05.svg" has no resource loaders (unrecognized file extension).
+   at: GDScript::reload (res://scripts/menu/gameplay_cursor.gd:11)
+SCRIPT ERROR: Parse Error: Preload file "res://assets/menu/cursor_tilt/06.svg" has no resource loaders (unrecognized file extension).
+   at: GDScript::reload (res://scripts/menu/gameplay_cursor.gd:12)
+SCRIPT ERROR: Parse Error: Preload file "res://assets/menu/cursor_tilt/07.svg" has no resource loaders (unrecognized file extension).
+   at: GDScript::reload (res://scripts/menu/gameplay_cursor.gd:13)
+SCRIPT ERROR: Parse Error: Preload file "res://assets/menu/cursor_tilt/08.svg" has no resource loaders (unrecognized file extension).
+   at: GDScript::reload (res://scripts/menu/gameplay_cursor.gd:14)
+ERROR: Failed to load script "res://scripts/menu/gameplay_cursor.gd" with error "Parse error".
+   at: load (modules/gdscript/gdscript_resource_format.cpp:46)
+ERROR: Failed to create an autoload, script 'res://scripts/menu/gameplay_cursor.gd' is not compiling.
+   at: _create_autoload (editor/settings/editor_autoload_settings.cpp:340)

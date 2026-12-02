@@ -1,0 +1,12 @@
+SCRIPT ERROR: Parse Error: Preload file "res://assets/menu/cursor_quill_glint.svg" has no resource loaders (unrecognized file extension).
+   at: GDScript::reload (res://scripts/menu/gameplay_cursor.gd:6)
+SCRIPT ERROR: Parse Error: Cannot infer the type of "QUILL_GLINT" constant because the value doesn't have a set type.
+   at: GDScript::reload (res://scripts/menu/gameplay_cursor.gd:6)
+SCRIPT ERROR: Parse Error: Preload file "res://assets/menu/cursor_quill_spark.svg" has no resource loaders (unrecognized file extension).
+   at: GDScript::reload (res://scripts/menu/gameplay_cursor.gd:7)
+SCRIPT ERROR: Parse Error: Cannot infer the type of "QUILL_SPARK" constant because the value doesn't have a set type.
+   at: GDScript::reload (res://scripts/menu/gameplay_cursor.gd:7)
+ERROR: Failed to load script "res://scripts/menu/gameplay_cursor.gd" with error "Parse error".
+   at: load (modules/gdscript/gdscript_resource_format.cpp:46)
+ERROR: Failed to create an autoload, script 'res://scripts/menu/gameplay_cursor.gd' is not compiling.
+   at: _create_autoload (editor/settings/editor_autoload_settings.cpp:340)

@@ -10617,6 +10617,7 @@ tile_map_data = PackedByteArray("AAAnAAQAAgARAAsAAAAnAAUAAgARAAwAAAAnAAYAAgARAA0
 tile_set = SubResource("TileSet_cxyel")
 
 [node name="TerrainCollision" type="StaticBody2D" parent="." unique_id=545279496]
+visible = false
 collision_mask = 2
 
 [node name="UpperWalkway" type="CollisionShape2D" parent="TerrainCollision" unique_id=417327738]
@@ -10723,7 +10724,6 @@ z_index = 10
 position = Vector2(48, -64)
 scale = Vector2(0.75, 0.75)
 script = ExtResource("17_hell_player")
-dash_enabled = false
 respawn_y = 540.0
 
 [node name="Camera2D" type="Camera2D" parent="Vikram" unique_id=1876596098]
