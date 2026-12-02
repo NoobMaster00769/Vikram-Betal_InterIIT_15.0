@@ -1,0 +1,5 @@
+User-supplied audio, added 2026-12-03.
+Lava: freesound_community-lava-loop-2-67306.mp3 (unchanged).
+Quicksand: u_rvopvly90d-running-down-muddy-gravel-road-361990.mp3
+Trimmed to a short 0.42 second movement cue, silence removed, faded out, +8 dB, mono 44.1kHz.
+Quicksand landing: strongest transient at 7.282s from the same muddy-gravel source, cut from 7.237s for 0.38s; highpass 160Hz, presence boost 2.5kHz, 1.12x tempo, fades and peak limiting.

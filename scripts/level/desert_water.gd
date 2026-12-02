@@ -9,6 +9,11 @@ var surface: ColorRect
 var ripple_age: float = 8.0
 var ripple_clock: float = 0.0
 var occupants: Array[Node2D] = []
+var mud_audio: AudioStreamPlayer2D
+var mud_cooldown := 0.0
+var last_mud_position := Vector2.INF
+var mud_impact: AudioStreamPlayer2D
+var impact_cooldown := 0.0
 
 func _ready() -> void:
  collision_layer = 8
@@ -41,6 +46,24 @@ func _ready() -> void:
  surface.z_index = 10
  add_child(surface)
  if not Engine.is_editor_hint():
+  mud_audio = AudioStreamPlayer2D.new()
+  mud_audio.name = "QuicksandMovementSound"
+  mud_audio.stream = preload("res://assets/audio/environment/quicksand_step.wav")
+  mud_audio.volume_db = -8.0
+  mud_audio.process_mode = Node.PROCESS_MODE_PAUSABLE
+  mud_audio.max_distance = 400.0
+  mud_audio.attenuation = 2.0
+  mud_audio.bus = preload("res://scripts/combat_audio.gd").bus()
+  add_child(mud_audio)
+  mud_impact = AudioStreamPlayer2D.new()
+  mud_impact.name = "QuicksandLandingSound"
+  mud_impact.stream = preload("res://assets/audio/environment/quicksand_land.wav")
+  mud_impact.process_mode = Node.PROCESS_MODE_PAUSABLE
+  mud_impact.max_distance = 400.0
+  mud_impact.attenuation = 2.0
+  mud_impact.bus = preload("res://scripts/combat_audio.gd").bus()
+  add_child(mud_impact)
+  get_parent().get_node("Pabuji").landed.connect(_on_rider_landed)
   add_to_group("desert_quicksand")
   body_entered.connect(_enter)
   body_exited.connect(_exit)
@@ -55,6 +78,8 @@ func blocks_bank_approach(feet: Vector2, travel: float, clearance: float) -> boo
  return shore.x >= pool_size.x and leading_x <= pool_size.x
 
 func _process(delta: float) -> void:
+ if not Engine.is_editor_hint():
+  _update_mud_audio(delta)
  if surface == null:
   return
  ripple_age += delta
@@ -66,6 +91,38 @@ func _process(delta: float) -> void:
   if is_instance_valid(body) and absf(body.velocity.x) > 10.0 and ripple_clock <= 0.0:
    disturb(body.global_position.x)
    ripple_clock = 0.22
+
+func _update_mud_audio(delta: float) -> void:
+ impact_cooldown = maxf(0.0, impact_cooldown - delta)
+ mud_cooldown = maxf(0.0, mud_cooldown - delta)
+ if mud_impact.playing:
+  mud_audio.stop()
+  return
+ var rider = get_parent().player
+ var moving: bool = occupants.has(rider) and not rider.dying and rider.control_enabled and absf(rider.velocity.x) > 8.0
+ if not moving:
+  mud_audio.stop()
+  last_mud_position = Vector2.INF
+  return
+ var travelled: bool = last_mud_position.is_finite() and rider.global_position.distance_to(last_mud_position) > 0.1
+ last_mud_position = rider.global_position
+ if travelled and mud_cooldown <= 0.0 and not mud_audio.playing:
+  mud_audio.global_position = rider.global_position
+  mud_audio.pitch_scale = 0.9 if rider.mounted else 1.0
+  mud_audio.play()
+  mud_cooldown = 0.5 if rider.mounted else 0.42
+
+func _on_rider_landed(speed: float) -> void:
+ var rider = get_parent().player
+ if speed < 60.0 or not occupants.has(rider) or rider.dying or impact_cooldown > 0.0:
+  return
+ mud_audio.stop()
+ mud_impact.global_position = rider.global_position
+ mud_impact.pitch_scale = 0.95 if rider.mounted else 1.08
+ mud_impact.volume_db = lerpf(-12.0, -5.0, clampf(speed / 450.0, 0.0, 1.0))
+ mud_impact.play()
+ impact_cooldown = 0.45
+ mud_cooldown = 0.4
 
 func disturb(world_x: float) -> void:
  ripple_age = 0.0

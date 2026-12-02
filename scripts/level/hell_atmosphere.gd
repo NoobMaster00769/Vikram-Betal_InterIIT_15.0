@@ -18,6 +18,7 @@ var wake_timer: float = 0.0
 var last_boat_position := Vector2.INF
 var boat_impact: float = 0.0
 var boat_direction: float = -1.0
+var lava_audio := AudioStreamPlayer2D.new()
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_PAUSABLE
@@ -34,6 +35,18 @@ func _ready() -> void:
 		else:
 			lava_regions.append(pool.bounds())
 	ripples.resize(8)
+	# One nearest-pool voice prevents neighbouring lava pools stacking loops.
+	lava_audio.name = "LavaProximitySound"
+	lava_audio.process_mode = Node.PROCESS_MODE_PAUSABLE
+	var lava_clip := preload("res://assets/audio/environment/lava_loop.mp3").duplicate() as AudioStreamMP3
+	lava_clip.loop = true
+	lava_audio.stream = lava_clip
+	lava_audio.set_meta("audio_source_path", "res://assets/audio/environment/lava_loop.mp3")
+	lava_audio.volume_db = -2.0
+	lava_audio.max_distance = 420.0
+	lava_audio.attenuation = 2.0
+	lava_audio.bus = preload("res://scripts/combat_audio.gd").bus()
+	add_child(lava_audio)
 	for i in 8:
 		ripples[i] = Vector4(0, 0, -100, 0)
 	if not water_regions.is_empty():
@@ -158,6 +171,7 @@ func _add_mist(bounds: Rect2, tint: Color, opacity: float) -> void:
 	fog_materials.append(material)
 
 func _process(delta: float) -> void:
+	_update_lava_audio()
 	if not get_parent().juice.reduced_motion():
 		elapsed += delta
 	for material: ShaderMaterial in fog_materials:
@@ -166,6 +180,23 @@ func _process(delta: float) -> void:
 		material.set_shader_parameter("elapsed", elapsed)
 		material.set_shader_parameter("ripples", ripples)
 	_update_boat_wake(delta)
+
+func _update_lava_audio() -> void:
+	var feet: Vector2 = get_parent().player.global_position
+	var nearest := Vector2.INF
+	var distance := INF
+	for region: Rect2 in lava_regions:
+		var at := feet.clamp(region.position, region.end)
+		var separation := feet.distance_to(at)
+		if separation < distance:
+			distance = separation
+			nearest = at
+	if distance >= lava_audio.max_distance:
+		lava_audio.stop()
+		return
+	lava_audio.global_position = nearest
+	if not lava_audio.playing:
+		lava_audio.play()
 
 func _update_boat_wake(delta: float) -> void:
 	var level := get_parent()
