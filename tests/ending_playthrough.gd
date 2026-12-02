@@ -4,7 +4,7 @@ func _initialize() -> void:
 	call_deferred("run_checks")
 
 func run_checks() -> void:
-	create_timer(100,true).timeout.connect(func() -> void:
+	create_timer(140,true).timeout.connect(func() -> void:
 		push_error("Ending playthrough timed out")
 		quit(1)
 	)

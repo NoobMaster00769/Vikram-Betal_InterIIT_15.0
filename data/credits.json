@@ -33,13 +33,20 @@
       "fade_in": 1.5,
       "bus": "Master",
       "fade_out": 1.8,
-      "crossfade": 1.2
+      "crossfade": 1.2,
+      "title": "At Rest",
+      "artist": "Kevin MacLeod",
+      "source_url": "https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100748",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "source_tracks": [
+        "At Rest"
+      ]
     }
   },
   "scenes": [
     {
       "id": "C1",
-      "duration": 38,
+      "duration": 53,
       "fade_in": 0.45,
       "finish_fade": 0.6,
       "enter": {
@@ -89,7 +96,7 @@
       "subtitles": [],
       "cues": [
         {
-          "t": 37.5,
+          "t": 52.5,
           "name": "credits_complete",
           "data": {},
           "required_on_skip": true
@@ -114,7 +121,7 @@
             "gap": 140
           },
           {
-            "text": "THE TALES\nPabuji \u2014 A promise\nMarvi \u2014 A homeland\nNachiketa \u2014 A choice",
+            "text": "THE TALES\nNachiketa \u2014 A choice\nMarvi \u2014 A homeland\nPabuji \u2014 A promise",
             "font_size": 42,
             "height": 280,
             "gap": 150
@@ -124,6 +131,27 @@
             "font_size": 42,
             "height": 150,
             "gap": 150
+          },
+          {
+            "id": "music_credit_tales",
+            "text": "MUSIC \u2014 THE TALES\nNachiketa \u2014 Thunderbird / Long Note Two\nMarvi \u2014 Sovereign\nPabuji \u2014 Eastern Thought\nKevin MacLeod (incompetech.com)",
+            "font_size": 30,
+            "height": 235,
+            "gap": 70
+          },
+          {
+            "id": "music_credit_cinematics",
+            "text": "MUSIC \u2014 THE JOURNEY\nRitual / Night of Chaos\nLightless Dawn / Intrepid / At Rest\nKevin MacLeod (incompetech.com)",
+            "font_size": 30,
+            "height": 200,
+            "gap": 70
+          },
+          {
+            "id": "music_credit_license",
+            "text": "Licensed under Creative Commons: By Attribution 4.0\nhttps://creativecommons.org/licenses/by/4.0/\nMusic excerpted, normalized and crossfaded for Kath\u0101 Reborn",
+            "font_size": 26,
+            "height": 150,
+            "gap": 90
           },
           {
             "text": "WITH THANKS\nTo the storytellers who keep these tales alive",

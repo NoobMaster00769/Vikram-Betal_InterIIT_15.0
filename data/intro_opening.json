@@ -48,12 +48,15 @@
 	  "volume_db": -1.0,
 	  "bus": "Master",
 	  "fade_in": 1.5,
-	  "title": "Indian Cinematic Trailer",
-	  "artist": "India_Happy",
-	  "source_url": "https://pixabay.com/music/adventure-indian-cinematic-trailer-487102/",
-	  "license_url": "https://pixabay.com/service/license-summary/",
+	  "title": "Ritual",
+	  "artist": "Kevin MacLeod",
+	  "source_url": "https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100466",
+	  "license_url": "https://creativecommons.org/licenses/by/4.0/",
 	  "fade_out": 1.8,
-	  "crossfade": 1.2
+	  "crossfade": 1.2,
+	  "source_tracks": [
+	    "Ritual"
+	  ]
 	}
   },
   "scenes": [

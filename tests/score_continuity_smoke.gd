@@ -22,6 +22,18 @@ func run_checks() -> void:
 		var voice: int = intro.score.current
 		intro.load_scene(1)
 		check(intro.score.current == voice, name + " keeps music continuous through a normal shot change")
+		for i: int in range(intro.scenes.size()):
+			if str(intro.scenes[i].get("id", "")) != "S6": continue
+			intro.load_scene(i)
+			var montage_voice: int = intro.score.current
+			intro.elapsed = .16
+			intro.update_visuals(0)
+			check(intro.shot.modulate.a > 0 and intro.shot.modulate.a < 1, name + " eases into each montage portrait")
+			intro.load_cut(1)
+			intro.elapsed = intro.cut_start + .6
+			intro.update_visuals(0)
+			check(is_equal_approx(intro.shot.modulate.a, 1.0), name + " reveals the next portrait fully after its fade")
+			check(intro.score.current == montage_voice, name + " montage panels never restart the music")
 		intro.stop()
 		intro.queue_free()
 		await process_frame
@@ -46,5 +58,18 @@ func run_checks() -> void:
 	score.stop()
 	score.queue_free()
 	await process_frame
+	var overlay: Node = Node.new()
+	root.add_child(overlay)
+	var tail: Node = Score.new()
+	overlay.add_child(tail)
+	tail.configure({"path": "res://assets/audio/mixed/bow_trap.ogg"})
+	tail.sync_scene(0.0)
+	await create_timer(.25).timeout
+	tail.release_tail(.5)
+	overlay.queue_free()
+	await process_frame
+	check(is_instance_valid(tail) and tail.voices[tail.current].playing, "Removing the trap overlay preserves its fading musical tail")
+	await create_timer(.7).timeout
+	check(not is_instance_valid(tail), "The released music tail removes itself after fading")
 	print("SCORE CONTINUITY CHECKS: %d failure(s)" % failures)
 	quit(1 if failures else 0)

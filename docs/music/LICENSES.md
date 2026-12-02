@@ -1,6 +1,12 @@
+# Current cutscene soundtrack — Kevin MacLeod
+
+The current cutscene scores use Ritual, Night of Chaos, Thunderbird, Long Note Two, Sovereign, Eastern Thought, Lightless Dawn, Intrepid and At Rest by Kevin MacLeod (incompetech.com), under Creative Commons Attribution 4.0: https://creativecommons.org/licenses/by/4.0/.
+
+The publisher track pages, official MP3 URLs, download date and SHA-256 hashes are recorded in `replacement_source_manifest.json`. The nine titles, creator, source domain, license link and editing notice are also displayed in-game. The music was excerpted, trimmed, level-adjusted, crossfaded and encoded as Ogg Vorbis for Kathā Reborn. Original downloads are retained in `output/music_sources/incompetech/`, which is excluded from Godot export by `.gdignore`.
+
 # Historical downloads — rejected music
 
-These four tracks are no longer used by the current game scores. The current revision recuts existing project cinematic themes; see SCORING.md. The records below are retained for the earlier downloads only.
+These four tracks are no longer used by the current game scores. The records below are retained for the earlier downloads only. See SCORING.md for the current soundtrack.
 
 # Licensed music used in Kathā Reborn
 

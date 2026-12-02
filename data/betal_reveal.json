@@ -61,7 +61,14 @@
       "fade_in": 1.5,
       "bus": "Master",
       "fade_out": 1.8,
-      "crossfade": 1.2
+      "crossfade": 1.2,
+      "title": "Lightless Dawn",
+      "artist": "Kevin MacLeod",
+      "source_url": "https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100655",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "source_tracks": [
+        "Lightless Dawn"
+      ]
     }
   },
   "scenes": [
@@ -297,7 +304,7 @@
           "path": "res://assets/audio/finale/drone.wav",
           "bus": "Master",
           "loop": true,
-          "volume_db": -30,
+          "volume_db": -30.0,
           "fade_in": 1
         },
         {
@@ -308,7 +315,7 @@
           "path": "res://assets/audio/finale/heartbeat.wav",
           "bus": "Master",
           "loop": true,
-          "volume_db": -30
+          "volume_db": -30.0
         }
       ],
       "score_time": 0
@@ -798,7 +805,7 @@
           "bus": "Master",
           "loop": false,
           "duration": 0.4,
-          "volume_db": -30
+          "volume_db": -30.0
         },
         {
           "t": 0,
@@ -808,7 +815,7 @@
           "path": null,
           "bus": "Master",
           "loop": false,
-          "volume_db": -30
+          "volume_db": -30.0
         },
         {
           "t": 0,
@@ -818,7 +825,7 @@
           "path": "res://assets/audio/finale/dark_chant.wav",
           "bus": "Master",
           "loop": true,
-          "volume_db": -30,
+          "volume_db": -30.0,
           "fade_in": 2
         },
         {
@@ -829,7 +836,7 @@
           "path": "res://assets/audio/finale/ritual_drums.wav",
           "bus": "Master",
           "loop": true,
-          "volume_db": -30,
+          "volume_db": -30.0,
           "fade_in": 3
         },
         {
@@ -840,7 +847,7 @@
           "path": null,
           "bus": "Master",
           "loop": false,
-          "volume_db": -30
+          "volume_db": -30.0
         },
         {
           "t": 10.8,
@@ -850,7 +857,7 @@
           "path": null,
           "bus": "Master",
           "loop": false,
-          "volume_db": -30
+          "volume_db": -30.0
         },
         {
           "t": 10.95,
@@ -860,7 +867,7 @@
           "path": "res://assets/audio/finale/heartbeat.wav",
           "bus": "Master",
           "loop": false,
-          "volume_db": -30
+          "volume_db": -30.0
         }
       ],
       "text": [
@@ -1199,7 +1206,7 @@
           "path": null,
           "bus": "Master",
           "loop": false,
-          "volume_db": -30
+          "volume_db": -30.0
         },
         {
           "t": 0,
@@ -1220,7 +1227,7 @@
           "path": "res://assets/audio/finale/drone.wav",
           "bus": "Master",
           "loop": true,
-          "volume_db": -30,
+          "volume_db": -30.0,
           "fade_in": 1
         },
         {
@@ -1272,7 +1279,7 @@
           "bus": "Master",
           "loop": false,
           "duration": 0.7,
-          "volume_db": -30
+          "volume_db": -30.0
         }
       ],
       "score_time": 35.3984

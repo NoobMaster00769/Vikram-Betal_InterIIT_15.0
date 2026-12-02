@@ -329,6 +329,13 @@ func update_visuals(delta: float) -> void:
 	var stepped: float = floorf(motion_time * fps) / fps if fps > 0 else motion_time
 	builder.update(motion_time, 0.5 if loop_capture else fraction, float(shot_data.get("pan", 1.0)), stepped)
 	cinematic_text.update_time(local_time)
+	# Optional soft dips for montage panels; music continues across every panel.
+	var cut_fade: float = float(shot_data.get("cut_fade", 0.0)) if not cuts.is_empty() else 0.0
+	var cut_opacity: float = 1.0
+	if cut_fade > 0.0:
+		cut_opacity = minf(smoothstep(0.0, cut_fade, local_time), 1.0-smoothstep(duration-cut_fade, duration, local_time))
+	shot.modulate.a = cut_opacity
+	cinematic_text.modulate.a = cut_opacity
 	var zoom: float = lerpf(zoom_from, zoom_to, fraction) if not loop_capture else 1.04
 	world.scale = Vector2.ONE * zoom
 	world.position = Vector2(960, 540) + camera_tilt * (fraction - 0.5)

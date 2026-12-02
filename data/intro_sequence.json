@@ -48,12 +48,16 @@
 	  "volume_db": -1.0,
 	  "bus": "Master",
 	  "fade_in": 1.5,
-	  "title": "Indian Cinematic Trailer",
-	  "artist": "India_Happy",
-	  "source_url": "https://pixabay.com/music/adventure-indian-cinematic-trailer-487102/",
-	  "license_url": "https://pixabay.com/service/license-summary/",
+	  "title": "Ritual",
+	  "artist": "Kevin MacLeod",
+	  "source_url": "https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100466",
+	  "license_url": "https://creativecommons.org/licenses/by/4.0/",
 	  "fade_out": 1.8,
-	  "crossfade": 1.2
+	  "crossfade": 1.2,
+	  "source_tracks": [
+	    "Ritual",
+	    "Night of Chaos"
+	  ]
 	}
   },
   "scenes": [
@@ -884,348 +888,330 @@
 	  "id": "S6",
 	  "title": "Three Tales",
 	  "duration": 7,
-	  "transition": "hard",
+	  "transition": "dip",
 	  "stop_bgm": true,
 	  "subtitles": [],
 	  "audio": [],
 	  "cuts": [
-		{
-		  "id": "S6A",
-		  "duration": 2.2,
-		  "pan": 1,
-		  "camera": {
-			"zoom": [
-			  1,
-			  1.025
-			],
-			"tilt": [
-			  0,
-			  0
-			]
-		  },
-		  "layers": [
-			{
-			  "id": "s06a_bg",
-			  "path": "res://assets/intro/s06a_bg.png",
-			  "type": "opaque",
-			  "depth": "sky",
-			  "anchor": [
-				0.5,
-				0.5
-			  ],
-			  "drift": 95
-			},
-			{
-			  "id": "s06a_subject",
-			  "path": "res://assets/intro/s06a_subject.png",
-			  "type": "cutout",
-			  "depth": "subject",
-			  "anchor": [
-				0.5,
-				0.64
-			  ],
-			  "rim": {
-				"color": "#FF6A2B",
-				"offset_px": [
-				  3,
-				  -3
-				]
-			  },
-			  "shadow": {
-				"offset_px": [
-				  8,
-				  10
-				],
-				"opacity": 0.35
-			  },
-			  "scale": 0.66,
-			  "drift": 190
-			}
-		  ],
-		  "retain_paths": [
-			"res://assets/intro/s06a_bg.png",
-			"res://assets/intro/s06a_subject.png",
-			"res://assets/intro/s06b_bg.png",
-			"res://assets/intro/s06b_subject.png",
-			"res://assets/intro/s06c_bg.png",
-			"res://assets/intro/s06c_yama_buffalo.png",
-			"res://assets/intro/s07_sky.png",
-            "res://assets/intro/s07_ridge.png"
-		  ],
-		  "fog": [],
-		  "text": [
-			{
-			  "id": "montage_caption",
-			  "text": "A promise.",
-			  "anchor": [
-				0.5,
-				0.36
-			  ],
-			  "font_size": 66,
-			  "color": "#E8DCC3",
-			  "t": 0.1,
-			  "fade_in": 0.13,
-			  "spacing_from": 4,
-			  "spacing_to": 1,
-			  "spacing_duration": 0.7
-			}
-		  ],
-		  "on_enter": {
-			"flash": {
-			  "color": "#FF6A2B",
-			  "duration": 0.1
-			},
-			"shake": {
-			  "strength": 12,
-			  "duration": 0.28
-			},
-			"audio": {
-			  "t": 0,
-			  "name": "drum_hit",
-			  "type": "sfx",
-			  "path": null,
-			  "bus": "Master",
-			  "loop": false
-			}
-		  },
-		  "particles": {
-			"amount": 40,
-			"anchor": [
-			  0.5,
-			  0.85
-			],
-			"extent": [
-			  920,
-			  70
-			],
-			"color": "#BA916A",
-			"direction": [
-			  1,
-			  -0.2
-			],
-			"gravity": [
-			  9,
-			  -3
-			],
-			"velocity_min": 40,
-			"velocity_max": 100
-		  }
-		},
-		{
-		  "id": "S6B",
-		  "duration": 2.2,
-		  "pan": 1,
-		  "camera": {
-			"zoom": [
-			  1,
-			  1.08
-			],
-			"tilt": [
-			  0,
-			  0
-			]
-		  },
-		  "layers": [
-			{
-			  "id": "s06b_bg",
-			  "path": "res://assets/intro/s06b_bg.png",
-			  "type": "opaque",
-			  "depth": "sky",
-			  "anchor": [
-				0.5,
-				0.5
-			  ],
-			  "drift": 8
-			},
-			{
-			  "id": "s06b_subject",
-			  "path": "res://assets/intro/s06b_subject.png",
-			  "type": "cutout",
-			  "depth": "subject",
-			  "anchor": [
-				0.5,
-				0.5
-			  ],
-			  "rim": {
-				"color": "#E8DCC3",
-				"offset_px": [
-				  3,
-				  -3
-				]
-			  },
-			  "shadow": {
-				"offset_px": [
-				  8,
-				  10
-				],
-				"opacity": 0.35
-			  },
-			  "scale": 0.83,
-			  "drift": 12
-			}
-		  ],
-		  "retain_paths": [
-			"res://assets/intro/s06a_bg.png",
-			"res://assets/intro/s06a_subject.png",
-			"res://assets/intro/s06b_bg.png",
-			"res://assets/intro/s06b_subject.png",
-			"res://assets/intro/s06c_bg.png",
-			"res://assets/intro/s06c_yama_buffalo.png",
-			"res://assets/intro/s07_sky.png",
-            "res://assets/intro/s07_ridge.png"
-		  ],
-		  "fog": [],
-		  "text": [
-			{
-			  "id": "montage_caption",
-			  "text": "A homeland.",
-			  "anchor": [
-				0.5,
-				0.36
-			  ],
-			  "font_size": 66,
-			  "color": "#E8DCC3",
-			  "t": 0.1,
-			  "fade_in": 0.13,
-			  "spacing_from": 4,
-			  "spacing_to": 1,
-			  "spacing_duration": 0.7
-			}
-		  ],
-		  "on_enter": {
-			"flash": {
-			  "color": "#FF6A2B",
-			  "duration": 0.1
-			},
-			"shake": {
-			  "strength": 12,
-			  "duration": 0.28
-			},
-			"audio": {
-			  "t": 0,
-			  "name": "drum_hit",
-			  "type": "sfx",
-			  "path": null,
-			  "bus": "Master",
-			  "loop": false
-			}
-		  }
-		},
-		{
-		  "id": "S6C",
-		  "duration": 2.6,
-		  "pan": 1,
-		  "camera": {
-			"zoom": [
-			  1,
-			  1.035
-			],
-			"tilt": [
-			  0,
-			  90
-			]
-		  },
-		  "layers": [
-			{
-			  "id": "s06c_bg",
-			  "path": "res://assets/intro/s06c_bg.png",
-			  "type": "opaque",
-			  "depth": "sky",
-			  "anchor": [
-				0.5,
-				0.5
-			  ],
-			  "drift": 8
-			},
-			{
-			  "id": "s06c_subject",
-			  "path": "res://assets/intro/s06c_yama_buffalo.png",
-			  "type": "cutout",
-			  "depth": "subject",
-			  "anchor": [
-				0.5,
-				0.5
-			  ],
-			  "rim": {
-				"color": "#3FD0C9",
-				"offset_px": [
-				  3,
-				  -3
-				]
-			  },
-			  "shadow": {
-				"offset_px": [
-				  8,
-				  10
-				],
-				"opacity": 0.35
-			  },
-			  "scale": 0.62,
-			  "drift": 20
-			}
-		  ],
-		  "retain_paths": [
-			"res://assets/intro/s06a_bg.png",
-			"res://assets/intro/s06a_subject.png",
-			"res://assets/intro/s06b_bg.png",
-			"res://assets/intro/s06b_subject.png",
-			"res://assets/intro/s06c_bg.png",
-			"res://assets/intro/s06c_yama_buffalo.png",
-			"res://assets/intro/s07_sky.png",
-            "res://assets/intro/s07_ridge.png"
-		  ],
-		  "fog": [
-			{
-			  "id": "gate_mist",
-			  "anchor": [
-				0.5,
-				0.88
-			  ],
-			  "size": [
-				2400,
-				320
-			  ],
-			  "opacity": 0.3,
-			  "speed": 22,
-			  "z": 40
-			}
-		  ],
-		  "text": [
-			{
-			  "id": "montage_caption",
-			  "text": "A choice.",
-			  "anchor": [
-				0.5,
-				0.36
-			  ],
-			  "font_size": 66,
-			  "color": "#E8DCC3",
-			  "t": 0.1,
-			  "fade_in": 0.13,
-			  "spacing_from": 4,
-			  "spacing_to": 1,
-			  "spacing_duration": 0.7
-			}
-		  ],
-		  "on_enter": {
-			"flash": {
-			  "color": "#FF6A2B",
-			  "duration": 0.1
-			},
-			"shake": {
-			  "strength": 12,
-			  "duration": 0.28
-			},
-			"audio": {
-			  "t": 0,
-			  "name": "drum_hit",
-			  "type": "sfx",
-			  "path": null,
-			  "bus": "Master",
-			  "loop": false
-			}
-		  }
-		}
+	    {
+	      "id": "S6C",
+	      "duration": 2.6,
+	      "pan": 1,
+	      "camera": {
+	        "zoom": [
+	          1,
+	          1.035
+	        ],
+	        "tilt": [
+	          0,
+	          90
+	        ]
+	      },
+	      "layers": [
+	        {
+	          "id": "s06c_bg",
+	          "path": "res://assets/intro/s06c_bg.png",
+	          "type": "opaque",
+	          "depth": "sky",
+	          "anchor": [
+	            0.5,
+	            0.5
+	          ],
+	          "drift": 8
+	        },
+	        {
+	          "id": "s06c_subject",
+	          "path": "res://assets/intro/s06c_yama_buffalo.png",
+	          "type": "cutout",
+	          "depth": "subject",
+	          "anchor": [
+	            0.5,
+	            0.5
+	          ],
+	          "rim": {
+	            "color": "#3FD0C9",
+	            "offset_px": [
+	              3,
+	              -3
+	            ]
+	          },
+	          "shadow": {
+	            "offset_px": [
+	              8,
+	              10
+	            ],
+	            "opacity": 0.35
+	          },
+	          "scale": 0.62,
+	          "drift": 20
+	        }
+	      ],
+	      "retain_paths": [
+	        "res://assets/intro/s06a_bg.png",
+	        "res://assets/intro/s06a_subject.png",
+	        "res://assets/intro/s06b_bg.png",
+	        "res://assets/intro/s06b_subject.png",
+	        "res://assets/intro/s06c_bg.png",
+	        "res://assets/intro/s06c_yama_buffalo.png",
+	        "res://assets/intro/s07_sky.png",
+	        "res://assets/intro/s07_ridge.png"
+	      ],
+	      "fog": [
+	        {
+	          "id": "gate_mist",
+	          "anchor": [
+	            0.5,
+	            0.88
+	          ],
+	          "size": [
+	            2400,
+	            320
+	          ],
+	          "opacity": 0.3,
+	          "speed": 22,
+	          "z": 40
+	        }
+	      ],
+	      "text": [
+	        {
+	          "id": "montage_caption",
+	          "text": "A choice.",
+	          "anchor": [
+	            0.5,
+	            0.36
+	          ],
+	          "font_size": 66,
+	          "color": "#E8DCC3",
+	          "t": 0.1,
+	          "fade_in": 0.13,
+	          "spacing_from": 4,
+	          "spacing_to": 1,
+	          "spacing_duration": 0.7
+	        }
+	      ],
+	      "on_enter": {
+	        "audio": {
+	          "t": 0,
+	          "name": "drum_hit",
+	          "type": "sfx",
+	          "path": null,
+	          "bus": "Master",
+	          "loop": false
+	        }
+	      },
+	      "tale_id": "nachiketa",
+	      "cut_fade": 0.32
+	    },
+	    {
+	      "id": "S6B",
+	      "duration": 2.2,
+	      "pan": 1,
+	      "camera": {
+	        "zoom": [
+	          1,
+	          1.08
+	        ],
+	        "tilt": [
+	          0,
+	          0
+	        ]
+	      },
+	      "layers": [
+	        {
+	          "id": "s06b_bg",
+	          "path": "res://assets/intro/s06b_bg.png",
+	          "type": "opaque",
+	          "depth": "sky",
+	          "anchor": [
+	            0.5,
+	            0.5
+	          ],
+	          "drift": 8
+	        },
+	        {
+	          "id": "s06b_subject",
+	          "path": "res://assets/intro/s06b_subject.png",
+	          "type": "cutout",
+	          "depth": "subject",
+	          "anchor": [
+	            0.5,
+	            0.5
+	          ],
+	          "rim": {
+	            "color": "#E8DCC3",
+	            "offset_px": [
+	              3,
+	              -3
+	            ]
+	          },
+	          "shadow": {
+	            "offset_px": [
+	              8,
+	              10
+	            ],
+	            "opacity": 0.35
+	          },
+	          "scale": 0.83,
+	          "drift": 12
+	        }
+	      ],
+	      "retain_paths": [
+	        "res://assets/intro/s06a_bg.png",
+	        "res://assets/intro/s06a_subject.png",
+	        "res://assets/intro/s06b_bg.png",
+	        "res://assets/intro/s06b_subject.png",
+	        "res://assets/intro/s06c_bg.png",
+	        "res://assets/intro/s06c_yama_buffalo.png",
+	        "res://assets/intro/s07_sky.png",
+	        "res://assets/intro/s07_ridge.png"
+	      ],
+	      "fog": [],
+	      "text": [
+	        {
+	          "id": "montage_caption",
+	          "text": "A homeland.",
+	          "anchor": [
+	            0.5,
+	            0.36
+	          ],
+	          "font_size": 66,
+	          "color": "#E8DCC3",
+	          "t": 0.1,
+	          "fade_in": 0.13,
+	          "spacing_from": 4,
+	          "spacing_to": 1,
+	          "spacing_duration": 0.7
+	        }
+	      ],
+	      "on_enter": {
+	        "audio": {
+	          "t": 0,
+	          "name": "drum_hit",
+	          "type": "sfx",
+	          "path": null,
+	          "bus": "Master",
+	          "loop": false
+	        }
+	      },
+	      "tale_id": "marvi",
+	      "cut_fade": 0.32
+	    },
+	    {
+	      "id": "S6A",
+	      "duration": 2.2,
+	      "pan": 1,
+	      "camera": {
+	        "zoom": [
+	          1,
+	          1.025
+	        ],
+	        "tilt": [
+	          0,
+	          0
+	        ]
+	      },
+	      "layers": [
+	        {
+	          "id": "s06a_bg",
+	          "path": "res://assets/intro/s06a_bg.png",
+	          "type": "opaque",
+	          "depth": "sky",
+	          "anchor": [
+	            0.5,
+	            0.5
+	          ],
+	          "drift": 95
+	        },
+	        {
+	          "id": "s06a_subject",
+	          "path": "res://assets/intro/s06a_subject.png",
+	          "type": "cutout",
+	          "depth": "subject",
+	          "anchor": [
+	            0.5,
+	            0.64
+	          ],
+	          "rim": {
+	            "color": "#FF6A2B",
+	            "offset_px": [
+	              3,
+	              -3
+	            ]
+	          },
+	          "shadow": {
+	            "offset_px": [
+	              8,
+	              10
+	            ],
+	            "opacity": 0.35
+	          },
+	          "scale": 0.66,
+	          "drift": 190
+	        }
+	      ],
+	      "retain_paths": [
+	        "res://assets/intro/s06a_bg.png",
+	        "res://assets/intro/s06a_subject.png",
+	        "res://assets/intro/s06b_bg.png",
+	        "res://assets/intro/s06b_subject.png",
+	        "res://assets/intro/s06c_bg.png",
+	        "res://assets/intro/s06c_yama_buffalo.png",
+	        "res://assets/intro/s07_sky.png",
+	        "res://assets/intro/s07_ridge.png"
+	      ],
+	      "fog": [],
+	      "text": [
+	        {
+	          "id": "montage_caption",
+	          "text": "A promise.",
+	          "anchor": [
+	            0.5,
+	            0.36
+	          ],
+	          "font_size": 66,
+	          "color": "#E8DCC3",
+	          "t": 0.1,
+	          "fade_in": 0.13,
+	          "spacing_from": 4,
+	          "spacing_to": 1,
+	          "spacing_duration": 0.7
+	        }
+	      ],
+	      "on_enter": {
+	        "audio": {
+	          "t": 0,
+	          "name": "drum_hit",
+	          "type": "sfx",
+	          "path": null,
+	          "bus": "Master",
+	          "loop": false
+	        }
+	      },
+	      "particles": {
+	        "amount": 40,
+	        "anchor": [
+	          0.5,
+	          0.85
+	        ],
+	        "extent": [
+	          920,
+	          70
+	        ],
+	        "color": "#BA916A",
+	        "direction": [
+	          1,
+	          -0.2
+	        ],
+	        "gravity": [
+	          9,
+	          -3
+	        ],
+	        "velocity_min": 40,
+	        "velocity_max": 100
+	      },
+	      "tale_id": "pabuji",
+	      "cut_fade": 0.32
+	    }
 	  ],
 	  "score_time": 54.5015
 	},
