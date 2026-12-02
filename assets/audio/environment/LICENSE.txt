@@ -1,0 +1,7 @@
+100 CC0 metal and wood SFX by rubberduck
+Source: https://opengameart.org/content/100-cc0-metal-and-wood-sfx
+License: CC0 1.0 Universal
+https://creativecommons.org/publicdomain/zero/1.0/
+cage_gate_open.ogg: metal_open_01.ogg
+bridge_creak.ogg: wood_squeak_01.ogg
+Original audio unchanged; filenames simplified.

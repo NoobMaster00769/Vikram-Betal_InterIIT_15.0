@@ -20,6 +20,12 @@ var sequence: Tween
 var cows_remaining: int = 0
 var escaped_cows: int = 0
 var cows: Array[Node] = []
+var gate_sound: AudioStreamPlayer
+var moo_sound: AudioStreamPlayer2D
+var vocal_cows: Array[Node] = []
+var moo_delay := 1.5
+var moo_cursor := 0
+var moo_journey_started := false
 
 func _ready() -> void:
  texture_filter = TEXTURE_FILTER_NEAREST
@@ -46,6 +52,66 @@ func _ready() -> void:
  _add_cage_piece("RoundHinge",Rect2(192,0,18,15),HINGE_POSITION-Vector2(7,7))
  hinge_pin = _add_cage_piece("HingePin",Rect2(210,0,7,7),HINGE_POSITION-Vector2(3.5,3.5))
  hinge_pin.pivot_offset = Vector2(3.5,3.5)
+ if not Engine.is_editor_hint():
+  gate_sound = AudioStreamPlayer.new()
+  gate_sound.name = "CattleCageGateSound"
+  gate_sound.stream = preload("res://assets/audio/environment/cage_gate_open.ogg")
+  gate_sound.volume_db = -10.0
+  gate_sound.bus = preload("res://scripts/combat_audio.gd").bus()
+  add_child(gate_sound)
+  moo_sound = AudioStreamPlayer2D.new()
+  moo_sound.name = "CattleMoo"
+  moo_sound.process_mode = Node.PROCESS_MODE_PAUSABLE
+  moo_sound.stream = preload("res://assets/audio/desert/cow_moo.mp3")
+  moo_sound.volume_db = -12.0
+  moo_sound.max_distance = 480.0
+  moo_sound.attenuation = 2.0
+  moo_sound.bus = preload("res://scripts/combat_audio.gd").bus()
+  add_child(moo_sound)
+  if not cows.is_empty():
+   vocal_cows.append(cows[0])
+   if cows.size() > 1:
+    vocal_cows.append(cows[-1])
+
+func _process(delta: float) -> void:
+ if Engine.is_editor_hint() or completed or vocal_cows.is_empty() or get_tree().paused:
+  return
+ # Two selected cows share one voice, so herd size cannot increase overlap.
+ var cow: Node2D = vocal_cows[moo_cursor]
+ var player = get_parent().player
+ if not is_instance_valid(player):
+  return
+ if player.mounted or player.dying or player.dismount_left > 0.0 or player.mount_left > 0.0:
+  moo_sound.stop()
+  moo_journey_started = false
+  moo_delay = 1.5
+  return
+ if not moo_journey_started:
+  # Only a dismount at the final crossing can unlock the mountain herd.
+  var crossing = get_parent().get_node("FarWater")
+  var crossing_end: float = crossing.global_position.x + crossing.pool_size.x * crossing.global_scale.x
+  var dismount_zone := Rect2(crossing.global_position - Vector2(96, 64), Vector2(crossing_end - crossing.global_position.x + 192, 160))
+  if not dismount_zone.has_point(player.parked_horse_feet):
+   return
+  if player.global_position.x < crossing_end + 8.0 or player.global_position.y > crossing.global_position.y - 16.0:
+   return
+  # Leave the parked horse and gain height on the route up to the bandits.
+  var progress: Vector2 = player.global_position - player.parked_horse_feet
+  if not is_instance_valid(player.trapped_horse) or progress.x < 16.0 or progress.y > -8.0:
+   return
+  moo_journey_started = true
+ if player.global_position.distance_to(cow.global_position) > moo_sound.max_distance:
+  return
+ if moo_sound.playing:
+  return
+ moo_delay = maxf(0.0, moo_delay - delta)
+ if moo_delay > 0.0:
+  return
+ moo_sound.global_position = cow.global_position
+ moo_sound.pitch_scale = 0.96 if moo_cursor == 0 else 1.04
+ moo_sound.play()
+ moo_cursor = (moo_cursor + 1) % vocal_cows.size()
+ moo_delay = randf_range(5.0, 9.0)
 
 func _add_cage_piece(piece_name: String, region: Rect2, origin: Vector2) -> TextureRect:
  var image := AtlasTexture.new()
@@ -79,6 +145,7 @@ func activate(player: CharacterBody2D) -> bool:
  else:
   sequence.tween_property(level.camera,"position",camera_focus,0.35).set_trans(Tween.TRANS_SINE)
  var swing_time := 0.25 if reduced else rise_duration
+ sequence.tween_callback(_play_gate_sound)
  sequence.tween_property(cage,"rotation_degrees",OPEN_ANGLE,swing_time).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
  sequence.parallel().tween_property(hinge_pin,"rotation_degrees",OPEN_ANGLE,swing_time).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
  sequence.tween_callback(_settle)
@@ -91,6 +158,10 @@ func activate(player: CharacterBody2D) -> bool:
  else:
   sequence.tween_callback(_free_cows)
  return true
+
+func _play_gate_sound() -> void:
+ if is_instance_valid(gate_sound):
+  gate_sound.play()
 
 func _settle() -> void:
  var level = get_parent()
@@ -126,4 +197,6 @@ func _complete() -> void:
  if completed:
   return
  completed = true
+ if is_instance_valid(moo_sound):
+  moo_sound.stop()
  finished.emit()

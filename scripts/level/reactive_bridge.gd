@@ -19,9 +19,22 @@ var last_frame: int = -1
 var loaded_last_frame: bool = false
 var base_polygons: Array[PackedVector2Array] = []
 var render_pixel_scale: float = 5.0
+var creak_sound := AudioStreamPlayer2D.new()
+var creak_cooldown := 0.0
+var creak_travel := 0.0
+var last_load_x := 0.0
+var landing_speed := 0.0
 
 func configure(art: TileMapLayer, deck: PackedVector2Array, actor: CharacterBody2D, weight: float, pixels: float = 0.0) -> void:
 	player = actor
+	creak_sound.name = "BridgeCreak"
+	creak_sound.process_mode = Node.PROCESS_MODE_PAUSABLE
+	creak_sound.stream = preload("res://assets/audio/environment/bridge_creak.ogg")
+	creak_sound.volume_db = -20.0
+	creak_sound.max_distance = 550.0
+	creak_sound.attenuation = 2.0
+	creak_sound.bus = preload("res://scripts/combat_audio.gd").bus()
+	add_child(creak_sound)
 	points = deck
 	max_sag = weight
 	render_pixel_scale = pixels if pixels > 0 else get_parent().pixel_scale
@@ -108,11 +121,24 @@ func deck_height(x: float) -> float:
 	return points[-1].y
 
 func _physics_process(delta: float) -> void:
+	creak_cooldown = maxf(0.0, creak_cooldown - delta)
 	var x := player.global_position.x
 	var after_start := x >= points[0].x if end_support == EndSupport.FREE_LEFT else x > points[0].x + 4
 	var before_end := x <= points[-1].x if end_support == EndSupport.FREE_RIGHT else x < points[-1].x - 4
 	var loaded := player.is_on_floor() and after_start and before_end and absf(player.position.y - deck_height(x)) < 5
 	var target := max_sag * _profile(x) if loaded else 0.0
+	if loaded:
+		if not loaded_last_frame:
+			_play_creak(x, clampf(landing_speed / 450.0, 0.25, 1.0))
+			creak_travel = 0.0
+		else:
+			creak_travel += absf(x - last_load_x)
+			if creak_travel >= 10.0 and absf(spring_velocity) > 0.15:
+				_play_creak(x, 0.25 + 0.25 * _profile(x))
+		landing_speed = 0.0
+	else:
+		landing_speed = maxf(0.0, player.velocity.y)
+	last_load_x = x
 	if loaded and not loaded_last_frame:
 		spring_velocity += max_sag * 3.5
 	if loaded and player.sprite.animation == &"Run" and player.sprite.frame != last_frame and player.sprite.frame in [1, 5]:
@@ -123,6 +149,16 @@ func _physics_process(delta: float) -> void:
 	spring_velocity *= exp(-2.8 * delta)
 	sag = clampf(sag + spring_velocity * delta, -1.5, max_sag + 3.0)
 	_update_collision()
+
+func _play_creak(x: float, strength: float) -> void:
+	if creak_cooldown > 0.0 or creak_sound.playing:
+		return
+	creak_sound.global_position = Vector2(x, player.global_position.y)
+	creak_sound.volume_db = lerpf(-24.0, -12.0, strength)
+	creak_sound.pitch_scale = lerpf(1.08, 0.88, strength)
+	creak_sound.play()
+	creak_cooldown = 0.65
+	creak_travel = 0.0
 
 func _update_collision() -> void:
 	for i: int in range(polygons.size()):
