@@ -2,37 +2,37 @@ extends Node2D
 ## Sweep every step so fast arrows cannot tunnel through Vikram or the ground.
 var fight: Node2D
 var direction: Vector2 = Vector2.LEFT
-var lifetime: float = 0.8
+const SPEED := 225.0
+const MAX_RANGE := 282.0
+const DAMAGE := 2
 var travelled: float = 0.0
-var max_range: float = 155.0
 
 func _physics_process(delta: float) -> void:
-	if not fight.active:
+	if not fight.active or fight.transitioning:
 		queue_free()
 		return
-	lifetime -= delta
-	var next := global_position + direction * 200.0 * delta
+	var step := minf(SPEED * delta, MAX_RANGE - travelled)
+	var next := global_position + direction * step
 	# Test the swept sword region before the player's hurtbox, including an
 	# arrow that enters the swing between physics ticks.
 	if fight.player.sword_parry_active() and direction.x * fight.player.facing < 0 and _crosses_guard(global_position, next, fight.player.sword_parry_rect()):
 		fight.event_burst(global_position, "parry")
 		queue_free()
 		return
-	travelled += global_position.distance_to(next)
-	if travelled >= max_range:
-		queue_free()
-		return
 	var ray := PhysicsRayQueryParameters2D.create(global_position, next, 3)
+	if fight.player.dash_left > 0.0:
+		ray.exclude = [fight.player.get_rid()]
 	var hit := get_world_2d().direct_space_state.intersect_ray(ray)
 	if not hit.is_empty():
 		if hit.collider == fight.player:
-			fight.player.take_damage(1, Vector2(direction.x * 135, -55))
+			fight.player.take_damage(DAMAGE, Vector2(direction.x * 135, -55), false)
 		fight.event_burst(hit.position, "hit")
 		queue_free()
 		return
 	global_position = next
 	rotation = direction.angle()
-	if lifetime <= 0:
+	travelled += step
+	if travelled >= MAX_RANGE:
 		queue_free()
 	queue_redraw()
 

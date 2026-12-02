@@ -512,6 +512,8 @@ func _controls() -> void:
 	var spacing := 62 if bindings.size() > 5 else 74
 	for i in range(bindings.size()):
 		_control_row(1030, 456 + i * spacing, bindings[i][0], bindings[i][1])
+	if controls_tale == "Vikram":
+		_label(page, "Left Shift · Dash", Rect2(1030, 814, 420, 30), 26, INK)
 	_button(page, "Return", Rect2(1040, 844, 405, 55), func(): _show("Journey"))
 
 func _control_row(x: float, y: float, keys: String, description: String) -> void:

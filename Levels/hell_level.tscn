@@ -10723,6 +10723,7 @@ z_index = 10
 position = Vector2(48, -64)
 scale = Vector2(0.75, 0.75)
 script = ExtResource("17_hell_player")
+dash_enabled = false
 respawn_y = 540.0
 
 [node name="Camera2D" type="Camera2D" parent="Vikram" unique_id=1876596098]

@@ -8,6 +8,8 @@ const ENEMY_SCALE := [1.35, 1.5, 1.5, 1.1]
 const ZOOM := 1.66
 const ARCHER_DEMO_LENGTH := 2.8
 const PARRY_SPARK_DURATION := 0.36
+const DASH_IMPRINTS := 3
+const WIDOW_REACH := preload("res://scripts/level/jungle_combatant.gd").LANDING_REACH
 
 var viewport: SubViewport
 var hero: AnimatedSprite2D
@@ -21,6 +23,8 @@ var caption: Label
 var arrow: Node2D
 var parry_spark: Node2D
 var parry_spark_age := 0.0
+var dash_ghosts: Array[AnimatedSprite2D] = []
+var landing_zone: Node2D
 var page := 0
 var elapsed := 0.0
 var reduced := false
@@ -88,6 +92,16 @@ func configure(level: Node2D, combat_guide: bool) -> void:
 		parry_spark.hide()
 		parry_spark.draw.connect(_draw_parry_spark)
 		viewport.add_child(parry_spark)
+		for index in DASH_IMPRINTS:
+			var ghost := _actor(normal_frames, 1.0)
+			ghost.z_index = 4
+			ghost.hide()
+			dash_ghosts.append(ghost)
+		landing_zone = Node2D.new()
+		landing_zone.z_index = 3
+		landing_zone.hide()
+		landing_zone.draw.connect(_draw_landing_zone)
+		viewport.add_child(landing_zone)
 	else:
 		var source: AnimatedSprite2D = level.get_node("HangingBetal").sprite
 		tree_x = source.global_position.x
@@ -139,7 +153,7 @@ func _label(at: Vector2) -> Label:
 func show_lesson(index: int, reduced_motion: bool) -> void:
 	page = index
 	reduced = reduced_motion
-	var still_times := [1.5, 2.3, 1.7, 1.58, 3.5] if combat else [1.5, 2.0, 2.4, 3.3]
+	var still_times := [1.5, 2.3, 1.7, 1.58, 0.98, 3.5] if combat else [1.5, 2.0, 2.4, 3.3]
 	elapsed = still_times[index] if reduced else 0.0
 	_pose()
 
@@ -232,6 +246,9 @@ func _pose_combat(t: float) -> void:
 		actor.hide()
 	arrow.hide()
 	parry_spark.hide()
+	landing_zone.hide()
+	for ghost in dash_ghosts:
+		ghost.hide()
 	controls.text = ""
 	match page:
 		0:
@@ -255,6 +272,9 @@ func _pose_combat(t: float) -> void:
 			_pose_archer(t, x, foe, page == 3)
 			return
 		4:
+			_pose_dash(t, x, foe)
+			return
+		5:
 			if t < 1.55:
 				_enemy(3, foe, &"charge", t)
 			elif t < 2.05:
@@ -268,7 +288,51 @@ func _pose_combat(t: float) -> void:
 			elif (t >= 1.65 and t < 2.56) or (t >= 3.25 and t < 3.75):
 				clip = &"Run"
 			caption.text = "Keep moving when she vanishes" if t < 3.25 else "Strike after the landing"
-	_place_hero(x, clip, clip_time, (page == 0 and t < 1.05) or (page == 4 and t >= 3.25))
+	_place_hero(x, clip, clip_time, (page == 0 and t < 1.05) or (page == 5 and t >= 3.25))
+
+func _pose_dash(t: float, origin: float, archer_x: float) -> void:
+	var against_widow := t >= ARCHER_DEMO_LENGTH
+	var beat := fposmod(t, ARCHER_DEMO_LENGTH)
+	var direction := -1.0 if against_widow else 1.0
+	var launch_time := 1.02 if against_widow else 0.84
+	if against_widow:
+		origin += 30.0
+		if beat >= 0.82:
+			_enemy(3, origin + 31.0, &"vanish attack" if beat < 1.45 else &"idle", beat - 0.82)
+			if beat < 1.12:
+				landing_zone.position = Vector2(origin, ground)
+				landing_zone.show()
+		caption.text = "Dash as the Widow strikes"
+	else:
+		_enemy(2, archer_x, &"attack" if beat < 1.35 else &"idle", beat)
+		if beat >= 0.63 and beat < 1.45:
+			arrow.position = Vector2(archer_x - 15.0 - (beat - 0.63) * 225.0, ground - 23.0)
+			arrow.show()
+		caption.text = "Dash through an incoming arrow"
+	controls.text = "Left Shift · Dash"
+	var progress := clampf((beat - launch_time) / 0.20, 0.0, 1.0)
+	var dashing := progress > 0.0 and progress < 1.0
+	var distance := 60.0 * (1.0 - pow(1.0 - progress, 1.35))
+	_place_hero(origin + direction * distance, &"Run" if dashing else &"Idle", beat, direction < 0.0)
+	if dashing:
+		hero.frame = 3
+	var trail_alpha := 1.0 - smoothstep(0.20, 0.39, beat - launch_time)
+	for index in dash_ghosts.size():
+		var gap := (index + 1) * 11.0
+		if distance < gap or trail_alpha <= 0.0 or (reduced and index > 0):
+			continue
+		var ghost := dash_ghosts[index]
+		ghost.animation = &"Run"
+		ghost.frame = 3
+		ghost.flip_h = hero.flip_h
+		ghost.position = hero.position - Vector2(gap * direction, 0.0)
+		ghost.modulate = Color(Color("8cd3be").lerp(Color("f5dfae"), 1.0 - float(index) / DASH_IMPRINTS), trail_alpha * (0.50 - index * 0.11))
+		ghost.show()
+
+func _draw_landing_zone() -> void:
+	landing_zone.draw_set_transform(Vector2.ZERO, 0.0, Vector2(1.0, 0.17))
+	landing_zone.draw_circle(Vector2.ZERO, WIDOW_REACH, Color(0.90, 0.75, 0.48, 0.22))
+	landing_zone.draw_arc(Vector2.ZERO, WIDOW_REACH, 0.0, TAU, 40, Color("e6bf7a"), 2.0)
 
 func _pose_archer(demo_time: float, hero_x: float, archer_x: float, parrying: bool) -> void:
 	const SHOT_TIME := 1.2

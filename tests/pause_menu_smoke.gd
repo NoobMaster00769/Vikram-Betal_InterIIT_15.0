@@ -106,7 +106,8 @@ func _run() -> void:
 				book.controls_tale = tale
 				book._show("Controls")
 				await frames(15)
-				check(book.find_children("ControlBinding*", "Label", true, false).filter(func(label: Label): return label.is_visible_in_tree()).size() == (6 if tale == "Nachiketa" else 5), "Tale controls: " + tale)
+				check(book.find_children("ControlBinding*", "Label", true, false).filter(func(label: Label): return label.is_visible_in_tree()).size() == (6 if tale in ["Vikram", "Nachiketa"] else 5), "Tale controls: " + tale)
+				check(book.page.get_node("ControlsVikram/ControlBindingDash").is_visible_in_tree() == (tale == "Vikram"), "Left Shift dash appears only in Vikram's controls")
 				if DisplayServer.get_name() != "headless":
 					await RenderingServer.frame_post_draw
 					root.get_texture().get_image().save_png("user://controls-" + tale.to_lower() + "-preview.png")

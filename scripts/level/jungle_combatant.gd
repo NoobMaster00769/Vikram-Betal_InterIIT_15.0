@@ -29,7 +29,8 @@ var art_offset := Vector2.ZERO
 var aim: Vector2
 var flash: ShaderMaterial
 var radius: float = 9.0
-const ARCHER_RANGE := 150.0
+const ARCHER_RANGE := 248.0
+const LANDING_REACH := 72.0
 const BOSS_MAX_HEALTH := 20
 const WIDOW_MAX_HEALTH := 12
 const BOSS_RECOVERY := 0.8
@@ -85,6 +86,8 @@ func _ready() -> void:
 func _play(clip: String) -> void:
 	sprite.play(clip)
 	_align_art()
+	if kind == "archer":
+		queue_redraw()
 
 func _align_art() -> void:
 	var cell := Vector2(132, 83)
@@ -142,6 +145,7 @@ func _physics_process(delta: float) -> void:
 			collision_layer = 4
 			collision_mask = 7
 			state = "landing"
+			fight.landing_warning = true
 			hit_done = false
 			_play("vanish attack")
 			
@@ -185,11 +189,12 @@ func _physics_process(delta: float) -> void:
 		elif kind == "special" and timer > 0:
 			velocity.x = 0 # A planted recovery window lets Vikram punish the attack.
 		elif kind == "archer":
-			if absf(offset.x) < 80:
+			var can_retreat: bool = global_position.x > fight.arena_left + 20.0 if facing > 0 else global_position.x < fight.arena_right - 20.0
+			if absf(offset.x) < 70.0 and can_retreat:
 				velocity.x = -facing * 42
 			elif absf(offset.x) > ARCHER_RANGE:
 				velocity.x = facing * 46
-			elif timer <= 0 and absf(offset.y) < 55:
+			elif timer <= 0 and absf(offset.y) < 55 and fight.claim_archer_windup():
 				aim = target.global_position + Vector2(0, -19)
 				_attack("attack")
 		elif absf(offset.x) <= reach and timer <= 0 and absf(offset.y) < 55:
@@ -215,6 +220,17 @@ func _physics_process(delta: float) -> void:
 	move_and_slide()
 	global_position.x = clampf(global_position.x, fight.arena_left + radius, fight.arena_right - radius)
 	_align_art()
+	if kind == "archer" and state == "attack":
+		queue_redraw()
+
+func _draw() -> void:
+	if kind != "archer" or state != "attack" or hit_done:
+		return
+	var bow := Vector2(facing * 15.0, -23.0)
+	var direction := bow.direction_to(to_local(aim))
+	var tint := Color("f1cb80")
+	draw_line(bow, bow + direction * 21.0, Color(tint, 0.65), 1.0)
+	draw_circle(bow, 2.0, tint)
 
 func _play_movement() -> void:
 	if state != "idle":
@@ -265,12 +281,11 @@ func _contact_frame() -> void:
 	elif state in ["attack", "landing"] and sprite.frame >= (4 if state == "landing" else contact):
 		hit_done = true
 		if kind == "archer":
-			if global_position.distance_to(fight.player.global_position) <= ARCHER_RANGE + 12:
-				fight.fire_arrow(global_position + Vector2(facing * 15, -23), aim)
+			fight.fire_arrow(global_position + Vector2(facing * 15, -23), aim)
 		else:
 			var origin: Vector2 = landing_point if state == "landing" else global_position
 			var offset: Vector2 = fight.player.global_position - origin
-			var reach := 44.0 if state == "landing" else (86.0 if kind == "special" else (72.0 if kind == "boss" else 37.0))
+			var reach := LANDING_REACH if state == "landing" else (86.0 if kind == "special" else (72.0 if kind == "boss" else 37.0))
 			fight.attack_sweep(global_position + Vector2(facing * 40, -22), facing, kind == "special")
 			if absf(offset.x) <= reach and absf(offset.y) < 45 and (state == "landing" or offset.x * facing >= -8):
 				var away := signf(offset.x) if absf(offset.x) > 0.1 else facing
@@ -295,7 +310,10 @@ func _animation_done() -> void:
 		"charge": pass # Hold the charge pose until the full telegraph time expires.
 		"attack", "landing":
 			special_turn = state != "landing"
-			_idle(WIDOW_RECOVERY if kind == "special" else (BOSS_RECOVERY if kind == "boss" else 0.65))
+			if state == "landing":
+				_idle(WIDOW_RECOVERY + 0.2)
+			else:
+				_idle(WIDOW_RECOVERY if kind == "special" else (BOSS_RECOVERY if kind == "boss" else 0.65))
 		"summoning":
 			summon_clock = 6.0
 			_idle(1.2)

@@ -47,6 +47,8 @@ var restore_controls := true
 var wave_rest_left := 0.0
 const WAVE_REST := 2.5
 const REQUIRED_GUARD_WAVES := 2
+const ARCHER_WINDUP_GAP := 0.50
+var archer_windup_left := 0.0
 var guard_waves_cleared := 0
 var guard_wave_active := false
 var entrance_cover := ColorRect.new()
@@ -163,14 +165,21 @@ func summon_pair() -> void:
 	var side := -1.0 if player.position.x < boss.position.x else 1.0
 	var staff := ground_point(boss.position.x + side * 26.0)
 	event_burst(staff, "summon")
-	var index := 0
 	guard_wave_active = true
-	for kind: String in ["skeleton", "skeleton", "skeleton", "archer"]:
+	var lineup := ["skeleton", "skeleton", "archer", "archer"]
+	if guard_waves_cleared > 0:
+		lineup.append("archer")
+	for index in lineup.size():
 		# Emerge on the staff side, close to the caster, then advance toward Vikram.
-		var at := ground_point(staff.x + side * [120.0, 84.0, 48.0, 12.0][index])
-		index += 1
-		spawn_enemy(kind, at)
+		var at := ground_point(staff.x + side * (120.0 - 28.0 * index))
+		spawn_enemy(lineup[index], at)
 		event_burst(at, "summon")
+
+func claim_archer_windup() -> bool:
+	if archer_windup_left > 0.0:
+		return false
+	archer_windup_left = ARCHER_WINDUP_GAP
+	return true
 
 func combatant_defeated(actor: CharacterBody2D) -> void:
 	if phase == 1 and actor.kind in ["skeleton", "archer"] and basic_count() == 0 and guard_wave_active:
@@ -236,6 +245,7 @@ func _physics_process(delta: float) -> void:
 	if victory_pending:
 		_update_victory(delta)
 	wave_rest_left = maxf(0, wave_rest_left - delta)
+	archer_windup_left = maxf(0.0, archer_windup_left - delta)
 	if not transitioning or not active:
 		return
 	transition_elapsed += delta
@@ -543,6 +553,13 @@ func event_burst(at: Vector2, cue: String) -> void:
 	shake = maxf(shake, 5.0 if heavy else (2.0 if cue in ["hit", "parry"] else 0.3))
 
 func _draw() -> void:
+	if landing_warning and is_instance_valid(special):
+		var at: Vector2 = to_local(special.landing_point)
+		var width: float = special.LANDING_REACH
+		draw_set_transform(at, 0.0, Vector2(1.0, 0.17))
+		draw_circle(Vector2.ZERO, width, Color(GOLD, 0.22))
+		draw_arc(Vector2.ZERO, width, 0.0, TAU, 40, Color(GOLD, 0.85), 2.0)
+		draw_set_transform(Vector2.ZERO)
 	for ring: Dictionary in rings:
 		draw_set_transform(Vector2.ZERO)
 		var progress: float = ring.age / ring.life

@@ -2693,6 +2693,19 @@ theme_override_font_sizes/font_size = 22
 text = "Walk back to continue the tale"
 vertical_alignment = 1
 
+[node name="ControlBindingDash" type="Label" parent="MenuCanvas/BookContent/ControlsVikram"]
+texture_filter = 2
+layout_mode = 0
+offset_left = 1030.0
+offset_top = 814.0
+offset_right = 1450.0
+offset_bottom = 844.0
+theme_override_colors/font_color = Color(0.1882353, 0.15294118, 0.20784314, 1)
+theme_override_fonts/font = ExtResource("10_2aa1e")
+theme_override_font_sizes/font_size = 26
+text = "Left Shift · Dash"
+vertical_alignment = 1
+
 [node name="Return" type="Button" parent="MenuCanvas/BookContent/ControlsVikram" unique_id=1737581050]
 texture_filter = 2
 layout_mode = 0
