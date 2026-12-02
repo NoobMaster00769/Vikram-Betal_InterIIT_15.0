@@ -57,11 +57,18 @@ func run():
  paused = false
  var rider = desert.player
  check(rider.get_viewport().get_audio_listener_2d().get_parent() == rider, 'desert NPC proximity listener follows Pabuji')
+ rider.set_physics_process(false)
+ rider._quicksand_bank_direction = 1.0
+ rider.sprite.play("raise")
+ rider.sprite.pause()
  rider._warn_quicksand()
+ check(rider.sprite.animation == &"raise" and rider.sprite.is_playing() and rider.sprite.frame == 0, "quicksand trigger restarts rear and sound together even after paused jump pose")
  check(rider._quicksand_neigh.playing and rider._neigh_cooldown > 0, 'quicksand warning starts neigh with cooldown')
  rider._neigh_cooldown = 3.0
  rider._warn_quicksand()
  check(rider._neigh_cooldown == 3.0, 'repeated quicksand warning does not restart cooldown')
+ await create_timer(1.2).timeout
+ check(not rider._quicksand_rearing and rider.sprite.animation == &"idle" and rider.sprite.is_playing(), "quicksand rear finishes into animated idle instead of freezing")
  var mounted_count := 0
  for enemy in desert.bandits:
   if enemy.mounted:
