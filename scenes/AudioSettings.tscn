@@ -51,11 +51,11 @@ marvi_alert_groan_volume_db = -1.0
 script = ExtResource("2_music")
 audio_category = 1
 additional_sound_volumes_db = {
-"res://assets/audio/hell/the_march_of_devils_dome_loop.wav": 6.0,
+"res://assets/audio/castle/stealth_in_the_woods.mp3": 4.0,
+"res://assets/audio/hell/the_march_of_devils_dome_loop.wav": 4.0,
 "res://assets/menu/sounds/ancient_raga_bed.wav": 20.0
 }
-selected_preview_sound_path = "res://assets/audio/hell/the_march_of_devils_dome_loop.wav"
-preview_sound = 1
+selected_preview_sound_path = "res://assets/audio/castle/stealth_in_the_woods.mp3"
 other_music_volume_db = 0.5
 forest_music_volume_db = -60.0
 boss_chant_volume_db = 14.0
