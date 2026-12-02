@@ -1,5 +1,5 @@
 extends Node2D
-## Desert-local dust, sword trails, hit sparks, sound and bounded camera feedback.
+## Desert-local dust, hit sparks, sound and bounded camera feedback.
 const MOUNTED_EFFECTS := {
 	&"spear-normal": [preload("res://assets/pabuji/mounted_feedback/spear-normal.png"), 24.0, Vector2(12, 12)],
 	&"spear-heavy": [preload("res://assets/pabuji/mounted_feedback/spear-heavy.png"), 24.0, Vector2(12, 12)],
@@ -162,13 +162,9 @@ func mounted_spear_hit(at: Vector2, direction: float, momentum: float) -> void:
 	_play_sound("heavy_hit" if heavy else "hit", at, -13.0 if heavy else -14.0)
 
 func sword_swing(actor: CharacterBody2D) -> void:
-	if combat_effects.size() < 24:
-		combat_effects.append({"kind":"slash","at":actor.global_position+Vector2(actor.facing*6,-28 if actor.mounted else -23),"facing":actor.facing,"radius":33.0 if actor.mounted else 25.0,"age":0.0,"life":0.19})
 	_play_sound("swing",actor.global_position,-20.0)
 
-func spear_thrust(tip: Vector2, direction: Vector2) -> void:
-	if not reduced_motion() and combat_effects.size() < 24:
-		combat_effects.append({"kind":"thrust", "at":tip, "direction":direction, "age":0.0, "life":0.13})
+func spear_thrust(tip: Vector2) -> void:
 	_play_sound("swing",tip,-20.0)
 
 func sword_ready(at: Vector2) -> void:
@@ -247,28 +243,13 @@ func _draw() -> void:
 		var fade: float = 1.0-progress
 		var color := Color(1.0,0.91,0.73,fade)
 		var at: Vector2 = effect.at
-		if effect.kind == "thrust":
-			var direction: Vector2 = effect.direction
-			var at_tip := at + direction * (progress * 5.0)
-			draw_line((at_tip - direction * 17.0).round(), at_tip.round(), Color(0.88,0.52,0.24,fade * 0.8), 4.0, false)
-			draw_line((at_tip - direction * 11.0).round(), at_tip.round(), color, 2.0, false)
-		elif effect.kind == "slash":
-			var points := PackedVector2Array()
-			var base: float = 0.0 if effect.facing > 0.0 else PI
-			var start: float = base-1.1+progress*0.9
-			for i in 9:
-				var angle: float = start + float(i)*0.17
-				points.append(at+Vector2.from_angle(angle)*effect.radius)
-			draw_polyline(points,Color(0.88,0.46,0.16,fade*0.8),5.0,false)
-			draw_polyline(points,color,2.0,false)
-		else:
-			var distance: float = 3.0 if reduced_motion() else 3.0+progress*18.0
-			for i in 6:
-				var ray := Vector2.from_angle(float(i)*TAU/6.0 + 0.22)
-				draw_line(at+ray*distance,at+ray*(distance+7.0*fade),color,2.0,false)
-			if progress < 0.35:
-				draw_line(at+Vector2(-4,0),at+Vector2(4,0),color,2.0,false)
-				draw_line(at+Vector2(0,-4),at+Vector2(0,4),color,2.0,false)
+		var distance: float = 3.0 if reduced_motion() else 3.0+progress*18.0
+		for i in 6:
+			var ray := Vector2.from_angle(float(i)*TAU/6.0 + 0.22)
+			draw_line(at+ray*distance,at+ray*(distance+7.0*fade),color,2.0,false)
+		if progress < 0.35:
+			draw_line(at+Vector2(-4,0),at+Vector2(4,0),color,2.0,false)
+			draw_line(at+Vector2(0,-4),at+Vector2(0,4),color,2.0,false)
 
 func _make_sound(kind: StringName) -> AudioStreamWAV:
 	var heavy := kind == &"heavy_hit"
