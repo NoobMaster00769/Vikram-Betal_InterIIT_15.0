@@ -1,5 +1,5 @@
 extends CharacterBody2D
-## Mounted bandits commit to a downhill-safe pass, then brake and re-form.
+## Mounted bandits commit to a pass on flat ground, then brake and re-form.
 const GROUND = preload("res://scripts/level/desert_grounding.gd")
 const FRAMES = preload("res://scripts/level/desert_animation_frames.gd")
 const MOUNTED_COMMITMENT_FRAME := 2
@@ -7,8 +7,9 @@ const MOUNTED_CONTACT_FRAME := 3
 const MOUNTED_COMMITMENT_SECONDS := 0.12
 const MOUNTED_CUE_LEAD_SECONDS := 0.07
 const MOUNTED_BANK_CLEARANCE := 16.0
-const MOUNTED_FOOTING_LOOKAHEAD := 8.0
-const MOUNTED_MAX_STEP_DOWN := 16.0
+const FOOTING_LOOKAHEAD := 8.0
+const MAX_FLAT_STEP := 5.0
+const MIN_FLAT_NORMAL := 0.9945 # Cosine of roughly six degrees.
 const MOUNTED_CHASE_SPEED := 116.0
 const MOUNTED_PASS_DISTANCE := 62.0
 const MOUNTED_PASS_CLEARANCE := 18.0
@@ -36,6 +37,7 @@ var stop_left: float = 0.0
 var turn_target: float = -1.0
 var spawn_point: Vector2
 var target: CharacterBody2D
+var _has_spotted_player := false
 var sprite := AnimatedSprite2D.new()
 var facing: float = -1.0
 var swing: float = 0.0
@@ -160,7 +162,10 @@ func _physics_process(delta: float) -> void:
 		hit_material.set_shader_parameter("flash",clampf((hurt_left-0.14)/0.08,0.0,0.85))
 	velocity.y = minf(600.0, velocity.y + 1100 * delta)
 	var offset: Vector2 = target.global_position - global_position
-	var active: bool = not target.dying and target.control_enabled and absf(offset.x) < detection_range and absf(offset.y) < 75
+	var player_available: bool = not target.dying and target.control_enabled
+	if player_available and absf(offset.x) < detection_range and absf(offset.y) < 75.0:
+		_has_spotted_player = true
+	var active := player_available and _has_spotted_player
 	if mounted:
 		_step_mounted(delta, offset, active)
 	else:
@@ -233,7 +238,7 @@ func _step_mounted(delta: float, offset: Vector2, active: bool) -> void:
 		var gap := absf(offset.x)
 		var windup_range := 35.0 + _charge_speed * 0.20
 		var intent := 0.0
-		if not active and absf(position.x - spawn_point.x) > chase_distance:
+		if not _has_spotted_player and absf(position.x - spawn_point.x) > chase_distance:
 			intent = signf(spawn_point.x - position.x) * RETREAT_SPEED
 		var can_commit := active and traffic == Vector2i.ZERO and cooldown <= 0.0
 		if active:
@@ -287,7 +292,6 @@ func _step_foot(_delta: float, offset: Vector2, active: bool) -> void:
 				target.take_damage(10, facing)
 	elif active:
 		facing = -1.0 if offset.x < 0 else 1.0
-		var within_leash := absf(position.x - spawn_point.x) < chase_distance
 		var approach_distance := 37.0
 		var start_reach := 40.0
 		if grouped_on_foot:
@@ -297,8 +301,8 @@ func _step_foot(_delta: float, offset: Vector2, active: bool) -> void:
 		var incoming_attack: bool = target.attack_left > 0.0 and target.facing * offset.x < 0.0
 		var waiting_behind := maxi(0, foot_rank - FOOT_GROUP_LIMIT + 1) if grouped_on_foot else _allies_ahead(offset)
 		if waiting_behind > 0:
-			_hold_group_spacing(absf(offset.x), waiting_behind, within_leash)
-		elif cooldown > 0.0 and incoming_attack and absf(offset.x) < 64 and absf(offset.y) < 30 and within_leash:
+			_hold_group_spacing(absf(offset.x), waiting_behind)
+		elif cooldown > 0.0 and incoming_attack and absf(offset.x) < 64 and absf(offset.y) < 30:
 			velocity.x = -facing * RETREAT_SPEED
 		elif in_strike_range and cooldown <= 0.0 and _has_clear_strike() and (not grouped_on_foot or _foot_group_can_swing()):
 			swing = float(sprite.sprite_frames.get_frame_count(&"attack")) / sprite.sprite_frames.get_animation_speed(&"attack")
@@ -306,18 +310,15 @@ func _step_foot(_delta: float, offset: Vector2, active: bool) -> void:
 			cooldown = swing + 0.28
 			hit_done = false
 			sprite.play(&"attack")
-		elif absf(offset.x) > approach_distance and within_leash:
+		elif absf(offset.x) > approach_distance:
 			velocity.x = facing * FOOT_CHASE_SPEED
 			if grouped_on_foot and foot_rank > 0:
 				velocity.x *= 0.82
 	var minimum_gap := FOOT_GROUP_FRONT - 2.0 if grouped_on_foot else 28.0
 	if absf(offset.y) < 28.0 and absf(offset.x) < minimum_gap and velocity.x * offset.x > 0.0:
 		velocity.x = 0.0
-	if not is_zero_approx(velocity.x):
-		var ahead := global_position + Vector2(signf(velocity.x) * 24, -20)
-		var floor_query := PhysicsRayQueryParameters2D.create(ahead, ahead + Vector2(0,56),17)
-		if get_world_2d().direct_space_state.intersect_ray(floor_query).is_empty():
-			velocity.x = 0.0
+	if not is_zero_approx(velocity.x) and not _has_flat_footing(velocity.x * _delta):
+		velocity.x = 0.0
 	if swing <= 0.0:
 		if velocity.x * facing < -1.0:
 			sprite.play_backwards(&"run")
@@ -353,13 +354,13 @@ func _set_pass_collision(enabled: bool) -> void:
 		target.remove_collision_exception_with(self)
 
 func _can_travel_mount(direction: float, delta: float) -> bool:
-	var from_spawn := position.x - spawn_point.x
-	var committed := charge_phase == Charge.WINDUP or charge_phase == Charge.PASS or charge_phase == Charge.TURN
-	var limit := chase_distance + (MOUNTED_PASS_DISTANCE if committed else 0.0)
-	if from_spawn * direction >= limit or (is_on_wall() and get_wall_normal().x * direction < -0.6):
+	if is_on_wall() and get_wall_normal().x * direction < -0.6:
 		return false
 	var travel := direction * _charge_speed * delta
-	return _has_mounted_footing(travel)
+	for pool in get_tree().get_nodes_in_group(&"desert_quicksand"):
+		if pool.blocks_bank_approach(global_position, travel, MOUNTED_BANK_CLEARANCE):
+			return false
+	return _has_flat_footing(travel)
 
 func _mounted_traffic(offset: Vector2) -> Vector2i:
 	var traffic := Vector2i.ZERO
@@ -409,9 +410,9 @@ func _foot_group_can_swing() -> bool:
 			attackers += 1
 	return attackers < FOOT_GROUP_LIMIT
 
-func _hold_group_spacing(gap: float, rank: int, within_leash: bool) -> void:
+func _hold_group_spacing(gap: float, rank: int) -> void:
 	var spacing := 44.0 + rank * GROUP_SPACING
-	if gap > spacing + 6.0 and within_leash:
+	if gap > spacing + 6.0:
 		velocity.x = facing * FOOT_CHASE_SPEED * 0.7
 	elif gap < spacing - 6.0:
 		velocity.x = -facing * RETREAT_SPEED
@@ -420,17 +421,15 @@ func _has_clear_strike() -> bool:
 	var ray := PhysicsRayQueryParameters2D.create(global_position + Vector2(0,-20), target.global_position + Vector2(0,-20),1)
 	return get_world_2d().direct_space_state.intersect_ray(ray).is_empty()
 
-func _has_mounted_footing(travel: float) -> bool:
+func _has_flat_footing(travel: float) -> bool:
 	if not is_on_floor():
 		return false
-	for pool in get_tree().get_nodes_in_group(&"desert_quicksand"):
-		if pool.blocks_bank_approach(global_position, travel, MOUNTED_BANK_CLEARANCE):
-			return false
+	# Read the terrain surface, so a capsule at a tile seam does not look like a ramp.
 	# Only solid terrain counts. The wading shelf can catch a fall but is not a route.
-	var ahead := global_position + Vector2(travel + signf(travel) * MOUNTED_FOOTING_LOOKAHEAD, 0.0)
-	var query := PhysicsRayQueryParameters2D.create(ahead + Vector2(0,-24), ahead + Vector2(0,MOUNTED_MAX_STEP_DOWN), 1)
+	var ahead := global_position + Vector2(travel + signf(travel) * FOOTING_LOOKAHEAD, 0.0)
+	var query := PhysicsRayQueryParameters2D.create(ahead - Vector2(0, MAX_FLAT_STEP), ahead + Vector2(0, MAX_FLAT_STEP), 1)
 	var ground := get_world_2d().direct_space_state.intersect_ray(query)
-	return not ground.is_empty() and ground.normal.dot(Vector2.UP) >= cos(floor_max_angle)
+	return not ground.is_empty() and ground.normal.dot(Vector2.UP) >= MIN_FLAT_NORMAL
 
 func take_damage(amount: int, direction: float = 0.0, spear_hit: bool = false, pause: float = 0.04, momentum: float = 0.0) -> bool:
 	if defeated:
@@ -478,6 +477,7 @@ func take_damage(amount: int, direction: float = 0.0, spear_hit: bool = false, p
 	return true
 
 func reset() -> void:
+	_has_spotted_player = false
 	_set_pass_collision(false)
 	charge_phase = Charge.APPROACH
 	position = spawn_point
