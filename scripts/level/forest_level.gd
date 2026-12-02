@@ -203,7 +203,6 @@ func arm_boss_return() -> void:
 	return_to_boss_armed = true
 	return_previous_x = player.position.x
 	_add_betal_companion(true)
-	betal_companion.guide_to(get_node("BossReturnGate").position)
 
 func _add_betal_companion(follow_player: bool) -> void:
 	if is_instance_valid(betal_companion):
