@@ -12,6 +12,9 @@ const DASH_DURATION := 0.39
 const DASH_FRAME_TIMES := [0.06, 0.04, 0.04, 0.04, 0.04, 0.05, 0.06, 0.06]
 const DASH_INVULNERABILITY := 0.20
 const DASH_COOLDOWN := 0.42
+const GRASS_FOOTSTEP := preload("res://assets/audio/movement/step_grass.wav")
+const WOOD_FOOTSTEP := preload("res://assets/audio/movement/step_wood.wav")
+const STONE_FOOTSTEP := preload("res://assets/audio/movement/step_stone.wav")
 
 @export var sword_damage: int = 1
 @export var run_speed: float = 115.0
@@ -23,6 +26,8 @@ const DASH_COOLDOWN := 0.42
 @export var jump_buffer_time: float = 0.14
 @export var respawn_y: float = 350.0
 @export var dash_enabled := false
+@export var wood_footsteps := false
+@export var quiet_stone_footsteps := false
 var facing: float = 1.0
 var coyote: float = 0.0
 var jump_buffer: float = 0.0
@@ -51,6 +56,7 @@ var effects: Array[Dictionary] = []
 var struck: Array[Node] = []
 var sprite := AnimatedSprite2D.new()
 var sound := AudioStreamPlayer.new()
+var footstep_sound := AudioStreamPlayer.new()
 var rng := RandomNumberGenerator.new()
 var _skid_enabled := true
 var _skid_direction := 0.0
@@ -137,7 +143,9 @@ func _ready() -> void:
 	sprite.sprite_frames = frames
 	add_child(sprite)
 	add_child(sound)
+	_setup_footsteps()
 	sprite.frame_changed.connect(_align_feet)
+	sprite.frame_changed.connect(_on_movement_frame_changed)
 	sprite.animation_changed.connect(_align_feet)
 	sprite.animation_finished.connect(_on_animation_finished)
 	sprite.play("Idle")
@@ -487,6 +495,55 @@ func _align_feet() -> void:
 		if sprite.frame >= contact_frame:
 			hit_done = true
 			_sword_query(sword_sweep_rect())
+
+func _setup_footsteps() -> void:
+	footstep_sound.name = "Footsteps"
+	footstep_sound.stream = WOOD_FOOTSTEP if wood_footsteps else GRASS_FOOTSTEP
+	footstep_sound.volume_db = -15.0
+	add_child(footstep_sound)
+
+func _on_movement_frame_changed() -> void:
+	if sprite.animation not in [&"Run", &"run"] or sprite.frame not in [1, 5]:
+		return
+	if not is_on_floor() or absf(velocity.x) < 8.0 or attack_left > 0.0 or hurt_motion > 0.0:
+		return
+	var surface := _movement_surface_underfoot()
+	if surface == &"wood":
+		footstep_sound.stream = WOOD_FOOTSTEP
+	elif surface == &"stone" and quiet_stone_footsteps:
+		footstep_sound.stream = STONE_FOOTSTEP
+		footstep_sound.volume_db = -25.0
+		footstep_sound.play()
+		return
+	elif surface == &"grass":
+		footstep_sound.stream = GRASS_FOOTSTEP
+	else:
+		return
+	footstep_sound.volume_db = -15.0
+	footstep_sound.play()
+
+func _movement_surface_underfoot() -> StringName:
+	if wood_footsteps and not quiet_stone_footsteps:
+		return &"wood"
+	for index in get_slide_collision_count():
+		var contact := get_slide_collision(index)
+		if contact.get_normal().y > -0.5:
+			continue
+		var collider := contact.get_collider() as Node
+		if collider == null:
+			continue
+		var path := str(collider.get_path()).to_lower()
+		var label := str(collider.name).to_lower()
+		if collider is CollisionObject2D and collider.get_parent() is Node:
+			label += "/" + str(collider.get_parent().name).to_lower()
+		var surface := str(collider.get_meta("footstep_surface", "")).to_lower()
+		if surface == "wood" or "bridge" in path or "bridge" in label or "ledge" in label or "wood" in label:
+			return &"wood"
+		if quiet_stone_footsteps:
+			return &"stone"
+		if surface == "grass" or "grass" in label or "terraincollision" in path:
+			return &"grass"
+	return &"stone" if quiet_stone_footsteps else &""
 
 func _on_animation_finished() -> void:
 	if sprite.animation == &"Dash" and dash_left > 0.0:

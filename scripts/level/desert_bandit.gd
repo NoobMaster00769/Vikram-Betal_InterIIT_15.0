@@ -20,6 +20,8 @@ const FOOT_GROUP_LIMIT := 3
 const FOOT_GROUP_FRONT := 20.0
 const FOOT_GROUP_SPACING := 14.0
 const FOOT_GROUP_REACH := 53.0
+const HORSE_STEP_SOUNDS := [preload("res://assets/audio/movement/step_horse_1.wav"), preload("res://assets/audio/movement/step_horse_2.wav")]
+const HORSE_STEP_RANGE := 520.0
 
 @export var skin: String = "Short-Hair"
 @export var coat: String = "Deep-Brown"
@@ -55,6 +57,8 @@ var _charge_speed := MOUNTED_CHASE_SPEED
 var _charge_interval := 0.6
 var _pass_end := 0.0
 var _pass_collision := false
+var _horse_step_players: Array[AudioStreamPlayer2D] = []
+var _horse_step_index := 0
 
 func _ready() -> void:
 	add_to_group("desert_bandits")
@@ -96,6 +100,16 @@ func _ready() -> void:
 	hit_material.shader = preload("res://shaders/desert_hit_flash.gdshader")
 	sprite.material = hit_material
 	add_child(sprite)
+	if mounted:
+		for index in HORSE_STEP_SOUNDS.size():
+			var step := AudioStreamPlayer2D.new()
+			step.stream = HORSE_STEP_SOUNDS[index]
+			step.volume_db = -1.0
+			step.max_distance = HORSE_STEP_RANGE
+			step.attenuation = 1.1
+			add_child(step)
+			_horse_step_players.append(step)
+		sprite.frame_changed.connect(_on_horse_step_frame_changed)
 	sprite.play("idle")
 	sprite.flip_h = true
 	sprite.animation_finished.connect(_on_animation_finished)
@@ -144,6 +158,15 @@ func _physics_process(delta: float) -> void:
 	if _pass_collision and charge_phase != Charge.WINDUP and charge_phase != Charge.PASS:
 		if absf(target.global_position.x - global_position.x) >= MOUNTED_PASS_CLEARANCE or absf(target.global_position.y - global_position.y) >= 32.0:
 			_set_pass_collision(false)
+
+func _on_horse_step_frame_changed() -> void:
+	if defeated or hit_pause > 0.0 or hurt_left > 0.0:
+		return
+	if sprite.animation != &"run" or sprite.frame not in [1, 5] or not is_on_floor() or absf(velocity.x) < 8.0:
+		return
+	var step := _horse_step_players[_horse_step_index]
+	_horse_step_index = (_horse_step_index + 1) % _horse_step_players.size()
+	step.play()
 
 func _step_mounted(delta: float, offset: Vector2, active: bool) -> void:
 	var toward := signf(offset.x) if absf(offset.x) > 0.5 else facing

@@ -19,6 +19,9 @@ var blocked_time: float = 0.0
 const ALERT_MEMORY: float = 1.1
 const CLOSE_CATCH_DISTANCE: float = 32.0
 const CONE_STEPS: int = 24
+const STONE_STEP := preload("res://assets/audio/movement/step_stone_guard.wav")
+const STEP_RANGE := 440.0
+var _step_audio: AudioStreamPlayer2D
 var alert_left: float = 0.0
 var last_seen_x: float = 0.0
 var vision_polygon := PackedVector2Array()
@@ -26,6 +29,14 @@ var vision_polygon := PackedVector2Array()
 func _ready() -> void:
 	level = get_parent().get_parent()
 	sprite = $Animation
+	_step_audio = AudioStreamPlayer2D.new()
+	_step_audio.stream = STONE_STEP
+	_step_audio.volume_db = -3.0
+	_step_audio.max_distance = STEP_RANGE
+	_step_audio.attenuation = 1.2
+	_step_audio.position = Vector2(0, -10)
+	add_child(_step_audio)
+	sprite.frame_changed.connect(_on_step_frame_changed)
 	facing = initial_facing
 	sprite.flip_h = facing > 0
 	sprite.play("idle" if stationary else "walk")
@@ -80,6 +91,13 @@ func _physics_process(delta: float) -> void:
 	sprite.play("walk" if absf(velocity.x)>1 else "idle")
 	vision_polygon = _visible_cone()
 	queue_redraw()
+
+func _on_step_frame_changed() -> void:
+	if resting or level.retrying:
+		return
+	if sprite.animation != &"walk" or sprite.frame not in [1, 5] or not is_on_floor() or absf(velocity.x) < 1.0:
+		return
+	_step_audio.play()
 
 func _update_detection(delta: float) -> void:
 	alert_left = maxf(0,alert_left-delta)

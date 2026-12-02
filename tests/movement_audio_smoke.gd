@@ -1,0 +1,86 @@
+extends SceneTree
+var failures := 0
+func _initialize():
+ run.call_deferred()
+func check(ok, label):
+ print(('PASS: ' if ok else 'FAIL: ') + label)
+ if not ok: failures += 1
+func run():
+ for file in ['step_grass','step_wood','step_stone','step_stone_guard','step_horse_1','step_horse_2']:
+  var clip = load('res://assets/audio/movement/' + file + '.wav')
+  check(clip != null and clip.get_length() > 0.03 and clip.get_length() <= 0.31, file + ' is a short playable step')
+ var neigh = load('res://assets/audio/movement/horse_quicksand_neigh.wav')
+ check(neigh != null and neigh.get_length() > 0, 'neigh imports as playable PCM')
+ var floor_body := StaticBody2D.new()
+ floor_body.name = 'TerrainCollision'
+ var shape := CollisionShape2D.new()
+ var rect := RectangleShape2D.new()
+ rect.size = Vector2(400,20)
+ shape.shape = rect
+ shape.position.y = 10
+ floor_body.add_child(shape)
+ root.add_child(floor_body)
+ var hero = load('res://scripts/player/hell_vikram.gd').new()
+ root.add_child(hero)
+ hero.set_physics_process(false)
+ hero.position = Vector2(0,-1)
+ for i in 4:
+  hero.velocity = Vector2(30,60)
+  hero.move_and_slide()
+  await physics_frame
+ check(hero.is_on_floor(), 'Nachiketa stands on test stone')
+ check(hero._movement_surface_underfoot() == &'stone', 'Nachiketa stone does not select grass')
+ hero.sprite.play('Run')
+ hero.sprite.set_frame_and_progress(1,0)
+ hero.velocity.x = 30
+ hero._on_movement_frame_changed()
+ check(hero.footstep_sound.stream == hero.STONE_FOOTSTEP, 'Nachiketa stone plays quiet stone clip')
+ floor_body.set_meta('footstep_surface','wood')
+ check(hero._movement_surface_underfoot() == &'wood', 'wood metadata overrides stone fallback')
+ hero._on_movement_frame_changed()
+ check(hero.footstep_sound.stream == hero.WOOD_FOOTSTEP, 'Nachiketa wooden bridge plays wood clip')
+ floor_body.remove_meta('footstep_surface')
+ floor_body.name = 'UpperWoodenLedge'
+ check(hero._movement_surface_underfoot() == &'wood', 'wooden ledge recognized')
+ hero.queue_free()
+ await process_frame
+ var marvi = load('res://scenes/player/Marvi.tscn').instantiate()
+ root.add_child(marvi)
+ marvi.set_physics_process(false)
+ check(marvi.quiet_stone_footsteps, 'Marvi uses quiet stone configuration')
+ check(marvi.get_viewport().get_audio_listener_2d().get_parent() == marvi, 'NPC proximity listener follows Marvi')
+ marvi.queue_free()
+ await process_frame
+ var desert = load('res://Levels/desert_level.tscn').instantiate()
+ root.add_child(desert)
+ current_scene = desert
+ paused = false
+ var rider = desert.player
+ check(rider.get_viewport().get_audio_listener_2d().get_parent() == rider, 'desert NPC proximity listener follows Pabuji')
+ rider._warn_quicksand()
+ check(rider._quicksand_neigh.playing and rider._neigh_cooldown > 0, 'quicksand warning starts neigh with cooldown')
+ rider._neigh_cooldown = 3.0
+ rider._warn_quicksand()
+ check(rider._neigh_cooldown == 3.0, 'repeated quicksand warning does not restart cooldown')
+ var mounted_count := 0
+ for enemy in desert.bandits:
+  if enemy.mounted:
+   mounted_count += 1
+   check(enemy._horse_step_players.size() == 2 and enemy._horse_step_players[0].max_distance == 520.0, 'mounted bandit has both proximity hoof clips')
+ check(mounted_count > 0, 'desert mounted bandits instantiated')
+ desert.queue_free()
+ await process_frame
+ paused = false
+ var castle = load('res://Levels/Castle_Level.tscn').instantiate()
+ root.add_child(castle)
+ current_scene = castle
+ paused = false
+ for guard in castle.guards:
+  check(guard._step_audio.max_distance == 440.0 and guard._step_audio.attenuation > 0.0, 'castle guard has distance attenuation')
+  check(guard._step_audio.stream == load('res://assets/audio/movement/step_stone_guard.wav'), 'castle guard uses loud stone impact')
+ castle.queue_free()
+ await process_frame
+ floor_body.queue_free()
+ await process_frame
+ print('MOVEMENT AUDIO: %d failures' % failures)
+ quit(1 if failures else 0)

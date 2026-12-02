@@ -32,6 +32,7 @@ func _physics_process(delta: float) -> void:
 
 func _ready() -> void:
 	_skid_enabled = false
+	quiet_stone_footsteps = true
 	super._ready()
 	var frames: SpriteFrames = SpriteFrames.new()
 	frames.remove_animation("default")

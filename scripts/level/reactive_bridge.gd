@@ -33,6 +33,7 @@ func configure(art: TileMapLayer, deck: PackedVector2Array, actor: CharacterBody
 		body.name = "DeckCollision"
 		add_child(body)
 	body.collision_layer = 1
+	body.set_meta("footstep_surface", "wood")
 	body.collision_mask = 2
 	if use_baked_collision:
 		# Keep edited/deleted/added polygons exactly as authored in the scene.

@@ -608,6 +608,7 @@ floor_max_angle = 0.9599311
 floor_snap_length = 8.0
 safe_margin = 0.02
 script = ExtResource("1_88gg0")
+wood_footsteps = true
 
 [node name="BodyCollision" type="CollisionShape2D" parent="." unique_id=773423533]
 position = Vector2(0, -23.5)

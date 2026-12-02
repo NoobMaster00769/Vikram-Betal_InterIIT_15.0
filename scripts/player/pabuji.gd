@@ -9,6 +9,10 @@ signal dismounted
 const GROUND = preload("res://scripts/level/desert_grounding.gd")
 const FRAMES = preload("res://scripts/level/desert_animation_frames.gd")
 const SPEAR_ART = preload("res://scripts/player/pabuji_spear.gd")
+const HORSE_WALK_SOUNDS := [
+	preload("res://assets/audio/movement/step_horse_1.wav"),
+	preload("res://assets/audio/movement/step_horse_2.wav")
+]
 const QUICKSAND_STOP_DISTANCE := 32.0
 const QUICKSAND_RESCUE_DELAY := 3.5
 const REMOUNT_RESCUE_DELAY := 5.0
@@ -66,6 +70,11 @@ var _buffered_spear_down := false
 var _ledge_release_left := 0.0
 var _ledge_release_direction := 0.0
 var _spear_art: Node2D
+var _horse_step_players: Array[AudioStreamPlayer] = []
+var _horse_step_index := 0
+var _quicksand_neigh := AudioStreamPlayer.new()
+var _neigh_cooldown := 0.0
+var _quicksand_rearing := false
 
 @export var run_speed: float = 145.0
 @export var jump_speed: float = 300.0
@@ -100,8 +109,24 @@ func _ready() -> void:
 	_spear_art.bind(sprite, mounted_frames)
 	health = max_health
 	sprite.play("idle")
+	for index in HORSE_WALK_SOUNDS.size():
+		var hoof_sound := AudioStreamPlayer.new()
+		hoof_sound.name = "Hoofsteps%d" % (index + 1)
+		hoof_sound.stream = HORSE_WALK_SOUNDS[index]
+		hoof_sound.volume_db = -13.0
+		add_child(hoof_sound)
+		_horse_step_players.append(hoof_sound)
+	sprite.frame_changed.connect(_on_movement_frame_changed)
+	_quicksand_neigh.stream = preload("res://assets/audio/movement/horse_quicksand_neigh.wav")
+	_quicksand_neigh.volume_db = -10.0
+	add_child(_quicksand_neigh)
+	sprite.animation_finished.connect(_finish_quicksand_rear)
+	var listener := AudioListener2D.new()
+	add_child(listener)
+	listener.make_current()
 
 func _physics_process(delta: float) -> void:
+	_neigh_cooldown = maxf(0.0, _neigh_cooldown - delta)
 	if dying:
 		return
 	if hit_pause > 0.0:
@@ -261,8 +286,7 @@ func _physics_process(delta: float) -> void:
 			else:
 				sprite.play("run")
 		elif _quicksand_bank_direction != 0.0:
-			if sprite.animation != &"raise":
-				sprite.play(&"raise")
+			sprite.play(&"raise" if _quicksand_rearing else &"idle")
 		elif not grounded:
 			if mounted:
 				sprite.play("raise")
@@ -279,6 +303,15 @@ func _physics_process(delta: float) -> void:
 	GROUND.pose(self,sprite,mounted,-23.0,delta)
 	if global_position.y > fall_limit:
 		die()
+
+func _on_movement_frame_changed() -> void:
+	if sprite.animation != &"run" or sprite.frame not in [1, 5]:
+		return
+	if not mounted or not is_on_floor() or absf(velocity.x) < 5.0 or hurt_left > 0.0:
+		return
+	var hoof_sound := _horse_step_players[_horse_step_index]
+	_horse_step_index = (_horse_step_index + 1) % _horse_step_players.size()
+	hoof_sound.play()
 
 func _release_caught_ledge() -> void:
 	# Clear the terrain we caught, even when facing into it after a short jump.
@@ -364,7 +397,26 @@ func _check_quicksand_bank(direction: float, delta: float, grounded: bool) -> vo
 			velocity.x = 0.0
 			if direction * travel >= 0.0:
 				_quicksand_bank_direction = signf(travel)
+				if previous_bank_direction == 0.0:
+					_warn_quicksand()
 			return
+
+func _warn_quicksand() -> void:
+	if _neigh_cooldown > 0.0:
+		return
+	_neigh_cooldown = 5.0
+	_quicksand_rearing = true
+	sprite.speed_scale = 1.0
+	sprite.stop()
+	sprite.play(&"raise")
+	sprite.set_frame_and_progress(0, 0.0)
+	_quicksand_neigh.play()
+
+func _finish_quicksand_rear() -> void:
+	if sprite.animation == &"raise" and _quicksand_rearing:
+		_quicksand_rearing = false
+		if _quicksand_bank_direction != 0.0:
+			sprite.play(&"idle")
 
 func _touching_spikes() -> bool:
 	for i in get_slide_collision_count():
@@ -384,6 +436,9 @@ func _touching_spikes() -> bool:
 	return false
 
 func respawn() -> void:
+	_quicksand_rearing = false
+	_neigh_cooldown = 0.0
+	_quicksand_neigh.stop()
 	mounted = true
 	_ledge_release_left = 0.0
 	_ledge_release_direction = 0.0
@@ -461,6 +516,7 @@ func enter_water(zone: Area2D) -> void:
 	if not water_zones.has(zone):
 		water_zones.append(zone)
 	if mounted and dismount_left <= 0.0:
+		_warn_quicksand()
 		if zone.mounted_fall_fails_rescue:
 			_quicksand_rescue_left = QUICKSAND_RESCUE_DELAY
 		trapped_surface_y = zone.global_position.y + 2.0

@@ -18,6 +18,12 @@ func _ready() -> void:
 	sound.free()
 	sprite = $Animation
 	sound = $Sound
+	quiet_stone_footsteps = true
+	var listener := AudioListener2D.new()
+	add_child(listener)
+	listener.make_current()
+	_setup_footsteps()
+	sprite.frame_changed.connect(_on_movement_frame_changed)
 	sprite.play("idle")
 	facing = 1
 	rng.seed = 93
