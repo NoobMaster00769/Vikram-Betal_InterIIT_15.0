@@ -50,7 +50,8 @@ var special_steps: AudioStreamPlayer2D
 func _ready() -> void:
 	if kind == "special":
 		special_audio.name = "SpecialMotionSound"
-		special_audio.volume_db = -10.0
+		special_audio.volume_db = -10.0 + preload("res://scripts/combat_audio.gd").BOOST_DB
+		special_audio.bus = preload("res://scripts/combat_audio.gd").bus()
 		add_child(special_audio)
 	add_to_group("jungle_enemies")
 	health = BOSS_MAX_HEALTH if kind == "boss" else (WIDOW_MAX_HEALTH if kind == "special" else 2)
@@ -85,7 +86,8 @@ func _ready() -> void:
 	if kind == "special":
 		special_steps = AudioStreamPlayer2D.new()
 		special_steps.stream = preload("res://assets/audio/combat/special_step.wav")
-		special_steps.volume_db = -8.0
+		special_steps.volume_db = -8.0 + preload("res://scripts/combat_audio.gd").BOOST_DB
+		special_steps.bus = preload("res://scripts/combat_audio.gd").bus()
 		special_steps.max_distance = 400.0
 		special_steps.attenuation = 3.0
 		add_child(special_steps)
@@ -94,21 +96,24 @@ func _ready() -> void:
 		skeleton_steps = AudioStreamPlayer2D.new()
 		skeleton_steps.name = "SkeletonFootsteps"
 		skeleton_steps.stream = preload("res://assets/audio/combat/skeleton_step.wav")
-		skeleton_steps.volume_db = -12.0
+		skeleton_steps.volume_db = -12.0 + preload("res://scripts/combat_audio.gd").BOOST_DB
+		skeleton_steps.bus = preload("res://scripts/combat_audio.gd").bus()
 		skeleton_steps.max_distance = 320.0
 		skeleton_steps.attenuation = 3.0
 		add_child(skeleton_steps)
 		if kind == "skeleton":
 			melee_swing = AudioStreamPlayer2D.new()
 			melee_swing.stream = preload("res://assets/audio/combat/skeleton_melee.wav")
-			melee_swing.volume_db = -10.0
+			melee_swing.volume_db = -10.0 + preload("res://scripts/combat_audio.gd").LIGHTNING_BOOST_DB
+			melee_swing.bus = preload("res://scripts/combat_audio.gd").bus()
 			add_child(melee_swing)
 		sprite.frame_changed.connect(_skeleton_step_frame)
 	if kind == "boss":
 		melee_swing = AudioStreamPlayer2D.new()
 		melee_swing.name = "TantrikStaffSwing"
 		melee_swing.stream = preload("res://assets/audio/combat/tantrik_staff_swing.wav")
-		melee_swing.volume_db = -8.0
+		melee_swing.volume_db = -8.0 + preload("res://scripts/combat_audio.gd").LIGHTNING_BOOST_DB
+		melee_swing.bus = preload("res://scripts/combat_audio.gd").bus()
 		add_child(melee_swing)
 	sprite.frame_changed.connect(_contact_frame)
 	sprite.animation_finished.connect(_animation_done)
@@ -316,6 +321,7 @@ func _contact_frame() -> void:
 		melee_sound_played = true
 		special_audio.stop()
 		special_audio.stream = preload("res://assets/audio/hell/lord_of_flames_slash_4.wav")
+		special_audio.volume_db = -10.0 + preload("res://scripts/combat_audio.gd").LIGHTNING_BOOST_DB
 		special_audio.pitch_scale = 1.0
 		special_audio.play()
 	if kind == "skeleton" and state == "attack" and sprite.frame == 5 and not hit_done and fight.active and not fight.transitioning:
@@ -420,6 +426,7 @@ func _idle(delay: float) -> void:
 	_play("idle")
 
 func _play_special_motion_sound(clip: AudioStream, duration: float) -> void:
+	special_audio.volume_db = -10.0 + (preload("res://scripts/combat_audio.gd").LIGHTNING_BOOST_DB if clip == CHARGE_SOUND else preload("res://scripts/combat_audio.gd").BOOST_DB)
 	special_audio.stop()
 	special_audio.stream = clip
 	special_audio.pitch_scale = clip.get_length() / maxf(duration, 0.01)
@@ -463,14 +470,14 @@ func die() -> void:
 	state = "dead"
 	if kind in ["skeleton", "archer"]:
 		skeleton_steps.stop()
-		fight._play_combat_clip(preload("res://assets/audio/combat/skeleton_death.wav"), global_position, -8.0)
+		preload("res://scripts/combat_audio.gd").play_death(self)
 	elif kind == "boss":
 		melee_swing.stop()
-		fight._play_combat_clip(preload("res://assets/audio/combat/human_death.wav"), global_position, -6.0)
+		preload("res://scripts/combat_audio.gd").play_death(self)
 	if kind == "special":
 		special_steps.stop()
 		special_audio.stop()
-		fight._play_combat_clip(preload("res://assets/audio/combat/special_death.wav"), global_position, -8.0)
+		preload("res://scripts/combat_audio.gd").play_death(self)
 	collision_layer = 0
 	collision_mask = 0
 	velocity = Vector2.ZERO

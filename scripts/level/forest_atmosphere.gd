@@ -37,7 +37,8 @@ func _ready() -> void:
 	var wind_clip := preload("res://assets/audio/ambience/vikram_wind.ogg").duplicate() as AudioStreamOggVorbis
 	wind_clip.loop = true
 	wind_audio.stream = wind_clip
-	wind_audio.volume_db = -18.0
+	wind_audio.bus = preload("res://scripts/combat_audio.gd").bus()
+	wind_audio.volume_db = -18.0 + preload("res://scripts/combat_audio.gd").AMBIENCE_BOOST_DB
 	add_child(wind_audio)
 	z_index = 3
 	wind_direction = _guidance_direction()
@@ -79,7 +80,7 @@ func _update_wind_audio(reduced: bool) -> void:
 	if strength <= 0.05:
 		wind_audio.stop()
 		return
-	wind_audio.volume_db = -18.0 + linear_to_db(strength)
+	wind_audio.volume_db = -18.0 + preload("res://scripts/combat_audio.gd").AMBIENCE_BOOST_DB + linear_to_db(strength)
 	if not wind_audio.playing:
 		wind_audio.play()
 

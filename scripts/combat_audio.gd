@@ -1,0 +1,30 @@
+extends RefCounted
+## Shared peak protection for the boosted combat and lightning effects.
+const BOOST_DB := 25.0
+const LIGHTNING_BOOST_DB := 35.0
+const AMBIENCE_BOOST_DB := 18.0
+const BUS := &"CombatEffects"
+static func bus() -> StringName:
+ if AudioServer.get_bus_index(BUS) == -1:
+  AudioServer.add_bus()
+  var index := AudioServer.bus_count - 1
+  AudioServer.set_bus_name(index, BUS)
+  AudioServer.set_bus_send(index, &"Master")
+  var limiter := AudioEffectLimiter.new()
+  limiter.ceiling_db = -1.0
+  AudioServer.add_bus_effect(index, limiter)
+ return BUS
+
+static func play_death(source: Node) -> void:
+ var tree := source.get_tree()
+ if tree == null:
+  return
+ var audio := AudioStreamPlayer.new()
+ audio.name = "SharedDeathSound"
+ audio.process_mode = Node.PROCESS_MODE_ALWAYS
+ audio.stream = preload("res://assets/audio/combat/human_death.wav")
+ audio.volume_db = -6.0 + BOOST_DB
+ audio.bus = bus()
+ tree.root.add_child(audio)
+ audio.finished.connect(audio.queue_free)
+ audio.play()

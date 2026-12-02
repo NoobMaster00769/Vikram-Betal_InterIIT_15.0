@@ -123,7 +123,8 @@ func _ready() -> void:
 	var lake_stream := preload("res://assets/audio/hell/lake_water.mp3").duplicate() as AudioStreamMP3
 	lake_stream.loop = true
 	lake_ambience.stream = lake_stream
-	lake_ambience.volume_db = -18.0
+	lake_ambience.bus = preload("res://scripts/combat_audio.gd").bus()
+	lake_ambience.volume_db = -18.0 + preload("res://scripts/combat_audio.gd").LIGHTNING_BOOST_DB
 	add_child(lake_ambience)
 	_setup_boat()
 	_setup_exit_door()

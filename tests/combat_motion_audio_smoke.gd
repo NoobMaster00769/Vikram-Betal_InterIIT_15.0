@@ -87,6 +87,19 @@ func run():
  check(hero.sword_impact_sound.playing and hero.sword_impact_sound.stream.resource_path.ends_with('vikram_sword_hit.wav'), 'sword contact plays supplied lightning whip')
  check(hero.sound.stream.resource_path.ends_with('vikram_dash.wav') and hero.sound.playing,'dash starts supplied zoom sound')
  check(absf(hero.sound.stream.get_length()-hero.DASH_DURATION)<0.01,'zoom clip matches dash duration')
+ var judgment = preload('res://scripts/level/betal_judgment.gd').new()
+ current_scene.add_child(judgment)
+ judgment.play(hero)
+ judgment.animation.set_frame_and_progress(2,0)
+ var deaths := root.get_children().filter(func(node): return node is AudioStreamPlayer and str(node.name).begins_with('SharedDeathSound'))
+ check(not deaths.is_empty() and deaths[-1].playing, 'Betal judgment impact immediately plays shared death voice')
+ var count_before := deaths.size()
+ judgment._on_frame_changed()
+ check(root.get_children().filter(func(node): return node is AudioStreamPlayer and str(node.name).begins_with('SharedDeathSound')).size() == count_before, 'Betal death voice does not duplicate on same frame')
+ var voice = deaths[-1]
+ judgment.queue_free()
+ await process_frame
+ check(is_instance_valid(voice) and voice.playing, 'death voice survives judgment cleanup')
  current_scene.queue_free()
  await process_frame
  print('MOTION AUDIO: %d failures' % failures)

@@ -13,8 +13,10 @@ var cleared: bool = false
 func _ready() -> void:
 	_attack_audio.name = "AttackSound"
 	_attack_audio.stream = attack_sound
-	_attack_audio.volume_db = 4.0
-	_attack_audio.max_distance = 700.0
+	_attack_audio.volume_db = 4.0 + preload("res://scripts/combat_audio.gd").LIGHTNING_BOOST_DB
+	_attack_audio.bus = preload("res://scripts/combat_audio.gd").bus()
+	_attack_audio.max_distance = 2000.0
+	_attack_audio.attenuation = 0.0
 	add_child(_attack_audio)
 	sprite.frame_changed.connect(_play_attack_sound_on_frame)
 	sprite.animation_finished.connect(_return_to_idle)

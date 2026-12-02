@@ -83,10 +83,12 @@ func _ready() -> void:
 	var chant := preload("res://assets/audio/combat/final_boss_chant.mp3").duplicate() as AudioStreamMP3
 	chant.loop = true
 	fight_chant.stream = chant
-	fight_chant.volume_db = -14.0
+	fight_chant.volume_db = -14.0 + preload("res://scripts/combat_audio.gd").AMBIENCE_BOOST_DB
+	fight_chant.bus = preload("res://scripts/combat_audio.gd").bus()
 	add_child(fight_chant)
 	summon_sound.name = "SummoningSpell"
-	summon_sound.volume_db = -8.0
+	summon_sound.volume_db = -8.0 + preload("res://scripts/combat_audio.gd").BOOST_DB
+	summon_sound.bus = preload("res://scripts/combat_audio.gd").bus()
 	add_child(summon_sound)
 	level = get_parent()
 	player = level.player
@@ -354,7 +356,8 @@ func attack_sweep(at: Vector2, facing: float, heavy: bool) -> void:
 	var sound := AudioStreamPlayer2D.new()
 	sound.position = at
 	sound.stream = preload("res://assets/demons/heavy_slicer/slash.wav")
-	sound.volume_db = -15 if heavy else -21
+	sound.volume_db = (-15 if heavy else -21) + preload("res://scripts/combat_audio.gd").BOOST_DB
+	sound.bus = preload("res://scripts/combat_audio.gd").bus()
 	sound.pitch_scale = 0.8 if heavy else 1.1
 	add_child(sound)
 	sound.finished.connect(sound.queue_free)
@@ -409,7 +412,7 @@ func finish(won: bool) -> void:
 	player.control_enabled = false
 	player.velocity = Vector2.ZERO
 	if not won:
-		_play_combat_clip(preload("res://assets/audio/combat/human_death.wav"), player.global_position, -6.0)
+		preload("res://scripts/combat_audio.gd").play_death(self)
 		player.sprite.play("Idle")
 	for actor: Node in get_tree().get_nodes_in_group("jungle_enemies"):
 		if actor.state != "dead":
@@ -467,7 +470,8 @@ func _play_victory_chime() -> void:
 	stream.data = samples
 	var sound := AudioStreamPlayer.new()
 	sound.stream = stream
-	sound.volume_db = -12
+	sound.volume_db = (-12) + preload("res://scripts/combat_audio.gd").BOOST_DB
+	sound.bus = preload("res://scripts/combat_audio.gd").bus()
 	add_child(sound)
 	sound.finished.connect(sound.queue_free)
 	sound.play()
@@ -557,7 +561,8 @@ func _play_impact(at: Vector2, heavy: bool) -> void:
 	var sound := AudioStreamPlayer2D.new()
 	sound.position = at
 	sound.stream = impact_sound
-	sound.volume_db = -9 if heavy else -14
+	sound.volume_db = (-9 if heavy else -14) + preload("res://scripts/combat_audio.gd").BOOST_DB
+	sound.bus = preload("res://scripts/combat_audio.gd").bus()
 	sound.pitch_scale = rng.randf_range(0.75, 0.9) if heavy else rng.randf_range(1.05, 1.2)
 	sound.max_distance = 1600
 	add_child(sound)
@@ -571,7 +576,8 @@ func _play_combat_clip(clip: AudioStream, at: Vector2, loudness: float) -> void:
 	var effect := AudioStreamPlayer2D.new()
 	effect.stream = clip
 	effect.position = at
-	effect.volume_db = loudness
+	effect.volume_db = loudness + preload("res://scripts/combat_audio.gd").BOOST_DB
+	effect.bus = preload("res://scripts/combat_audio.gd").bus()
 	add_child(effect)
 	effect.finished.connect(effect.queue_free)
 	effect.play()

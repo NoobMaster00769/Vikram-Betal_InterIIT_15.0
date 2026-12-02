@@ -26,9 +26,9 @@ func run():
   var skeleton = fight.get_tree().get_nodes_in_group('jungle_enemies').filter(func(actor): return actor.kind == 'skeleton')[0]
   skeleton.die()
   var bone_audio := false
-  for node in fight.get_children():
-   if node is AudioStreamPlayer2D and node.playing and node.stream.resource_path.ends_with('skeleton_death.wav'): bone_audio = true
-  check(bone_audio, 'selected bone crack plays on skeleton death')
+  for node in root.get_children():
+   if node is AudioStreamPlayer and node.playing and node.stream.resource_path.ends_with('human_death.wav'): bone_audio = true
+  check(bone_audio, 'shared Vikram death plays on skeleton death')
   fight.summon_sound.stop()
   fight.wave_rest_left = 0
   for actor in get_nodes_in_group("jungle_enemies"):
@@ -41,10 +41,10 @@ func run():
   var widow = fight.spawn_enemy('special', fight.ground_point(fight.player.position.x + 100))
   widow.die()
   var wail_audio := false
-  for node in fight.get_children():
-   if node is AudioStreamPlayer2D and node.playing and node.stream.resource_path.ends_with('special_death.wav'):
-    wail_audio = node.stream.get_length() <= 1.51
-  check(wail_audio, 'special summon death starts trimmed 6C wail, at most 1.5 seconds')
+  for node in root.get_children():
+   if node is AudioStreamPlayer and node.playing and node.stream.resource_path.ends_with('human_death.wav'):
+    wail_audio = true
+  check(wail_audio, 'shared Vikram death plays on special summon death')
   var spell_position: float = fight.summon_sound.get_playback_position()
   fight._physics_process(0.01)
   check(fight.summon_sound.get_playback_position() >= spell_position, 'special ritual does not restart spell each frame')
@@ -54,8 +54,8 @@ func run():
   else:
    fight.finish(false)
   var human_audio := false
-  for node in fight.get_children():
-   if node is AudioStreamPlayer2D and node.playing and node.stream.resource_path.ends_with('human_death.wav'): human_audio = true
+  for node in root.get_children():
+   if node is AudioStreamPlayer and node.playing and node.stream.resource_path.ends_with('human_death.wav'): human_audio = true
   check(human_audio, 'human death plays for tantrik' if won else 'human death plays for Vikram defeat')
   check(not fight.summon_sound.playing, 'fight ending stops summoning spell')
   check(not fight.fight_chant.playing, 'victory stops chant' if won else 'defeat stops chant')

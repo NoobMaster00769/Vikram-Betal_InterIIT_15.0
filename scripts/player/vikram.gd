@@ -148,7 +148,8 @@ func _ready() -> void:
 	add_child(sound)
 	sword_impact_sound.name = "SwordHitSound"
 	sword_impact_sound.stream = preload("res://assets/audio/combat/vikram_sword_hit.wav")
-	sword_impact_sound.volume_db = -8.0
+	sword_impact_sound.volume_db = -8.0 + preload("res://scripts/combat_audio.gd").LIGHTNING_BOOST_DB
+	sword_impact_sound.bus = preload("res://scripts/combat_audio.gd").bus()
 	sword_impact_sound.max_polyphony = 4
 	add_child(sword_impact_sound)
 	add_child(_jump_sound)
@@ -273,6 +274,7 @@ func _start_dash(direction: float, grounded: bool) -> void:
 	sprite.play(&"Dash")
 	sprite.set_frame_and_progress(0, 0.0)
 	sound.stream = _dash_cue
+	sound.bus = &"Master"
 	sound.volume_db = -18.0
 	sound.pitch_scale = 1.0
 	sound.play()
@@ -462,6 +464,8 @@ func take_damage(amount: int = 1, knockback: Vector2 = Vector2.ZERO, heavy_recoi
 	impact.emit(2.0)
 
 func respawn(play_death_rumble: bool = true) -> void:
+	if play_death_rumble and not has_method("begin_guardian_block"):
+		preload("res://scripts/combat_audio.gd").play_death(self)
 	if play_death_rumble and not has_method("begin_guardian_block"):
 		_input_devices.pulse("death")
 	_end_dash()
@@ -656,10 +660,12 @@ func _play_sound(cue: String, volume: float) -> void:
 		return
 	if cue == "sword":
 		sound.stream = preload("res://assets/audio/combat/vikram_sword_hit.wav")
-		sound.volume_db = volume
+		sound.volume_db = volume + preload("res://scripts/combat_audio.gd").LIGHTNING_BOOST_DB
+		sound.bus = preload("res://scripts/combat_audio.gd").bus()
 		sound.pitch_scale = 1.0
 		sound.play()
 		return
+	sound.bus = &"Master"
 	sound.stream = load("res://assets/vikram/%s.wav" % cue)
 	sound.volume_db = volume
 	sound.pitch_scale = rng.randf_range(0.94, 1.06)

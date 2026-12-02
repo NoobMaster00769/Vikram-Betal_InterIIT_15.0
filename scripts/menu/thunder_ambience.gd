@@ -11,7 +11,8 @@ func _ready() -> void:
 	var clip := preload("res://assets/audio/ambience/distant_thunder.ogg").duplicate() as AudioStreamOggVorbis
 	clip.loop = true
 	audio.stream = clip
-	audio.volume_db = -14.0
+	audio.volume_db = -14.0 + preload("res://scripts/combat_audio.gd").LIGHTNING_BOOST_DB
+	audio.bus = preload("res://scripts/combat_audio.gd").bus()
 	add_child(audio)
 
 func enter_hell(level: Node) -> void:
