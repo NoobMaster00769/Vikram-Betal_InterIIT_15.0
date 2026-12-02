@@ -668,7 +668,7 @@ func _strike() -> bool:
 	var momentum := 0.0
 	if mounted:
 		tip = _spear_art.tip_world(facing)
-		damaged = _strike_scarecrow(tip)
+		damaged = _strike_desert_prop(tip)
 		reach = (tip.x - global_position.x) * facing + SPEAR_TARGET_MARGIN
 
 		if is_on_floor():
@@ -699,17 +699,18 @@ func _strike() -> bool:
 	if damaged: _input_devices.pulse("hit")
 	return damaged
 
-func _strike_scarecrow(tip: Vector2) -> bool:
-	var scarecrows := get_tree().get_nodes_in_group(&"desert_scarecrows")
-	if scarecrows.is_empty():
+func _strike_desert_prop(tip: Vector2) -> bool:
+	var props := get_tree().get_nodes_in_group(&"desert_scarecrows")
+	props.append_array(get_tree().get_nodes_in_group(&"desert_breakable_props"))
+	if props.is_empty():
 		return false
 	var grip: Vector2 = _spear_art.grip_world(facing) if _aim_spear_down else sprite.to_global(Vector2(facing * 8, -3))
 	var direction := grip.direction_to(tip) if _aim_spear_down else Vector2(facing, 0).rotated(sprite.global_rotation)
 	var ray := PhysicsRayQueryParameters2D.create(grip, tip, 1)
 	if not get_world_2d().direct_space_state.intersect_ray(ray).is_empty():
 		return false
-	for scarecrow in scarecrows:
-		if scarecrow.strike_with_spear(tip, direction):
+	for prop in props:
+		if prop.strike_with_spear(tip, direction):
 			get_parent().juice.combat_hit(tip, facing, false)
 			if not get_parent().juice.reduced_motion():
 				hit_pause = maxf(hit_pause, 0.04)

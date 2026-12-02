@@ -61,6 +61,9 @@ func _ready() -> void:
 	var scarecrow := preload("res://scripts/level/desert_scarecrow.gd")
 	scarecrow.replace_tiles($Background, 3, juice.scarecrow_hay)
 	scarecrow.replace_tiles($Decoration, 0, juice.scarecrow_hay)
+	var statue := preload("res://scripts/level/desert_breakable_statue.gd")
+	statue.replace_tiles($Background, 3)
+	statue.replace_tiles($Decoration, 0)
 
 func _build_combat() -> void:
 	var hud_layer := CanvasLayer.new()
