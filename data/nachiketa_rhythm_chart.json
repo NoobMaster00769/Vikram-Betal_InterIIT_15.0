@@ -3,667 +3,911 @@
 		{
 			"name": "Raga Yaman",
 			"raga": "Raga Yaman",
-			"bpm": 80.0,
-			"beats": 16.0,
-			"approach_beats": 2.0,
-			"target": 9.0,
+			"bpm": 80,
+			"beats": 28.333333333333332,
+			"approach_beats": 3,
+			"target": 9,
 			"source": "Swara Sound Yaman Evening - Bansuri Lead - Raag Yaman - 80 BPM D.mid",
 			"tabla": "Swara Sound Tabla Dadra - 80 BPM.mid",
 			"notes": [
 				{
-					"beat": 0.0,
-					"pitch": 73.0,
+					"beat": 0,
+					"pitch": 73,
 					"duration": 0.49166666666666664,
 					"lane": "W",
 					"type": "tap",
-					"offset": 0.0,
-					"bytes": 22980.0
+					"offset": 0,
+					"bytes": 22980
 				},
 				{
-					"beat": 1.0,
-					"pitch": 78.0,
+					"beat": 1,
+					"pitch": 78,
 					"duration": 0.9916666666666668,
 					"lane": "W",
 					"type": "tap",
-					"offset": 22980.0,
-					"bytes": 40980.0
+					"offset": 22980,
+					"bytes": 40980
 				},
 				{
-					"beat": 2.0,
-					"pitch": 80.0,
+					"beat": 2,
+					"pitch": 80,
 					"duration": 0.49166666666666664,
 					"lane": "W",
 					"type": "tap",
-					"offset": 63960.0,
-					"bytes": 22980.0
+					"offset": 63960,
+					"bytes": 22980
 				},
 				{
-					"beat": 3.0,
-					"pitch": 76.0,
+					"beat": 3,
+					"pitch": 76,
 					"duration": 0.9916666666666668,
 					"lane": "W",
 					"type": "tap",
-					"offset": 86940.0,
-					"bytes": 40980.0
+					"offset": 86940,
+					"bytes": 40980
 				},
 				{
-					"beat": 4.0,
-					"pitch": 74.0,
+					"beat": 4,
+					"pitch": 74,
 					"duration": 1.9916666666666667,
 					"lane": "W",
 					"type": "hold",
-					"offset": 127920.0,
-					"bytes": 76980.0
+					"offset": 127920,
+					"bytes": 76980
 				},
 				{
-					"beat": 6.0,
-					"pitch": 38.0,
+					"beat": 6,
+					"pitch": 38,
 					"duration": 0.44166666666666665,
 					"lane": "S",
 					"type": "tap",
 					"bols": [
-						36.0,
-						38.0
+						36,
+						38
 					],
-					"offset": 204900.0,
-					"bytes": 20640.0
+					"offset": 204900,
+					"bytes": 20640
 				},
 				{
-					"beat": 7.0,
-					"pitch": 50.0,
+					"beat": 7,
+					"pitch": 50,
 					"duration": 0.5,
 					"lane": "D",
 					"type": "tap",
-					"offset": 225540.0,
-					"bytes": 37440.0
+					"offset": 225540,
+					"bytes": 37440
 				},
 				{
-					"beat": 8.0,
-					"pitch": 78.0,
+					"beat": 8,
+					"pitch": 78,
 					"duration": 0.49166666666666664,
 					"lane": "A",
 					"type": "tap",
-					"offset": 262980.0,
-					"bytes": 22980.0
+					"offset": 262980,
+					"bytes": 22980
 				},
 				{
-					"beat": 9.0,
-					"pitch": 83.0,
+					"beat": 9,
+					"pitch": 83,
 					"duration": 0.9916666666666668,
 					"lane": "A",
 					"type": "tap",
-					"offset": 285960.0,
-					"bytes": 40980.0
+					"offset": 285960,
+					"bytes": 40980
 				},
 				{
-					"beat": 10.0,
-					"pitch": 85.0,
+					"beat": 10,
+					"pitch": 85,
 					"duration": 0.9916666666666668,
 					"lane": "A",
 					"type": "tap",
-					"offset": 326940.0,
-					"bytes": 40980.0
+					"offset": 326940,
+					"bytes": 40980
 				},
 				{
-					"beat": 11.0,
-					"pitch": 86.0,
+					"beat": 11,
+					"pitch": 86,
 					"duration": 1.9916666666666667,
 					"lane": "A",
 					"type": "tap",
-					"offset": 367920.0,
-					"bytes": 39702.0
+					"offset": 367920,
+					"bytes": 39702
 				},
 				{
-					"beat": 12.0,
-					"pitch": 38.0,
+					"beat": 12,
+					"pitch": 38,
 					"duration": 0.44166666666666665,
 					"lane": "S",
 					"type": "tap",
 					"bols": [
-						36.0,
-						38.0
+						36,
+						38
 					],
-					"offset": 407622.0,
-					"bytes": 20640.0
+					"offset": 407622,
+					"bytes": 20640
 				},
 				{
-					"beat": 13.0,
-					"pitch": 85.0,
+					"beat": 13,
+					"pitch": 85,
 					"duration": 0.49166666666666664,
 					"lane": "W",
 					"type": "tap",
-					"offset": 428262.0,
-					"bytes": 22980.0
+					"offset": 428262,
+					"bytes": 22980
 				},
 				{
-					"beat": 14.0,
-					"pitch": 81.0,
+					"beat": 14,
+					"pitch": 81,
 					"duration": 0.9916666666666668,
 					"lane": "W",
 					"type": "tap",
-					"offset": 451242.0,
-					"bytes": 40980.0
+					"offset": 451242,
+					"bytes": 40980
 				},
 				{
-					"beat": 15.0,
-					"pitch": 78.0,
+					"beat": 15,
+					"pitch": 78,
 					"duration": 0.49166666666666664,
 					"lane": "W",
 					"type": "tap",
-					"offset": 492222.0,
-					"bytes": 22980.0
+					"offset": 492222,
+					"bytes": 22980
+				},
+				{
+					"beat": 16,
+					"pitch": 73,
+					"duration": 0.49166666666666664,
+					"lane": "W",
+					"type": "tap",
+					"offset": 0,
+					"bytes": 22980
+				},
+				{
+					"beat": 17,
+					"pitch": 78,
+					"duration": 0.9916666666666668,
+					"lane": "W",
+					"type": "tap",
+					"offset": 22980,
+					"bytes": 40980
+				},
+				{
+					"beat": 18,
+					"pitch": 80,
+					"duration": 0.49166666666666664,
+					"lane": "W",
+					"type": "tap",
+					"offset": 63960,
+					"bytes": 22980
+				},
+				{
+					"beat": 19,
+					"pitch": 76,
+					"duration": 0.9916666666666668,
+					"lane": "W",
+					"type": "tap",
+					"offset": 86940,
+					"bytes": 40980
+				},
+				{
+					"beat": 20,
+					"pitch": 74,
+					"duration": 1.9916666666666667,
+					"lane": "W",
+					"type": "hold",
+					"offset": 127920,
+					"bytes": 76980
+				},
+				{
+					"beat": 22,
+					"pitch": 38,
+					"duration": 0.44166666666666665,
+					"lane": "S",
+					"type": "tap",
+					"bols": [
+						36,
+						38
+					],
+					"offset": 204900,
+					"bytes": 20640
+				},
+				{
+					"beat": 24,
+					"pitch": 78,
+					"duration": 0.49166666666666664,
+					"lane": "A",
+					"type": "tap",
+					"offset": 262980,
+					"bytes": 22980
+				},
+				{
+					"beat": 25,
+					"pitch": 83,
+					"duration": 0.9916666666666668,
+					"lane": "A",
+					"type": "tap",
+					"offset": 285960,
+					"bytes": 40980
+				},
+				{
+					"beat": 26,
+					"pitch": 85,
+					"duration": 0.9916666666666668,
+					"lane": "A",
+					"type": "tap",
+					"offset": 326940,
+					"bytes": 40980
+				},
+				{
+					"beat": 27,
+					"pitch": 76,
+					"duration": 0.9916666666666668,
+					"lane": "W",
+					"type": "tap",
+					"offset": 86940,
+					"bytes": 40980
+				},
+				{
+					"beat": 28,
+					"pitch": 74,
+					"duration": 0.4266666666666667,
+					"lane": "W",
+					"type": "tap",
+					"offset": 515202,
+					"bytes": 15360
 				}
 			]
 		},
 		{
 			"name": "Raga Kafi",
 			"raga": "Raga Kafi",
-			"bpm": 85.0,
-			"beats": 16.0,
-			"approach_beats": 2.0,
-			"target": 12.0,
+			"bpm": 85,
+			"beats": 29.166656249999996,
+			"approach_beats": 3,
+			"target": 12,
 			"source": "Swara Sound Kafi Romance - Sitar Lead - Raag Kafi - 85 BPM C#.mid",
 			"tabla": "Swara Sound Tabla Rupak - 85 BPM.mid",
 			"notes": [
 				{
-					"beat": 0.0,
-					"pitch": 61.0,
+					"beat": 0,
+					"pitch": 61,
 					"duration": 0.49166666666666664,
 					"lane": "A",
 					"type": "tap",
-					"offset": 0.0,
-					"bytes": 21940.0
+					"offset": 0,
+					"bytes": 21940
 				},
 				{
-					"beat": 1.0,
-					"pitch": 64.0,
+					"beat": 1,
+					"pitch": 64,
 					"duration": 0.9916666666666668,
 					"lane": "A",
 					"type": "tap",
-					"offset": 21940.0,
-					"bytes": 38880.0
+					"offset": 21940,
+					"bytes": 38880
 				},
 				{
-					"beat": 2.0,
-					"pitch": 66.0,
+					"beat": 2,
+					"pitch": 66,
 					"duration": 0.9916666666666668,
 					"lane": "A",
 					"type": "hold",
-					"offset": 60820.0,
-					"bytes": 38880.0
+					"offset": 60820,
+					"bytes": 38880
 				},
 				{
-					"beat": 3.0,
-					"pitch": 68.0,
+					"beat": 3,
+					"pitch": 68,
 					"duration": 0.49166666666666664,
 					"lane": "A",
 					"type": "tap",
-					"offset": 99700.0,
-					"bytes": 21940.0
+					"offset": 99700,
+					"bytes": 21940
 				},
 				{
-					"beat": 4.0,
-					"pitch": 64.0,
+					"beat": 4,
+					"pitch": 64,
 					"duration": 0.9916666666666668,
 					"lane": "W",
 					"type": "tap",
-					"offset": 121640.0,
-					"bytes": 38880.0
+					"offset": 121640,
+					"bytes": 38880
 				},
 				{
-					"beat": 5.0,
-					"pitch": 63.0,
+					"beat": 5,
+					"pitch": 63,
 					"duration": 0.49166666666666664,
 					"lane": "W",
 					"type": "tap",
-					"offset": 160520.0,
-					"bytes": 21940.0
+					"offset": 160520,
+					"bytes": 21940
 				},
 				{
-					"beat": 6.0,
-					"pitch": 38.0,
+					"beat": 6,
+					"pitch": 38,
 					"duration": 0.8916666666666667,
 					"lane": "S",
 					"type": "tap",
 					"bols": [
-						38.0
+						38
 					],
-					"offset": 182460.0,
-					"bytes": 20640.0
+					"offset": 182460,
+					"bytes": 20640
 				},
 				{
 					"beat": 6.5,
-					"pitch": 49.0,
+					"pitch": 49,
 					"duration": 0.5,
 					"lane": "D",
 					"type": "tap",
-					"offset": 203100.0,
-					"bytes": 37440.0
+					"offset": 203100,
+					"bytes": 37440
 				},
 				{
-					"beat": 7.0,
-					"pitch": 61.0,
-					"duration": 0.9916666666666668,
-					"lane": "W",
-					"type": "tap",
-					"offset": 240540.0,
-					"bytes": 38880.0
-				},
-				{
-					"beat": 8.0,
-					"pitch": 66.0,
+					"beat": 8,
+					"pitch": 66,
 					"duration": 0.49166666666666664,
 					"lane": "A",
 					"type": "tap",
-					"offset": 279420.0,
-					"bytes": 21940.0
+					"offset": 279420,
+					"bytes": 21940
 				},
 				{
-					"beat": 8.5,
-					"pitch": 68.0,
-					"duration": 0.49166666666666664,
-					"lane": "A",
-					"type": "tap",
-					"offset": 301360.0,
-					"bytes": 21940.0
-				},
-				{
-					"beat": 9.0,
-					"pitch": 70.0,
+					"beat": 9,
+					"pitch": 70,
 					"duration": 0.9916666666666668,
 					"lane": "A",
 					"type": "hold",
-					"offset": 323300.0,
-					"bytes": 38880.0
+					"offset": 323300,
+					"bytes": 38880
 				},
 				{
-					"beat": 10.0,
-					"pitch": 39.0,
+					"beat": 10,
+					"pitch": 39,
 					"duration": 0.8916666666666667,
 					"lane": "S",
 					"type": "tap",
 					"bols": [
-						36.0,
-						39.0
+						36,
+						39
 					],
-					"offset": 362180.0,
-					"bytes": 20640.0
+					"offset": 362180,
+					"bytes": 20640
 				},
 				{
-					"beat": 11.0,
-					"pitch": 73.0,
+					"beat": 11,
+					"pitch": 73,
 					"duration": 0.9916666666666668,
 					"lane": "A",
 					"type": "tap",
-					"offset": 382820.0,
-					"bytes": 38880.0
+					"offset": 382820,
+					"bytes": 38880
 				},
 				{
-					"beat": 12.0,
-					"pitch": 71.0,
+					"beat": 12,
+					"pitch": 71,
 					"duration": 0.49166666666666664,
 					"lane": "W",
 					"type": "tap",
-					"offset": 421700.0,
-					"bytes": 21940.0
+					"offset": 421700,
+					"bytes": 21940
 				},
 				{
-					"beat": 12.5,
-					"pitch": 70.0,
-					"duration": 0.49166666666666664,
-					"lane": "W",
-					"type": "tap",
-					"offset": 443640.0,
-					"bytes": 21940.0
-				},
-				{
-					"beat": 13.0,
-					"pitch": 68.0,
+					"beat": 13,
+					"pitch": 68,
 					"duration": 0.9916666666666668,
 					"lane": "W",
 					"type": "tap",
-					"offset": 465580.0,
-					"bytes": 38880.0
+					"offset": 465580,
+					"bytes": 38880
 				},
 				{
-					"beat": 14.0,
-					"pitch": 39.0,
+					"beat": 14,
+					"pitch": 39,
 					"duration": 0.8916666666666667,
 					"lane": "S",
 					"type": "tap",
 					"bols": [
-						39.0
+						39
 					],
-					"offset": 504460.0,
-					"bytes": 20640.0
+					"offset": 504460,
+					"bytes": 20640
 				},
 				{
-					"beat": 15.0,
-					"pitch": 63.0,
+					"beat": 15,
+					"pitch": 63,
 					"duration": 0.9916666666666668,
 					"lane": "W",
 					"type": "tap",
-					"offset": 525100.0,
-					"bytes": 38880.0
+					"offset": 525100,
+					"bytes": 38880
+				},
+				{
+					"beat": 16,
+					"pitch": 61,
+					"duration": 0.49166666666666664,
+					"lane": "A",
+					"type": "tap",
+					"offset": 0,
+					"bytes": 21940
+				},
+				{
+					"beat": 17,
+					"pitch": 64,
+					"duration": 0.9916666666666668,
+					"lane": "A",
+					"type": "tap",
+					"offset": 21940,
+					"bytes": 38880
+				},
+				{
+					"beat": 18,
+					"pitch": 66,
+					"duration": 0.9916666666666668,
+					"lane": "A",
+					"type": "hold",
+					"offset": 60820,
+					"bytes": 38880
+				},
+				{
+					"beat": 19,
+					"pitch": 68,
+					"duration": 0.49166666666666664,
+					"lane": "A",
+					"type": "tap",
+					"offset": 99700,
+					"bytes": 21940
+				},
+				{
+					"beat": 20,
+					"pitch": 64,
+					"duration": 0.9916666666666668,
+					"lane": "W",
+					"type": "tap",
+					"offset": 121640,
+					"bytes": 38880
+				},
+				{
+					"beat": 21,
+					"pitch": 63,
+					"duration": 0.49166666666666664,
+					"lane": "W",
+					"type": "tap",
+					"offset": 160520,
+					"bytes": 21940
+				},
+				{
+					"beat": 22,
+					"pitch": 38,
+					"duration": 0.8916666666666667,
+					"lane": "S",
+					"type": "tap",
+					"bols": [
+						38
+					],
+					"offset": 182460,
+					"bytes": 20640
+				},
+				{
+					"beat": 23,
+					"pitch": 61,
+					"duration": 0.9916666666666668,
+					"lane": "W",
+					"type": "tap",
+					"offset": 240540,
+					"bytes": 38880
+				},
+				{
+					"beat": 24,
+					"pitch": 66,
+					"duration": 0.49166666666666664,
+					"lane": "A",
+					"type": "tap",
+					"offset": 279420,
+					"bytes": 21940
+				},
+				{
+					"beat": 25,
+					"pitch": 70,
+					"duration": 0.9916666666666668,
+					"lane": "A",
+					"type": "hold",
+					"offset": 323300,
+					"bytes": 38880
+				},
+				{
+					"beat": 26,
+					"pitch": 39,
+					"duration": 0.8916666666666667,
+					"lane": "S",
+					"type": "tap",
+					"bols": [
+						36,
+						39
+					],
+					"offset": 362180,
+					"bytes": 20640
+				},
+				{
+					"beat": 27,
+					"pitch": 63,
+					"duration": 0.9916666666666668,
+					"lane": "W",
+					"type": "tap",
+					"offset": 525100,
+					"bytes": 38880
+				},
+				{
+					"beat": 28,
+					"pitch": 61,
+					"duration": 0.49166666666666664,
+					"lane": "A",
+					"type": "tap",
+					"offset": 0,
+					"bytes": 21940
 				}
 			]
 		},
 		{
 			"name": "Bhairav Sunrise",
 			"raga": "Raga Bhairav",
-			"bpm": 90.0,
-			"beats": 16.0,
-			"approach_beats": 2.0,
-			"target": 17.0,
+			"bpm": 90,
+			"beats": 30,
+			"approach_beats": 3,
+			"target": 14,
 			"source": "Swara Sound Bhairav Sunrise - Santoor Lead - Raag Bhairav - 90 BPM C.mid",
 			"tabla": "Swara Sound Tabla Teentaal - 90 BPM.mid",
 			"notes": [
 				{
-					"beat": 0.0,
-					"pitch": 72.0,
+					"beat": 0,
+					"pitch": 72,
 					"duration": 0.49166666666666664,
 					"lane": "W",
 					"type": "tap",
-					"offset": 0.0,
-					"bytes": 21014.0
+					"offset": 0,
+					"bytes": 21014
 				},
 				{
-					"beat": 1.0,
-					"pitch": 76.0,
+					"beat": 1,
+					"pitch": 76,
 					"duration": 0.49166666666666664,
 					"lane": "W",
 					"type": "tap",
-					"offset": 21014.0,
-					"bytes": 21014.0
+					"offset": 21014,
+					"bytes": 21014
 				},
 				{
-					"beat": 2.0,
-					"pitch": 39.0,
+					"beat": 2,
+					"pitch": 39,
 					"duration": 0.8916666666666667,
 					"lane": "S",
 					"type": "tap",
 					"bols": [
-						36.0,
-						39.0
+						36,
+						39
 					],
-					"offset": 42028.0,
-					"bytes": 20640.0
+					"offset": 42028,
+					"bytes": 20640
 				},
 				{
-					"beat": 3.0,
-					"pitch": 80.0,
+					"beat": 3,
+					"pitch": 80,
 					"duration": 0.49166666666666664,
-					"lane": "A",
+					"lane": "W",
 					"type": "tap",
-					"offset": 62668.0,
-					"bytes": 21014.0
+					"offset": 291472,
+					"bytes": 21014
 				},
 				{
-					"beat": 3.5,
-					"pitch": 79.0,
-					"duration": 0.49166666666666664,
-					"lane": "A",
-					"type": "tap",
-					"offset": 83682.0,
-					"bytes": 21014.0
-				},
-				{
-					"beat": 4.0,
-					"pitch": 77.0,
+					"beat": 4,
+					"pitch": 77,
 					"duration": 0.49166666666666664,
 					"lane": "W",
 					"type": "hold",
-					"offset": 104696.0,
-					"bytes": 21014.0
+					"offset": 104696,
+					"bytes": 21014
 				},
 				{
-					"beat": 4.5,
-					"pitch": 76.0,
-					"duration": 0.49166666666666664,
-					"lane": "W",
-					"type": "tap",
-					"offset": 125710.0,
-					"bytes": 21014.0
-				},
-				{
-					"beat": 5.0,
-					"pitch": 73.0,
+					"beat": 5,
+					"pitch": 73,
 					"duration": 0.23125,
 					"lane": "W",
 					"type": "tap",
-					"offset": 146724.0,
-					"bytes": 14880.0
+					"offset": 146724,
+					"bytes": 14880
 				},
 				{
-					"beat": 5.5,
-					"pitch": 73.0,
-					"duration": 0.23125,
-					"lane": "W",
-					"type": "tap",
-					"offset": 161604.0,
-					"bytes": 14880.0
-				},
-				{
-					"beat": 6.0,
-					"pitch": 48.0,
+					"beat": 6,
+					"pitch": 48,
 					"duration": 0.5,
 					"lane": "D",
 					"type": "tap",
-					"offset": 176484.0,
-					"bytes": 37440.0
+					"offset": 176484,
+					"bytes": 37440
 				},
 				{
-					"beat": 6.5,
-					"pitch": 72.0,
-					"duration": 0.23125,
-					"lane": "A",
-					"type": "tap",
-					"offset": 213924.0,
-					"bytes": 14880.0
-				},
-				{
-					"beat": 7.0,
-					"pitch": 38.0,
+					"beat": 7,
+					"pitch": 38,
 					"duration": 0.8916666666666667,
 					"lane": "S",
 					"type": "tap",
 					"bols": [
-						36.0,
-						38.0
+						36,
+						38
 					],
-					"offset": 228804.0,
-					"bytes": 20640.0
+					"offset": 228804,
+					"bytes": 20640
 				},
 				{
-					"beat": 8.0,
-					"pitch": 76.0,
+					"beat": 8,
+					"pitch": 76,
 					"duration": 0.49166666666666664,
 					"lane": "W",
 					"type": "tap",
-					"offset": 249444.0,
-					"bytes": 21014.0
+					"offset": 249444,
+					"bytes": 21014
 				},
 				{
-					"beat": 8.5,
-					"pitch": 77.0,
+					"beat": 9,
+					"pitch": 80,
 					"duration": 0.49166666666666664,
 					"lane": "W",
 					"type": "tap",
-					"offset": 270458.0,
-					"bytes": 21014.0
+					"offset": 291472,
+					"bytes": 21014
 				},
 				{
-					"beat": 9.0,
-					"pitch": 80.0,
-					"duration": 0.49166666666666664,
-					"lane": "W",
-					"type": "tap",
-					"offset": 291472.0,
-					"bytes": 21014.0
-				},
-				{
-					"beat": 9.5,
-					"pitch": 83.0,
-					"duration": 0.49166666666666664,
-					"lane": "W",
-					"type": "tap",
-					"offset": 312486.0,
-					"bytes": 21014.0
-				},
-				{
-					"beat": 10.0,
-					"pitch": 84.0,
+					"beat": 10,
+					"pitch": 84,
 					"duration": 0.23125,
 					"lane": "A",
 					"type": "tap",
-					"offset": 333500.0,
-					"bytes": 14880.0
+					"offset": 333500,
+					"bytes": 14880
 				},
 				{
-					"beat": 10.5,
-					"pitch": 84.0,
-					"duration": 0.23125,
-					"lane": "A",
-					"type": "tap",
-					"offset": 348380.0,
-					"bytes": 14880.0
-				},
-				{
-					"beat": 11.0,
-					"pitch": 85.0,
+					"beat": 11,
+					"pitch": 85,
 					"duration": 0.49166666666666664,
 					"lane": "A",
 					"type": "tap",
-					"offset": 363260.0,
-					"bytes": 21014.0
+					"offset": 363260,
+					"bytes": 21014
 				},
 				{
-					"beat": 11.5,
-					"pitch": 84.0,
-					"duration": 0.49166666666666664,
-					"lane": "A",
-					"type": "tap",
-					"offset": 384274.0,
-					"bytes": 21014.0
-				},
-				{
-					"beat": 12.0,
-					"pitch": 83.0,
+					"beat": 12,
+					"pitch": 83,
 					"duration": 0.49166666666666664,
 					"lane": "W",
 					"type": "tap",
-					"offset": 405288.0,
-					"bytes": 21014.0
+					"offset": 405288,
+					"bytes": 21014
 				},
 				{
-					"beat": 12.5,
-					"pitch": 80.0,
-					"duration": 0.49166666666666664,
-					"lane": "W",
-					"type": "hold",
-					"offset": 426302.0,
-					"bytes": 21014.0
-				},
-				{
-					"beat": 13.0,
-					"pitch": 39.0,
+					"beat": 13,
+					"pitch": 39,
 					"duration": 0.8916666666666667,
 					"lane": "S",
 					"type": "tap",
 					"bols": [
-						36.0,
-						39.0
+						36,
+						39
 					],
-					"offset": 447316.0,
-					"bytes": 20640.0
+					"offset": 447316,
+					"bytes": 20640
 				},
 				{
-					"beat": 14.0,
-					"pitch": 77.0,
+					"beat": 14,
+					"pitch": 77,
 					"duration": 0.49166666666666664,
 					"lane": "A",
 					"type": "tap",
-					"offset": 467956.0,
-					"bytes": 21014.0
+					"offset": 467956,
+					"bytes": 21014
 				},
 				{
 					"beat": 14.5,
-					"pitch": 76.0,
+					"pitch": 76,
 					"duration": 0.49166666666666664,
 					"lane": "A",
 					"type": "tap",
-					"offset": 488970.0,
-					"bytes": 21014.0
+					"offset": 488970,
+					"bytes": 21014
 				},
 				{
-					"beat": 15.0,
-					"pitch": 73.0,
+					"beat": 15,
+					"pitch": 73,
 					"duration": 0.49166666666666664,
 					"lane": "A",
 					"type": "tap",
-					"offset": 509984.0,
-					"bytes": 21014.0
+					"offset": 509984,
+					"bytes": 21014
 				},
 				{
-					"beat": 15.5,
-					"pitch": 72.0,
+					"beat": 16,
+					"pitch": 72,
+					"duration": 0.49166666666666664,
+					"lane": "W",
+					"type": "tap",
+					"offset": 0,
+					"bytes": 21014
+				},
+				{
+					"beat": 17,
+					"pitch": 76,
+					"duration": 0.49166666666666664,
+					"lane": "W",
+					"type": "tap",
+					"offset": 21014,
+					"bytes": 21014
+				},
+				{
+					"beat": 18,
+					"pitch": 39,
+					"duration": 0.8916666666666667,
+					"lane": "S",
+					"type": "tap",
+					"bols": [
+						36,
+						39
+					],
+					"offset": 42028,
+					"bytes": 20640
+				},
+				{
+					"beat": 19,
+					"pitch": 80,
+					"duration": 0.49166666666666664,
+					"lane": "W",
+					"type": "tap",
+					"offset": 291472,
+					"bytes": 21014
+				},
+				{
+					"beat": 20,
+					"pitch": 77,
+					"duration": 0.49166666666666664,
+					"lane": "W",
+					"type": "hold",
+					"offset": 104696,
+					"bytes": 21014
+				},
+				{
+					"beat": 21,
+					"pitch": 73,
+					"duration": 0.23125,
+					"lane": "W",
+					"type": "tap",
+					"offset": 146724,
+					"bytes": 14880
+				},
+				{
+					"beat": 22,
+					"pitch": 72,
+					"duration": 0.49166666666666664,
+					"lane": "W",
+					"type": "tap",
+					"offset": 0,
+					"bytes": 21014
+				},
+				{
+					"beat": 23,
+					"pitch": 38,
+					"duration": 0.8916666666666667,
+					"lane": "S",
+					"type": "tap",
+					"bols": [
+						36,
+						38
+					],
+					"offset": 228804,
+					"bytes": 20640
+				},
+				{
+					"beat": 24,
+					"pitch": 76,
+					"duration": 0.49166666666666664,
+					"lane": "W",
+					"type": "tap",
+					"offset": 249444,
+					"bytes": 21014
+				},
+				{
+					"beat": 25,
+					"pitch": 80,
+					"duration": 0.49166666666666664,
+					"lane": "W",
+					"type": "tap",
+					"offset": 291472,
+					"bytes": 21014
+				},
+				{
+					"beat": 26,
+					"pitch": 77,
 					"duration": 0.49166666666666664,
 					"lane": "A",
 					"type": "tap",
-					"offset": 530998.0,
-					"bytes": 21014.0
+					"offset": 467956,
+					"bytes": 21014
+				},
+				{
+					"beat": 27,
+					"pitch": 76,
+					"duration": 0.49166666666666664,
+					"lane": "A",
+					"type": "tap",
+					"offset": 488970,
+					"bytes": 21014
+				},
+				{
+					"beat": 28,
+					"pitch": 73,
+					"duration": 0.49166666666666664,
+					"lane": "A",
+					"type": "tap",
+					"offset": 509984,
+					"bytes": 21014
+				},
+				{
+					"beat": 29,
+					"pitch": 72,
+					"duration": 0.49166666666666664,
+					"lane": "W",
+					"type": "tap",
+					"offset": 0,
+					"bytes": 21014
 				}
 			]
 		}
 	],
 	"previews": {
 		"sa": {
-			"offset": 0.0,
-			"bytes": 48000.0
+			"offset": 0,
+			"bytes": 48000
 		},
 		"re": {
-			"offset": 48000.0,
-			"bytes": 48000.0
+			"offset": 48000,
+			"bytes": 48000
 		},
 		"dha": {
-			"offset": 96000.0,
-			"bytes": 48000.0
+			"offset": 96000,
+			"bytes": 48000
 		},
 		"ni": {
-			"offset": 144000.0,
-			"bytes": 48000.0
+			"offset": 144000,
+			"bytes": 48000
 		},
 		"ga": {
-			"offset": 192000.0,
-			"bytes": 48000.0
+			"offset": 192000,
+			"bytes": 48000
 		},
 		"ma": {
-			"offset": 240000.0,
-			"bytes": 48000.0
+			"offset": 240000,
+			"bytes": 48000
 		},
 		"pa": {
-			"offset": 288000.0,
-			"bytes": 48000.0
+			"offset": 288000,
+			"bytes": 48000
 		},
 		"drone_sa": {
-			"offset": 336000.0,
-			"bytes": 48000.0
+			"offset": 336000,
+			"bytes": 48000
 		},
 		"drone_pa": {
-			"offset": 384000.0,
-			"bytes": 48000.0
+			"offset": 384000,
+			"bytes": 48000
 		},
 		"dhin": {
-			"offset": 432000.0,
-			"bytes": 32642.0
+			"offset": 432000,
+			"bytes": 32642
 		},
 		"na": {
-			"offset": 464642.0,
-			"bytes": 32642.0
+			"offset": 464642,
+			"bytes": 32642
 		},
 		"te": {
-			"offset": 497284.0,
-			"bytes": 32642.0
+			"offset": 497284,
+			"bytes": 32642
 		}
 	}
 }
