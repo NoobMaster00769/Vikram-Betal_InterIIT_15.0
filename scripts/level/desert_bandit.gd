@@ -23,6 +23,8 @@ const FOOT_GROUP_SPACING := 14.0
 const FOOT_GROUP_REACH := 53.0
 const HORSE_STEP_SOUNDS := [preload("res://assets/audio/movement/step_horse_1.wav"), preload("res://assets/audio/movement/step_horse_2.wav")]
 const HORSE_STEP_RANGE := 360.0
+const ENEMY_HOOF_VOLUME_DB := -21.0
+const MAX_ENEMY_HOOF_VOICES := 2
 
 @export var skin: String = "Short-Hair"
 @export var coat: String = "Deep-Brown"
@@ -108,7 +110,8 @@ func _ready() -> void:
 		for index in HORSE_STEP_SOUNDS.size():
 			var step := AudioStreamPlayer2D.new()
 			step.stream = HORSE_STEP_SOUNDS[index]
-			step.volume_db = -1.0
+			step.volume_db = ENEMY_HOOF_VOLUME_DB
+			step.add_to_group("enemy_horse_hoof_audio")
 			step.max_distance = HORSE_STEP_RANGE
 			step.attenuation = 3.0
 			add_child(step)
@@ -179,6 +182,17 @@ func _on_horse_step_frame_changed() -> void:
 		return
 	if sprite.animation != &"run" or sprite.frame not in [1, 5] or not is_on_floor() or absf(velocity.x) < 8.0:
 		return
+	if not is_instance_valid(target) or global_position.distance_to(target.global_position) > HORSE_STEP_RANGE:
+		return
+	# Keep the player's horse in front. Limit enemy tails across the whole fight.
+	var active_voices := 0
+	for voice: Node in get_tree().get_nodes_in_group("enemy_horse_hoof_audio"):
+		if voice.get_parent() != self and voice.playing:
+			active_voices += 1
+	if active_voices >= MAX_ENEMY_HOOF_VOICES:
+		return
+	for voice: AudioStreamPlayer2D in _horse_step_players:
+		voice.stop()
 	var step := _horse_step_players[_horse_step_index]
 	_horse_step_index = (_horse_step_index + 1) % _horse_step_players.size()
 	step.play()
