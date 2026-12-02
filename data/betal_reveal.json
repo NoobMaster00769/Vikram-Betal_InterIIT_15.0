@@ -56,10 +56,12 @@
       }
     },
     "score": {
-      "path": "res://assets/audio/licensed/betal_reveal.ogg",
-      "volume_db": 0,
-      "fade_in": 0.35,
-      "bus": "Master"
+      "path": "res://assets/audio/mixed/betal_reveal.ogg",
+      "volume_db": -1.0,
+      "fade_in": 1.5,
+      "bus": "Master",
+      "fade_out": 1.8,
+      "crossfade": 1.2
     }
   },
   "scenes": [
@@ -295,7 +297,7 @@
           "path": "res://assets/audio/finale/drone.wav",
           "bus": "Master",
           "loop": true,
-          "volume_db": -24.0,
+          "volume_db": -30,
           "fade_in": 1
         },
         {
@@ -306,7 +308,7 @@
           "path": "res://assets/audio/finale/heartbeat.wav",
           "bus": "Master",
           "loop": true,
-          "volume_db": -24.0
+          "volume_db": -30
         }
       ],
       "score_time": 0
@@ -482,7 +484,7 @@
         }
       ],
       "audio": [],
-      "score_time": 6.25
+      "score_time": 9.3214
     },
     {
       "id": "R2",
@@ -795,7 +797,8 @@
           "path": null,
           "bus": "Master",
           "loop": false,
-          "duration": 0.4
+          "duration": 0.4,
+          "volume_db": -30
         },
         {
           "t": 0,
@@ -804,7 +807,8 @@
           "type": "sfx",
           "path": null,
           "bus": "Master",
-          "loop": false
+          "loop": false,
+          "volume_db": -30
         },
         {
           "t": 0,
@@ -814,7 +818,7 @@
           "path": "res://assets/audio/finale/dark_chant.wav",
           "bus": "Master",
           "loop": true,
-          "volume_db": -25.0,
+          "volume_db": -30,
           "fade_in": 2
         },
         {
@@ -825,7 +829,7 @@
           "path": "res://assets/audio/finale/ritual_drums.wav",
           "bus": "Master",
           "loop": true,
-          "volume_db": -24.0,
+          "volume_db": -30,
           "fade_in": 3
         },
         {
@@ -835,7 +839,8 @@
           "type": "sfx",
           "path": null,
           "bus": "Master",
-          "loop": false
+          "loop": false,
+          "volume_db": -30
         },
         {
           "t": 10.8,
@@ -844,7 +849,8 @@
           "type": "sfx",
           "path": null,
           "bus": "Master",
-          "loop": false
+          "loop": false,
+          "volume_db": -30
         },
         {
           "t": 10.95,
@@ -854,7 +860,7 @@
           "path": "res://assets/audio/finale/heartbeat.wav",
           "bus": "Master",
           "loop": false,
-          "volume_db": -24.0
+          "volume_db": -30
         }
       ],
       "text": [
@@ -873,7 +879,7 @@
           "fade_out": 0.4
         }
       ],
-      "score_time": 13.65
+      "score_time": 19.1234
     },
     {
       "id": "R3",
@@ -1192,7 +1198,8 @@
           "type": "sfx",
           "path": null,
           "bus": "Master",
-          "loop": false
+          "loop": false,
+          "volume_db": -30
         },
         {
           "t": 0,
@@ -1213,7 +1220,7 @@
           "path": "res://assets/audio/finale/drone.wav",
           "bus": "Master",
           "loop": true,
-          "volume_db": -27.0,
+          "volume_db": -30,
           "fade_in": 1
         },
         {
@@ -1264,10 +1271,11 @@
           "path": null,
           "bus": "Master",
           "loop": false,
-          "duration": 0.7
+          "duration": 0.7,
+          "volume_db": -30
         }
       ],
-      "score_time": 26.05
+      "score_time": 35.3984
     }
   ]
 }

@@ -232,15 +232,6 @@ func can_start_archer_shot() -> bool:
 func _archer_can_retreat(toward: float) -> bool:
 	return global_position.x > fight.arena_left + 20.0 if toward > 0.0 else global_position.x < fight.arena_right - 20.0
 
-func _draw() -> void:
-	if kind != "archer" or state != "attack" or hit_done:
-		return
-	var bow := Vector2(facing * 15.0, -23.0)
-	var direction := bow.direction_to(to_local(aim))
-	var tint := Color("f1cb80")
-	draw_line(bow, bow + direction * 21.0, Color(tint, 0.65), 1.0)
-	draw_circle(bow, 2.0, tint)
-
 func _play_movement() -> void:
 	if state != "idle":
 		return

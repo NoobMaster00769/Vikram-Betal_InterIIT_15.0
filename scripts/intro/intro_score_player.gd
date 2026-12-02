@@ -5,9 +5,11 @@ var ramps: Array[Tween] = []
 var current: int = 0
 var target_db: float = -2.0
 var fade_in: float = .35
+var crossfade: float = 1.2
 var last_marker: float = 0.0
 var keep_playing: bool = false
 var continuation: bool = false
+var continue_next_sync: bool = false
 var stream_path: String = ""
 
 func configure(data: Dictionary) -> void:
@@ -23,7 +25,8 @@ func configure(data: Dictionary) -> void:
 	if stream is AudioStreamOggVorbis:
 		(stream as AudioStreamOggVorbis).loop = false
 	target_db = float(data.get("volume_db", -2))
-	fade_in = float(data.get("fade_in", .35))
+	fade_in = maxf(.8, float(data.get("fade_in", 1.5)))
+	crossfade = maxf(.4, float(data.get("crossfade", 1.2)))
 	var bus: String = str(data.get("bus", "Master"))
 	for index: int in range(2):
 		var voice: AudioStreamPlayer = AudioStreamPlayer.new()
@@ -40,25 +43,29 @@ func clear_ramps() -> void:
 			ramp.kill()
 	ramps.clear()
 
-func sync_scene(marker: float) -> void:
+func sync_scene(marker: float, continuous: bool = false) -> void:
 	last_marker = marker
+	var preserve_playback: bool = continuous or continue_next_sync
+	continue_next_sync = false
 	if voices.is_empty():
 		return
 	var playing: AudioStreamPlayer = voices[current]
-	# Keep the continuous performance through dips. Seek only for jumps or substantial drift.
-	if playing.playing and absf(playing.get_playback_position() - marker) < .18:
+	# Captions can slow the visual clock. A normal shot change must never rewind music.
+	if playing.playing and (preserve_playback or absf(playing.get_playback_position() - marker) < .18):
 		return
 	clear_ramps()
 	var outgoing: AudioStreamPlayer = playing
 	current = 1-current
 	var incoming: AudioStreamPlayer = voices[current]
 	incoming.stop()
-	incoming.volume_db = -70
+	incoming.volume_linear = 0.0
+	incoming.stream_paused = false
 	incoming.play(marker)
 	var ramp: Tween = create_tween().set_parallel()
-	ramp.tween_property(incoming,"volume_db",target_db,.08 if outgoing.playing else fade_in)
+	# Linear amplitude ramps avoid spending most of a dB fade almost inaudible.
+	ramp.tween_property(incoming,"volume_linear",db_to_linear(target_db),crossfade if outgoing.playing else fade_in).set_trans(Tween.TRANS_SINE)
 	if outgoing.playing:
-		ramp.tween_property(outgoing,"volume_db",-70.0,.08)
+		ramp.tween_property(outgoing,"volume_linear",0.0,crossfade).set_trans(Tween.TRANS_SINE)
 		ramp.chain().tween_callback(outgoing.stop)
 	ramps.append(ramp)
 
@@ -67,21 +74,24 @@ func fade_out(duration: float) -> void:
 	for voice: AudioStreamPlayer in voices:
 		if voice.playing:
 			var ramp: Tween = create_tween()
-			ramp.tween_property(voice,"volume_db",-70.0,maxf(.01,duration))
+			ramp.tween_property(voice,"volume_linear",0.0,maxf(.01,duration)).set_trans(Tween.TRANS_SINE)
 			ramp.tween_callback(voice.stop)
 			ramps.append(ramp)
 
 func stop() -> void:
 	clear_ramps()
+	continue_next_sync = false
 	for voice: AudioStreamPlayer in voices:
 		voice.stop()
+		voice.stream_paused = false
 		voice.volume_db = -70
 
 func consume_continuation() -> bool:
 	var carried: bool = continuation
 	continuation = false
+	continue_next_sync = carried
 	return carried
 
-func set_motion_paused(value: bool) -> void:
-	for voice: AudioStreamPlayer in voices:
-		voice.stream_paused = value
+func set_motion_paused(_value: bool) -> void:
+	# Hit stop freezes the picture, not the musical phrase or its fades.
+	pass

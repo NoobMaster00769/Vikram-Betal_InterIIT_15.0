@@ -28,10 +28,12 @@
       }
     },
     "score": {
-      "path": "res://assets/audio/licensed/ending_and_credits.ogg",
-      "volume_db": 0,
-      "fade_in": 0.35,
-      "bus": "Master"
+      "path": "res://assets/audio/mixed/ending_and_credits.ogg",
+      "volume_db": -1.0,
+      "fade_in": 1.5,
+      "bus": "Master",
+      "fade_out": 1.8,
+      "crossfade": 1.2
     }
   },
   "scenes": [
@@ -143,7 +145,7 @@
           }
         ]
       },
-      "score_time": 43.975
+      "score_time": 47.8049
     }
   ]
 }

@@ -1,0 +1,44 @@
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+
+[godot_ai game_helper] registered mcp capture (debugger active=false, logger=true)
+PASS: Cinematic owns pause
+PASS: Missing texture produces a labeled placeholder
+PASS: All three scenes load
+PASS: Texture loaded: r2_bg
+PASS: Texture loaded: r2_mid
+PASS: Texture loaded: g_sigil
+PASS: Texture loaded: s03_fg
+PASS: Texture loaded: t_ascetic_welcome_0
+PASS: Texture loaded: t_ascetic_holding_6_4
+PASS: Texture loaded: t_ascetic_command_9_4
+PASS: Texture loaded: s05_carry_0
+PASS: Texture loaded: r0_carry_3_6
+PASS: Texture loaded: s02_vikram_6_4
+PASS: Texture loaded: t_pole_betal_9_6
+PASS: Texture loaded: r1_bg
+PASS: Texture loaded: r1_vikram
+PASS: Texture loaded: r2_bg
+PASS: Texture loaded: r2_mid
+PASS: Texture loaded: g_sigil
+PASS: Texture loaded: s03_fg
+PASS: Texture loaded: t_pole_betal_0
+PASS: Texture loaded: s02_vikram_0
+PASS: Texture loaded: t_vikram_strike_6_2
+PASS: Texture loaded: s02_vikram_8_8
+PASS: Texture loaded: t_ascetic_command_0
+PASS: Texture loaded: t_ascetic_kneel_5_2
+PASS: Texture loaded: t_ascetic_parry_7_1
+PASS: Texture loaded: t_ascetic_rising_8_7
+PASS: Physical staff clash and hit stop trigger together without a magical shield
+PASS: Hit stop freezes the motion timeline
+PASS: Sorcerer title appears
+PASS: Handoff contains configured finale state
+PASS: Overlay removed before handoff
+PASS: Normal finish emits cue, handoff, finish exactly once
+PASS: Normal finish restores unpaused state
+PASS: Handoff contains configured finale state
+PASS: Overlay removed before handoff
+PASS: Holding a key skips and preserves required signal order
+PASS: Skip restores an already paused tree
+PASS: Story arena waits behind cinematic
+PASS: Story entry plays bow_trap

@@ -167,6 +167,7 @@ func start() -> void:
 	total_time = 0.0
 	held_inputs.clear()
 	skip_elapsed = 0.0
+	scene_index = -1
 	load_scene(capture_index() if loop_capture else 0)
 	black.color.a = 1.0
 	fade_tween = create_tween()
@@ -203,6 +204,7 @@ func capture_index() -> int:
 	return scenes.size() - 1
 
 func load_scene(index: int) -> void:
+	var continuous_music: bool = index == scene_index + 1 and scene_index >= 0
 	scene_index = clampi(index, 0, scenes.size() - 1)
 	scene_data = scenes[scene_index]
 	elapsed = 0.0
@@ -223,7 +225,7 @@ func load_scene(index: int) -> void:
 	else:
 		load_cut(0)
 	if score != null and active:
-		score.sync_scene(float(scene_data.get("score_time",0)))
+		score.sync_scene(float(scene_data.get("score_time",0)), continuous_music)
 	if not loop_capture and scene_index + 1 < scenes.size():
 		builder.prefetch(scenes[scene_index + 1])
 
@@ -383,6 +385,8 @@ func finish() -> void:
 		return
 	finishing = true
 	var finish_duration: float = float(scene_data.get("finish_fade", config.get("transition_seconds", 0.3)))
+	if score != null and not score.keep_playing:
+		finish_duration = maxf(finish_duration, float(config.get("score", {}).get("fade_out", 1.8)))
 	if score != null and not score.keep_playing:
 		score.fade_out(finish_duration)
 	if fade_tween != null:

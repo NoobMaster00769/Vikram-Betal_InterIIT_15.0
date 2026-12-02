@@ -68,7 +68,7 @@ func _process(delta: float) -> void:
 		position = hover_anchor + Vector2(0, sin(clock * 2) * 2.5)
 
 func _update_guide(delta: float) -> StringName:
-	var player_speed := follow_target.get_real_velocity().x if follow_target.control_enabled else 0.0
+	var player_speed := follow_target.get_real_velocity().x if follow_target.control_enabled or follow_target.cinematic_run_direction != 0.0 else 0.0
 	var player_direction := signf(player_speed) if absf(player_speed) > 1.0 else 0.0
 	if player_direction != 0.0 and player_direction != _requested_direction:
 		_requested_direction = player_direction
@@ -79,8 +79,6 @@ func _update_guide(delta: float) -> StringName:
 			_guide_direction = _requested_direction
 
 	var lead_x := follow_target.position.x + _guide_direction * GUIDE_LEAD
-	if _guide_direction < 0.0:
-		lead_x = maxf(lead_x, guide_destination.x)
 	# Hold position if chasing the old lead would make Betal fly backward mid-turn.
 	if _requested_direction != _guide_direction and (lead_x - hover_anchor.x) * _guide_direction < 0.0:
 		lead_x = hover_anchor.x

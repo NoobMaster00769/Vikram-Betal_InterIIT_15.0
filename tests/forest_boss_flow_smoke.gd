@@ -137,8 +137,34 @@ func run_checks() -> void:
 		if level.boss_transitioning:
 			break
 		await frames(1)
-	check(level.boss_transitioning and not player.control_enabled and paused and level.boss_fight == null, "Returning across the bridge pauses at the boss guide before combat")
-	var tutorial: CanvasLayer = level.tutorial_hud
+	check(level.boss_transitioning and not player.control_enabled and not paused and level.boss_fight == null, "Bridge crossing fades without opening the boss tutorial")
+	var crossing_x: float = player.position.x
+	var guide_crossing_x: float = guide.hover_anchor.x
+	await frames(10)
+	check(player.position.x < crossing_x - 10 and player.sprite.animation == &"Run", "Vikram keeps running across the bridge during the fade")
+	check(guide.sprite.animation == &"flight" and guide.hover_anchor.x < guide_crossing_x, "Betal keeps flying toward the boss through the bridge fade")
+	for index: int in range(180):
+		if current_scene != null and current_scene.scene_file_path == "res://scenes/levels/JungleBossArena.tscn":
+			break
+		await frames(1)
+	Input.action_release("vikram_left")
+	var arena: Node = current_scene
+	check(arena.scene_file_path == "res://scenes/levels/JungleBossArena.tscn", "The temporary cutscene handoff loads the production boss arena")
+	if arena.scene_file_path != "res://scenes/levels/JungleBossArena.tscn":
+		quit(1)
+		return
+	check(not arena.boss_fight.active and not arena.player.control_enabled, "Arena combat waits until the arrival fade is clear")
+	var arrival: Node
+	for child in arena.get_children():
+		if child.get_script() == load("res://scripts/cutscene/cutscene_player.gd"):
+			arrival = child
+	check(arrival != null and arrival.playing and arrival.sequence_id == "bow_trap", "The bridge leads into the boss introduction cinematic")
+	check(arena.tutorial_hud == null, "Boss tutorial stays hidden throughout the introduction")
+	if arrival != null:
+		arrival.renderer.finish()
+	await frames(30)
+	check(paused and not arena.boss_fight.active and not arena.player.control_enabled, "Tutorial opens after the cinematic while combat waits")
+	var tutorial: CanvasLayer = arena.tutorial_hud
 	check(tutorial.book.visible and tutorial.book.titles == ["The Ascetic", "Skeleton Guards", "Skeleton Archers", "Parry the Arrows", "Dash", "Tarnished Widow"], "The boss guide gives parry and dash separate pages")
 	await frames(85)
 	for page: int in range(1, tutorial.book.titles.size()):
@@ -162,38 +188,22 @@ func run_checks() -> void:
 			var preview: Control = tutorial.book.preview
 			preview.elapsed = 0.98
 			preview._pose()
-			check(preview.arrow.visible and preview.arrow.position.x < preview.hero.position.x and preview.dash_ghosts[0].visible, "Dash preview shows the arrow passing through Vikram's trail")
+			check(preview.arrow.visible and preview.arrow.position.x < preview.hero.position.x and preview.hero.animation == &"Dash", "Dash preview shows the arrow passing through the authored dash animation")
 			preview.elapsed = preview.ARCHER_DEMO_LENGTH + 1.10
 			preview._pose()
-			check(not preview.arrow.visible and preview.landing_zone.visible and preview.enemies[3].visible and preview.hero.flip_h and preview.dash_ghosts[0].visible, "Dash preview shows Vikram avoiding the Widow's marked landing")
+			check(not preview.arrow.visible and preview.landing_zone.visible and preview.enemies[3].visible and preview.hero.flip_h and preview.hero.animation == &"Dash", "Dash preview shows Vikram avoiding the Widow's marked landing")
 	tutorial.book.flip(1)
-	check(not paused and not player.control_enabled, "Done releases the book pause while the handoff holds movement")
+	check(paused and tutorial.book.visible and tutorial.book.closing and not tutorial.book.page_content.visible, "Done plays the closing animation before releasing the book pause")
+	await tutorial.book.closed
+	check(not paused and not arena.player.control_enabled and not arena.boss_fight.active, "Closing the guide keeps combat held until the tome lands")
+	check(not tutorial.book.paper_sound.playing and tutorial.has_node("TutorialFlightChime"), "Book flight uses a soft chime without paper noise")
 	await frames(55)
-	check(is_instance_valid(level.flow_cover), "The closed tome lands before the arena fade")
-	for index: int in range(180):
-		if current_scene != null and current_scene.scene_file_path == "res://scenes/levels/JungleBossArena.tscn":
-			break
-		await frames(1)
-	Input.action_release("vikram_left")
-	var arena: Node = current_scene
-	check(arena.scene_file_path == "res://scenes/levels/JungleBossArena.tscn", "The temporary cutscene handoff loads the production boss arena")
-	if arena.scene_file_path != "res://scenes/levels/JungleBossArena.tscn":
-		quit(1)
-		return
-	check(not arena.boss_fight.active and not arena.player.control_enabled, "Arena combat waits until the arrival fade is clear")
-	var arrival: Node
-	for child in arena.get_children():
-		if child.get_script() == load("res://scripts/cutscene/cutscene_player.gd"):
-			arrival = child
-	check(arrival != null and arrival.playing and arrival.sequence_id == "bow_trap", "The bridge leads into the boss introduction cinematic")
-	if arrival != null:
-		arrival.renderer.finish()
-	await frames(30)
 	check(arena.boss_fight.active and arena.player.control_enabled, "The boss fight begins after its introduction finishes")
 	check(arena.boss_fight.hud.visible and arena.tutorial_hud.tome.visible, "Combat and the guide HUD appear together")
 	arena.tutorial_hud.tome.pressed.emit()
 	check(paused and arena.tutorial_hud.book.visible and arena.tutorial_hud.book.page == 5, "The arena reopens the last combat lesson")
 	arena.tutorial_hud.book.close_book()
+	await arena.tutorial_hud.book.closed
 	check(not paused and arena.boss_fight.active and arena.player.control_enabled, "Closing a reopened lesson resumes the same fight")
 	check(is_instance_valid(arena.betal_companion) and arena.betal_companion.follow_target == null, "Betal hovers beside the arena starting position during the battle")
 	var anchor: Vector2 = arena.betal_companion.hover_anchor

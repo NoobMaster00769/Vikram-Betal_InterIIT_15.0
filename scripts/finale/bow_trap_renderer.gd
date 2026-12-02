@@ -8,6 +8,7 @@ var name_card: Control
 var emitted: Dictionary = {}
 var events: Array = []
 var event_cursor: int = 0
+var score_exit_started: bool = false
 
 func _init() -> void:
 	builder = BowBuilder.new()
@@ -23,6 +24,7 @@ func _ready() -> void:
 	if should_start: start()
 
 func load_scene(index: int) -> void:
+	score_exit_started = false
 	events = scenes[index].get("events", []).duplicate(true)
 	for layer_data: Dictionary in scenes[index].get("layers", []):
 		if not bool(layer_data.get("swap_flash",false)): continue
@@ -54,6 +56,12 @@ func _process(delta: float) -> void:
 		if skip_ring.progress >= 1: finish()
 		return
 	super._process(motion_delta)
+	# Let the score settle before the short impact flash hands control to combat.
+	if active and not finishing and not score_exit_started and score != null and scene_index == scenes.size()-1 and str(config.get("end_mode", "")) != "fade_black":
+		var remaining: float = (float(scene_data.duration) - elapsed) / maxf(.01, scene_playback_rate)
+		if remaining <= 1.8:
+			score_exit_started = true
+			score.fade_out(maxf(.01, remaining))
 
 func update_visuals(delta: float) -> void:
 	super.update_visuals(delta)

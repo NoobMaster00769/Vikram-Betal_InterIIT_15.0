@@ -8,11 +8,10 @@ signal fell
 const SKID_MIN_SPEED_RATIO := 0.6
 const SKID_PLANT_WINDOW := 0.05
 const SKID_CONTACT_X := 10.0
-const DASH_DURATION := 0.20
+const DASH_DURATION := 0.39
+const DASH_FRAME_TIMES := [0.06, 0.04, 0.04, 0.04, 0.04, 0.05, 0.06, 0.06]
+const DASH_INVULNERABILITY := 0.20
 const DASH_COOLDOWN := 0.42
-const DASH_GHOST_LIFE := 0.21
-const DASH_TRAIL_COLOR := Color("75beb0")
-const DASH_HIGHLIGHT := Color("f5dfae")
 
 @export var sword_damage: int = 1
 @export var run_speed: float = 115.0
@@ -36,6 +35,7 @@ var invulnerability: float = 0.0
 var hurt_motion: float = 0.0
 var impact_pause: float = 0.0
 var spawn_point: Vector2
+var cinematic_run_direction := 0.0
 var control_enabled: bool = true:
 	set(enabled):
 		control_enabled = enabled
@@ -59,11 +59,7 @@ var dash_left := 0.0
 var _dash_requested := false
 var _dash_cooldown := 0.0
 var _air_dash_spent := false
-var _dash_exit_y := 0.0
-var _dash_trail_distance := 0.0
-var _dash_reduced_motion := false
 var _dash_cue: AudioStreamWAV
-var _dash_sprite_scale := Vector2.ONE
 
 func _ready() -> void:
 	spawn_point = global_position
@@ -89,10 +85,10 @@ func _ready() -> void:
 	sprite.offset.x = -81
 	var frames := SpriteFrames.new()
 	frames.remove_animation("default")
-	for entry: Array in [["Idle", 10, 9.0, true], ["Run", 8, 13.0, true], ["Jump", 3, 10.0, false], ["Fall", 3, 10.0, false], ["Attack1", 7, 16.0, false], ["Attack2", 7, 17.0, false], ["Hit", 3, 12.0, false]]:
+	for entry: Array in [["Idle", 10, 9.0, true], ["Run", 8, 13.0, true], ["Dash", 8, 8.0 / DASH_DURATION, false], ["Jump", 3, 10.0, false], ["Fall", 3, 10.0, false], ["Attack1", 7, 16.0, false], ["Attack2", 7, 17.0, false], ["Hit", 3, 12.0, false]]:
 		var animation := StringName(entry[0])
 		frames.add_animation(animation)
-		frames.set_animation_speed(animation, entry[2])
+		frames.set_animation_speed(animation, 1.0 if animation == &"Dash" else entry[2])
 		frames.set_animation_loop(animation, entry[3])
 		var sheet_name: String = "Take hit" if animation == &"Hit" else String(animation)
 		var sheet: Texture2D = load("res://assets/vikram/rajput/%s.png" % sheet_name)
@@ -100,7 +96,7 @@ func _ready() -> void:
 			var frame := AtlasTexture.new()
 			frame.atlas = sheet
 			frame.region = Rect2(i * 162, 0, 162, 162)
-			frames.add_frame(animation, frame)
+			frames.add_frame(animation, frame, DASH_FRAME_TIMES[i] if animation == &"Dash" else 1.0)
 	# Recovery poses return the sword to guard after the complete follow-through.
 	for index: int in [1, 2]:
 		var recovery := StringName("Recover%d" % index)
@@ -167,8 +163,17 @@ func _physics_process(delta: float) -> void:
 		return
 	invulnerability = maxf(0, invulnerability - delta)
 	if not control_enabled:
-		velocity = Vector2.ZERO
 		_clear_skid()
+		if cinematic_run_direction != 0.0:
+			facing = signf(cinematic_run_direction)
+			velocity.x = facing * run_speed
+			velocity.y += gravity * delta
+			move_and_slide()
+			sprite.flip_h = facing < 0.0
+			sprite.speed_scale = 1.0
+			sprite.play("Run")
+		else:
+			velocity = Vector2.ZERO
 		return
 	var grounded := is_on_floor()
 	var direction := Input.get_axis("vikram_left", "vikram_right")
@@ -244,75 +249,42 @@ func _start_dash(direction: float, grounded: bool) -> void:
 	dash_left = DASH_DURATION
 	_dash_cooldown = DASH_COOLDOWN
 	_air_dash_spent = not grounded
-	_dash_exit_y = 0.0 if grounded else clampf(velocity.y, -90.0, 140.0)
-	_dash_reduced_motion = Preferences.values.reduced_motion
 	sprite.flip_h = facing < 0.0
 	sprite.modulate.a = 1.0
-	sprite.play(&"Run")
-	sprite.set_frame_and_progress(3, 0.0)
-	sprite.pause()
-	_dash_sprite_scale = sprite.scale
-	_dash_trail_distance = 0.0
-	_add_dash_ghost(sprite.global_position, 1.0)
-	if not _dash_reduced_motion:
-		_dash_burst(global_position + Vector2(0, -9 if grounded else -24), -facing, true)
-		if grounded:
-			burst(7, Color("b0ad8d"), facing)
+	sprite.speed_scale = 1.0
+	sprite.play(&"Dash")
+	sprite.set_frame_and_progress(0, 0.0)
 	sound.stream = _dash_cue
 	sound.volume_db = -18.0
 	sound.pitch_scale = 1.0
 	sound.play()
 
 func _move_dash(delta: float) -> void:
-	var progress := 1.0 - dash_left / DASH_DURATION
-	var ease_out := smoothstep(0.30, 1.0, progress)
-	var stretch := 1.0 if _dash_reduced_motion else lerpf(1.13, 1.0, ease_out)
-	sprite.scale = _dash_sprite_scale * Vector2(stretch, 1.0)
-	var trail_start := sprite.global_position
-	velocity = Vector2(facing * run_speed * lerpf(3.45, 1.0, ease_out), 0.0)
+	var elapsed := DASH_DURATION - dash_left
+	var launch := smoothstep(0.0, 0.06, elapsed)
+	var settle := smoothstep(0.08, 0.27, elapsed)
+	var burst_speed := facing * run_speed * lerpf(lerpf(1.0, 3.45, launch), 1.0, settle)
+	var recovery := smoothstep(0.27, DASH_DURATION, elapsed)
+	var exit_speed := Input.get_axis("vikram_left", "vikram_right") * run_speed
+	velocity.x = lerpf(burst_speed, exit_speed, recovery)
+	var fall_multiplier := 1.4 if velocity.y > 0 else 1.0
+	var apex := 0.65 if absf(velocity.y) < 35 and Input.is_action_pressed("vikram_jump") else 1.0
+	velocity.y = minf(velocity.y + gravity * fall_multiplier * apex * delta, 470)
 	move_and_slide()
-	var trail_end := sprite.global_position
-	var distance := trail_start.distance_to(trail_end)
-	var spacing := 23.0 if _dash_reduced_motion else 9.0
-	var sample_distance := spacing - _dash_trail_distance
-	# Sample the actual path so the ghosts stay evenly spaced as the dash slows.
-	while sample_distance <= distance:
-		_add_dash_ghost(trail_start.lerp(trail_end, sample_distance / distance), stretch)
-		sample_distance += spacing
-	_dash_trail_distance = fposmod(_dash_trail_distance + distance, spacing)
 	if global_position.y > respawn_y:
 		respawn()
 		return
-	var hit_wall := is_on_wall() and get_wall_normal().x * facing < 0.0
-	if dash_left <= delta + 0.0001 or hit_wall:
-		if not _dash_reduced_motion:
-			if hit_wall:
-				_dash_burst(global_position + Vector2(6.0 * facing, -19), -facing, false)
-			elif is_on_floor():
-				burst(4, Color("b0ad8d"), facing)
-		_end_dash()
-		_update_animation()
-	else:
-		dash_left -= delta
+	# The last recovery pose must finish; a separate physics timer must not cut it.
+	dash_left = maxf(0.001, dash_left - delta)
+
+func _dash_is_invulnerable() -> bool:
+	return dash_left > 0.0 and DASH_DURATION - dash_left < DASH_INVULNERABILITY
 
 func _end_dash() -> void:
 	if dash_left <= 0.0:
 		return
 	dash_left = 0.0
-	sprite.scale = _dash_sprite_scale
 	velocity.x = clampf(velocity.x, -run_speed, run_speed)
-	velocity.y = 0.0 if is_on_floor() else _dash_exit_y
-
-func _add_dash_ghost(origin: Vector2, stretch: float) -> void:
-	effects.append({"kind": "dash_ghost", "pos": origin, "life": DASH_GHOST_LIFE, "max": DASH_GHOST_LIFE,
-		"face": facing, "stretch": stretch, "texture": sprite.sprite_frames.get_frame_texture(&"Run", 3), "quiet": _dash_reduced_motion})
-
-func _dash_burst(origin: Vector2, direction: float, launching: bool) -> void:
-	for i in range(5 if launching else 3):
-		var life := rng.randf_range(0.12, 0.22)
-		var speed := Vector2(direction * rng.randf_range(45.0, 125.0), rng.randf_range(-36.0, 12.0))
-		effects.append({"kind": "dash_streak", "pos": origin + Vector2(0, -i * 3), "vel": speed,
-			"life": life, "max": life, "face": direction, "length": rng.randf_range(9.0, 23.0)})
 
 func _make_dash_cue() -> AudioStreamWAV:
 	const MIX_RATE := 24000
@@ -450,8 +422,9 @@ func _sword_query(sweep: Rect2 = Rect2()) -> void:
 
 func receive_pushback(impulse: Vector2, duration: float = 0.38) -> void:
 	# Physical repulsion is independent of damage immunity and costs no health.
-	if not control_enabled or dash_left > 0.0:
+	if not control_enabled or _dash_is_invulnerable():
 		return
+	_end_dash()
 	attack_left = 0
 	recovering = false
 	combo_queued = false
@@ -464,8 +437,9 @@ func receive_pushback(impulse: Vector2, duration: float = 0.38) -> void:
 	impact.emit(1.8)
 
 func take_damage(amount: int = 1, knockback: Vector2 = Vector2.ZERO, heavy_recoil: bool = true) -> void:
-	if invulnerability > 0 or dash_left > 0.0:
+	if invulnerability > 0 or _dash_is_invulnerable():
 		return
+	_end_dash()
 	invulnerability = 1.0
 	attack_left = 0
 	recovering = false
@@ -486,9 +460,6 @@ func respawn() -> void:
 	_dash_requested = false
 	_dash_cooldown = 0.0
 	_air_dash_spent = false
-	for i in range(effects.size() - 1, -1, -1):
-		if effects[i].kind in ["dash_ghost", "dash_streak"]:
-			effects.remove_at(i)
 	_clear_skid()
 	fell.emit()
 	global_position = spawn_point
@@ -508,6 +479,8 @@ func _align_feet() -> void:
 	var bottom := 101.0
 	if sprite.animation == &"Run":
 		bottom = [101.0, 100.0, 101.0, 101.0, 101.0, 101.0, 99.0, 101.0][sprite.frame]
+	elif sprite.animation == &"Dash":
+		bottom = [100.0, 101.0, 102.0, 101.0, 102.0, 102.0, 101.0, 101.0][sprite.frame]
 	sprite.position.y = -bottom
 	if attack_left > 0 and not recovering and sprite.animation == StringName("Attack%d" % attack_index):
 		var contact_frame := 1 if attack_index == 1 else 2
@@ -516,6 +489,10 @@ func _align_feet() -> void:
 			_sword_query(sword_sweep_rect())
 
 func _on_animation_finished() -> void:
+	if sprite.animation == &"Dash" and dash_left > 0.0:
+		_end_dash()
+		_update_animation()
+		return
 	if carrying_betal:
 		return
 	if attack_left <= 0:
@@ -602,8 +579,6 @@ func _update_effects(delta: float) -> void:
 		elif effects[i].kind == "dust":
 			effects[i].pos += effects[i].vel * delta
 			effects[i].vel.y += 85 * delta
-		elif effects[i].kind == "dash_streak":
-			effects[i].pos += effects[i].vel * delta
 	queue_redraw()
 
 func _draw() -> void:
@@ -617,17 +592,6 @@ func _draw() -> void:
 		elif effect.kind == "slash":
 			var center: float = 0.0 if effect.face > 0 else PI
 			draw_arc(at, 23, center - 1.0, center + 1.0, 14, Color(1, 0.83, 0.48, alpha * 0.8), 1.3, true)
-		elif effect.kind == "dash_ghost":
-			var texture: Texture2D = effect.texture
-			var face: float = effect.face
-			var tint := DASH_TRAIL_COLOR.lerp(DASH_HIGHLIGHT, smoothstep(0.62, 1.0, alpha))
-			draw_set_transform(at, 0.0, Vector2(face * effect.stretch, 1.0))
-			draw_texture_rect(texture, Rect2(Vector2(-81, 0), texture.get_size()), false, Color(tint, alpha * alpha * (0.24 if effect.quiet else 0.58)))
-			draw_set_transform(Vector2.ZERO)
-		elif effect.kind == "dash_streak":
-			var length: float = effect.length * alpha
-			var tail := at - Vector2(effect.face * length, 0)
-			draw_colored_polygon(PackedVector2Array([tail, at + Vector2(0, -alpha), at + Vector2(effect.face * 2.0, 0), at + Vector2(0, alpha)]), Color(DASH_HIGHLIGHT, alpha * 0.75))
 
 func _play_sound(cue: String, volume: float) -> void:
 	sound.stream = load("res://assets/vikram/%s.wav" % cue)

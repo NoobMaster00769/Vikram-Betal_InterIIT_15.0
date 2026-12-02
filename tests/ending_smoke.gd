@@ -12,7 +12,7 @@ func check(ok: bool, label: String) -> void:
 	if not ok: failures += 1
 
 func wait_seconds(seconds: float) -> void:
-	await create_timer(seconds,true,false,true).timeout
+	await create_timer(seconds,true).timeout
 
 func run_checks() -> void:
 	var p: CanvasLayer = Player.instantiate()
@@ -77,7 +77,7 @@ func run_checks() -> void:
 	key.keycode = KEY_SPACE
 	key.pressed = true
 	Input.parse_input_event(key)
-	await wait_seconds(1.4)
+	await wait_seconds(2.6)
 	key.pressed = false
 	Input.parse_input_event(key)
 	check(completions.size() == 1 and not paused,"Hold-to-skip credits emits game_complete exactly once")
@@ -100,7 +100,7 @@ func run_checks() -> void:
 	await wait_seconds(.75)
 	check(level.ending_player.sequence_id == "credits","Actual boss victory chains to credits")
 	level.ending_player.renderer.finish()
-	await wait_seconds(.9)
+	await wait_seconds(2.1)
 	check(current_scene.scene_file_path == "res://scenes/menu/MainMenu.tscn" and not paused,"Completed ending returns to the menu")
 	current_scene.queue_free()
 	await process_frame

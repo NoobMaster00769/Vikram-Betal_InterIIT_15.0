@@ -22,6 +22,13 @@ var preview: Control
 var frame: Control
 const PAGE_FLIP := PACK + "Updated Paper Book/Sprites/Inventory Book/Book Page Flip/Style 2/"
 const FRAME_TIME := 0.06
+const CLOSE_FRAMES: Array[Texture2D] = [
+	preload(PACK + "Updated Paper Book/Sprites/Inventory Book/Book Open and Close/Style 2/Close/1.png"),
+	preload(PACK + "Updated Paper Book/Sprites/Inventory Book/Book Open and Close/Style 2/Close/2.png"),
+	preload(PACK + "Updated Paper Book/Sprites/Inventory Book/Book Open and Close/Style 2/Close/3.png"),
+	preload(PACK + "Updated Paper Book/Sprites/Inventory Book/Book Open and Close/Style 2/Close/4.png")
+]
+var closing := false
 var flip_left: Array[Texture2D] = []
 var flip_right: Array[Texture2D] = []
 
@@ -136,6 +143,11 @@ func _navigation_button(caption: String, bounds: Rect2, action: Callable) -> But
 	return button
 
 func open_book() -> void:
+	if visible or closing:
+		return
+	get_node("TutorialCloseHint").show()
+	paper_sound.stream = preload("res://assets/menu/sounds/paper.wav")
+	paper_sound.volume_db = -8
 	previous_pause = get_tree().paused
 	owns_pause = true
 	get_tree().paused = true
@@ -184,13 +196,31 @@ func _finish_opening() -> void:
 	next_button.grab_focus()
 
 func close_book() -> void:
-	if not visible:
+	if not visible or closing:
 		return
 	if entrance != null:
 		entrance.kill()
-	paper_sound.play()
+	closing = true
+	locked = true
+	page_content.hide()
+	get_node("TutorialCloseHint").hide()
+	paper_sound.stop()
+	if _reduced_motion():
+		_finish_closing()
+		return
+	book_art.texture = CLOSE_FRAMES[0]
+	entrance = create_tween()
+	for index in range(1, CLOSE_FRAMES.size()):
+		entrance.tween_interval(0.12)
+		entrance.tween_callback(book_art.set_texture.bind(CLOSE_FRAMES[index]))
+	entrance.tween_interval(0.12)
+	entrance.tween_callback(_finish_closing)
+
+func _finish_closing() -> void:
 	hide()
 	_restore_pause()
+	closing = false
+	locked = false
 	closed.emit()
 
 func _restore_pause() -> void:
