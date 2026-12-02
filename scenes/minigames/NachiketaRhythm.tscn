@@ -1,5 +1,6 @@
 [gd_scene format=3 uid="uid://brdel3tmn18kj"]
 
+[ext_resource type="Script" path="res://scripts/level/paper_text_button.gd" id="paper_button"]
 [ext_resource type="Script" uid="uid://b1nsq0v1q4vjt" path="res://scripts/minigames/nachiketa_rhythm.gd" id="1"]
 [ext_resource type="Texture2D" uid="uid://dcjwxrj8src71" path="res://addons/Super Asset Bundle #2 - Adventure Time v1.5/Updated Paper Book/Sprites/Inventory Book/Book Open and Close/Style 2/Open/4.png" id="2_ficvl"]
 [ext_resource type="FontFile" uid="uid://46wuw56adxl3" path="res://assets/menu/fonts/PixelifySans.ttf" id="3_67vah"]
@@ -7,56 +8,25 @@
 [ext_resource type="Texture2D" uid="uid://dluq4qpvd82bf" path="res://assets/minigames/echoes/bansuri.png" id="5_jjufd"]
 [ext_resource type="Texture2D" uid="uid://dand1rrthwnjp" path="res://assets/minigames/echoes/sitar.png" id="6_avc2w"]
 [ext_resource type="Texture2D" uid="uid://bjslyy1bcyq6a" path="res://assets/minigames/echoes/tabla.png" id="7_xh0m6"]
-[ext_resource type="AudioStream" path="res://assets/minigames/echoes/audio/bansuri_sa.tres" id="8_8capq"]
-[ext_resource type="AudioStream" path="res://assets/minigames/echoes/audio/bansuri_re.tres" id="9_tojsl"]
-[ext_resource type="AudioStream" path="res://assets/minigames/echoes/audio/sitar_ga.tres" id="10_kw54d"]
-[ext_resource type="AudioStream" path="res://assets/minigames/echoes/audio/sitar_pa.tres" id="11_aupus"]
-[ext_resource type="AudioStream" path="res://assets/minigames/echoes/audio/tabla_dhin.tres" id="12_p605n"]
-[ext_resource type="AudioStream" path="res://assets/minigames/echoes/audio/tabla_na.tres" id="13_3lt4j"]
+[ext_resource type="AudioStream" path="res://assets/minigames/echoes/audio/raga/sa.tres" id="8_8capq"]
+[ext_resource type="AudioStream" path="res://assets/minigames/echoes/audio/raga/re.tres" id="9_tojsl"]
+[ext_resource type="AudioStream" path="res://assets/minigames/echoes/audio/raga/ga.tres" id="10_kw54d"]
+[ext_resource type="AudioStream" path="res://assets/minigames/echoes/audio/raga/pa.tres" id="11_aupus"]
+[ext_resource type="AudioStream" path="res://assets/minigames/echoes/audio/raga/tabla_low.tres" id="12_p605n"]
+[ext_resource type="AudioStream" path="res://assets/minigames/echoes/audio/raga/tabla_high.tres" id="13_3lt4j"]
 [ext_resource type="AudioStream" path="res://assets/minigames/echoes/audio/tabla_te.tres" id="14_k8wlt"]
-[ext_resource type="AudioStream" path="res://assets/minigames/echoes/audio/bansuri_dha.tres" id="audio_dha"]
-[ext_resource type="AudioStream" path="res://assets/minigames/echoes/audio/sitar_ma.tres" id="audio_ma"]
-[ext_resource type="AudioStream" path="res://assets/minigames/echoes/audio/bansuri_ni.tres" id="audio_ni"]
+[ext_resource type="AudioStream" path="res://assets/minigames/echoes/audio/raga/dha.tres" id="audio_dha"]
+[ext_resource type="AudioStream" path="res://assets/minigames/echoes/audio/raga/ma.tres" id="audio_ma"]
+[ext_resource type="AudioStream" path="res://assets/minigames/echoes/audio/raga/ni.tres" id="audio_ni"]
 [ext_resource type="Texture2D" uid="uid://6ole53k1i8qy" path="res://addons/Super Asset Bundle #2 - Adventure Time v1.5/Paper Pack/Sprites/Content/Bookmarks/1.png" id="bookmark"]
+
+[ext_resource type="Texture2D" path="res://assets/minigames/echoes/tanpura.png" id="tanpura"]
+[ext_resource type="AudioStream" path="res://assets/minigames/echoes/audio/raga/drone_sa.tres" id="drone_sa"]
+[ext_resource type="AudioStream" path="res://assets/minigames/echoes/audio/raga/drone_pa.tres" id="drone_pa"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_yotp4"]
 atlas = ExtResource("2_ficvl")
 region = Rect2(112, 172, 672, 428)
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_w22n2"]
-content_margin_left = 5.0
-content_margin_right = 5.0
-bg_color = Color(1, 1, 1, 0)
-border_width_bottom = 1
-border_color = Color(0.64705884, 0.5058824, 0.36078432, 1)
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_psqgx"]
-content_margin_left = 5.0
-content_margin_right = 5.0
-bg_color = Color(0.5019608, 0.35686275, 0.19607843, 0.09019608)
-border_width_bottom = 2
-border_color = Color(0.5686275, 0.23921569, 0.19607843, 1)
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_kcnw0"]
-content_margin_left = 5.0
-content_margin_right = 5.0
-bg_color = Color(1, 1, 1, 0)
-border_width_bottom = 2
-border_color = Color(0.5686275, 0.23921569, 0.19607843, 1)
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_u7wv6"]
-content_margin_left = 5.0
-content_margin_right = 5.0
-bg_color = Color(1, 1, 1, 0)
-border_width_bottom = 1
-border_color = Color(0.64705884, 0.5058824, 0.36078432, 0.3764706)
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_jtms1"]
-content_margin_left = 5.0
-content_margin_right = 5.0
-bg_color = Color(1, 1, 1, 0)
-border_width_bottom = 2
-border_color = Color(0.5686275, 0.23921569, 0.19607843, 1)
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_e36yv"]
 content_margin_left = 5.0
@@ -277,12 +247,6 @@ content_margin_top = 7.0
 content_margin_right = 27.0
 content_margin_bottom = 13.0
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_correct_track"]
-bg_color = Color(0.62, 0.45, 0.3, 0.35)
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_correct_fill"]
-bg_color = Color(0.24, 0.39, 0.31, 1)
-
 [node name="NachiketaRhythm" type="Control" unique_id=1695574219]
 layout_mode = 3
 anchors_preset = 15
@@ -328,7 +292,7 @@ anchors_preset = 0
 offset_left = 45.0
 offset_top = 250.0
 offset_right = 605.0
-offset_bottom = 410.0
+offset_bottom = 710.0
 mouse_filter = 2
 
 [node name="Heading" type="Label" parent="BookCanvas/LeftPage" unique_id=61953822]
@@ -367,22 +331,11 @@ vertical_alignment = 1
 
 [node name="StartButton" type="Button" parent="BookCanvas/LeftPage" unique_id=1395253546]
 layout_mode = 0
-offset_left = 100.0
-offset_top = 615.0
-offset_right = 550.0
-offset_bottom = 676.0
-mouse_default_cursor_shape = 2
-theme_override_colors/font_color = Color(0.1882353, 0.15294118, 0.20784314, 1)
-theme_override_colors/font_focus_color = Color(0.5686275, 0.23921569, 0.19607843, 1)
-theme_override_colors/font_hover_color = Color(0.5686275, 0.23921569, 0.19607843, 1)
-theme_override_colors/font_disabled_color = Color(0.39607844, 0.31764707, 0.2627451, 1)
-theme_override_fonts/font = ExtResource("4_3pndl")
-theme_override_font_sizes/font_size = 40
-theme_override_styles/normal = SubResource("StyleBoxFlat_w22n2")
-theme_override_styles/pressed = SubResource("StyleBoxFlat_psqgx")
-theme_override_styles/hover = SubResource("StyleBoxFlat_kcnw0")
-theme_override_styles/disabled = SubResource("StyleBoxFlat_u7wv6")
-theme_override_styles/focus = SubResource("StyleBoxFlat_jtms1")
+offset_left = 225.0
+offset_top = 730.0
+offset_right = 425.0
+offset_bottom = 780.0
+script = ExtResource("paper_button")
 text = "Start"
 
 [node name="HeaderRule" type="Line2D" parent="BookCanvas/LeftPage" unique_id=1674586332]
@@ -762,7 +715,7 @@ theme_override_constants/separation = 16
 
 [node name="Artwork" type="TextureRect" parent="BookCanvas/HowToPlay/Bansuri" unique_id=515850749]
 texture_filter = 2
-custom_minimum_size = Vector2(220, 84)
+custom_minimum_size = Vector2(220, 70)
 layout_mode = 2
 mouse_filter = 2
 texture = ExtResource("5_jjufd")
@@ -775,7 +728,7 @@ layout_mode = 2
 theme_override_colors/font_color = Color(0.188235, 0.152941, 0.207843, 1)
 theme_override_fonts/font = ExtResource("3_67vah")
 theme_override_font_sizes/font_size = 25
-text = "Sa / Re / Dha / Ni"
+text = "W  ·  Bansuri"
 vertical_alignment = 1
 
 [node name="Sitar" type="HBoxContainer" parent="BookCanvas/HowToPlay" unique_id=994661833]
@@ -785,7 +738,7 @@ theme_override_constants/separation = 16
 
 [node name="Artwork" type="TextureRect" parent="BookCanvas/HowToPlay/Sitar" unique_id=1430916239]
 texture_filter = 2
-custom_minimum_size = Vector2(220, 84)
+custom_minimum_size = Vector2(220, 70)
 layout_mode = 2
 mouse_filter = 2
 texture = ExtResource("6_avc2w")
@@ -798,7 +751,7 @@ layout_mode = 2
 theme_override_colors/font_color = Color(0.188235, 0.152941, 0.207843, 1)
 theme_override_fonts/font = ExtResource("3_67vah")
 theme_override_font_sizes/font_size = 25
-text = "Ga / Ma / Pa"
+text = "A  ·  Sitar"
 vertical_alignment = 1
 
 [node name="Tabla" type="HBoxContainer" parent="BookCanvas/HowToPlay" unique_id=1996754947]
@@ -808,7 +761,7 @@ theme_override_constants/separation = 16
 
 [node name="Artwork" type="TextureRect" parent="BookCanvas/HowToPlay/Tabla" unique_id=760147354]
 texture_filter = 2
-custom_minimum_size = Vector2(220, 84)
+custom_minimum_size = Vector2(220, 70)
 layout_mode = 2
 mouse_filter = 2
 texture = ExtResource("7_xh0m6")
@@ -821,7 +774,30 @@ layout_mode = 2
 theme_override_colors/font_color = Color(0.188235, 0.152941, 0.207843, 1)
 theme_override_fonts/font = ExtResource("3_67vah")
 theme_override_font_sizes/font_size = 25
-text = "Dhin / Na"
+text = "S  ·  Tabla"
+vertical_alignment = 1
+
+[node name="Tanpura" type="HBoxContainer" parent="BookCanvas/HowToPlay"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 16
+
+[node name="Artwork" type="TextureRect" parent="BookCanvas/HowToPlay/Tanpura"]
+texture_filter = 2
+custom_minimum_size = Vector2(220, 70)
+layout_mode = 2
+mouse_filter = 2
+texture = ExtResource("tanpura")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Sounds" type="Label" parent="BookCanvas/HowToPlay/Tanpura"]
+custom_minimum_size = Vector2(250, 44)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.188235, 0.152941, 0.207843, 1)
+theme_override_fonts/font = ExtResource("3_67vah")
+theme_override_font_sizes/font_size = 25
+text = "D  ·  Tanpura"
 vertical_alignment = 1
 
 [node name="ClosingNote" type="Label" parent="BookCanvas/HowToPlay" unique_id=29866327]
@@ -892,28 +868,6 @@ mouse_filter = 2
 texture = ExtResource("bookmark")
 expand_mode = 1
 
-[node name="CorrectCount" type="Label" parent="BookCanvas" unique_id=802996246]
-layout_mode = 0
-offset_left = 1100.0
-offset_top = 120.0
-offset_right = 1660.0
-offset_bottom = 157.0
-theme_override_colors/font_color = Color(0.188, 0.153, 0.208, 1)
-theme_override_fonts/font = ExtResource("3_67vah")
-theme_override_font_sizes/font_size = 26
-horizontal_alignment = 1
-
-[node name="CorrectBar" type="ProgressBar" parent="BookCanvas" unique_id=156000169]
-layout_mode = 0
-offset_left = 1140.0
-offset_top = 170.0
-offset_right = 1620.0
-offset_bottom = 184.0
-mouse_filter = 2
-theme_override_styles/background = SubResource("StyleBoxFlat_correct_track")
-theme_override_styles/fill = SubResource("StyleBoxFlat_correct_fill")
-show_percentage = false
-
 [node name="Audio" type="Node" parent="." unique_id=396295080]
 
 [node name="Sa" type="AudioStreamPlayer" parent="Audio" unique_id=120128098]
@@ -955,7 +909,15 @@ max_polyphony = 3
 stream = ExtResource("audio_ma")
 max_polyphony = 3
 
+[node name="drone_sa" type="AudioStreamPlayer" parent="Audio"]
+stream = ExtResource("drone_sa")
+
+[node name="drone_pa" type="AudioStreamPlayer" parent="Audio"]
+stream = ExtResource("drone_pa")
+
 [node name="Timeline" type="AudioStreamPlayer" parent="Audio" unique_id=280573660]
+
+[node name="Lead" type="AudioStreamPlayer" parent="Audio"]
 
 [connection signal="pressed" from="BookCanvas/HelpTab" to="." method="_turn_page" binds= [true]]
 [connection signal="pressed" from="BookCanvas/InstrumentsTab" to="." method="_turn_page" binds= [false]]

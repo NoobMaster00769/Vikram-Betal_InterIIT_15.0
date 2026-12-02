@@ -1,5 +1,5 @@
 extends CharacterBody2D
-## Mounted swordsmen guard the approaches with a readable windup before each hit.
+## Mounted bandits commit to a downhill-safe pass, then brake and re-form.
 const GROUND = preload("res://scripts/level/desert_grounding.gd")
 const FRAMES = preload("res://scripts/level/desert_animation_frames.gd")
 const MOUNTED_COMMITMENT_FRAME := 2
@@ -10,6 +10,9 @@ const MOUNTED_BANK_CLEARANCE := 16.0
 const MOUNTED_FOOTING_LOOKAHEAD := 8.0
 const MOUNTED_MAX_STEP_DOWN := 16.0
 const MOUNTED_CHASE_SPEED := 116.0
+const MOUNTED_PASS_DISTANCE := 62.0
+const MOUNTED_PASS_CLEARANCE := 18.0
+enum Charge { APPROACH, WINDUP, PASS, TURN }
 const FOOT_CHASE_SPEED := 85.0
 const RETREAT_SPEED := 55.0
 const GROUP_SPACING := 36.0
@@ -43,9 +46,15 @@ var loose_horse: AnimatedSprite2D
 var fallen_rider: AnimatedSprite2D
 var knockback_x: float = 0.0
 var hit_pause: float = 0.0
+var suppress_hit_flash := false
 var hit_material: ShaderMaterial
 var grouped_on_foot := false
 var swing_reach := 0.0
+var charge_phase: Charge = Charge.APPROACH
+var _charge_speed := MOUNTED_CHASE_SPEED
+var _charge_interval := 0.6
+var _pass_end := 0.0
+var _pass_collision := false
 
 func _ready() -> void:
 	add_to_group("desert_bandits")
@@ -72,7 +81,17 @@ func _ready() -> void:
 	sprite.texture_filter = TEXTURE_FILTER_NEAREST
 	sprite.sprite_frames = FRAMES.mounted("res://assets/Pabuji-Mounted-Animations/Bandits/%s/%s" % [skin,coat]) if mounted else FRAMES.foot_bandit(skin)
 	if mounted:
+		var variation := posmod(get_index(), 3)
+		_charge_speed += (variation - 1) * 8.0
+		_charge_interval += variation * 0.13
 		_time_mounted_windup()
+		var recoil_sheet := "bandit-%s-%s-recoil" % [skin.to_lower(), coat.to_lower()]
+		var recoil_frames := FRAMES.strip("res://assets/pabuji/mounted_feedback/recoil", [["recoil", recoil_sheet, 25, false]])
+		sprite.sprite_frames.add_animation(&"recoil")
+		sprite.sprite_frames.set_animation_speed(&"recoil", 25.0)
+		sprite.sprite_frames.set_animation_loop(&"recoil", false)
+		for index in recoil_frames.get_frame_count(&"recoil"):
+			sprite.sprite_frames.add_frame(&"recoil", recoil_frames.get_frame_texture(&"recoil", index))
 	hit_material = ShaderMaterial.new()
 	hit_material.shader = preload("res://shaders/desert_hit_flash.gdshader")
 	sprite.material = hit_material
@@ -111,95 +130,204 @@ func _physics_process(delta: float) -> void:
 	sprite.speed_scale = 1.0
 	cooldown = maxf(0.0, cooldown - delta)
 	hurt_left = maxf(0.0, hurt_left - delta)
-	hit_material.set_shader_parameter("flash",clampf((hurt_left-0.14)/0.08,0.0,0.85))
+	hit_material.set_shader_parameter("flash",0.0 if suppress_hit_flash else clampf((hurt_left-0.14)/0.08,0.0,0.85))
 	velocity.y = minf(600.0, velocity.y + 1100 * delta)
 	var offset: Vector2 = target.global_position - global_position
 	var active: bool = not target.dying and target.control_enabled and absf(offset.x) < detection_range and absf(offset.y) < 75
-	var foot_rank := _foot_group_rank(offset) if active and not mounted else -1
+	if mounted:
+		_step_mounted(delta, offset, active)
+	else:
+		_step_foot(delta, offset, active)
+	sprite.flip_h = facing < 0.0
+	move_and_slide()
+	GROUND.pose(self, sprite, mounted, -23.0, delta)
+	if _pass_collision and charge_phase != Charge.WINDUP and charge_phase != Charge.PASS:
+		if absf(target.global_position.x - global_position.x) >= MOUNTED_PASS_CLEARANCE or absf(target.global_position.y - global_position.y) >= 32.0:
+			_set_pass_collision(false)
+
+func _step_mounted(delta: float, offset: Vector2, active: bool) -> void:
+	var toward := signf(offset.x) if absf(offset.x) > 0.5 else facing
+	if hurt_left > 0.0:
+		velocity.x = knockback_x
+		knockback_x = move_toward(knockback_x, 0.0, 450.0 * delta)
+		sprite.play(&"recoil")
+	elif charge_phase == Charge.TURN:
+		stop_left = maxf(0.0, stop_left - delta)
+		velocity.x = move_toward(velocity.x, 0.0, 700.0 * delta)
+		if _pass_collision and absf(offset.x) < MOUNTED_PASS_CLEARANCE:
+			velocity.x = facing * 32.0
+		if stop_left <= 0.0:
+			charge_phase = Charge.APPROACH
+			velocity.x = 0.0
+			sprite.play(&"idle")
+	elif charge_phase == Charge.WINDUP or charge_phase == Charge.PASS:
+		velocity.x = move_toward(velocity.x, facing * _charge_speed, 720.0 * delta)
+		swing = maxf(0.0, swing - delta)
+		if charge_phase == Charge.WINDUP:
+			_update_charge_cue()
+			if sprite.frame >= MOUNTED_CONTACT_FRAME:
+				charge_phase = Charge.PASS
+				get_parent().juice.sword_swing(self)
+		if charge_phase == Charge.PASS and not hit_done and swing > 0.0 and sprite.frame <= MOUNTED_CONTACT_FRAME + 1:
+			var ahead := offset.x * facing
+			if active and absf(offset.y) < 36.0 and ahead >= -8.0 and ahead <= 42.0 and _has_clear_strike():
+				hit_done = true
+				target.take_damage(14, facing)
+		var reached_exit := (global_position.x - _pass_end) * facing >= 0.0
+		if not target.mounted and offset.x * facing < 26.0:
+			reached_exit = true
+		if reached_exit or not active:
+			_brake_after_pass()
+		elif swing <= 0.0:
+			sprite.play(&"run")
+	else:
+		var traffic := _mounted_traffic(offset) if active else Vector2i.ZERO
+		var waiting_gap := 65.0 + traffic.x * GROUP_SPACING
+		var gap := absf(offset.x)
+		var windup_range := 35.0 + _charge_speed * 0.20
+		var intent := 0.0
+		if not active and absf(position.x - spawn_point.x) > chase_distance:
+			intent = signf(spawn_point.x - position.x) * RETREAT_SPEED
+		var can_commit := active and traffic == Vector2i.ZERO and cooldown <= 0.0
+		if active:
+			if can_commit and gap <= windup_range and absf(offset.y) < 36.0 and _has_clear_strike() and _can_travel_mount(toward, delta):
+				facing = toward
+				charge_phase = Charge.WINDUP
+				_pass_end = target.global_position.x + facing * MOUNTED_PASS_DISTANCE
+				swing = float(sprite.sprite_frames.get_frame_count(&"attack")) / sprite.sprite_frames.get_animation_speed(&"attack")
+				hit_done = false
+				_blade_cued = false
+				_set_pass_collision(target.mounted)
+				sprite.play(&"attack")
+				intent = toward * _charge_speed
+			elif gap > (windup_range if can_commit else waiting_gap):
+				intent = toward * _charge_speed * (1.0 if can_commit else 0.62)
+			elif gap < waiting_gap - 12.0 and (traffic != Vector2i.ZERO or cooldown > 0.0):
+				intent = -toward * RETREAT_SPEED
+		if charge_phase == Charge.APPROACH:
+			facing = signf(intent) if not active and not is_zero_approx(intent) else toward
+		velocity.x = move_toward(velocity.x, intent, 720.0 * delta)
+		if charge_phase == Charge.APPROACH:
+			if velocity.x * facing < -1.0:
+				sprite.play_backwards(&"run")
+			else:
+				sprite.play(&"run" if absf(velocity.x) > 1.0 else &"idle")
+	if target.dying:
+		_set_pass_collision(false)
+	if not is_zero_approx(velocity.x) and not _can_travel_mount(signf(velocity.x), delta):
+		velocity.x = 0.0
+		knockback_x = 0.0
+		if charge_phase == Charge.WINDUP or charge_phase == Charge.PASS:
+			_brake_after_pass()
+
+func _step_foot(_delta: float, offset: Vector2, active: bool) -> void:
+	var foot_rank := _foot_group_rank(offset) if active else -1
 	grouped_on_foot = foot_rank >= 0
 	if hurt_left > 0.0:
 		velocity.x = knockback_x
-		knockback_x = move_toward(knockback_x,0.0,450.0*delta)
-		sprite.play("idle")
-	elif stop_left > 0.0:
-		if active:
-			turn_target = -1.0 if offset.x < 0 else 1.0
-		stop_left = maxf(0.0,stop_left-delta)
-		velocity.x = move_toward(velocity.x,0.0,700.0*delta)
-		if stop_left <= 0.0:
-			velocity.x = 0.0
-			facing = turn_target
-			sprite.play("idle")
-	elif swing > 0.0:
-		swing = maxf(0.0, swing - delta)
-		velocity.x = 0.0
-		if mounted and not _blade_cued and sprite.frame == MOUNTED_COMMITMENT_FRAME:
-			var remaining := (1.0 - sprite.frame_progress) * MOUNTED_COMMITMENT_SECONDS
-			if remaining <= MOUNTED_CUE_LEAD_SECONDS:
-				_blade_cued = true
-				get_parent().juice.sword_ready(global_position)
-		if not hit_done and sprite.frame >= (MOUNTED_CONTACT_FRAME if mounted else 2):
+		knockback_x = move_toward(knockback_x, 0.0, 450.0 * _delta)
+		sprite.play(&"idle")
+		return
+	velocity.x = 0.0
+	if swing > 0.0:
+		swing = maxf(0.0, swing - _delta)
+		if not hit_done and sprite.frame >= 2:
 			hit_done = true
 			get_parent().juice.sword_swing(self)
 			if active and absf(offset.x) < swing_reach and absf(offset.y) < 40 and offset.x * facing > -8 and _has_clear_strike():
-				target.take_damage(14 if mounted else 10, facing)
-	else:
-		var desired_facing := -1.0 if offset.x < 0 else 1.0
-		if active and mounted and is_on_floor() and velocity.x * facing > 8 and desired_facing != facing:
-			turn_target = desired_facing
-			stop_left = float(sprite.sprite_frames.get_frame_count("stop")) / sprite.sprite_frames.get_animation_speed("stop")
-			sprite.play("stop")
-			velocity.x = move_toward(velocity.x,0.0,700.0*delta)
-		else:
-			velocity.x = 0.0
-			if active:
-				facing = desired_facing
-				var within_leash := absf(position.x - spawn_point.x) < chase_distance
-				var approach_distance := (42.0 if mounted else 37.0)
-				var start_reach := 45.0 if mounted else 40.0
-				if grouped_on_foot:
-					approach_distance = FOOT_GROUP_FRONT + mini(foot_rank, FOOT_GROUP_LIMIT - 1) * FOOT_GROUP_SPACING
-					start_reach = approach_distance + 3.0
-				var in_strike_range := absf(offset.x) <= start_reach and absf(offset.y) < 32
-				var incoming_attack: bool = target.attack_left > 0.0 and target.facing * offset.x < 0.0
-				var waiting_behind := maxi(0, foot_rank - FOOT_GROUP_LIMIT + 1) if grouped_on_foot else _allies_ahead(offset)
-				if waiting_behind > 0:
-					_hold_group_spacing(absf(offset.x), waiting_behind, within_leash)
-				elif cooldown > 0.0 and incoming_attack and absf(offset.x) < 64 and absf(offset.y) < 30 and within_leash:
-					velocity.x = -facing * RETREAT_SPEED
-				elif in_strike_range and cooldown <= 0.0 and _has_clear_strike() and (not grouped_on_foot or _foot_group_can_swing()):
-					swing = float(sprite.sprite_frames.get_frame_count("attack")) / sprite.sprite_frames.get_animation_speed("attack")
-					swing_reach = FOOT_GROUP_REACH if grouped_on_foot else (50.0 if mounted else 45.0)
-					cooldown = swing + (0.22 if mounted else 0.28)
-					hit_done = false
-					_blade_cued = false
-					sprite.play("attack")
-				elif absf(offset.x) > approach_distance and within_leash:
-					velocity.x = facing * (MOUNTED_CHASE_SPEED if mounted else FOOT_CHASE_SPEED)
-					if grouped_on_foot and foot_rank > 0:
-						velocity.x *= 0.82
-	sprite.flip_h = facing < 0.0
-	var minimum_gap := FOOT_GROUP_FRONT - 2.0 if grouped_on_foot else (38.0 if mounted else 28.0)
-	if hurt_left <= 0.0 and absf(offset.y) < 28.0 and absf(offset.x) < minimum_gap and velocity.x * offset.x > 0.0:
+				target.take_damage(10, facing)
+	elif active:
+		facing = -1.0 if offset.x < 0 else 1.0
+		var within_leash := absf(position.x - spawn_point.x) < chase_distance
+		var approach_distance := 37.0
+		var start_reach := 40.0
+		if grouped_on_foot:
+			approach_distance = FOOT_GROUP_FRONT + mini(foot_rank, FOOT_GROUP_LIMIT - 1) * FOOT_GROUP_SPACING
+			start_reach = approach_distance + 3.0
+		var in_strike_range := absf(offset.x) <= start_reach and absf(offset.y) < 32
+		var incoming_attack: bool = target.attack_left > 0.0 and target.facing * offset.x < 0.0
+		var waiting_behind := maxi(0, foot_rank - FOOT_GROUP_LIMIT + 1) if grouped_on_foot else _allies_ahead(offset)
+		if waiting_behind > 0:
+			_hold_group_spacing(absf(offset.x), waiting_behind, within_leash)
+		elif cooldown > 0.0 and incoming_attack and absf(offset.x) < 64 and absf(offset.y) < 30 and within_leash:
+			velocity.x = -facing * RETREAT_SPEED
+		elif in_strike_range and cooldown <= 0.0 and _has_clear_strike() and (not grouped_on_foot or _foot_group_can_swing()):
+			swing = float(sprite.sprite_frames.get_frame_count(&"attack")) / sprite.sprite_frames.get_animation_speed(&"attack")
+			swing_reach = FOOT_GROUP_REACH if grouped_on_foot else 45.0
+			cooldown = swing + 0.28
+			hit_done = false
+			sprite.play(&"attack")
+		elif absf(offset.x) > approach_distance and within_leash:
+			velocity.x = facing * FOOT_CHASE_SPEED
+			if grouped_on_foot and foot_rank > 0:
+				velocity.x *= 0.82
+	var minimum_gap := FOOT_GROUP_FRONT - 2.0 if grouped_on_foot else 28.0
+	if absf(offset.y) < 28.0 and absf(offset.x) < minimum_gap and velocity.x * offset.x > 0.0:
 		velocity.x = 0.0
-	if mounted and not is_zero_approx(velocity.x) and not _has_mounted_footing(velocity.x * delta):
-		velocity.x = 0.0
-		knockback_x = 0.0
-	elif not mounted and hurt_left <= 0.0 and not is_zero_approx(velocity.x):
+	if not is_zero_approx(velocity.x):
 		var ahead := global_position + Vector2(signf(velocity.x) * 24, -20)
 		var floor_query := PhysicsRayQueryParameters2D.create(ahead, ahead + Vector2(0,56),17)
 		if get_world_2d().direct_space_state.intersect_ray(floor_query).is_empty():
 			velocity.x = 0.0
-	if swing <= 0.0 and stop_left <= 0.0 and hurt_left <= 0.0:
+	if swing <= 0.0:
 		if velocity.x * facing < -1.0:
-			sprite.play_backwards("run")
+			sprite.play_backwards(&"run")
 		else:
-			sprite.play("run" if absf(velocity.x) > 1 else "idle")
-	move_and_slide()
-	GROUND.pose(self,sprite,mounted,-23.0,delta)
+			sprite.play(&"run" if absf(velocity.x) > 1 else &"idle")
+
+func _update_charge_cue() -> void:
+	if not _blade_cued and sprite.frame == MOUNTED_COMMITMENT_FRAME:
+		var remaining := (1.0 - sprite.frame_progress) * MOUNTED_COMMITMENT_SECONDS
+		if remaining <= MOUNTED_CUE_LEAD_SECONDS:
+			_blade_cued = true
+			get_parent().juice.sword_ready(global_position)
+
+func _brake_after_pass() -> void:
+	charge_phase = Charge.TURN
+	stop_left = float(sprite.sprite_frames.get_frame_count(&"stop")) / sprite.sprite_frames.get_animation_speed(&"stop")
+	swing = 0.0
+	cooldown = maxf(cooldown, stop_left + _charge_interval)
+	sprite.play(&"stop")
+
+func is_passing_player() -> bool:
+	return _pass_collision
+
+func _set_pass_collision(enabled: bool) -> void:
+	if enabled == _pass_collision:
+		return
+	_pass_collision = enabled
+	if enabled:
+		add_collision_exception_with(target)
+		target.add_collision_exception_with(self)
+	else:
+		remove_collision_exception_with(target)
+		target.remove_collision_exception_with(self)
+
+func _can_travel_mount(direction: float, delta: float) -> bool:
+	var from_spawn := position.x - spawn_point.x
+	var committed := charge_phase == Charge.WINDUP or charge_phase == Charge.PASS or charge_phase == Charge.TURN
+	var limit := chase_distance + (MOUNTED_PASS_DISTANCE if committed else 0.0)
+	if from_spawn * direction >= limit or (is_on_wall() and get_wall_normal().x * direction < -0.6):
+		return false
+	var travel := direction * _charge_speed * delta
+	return _has_mounted_footing(travel)
+
+func _mounted_traffic(offset: Vector2) -> Vector2i:
+	var traffic := Vector2i.ZERO
+	for ally in get_parent().bandits:
+		if ally == self or not ally.mounted or ally.defeated or not ally.is_physics_processing():
+			continue
+		var ally_offset: Vector2 = target.global_position - ally.global_position
+		if absf(ally_offset.y) >= 32.0:
+			continue
+		if ally.charge_phase == Charge.WINDUP or ally.charge_phase == Charge.PASS:
+			traffic.y = 1
+		if ally_offset.x * offset.x > 0.0 and absf(ally_offset.x) <= absf(offset.x):
+			if absf(ally_offset.x) < absf(offset.x) or ally.get_instance_id() < get_instance_id():
+				traffic.x += 1
+	return traffic
 
 func _allies_ahead(offset: Vector2) -> int:
-	# Bandits on the same side take turns. The rear line never tries to pass.
 	var count := 0
 	for ally in get_parent().bandits:
 		if ally == self or ally.defeated or not ally.is_physics_processing():
@@ -255,21 +383,30 @@ func _has_mounted_footing(travel: float) -> bool:
 	var ground := get_world_2d().direct_space_state.intersect_ray(query)
 	return not ground.is_empty() and ground.normal.dot(Vector2.UP) >= cos(floor_max_angle)
 
-func take_damage(amount: int, direction: float = 0.0) -> bool:
+func take_damage(amount: int, direction: float = 0.0, spear_hit: bool = false, pause: float = 0.04, momentum: float = 0.0) -> bool:
 	if defeated:
 		return false
 	health = maxi(0, health - amount)
-	hurt_left = 0.24
+	hurt_left = lerpf(0.24, 0.32, momentum)
+	charge_phase = Charge.APPROACH
 	swing = 0.0
 	stop_left = 0.0
 	cooldown = maxf(cooldown,0.5)
 	var away := signf(direction) if direction != 0.0 else -facing
-	knockback_x = away * (170.0 if mounted else 210.0)
+	knockback_x = away * ((170.0 if mounted else 210.0) + momentum * 25.0)
 	velocity.x = knockback_x
-	get_parent().juice.combat_hit(global_position + Vector2(0,-24),away,false)
+	if mounted and health > 0:
+		sprite.play(&"recoil")
+		sprite.set_frame_and_progress(0, 0.0)
+	suppress_hit_flash = spear_hit
+	if spear_hit:
+		hit_material.set_shader_parameter("flash", 0.0)
+	else:
+		get_parent().juice.combat_hit(global_position + Vector2(0,-24),away,false)
 	if not get_parent().juice.reduced_motion():
-		hit_pause = 0.04
+		hit_pause = pause
 	if health == 0:
+		_set_pass_collision(false)
 		defeated = true
 		death_settled = false
 		# Remove this body from every fighter's collision mask immediately.
@@ -288,6 +425,8 @@ func take_damage(amount: int, direction: float = 0.0) -> bool:
 	return true
 
 func reset() -> void:
+	_set_pass_collision(false)
+	charge_phase = Charge.APPROACH
 	position = spawn_point
 	velocity = Vector2.ZERO
 	defeated = false
@@ -323,10 +462,10 @@ func _on_animation_finished() -> void:
 	loose_horse = AnimatedSprite2D.new()
 	loose_horse.name = "LooseHorse"
 	loose_horse.texture_filter = TEXTURE_FILTER_NEAREST
-	loose_horse.sprite_frames = FRAMES.strip("res://assets/Pabuji-Mounted-Animations/Horses/%s" % coat,[["idle","Idle",6,true]])
+	loose_horse.sprite_frames = FRAMES.strip("res://assets/Pabuji-Mounted-Animations/Horses/%s" % coat,[["run","Run",12,true]])
 	loose_horse.flip_h = facing < 0.0
 	add_child(loose_horse)
-	loose_horse.play("idle")
+	loose_horse.play("run")
 	GROUND.pose(self, loose_horse, true, -23.0, 1.0)
 	fallen_rider = AnimatedSprite2D.new()
 	fallen_rider.name = "FallenRider"
@@ -340,3 +479,7 @@ func _on_animation_finished() -> void:
 	fallen_rider.set_frame_and_progress(fallen_rider.sprite_frames.get_frame_count("death")-1,0)
 	fallen_rider.pause()
 	sprite.visible = false
+	var exit_horse := loose_horse.create_tween()
+	exit_horse.tween_property(loose_horse, "position:x", loose_horse.position.x + facing * 100.0, 1.0)
+	exit_horse.parallel().tween_property(loose_horse, "modulate:a", 0.0, 0.25).set_delay(0.75)
+	exit_horse.tween_callback(loose_horse.hide)

@@ -38,8 +38,11 @@ func _ready() -> void:
 func configure(level: Node2D) -> void:
 	var player: CharacterBody2D = level.player
 	standing_damage = player.SPEAR_STANDING_DAMAGE
-	charge_damage = player.SPEAR_GALLOP_DAMAGE
-	contact_time = float(player.SPEAR_CONTACT_FIRST) / player.mounted_frames.get_animation_speed(&"attack")
+	charge_damage = player.mounted_spear_damage(1.0)
+	var attack_frames: SpriteFrames = player.mounted_frames
+	contact_time = 0.0
+	for index in player.SPEAR_CONTACT_FIRST:
+		contact_time += attack_frames.get_frame_duration(&"attack", index) / attack_frames.get_animation_speed(&"attack")
 	viewport = SubViewport.new()
 	viewport.size = Vector2i(int(size.x), 239)
 	viewport.transparent_bg = true
@@ -260,8 +263,17 @@ func _pose_actor(actor: AnimatedSprite2D, feet: Vector2, clip: StringName, time:
 	actor.animation = clip
 	var frames := actor.sprite_frames
 	var count := frames.get_frame_count(clip)
-	var index := int(maxf(time, 0.0) * frames.get_animation_speed(clip))
-	actor.frame = index % count if frames.get_animation_loop(clip) else mini(index, count - 1)
+	var frame_time := maxf(time, 0.0) * frames.get_animation_speed(clip)
+	if frames.get_animation_loop(clip):
+		var total := 0.0
+		for index in count:
+			total += frames.get_frame_duration(clip, index)
+		frame_time = fposmod(frame_time, total)
+	var index := 0
+	while index < count - 1 and frame_time >= frames.get_frame_duration(clip, index):
+		frame_time -= frames.get_frame_duration(clip, index)
+		index += 1
+	actor.frame = index
 	var offset := GROUND.MOUNTED_GROUND_OFFSET if mounted else -23.0
 	if mounted and actor.frame == 2 and clip in [&"run", &"attack"]:
 		offset += 2.0

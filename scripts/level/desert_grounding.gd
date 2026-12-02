@@ -26,10 +26,10 @@ static func pose(body: CharacterBody2D, sprite: AnimatedSprite2D, mounted: bool,
 	if mounted:
 		foot_offset = -32.0
 		if grounded:
-			# The 64 px sheets leave a row below the hooves. Three clips lift them
+			# The 64 px sheets leave a row below the hooves. Some galloping clips lift them
 			# another two rows in frame 2.
 			foot_offset = MOUNTED_GROUND_OFFSET
-			if sprite.frame == 2 and sprite.animation in [&"run", &"attack", &"attack_down"]:
+			if sprite.frame == 2 and sprite.animation in [&"run", &"attack", &"attack_down", &"down"]:
 				foot_offset += 2.0
 	sprite.position = Vector2(0, foot_offset).rotated(sprite.rotation)
 	if supported and not mounted:
