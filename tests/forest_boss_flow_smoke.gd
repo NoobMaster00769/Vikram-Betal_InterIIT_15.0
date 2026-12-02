@@ -166,7 +166,7 @@ func run_checks() -> void:
 	await frames(30)
 	check(paused and not arena.boss_fight.active and not arena.player.control_enabled, "Tutorial opens after the cinematic while combat waits")
 	var tutorial: CanvasLayer = arena.tutorial_hud
-	check(tutorial.book.visible and tutorial.book.titles == ["The Ascetic", "Skeleton Guards", "Skeleton Archers", "Parry the Arrows", "Dash", "Tarnished Widow"], "The boss guide gives parry and dash separate pages")
+	check(tutorial.book.visible and tutorial.book.titles == ["The Tantrik", "Skeleton Guards", "Skeleton Archers", "Parry the Arrows", "Dash", "Ashtaketu"], "The boss guide gives parry and dash separate pages")
 	await frames(85)
 	for page: int in range(1, tutorial.book.titles.size()):
 		tutorial.book.flip(1)
@@ -192,7 +192,7 @@ func run_checks() -> void:
 			check(preview.arrow.visible and preview.arrow.position.x < preview.hero.position.x and preview.hero.animation == &"Dash", "Dash preview shows the arrow passing through the authored dash animation")
 			preview.elapsed = preview.ARCHER_DEMO_LENGTH + 1.10
 			preview._pose()
-			check(not preview.arrow.visible and preview.landing_zone.visible and preview.enemies[3].visible and preview.hero.flip_h and preview.hero.animation == &"Dash", "Dash preview shows Vikram avoiding the Widow's marked landing")
+			check(not preview.arrow.visible and preview.landing_zone.visible and preview.enemies[3].visible and preview.hero.flip_h and preview.hero.animation == &"Dash", "Dash preview shows Vikram avoiding Ashtaketu's marked landing")
 	tutorial.book.flip(1)
 	check(paused and tutorial.book.visible and tutorial.book.closing and not tutorial.book.page_content.visible, "Done plays the closing animation before releasing the book pause")
 	await tutorial.book.closed

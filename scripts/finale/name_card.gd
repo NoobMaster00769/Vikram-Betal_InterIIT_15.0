@@ -8,7 +8,7 @@ func configure(config: Dictionary, radial: Texture2D, font: Font) -> void:
 	data = config
 	variants.clear()
 	for spacing: String in ["   ", "  ", " ", ""]:
-		variants.append(spacing.join(str(data.get("title", "THE ASCETIC")).split("")))
+		variants.append(spacing.join(str(data.get("title", "THE TANTRIK")).split("")))
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	glow = Sprite2D.new()
 	glow.texture = radial

@@ -19,8 +19,7 @@
 [ext_resource type="PackedScene" uid="uid://bthr3pne80cj6" path="res://Levels/Level Sprites/Final Boss/skeleton_archer.tscn" id="17_06nms"]
 [ext_resource type="PackedScene" uid="uid://cx1jo8jj4uhis" path="res://Levels/Level Sprites/Final Boss/special_summon.tscn" id="18_hyeu4"]
 [ext_resource type="Script" uid="uid://dvgit5uvovfqm" path="res://scripts/level/reactive_bridge.gd" id="19_baked_bridge"]
-
-[ext_resource type="PackedScene" path="res://scenes/AudioSettings.tscn" id="scene_audio_settings"]
+[ext_resource type="PackedScene" uid="uid://1xi107dbba8d" path="res://scenes/AudioSettings.tscn" id="scene_audio_settings"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_jtgbg"]
 texture = ExtResource("1_wfj43")
@@ -15596,27 +15595,7 @@ texture = ExtResource("8_ng7nv")
 [sub_resource type="TileSet" id="TileSet_l26r4"]
 sources/0 = SubResource("TileSetAtlasSource_wjwc1")
 
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_jungle_00"]
-resource_local_to_scene = true
-size = Vector2(640, 16)
-
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_jungle_01"]
-resource_local_to_scene = true
-size = Vector2(368, 16)
-
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_jungle_02"]
-resource_local_to_scene = true
-size = Vector2(688, 16)
-
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_jungle_03"]
-resource_local_to_scene = true
-size = Vector2(640, 16)
-
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_jungle_04"]
-resource_local_to_scene = true
-size = Vector2(368, 16)
-
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_jungle_05"]
 resource_local_to_scene = true
 size = Vector2(688, 16)
 
@@ -15631,126 +15610,6 @@ size = Vector2(368, 16)
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_jungle_08"]
 resource_local_to_scene = true
 size = Vector2(208, 2)
-
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_jungle_09"]
-resource_local_to_scene = true
-size = Vector2(640, 16)
-
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_jungle_10"]
-resource_local_to_scene = true
-size = Vector2(368, 16)
-
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_jungle_11"]
-resource_local_to_scene = true
-size = Vector2(704, 16)
-
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_jungle_12"]
-resource_local_to_scene = true
-size = Vector2(640, 16)
-
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_jungle_13"]
-resource_local_to_scene = true
-size = Vector2(368, 16)
-
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_jungle_14"]
-resource_local_to_scene = true
-size = Vector2(704, 16)
-
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_jungle_15"]
-resource_local_to_scene = true
-size = Vector2(640, 16)
-
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_jungle_16"]
-resource_local_to_scene = true
-size = Vector2(368, 16)
-
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_jungle_17"]
-resource_local_to_scene = true
-size = Vector2(704, 16)
-
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_jungle_18"]
-resource_local_to_scene = true
-size = Vector2(640, 16)
-
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_jungle_19"]
-resource_local_to_scene = true
-size = Vector2(368, 16)
-
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_jungle_20"]
-resource_local_to_scene = true
-size = Vector2(704, 16)
-
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_jungle_21"]
-resource_local_to_scene = true
-size = Vector2(640, 16)
-
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_jungle_22"]
-resource_local_to_scene = true
-size = Vector2(368, 16)
-
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_jungle_23"]
-resource_local_to_scene = true
-size = Vector2(704, 16)
-
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_jungle_24"]
-resource_local_to_scene = true
-size = Vector2(640, 16)
-
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_jungle_25"]
-resource_local_to_scene = true
-size = Vector2(368, 16)
-
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_jungle_26"]
-resource_local_to_scene = true
-size = Vector2(704, 16)
-
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_jungle_27"]
-resource_local_to_scene = true
-size = Vector2(640, 16)
-
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_jungle_28"]
-resource_local_to_scene = true
-size = Vector2(368, 16)
-
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_jungle_29"]
-resource_local_to_scene = true
-size = Vector2(704, 16)
-
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_jungle_30"]
-resource_local_to_scene = true
-size = Vector2(640, 16)
-
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_jungle_31"]
-resource_local_to_scene = true
-size = Vector2(368, 16)
-
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_jungle_32"]
-resource_local_to_scene = true
-size = Vector2(704, 16)
-
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_jungle_33"]
-resource_local_to_scene = true
-size = Vector2(816, 16)
-
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_jungle_34"]
-resource_local_to_scene = true
-size = Vector2(368, 16)
-
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_jungle_35"]
-resource_local_to_scene = true
-size = Vector2(704, 16)
-
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_jungle_36"]
-resource_local_to_scene = true
-size = Vector2(368, 16)
-
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_jungle_37"]
-resource_local_to_scene = true
-size = Vector2(704, 16)
-
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_jungle_38"]
-resource_local_to_scene = true
-size = Vector2(704, 16)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_jungle_39"]
 resource_local_to_scene = true
@@ -15849,29 +15708,9 @@ position = Vector2(-192, 14)
 [node name="TerrainCollision" type="StaticBody2D" parent="." unique_id=506252881]
 collision_mask = 2
 
-[node name="Ground_00" type="CollisionShape2D" parent="TerrainCollision" unique_id=752016814]
-position = Vector2(-592, 24)
-shape = SubResource("RectangleShape2D_jungle_00")
-
-[node name="Ground_01" type="CollisionShape2D" parent="TerrainCollision" unique_id=315187439]
-position = Vector2(104, 24)
-shape = SubResource("RectangleShape2D_jungle_01")
-
 [node name="Ground_02" type="CollisionShape2D" parent="TerrainCollision" unique_id=151527641]
 position = Vector2(664, 24)
 shape = SubResource("RectangleShape2D_jungle_02")
-
-[node name="Ground_03" type="CollisionShape2D" parent="TerrainCollision" unique_id=707244604]
-position = Vector2(-592, 40)
-shape = SubResource("RectangleShape2D_jungle_03")
-
-[node name="Ground_04" type="CollisionShape2D" parent="TerrainCollision" unique_id=293018667]
-position = Vector2(104, 40)
-shape = SubResource("RectangleShape2D_jungle_04")
-
-[node name="Ground_05" type="CollisionShape2D" parent="TerrainCollision" unique_id=44779962]
-position = Vector2(664, 40)
-shape = SubResource("RectangleShape2D_jungle_05")
 
 [node name="Ground_06" type="CollisionShape2D" parent="TerrainCollision" unique_id=1220890174]
 position = Vector2(-696, 8)
@@ -15885,126 +15724,6 @@ shape = SubResource("RectangleShape2D_jungle_07")
 position = Vector2(-376, -1)
 shape = SubResource("RectangleShape2D_jungle_08")
 
-[node name="Ground_09" type="CollisionShape2D" parent="TerrainCollision" unique_id=405893218]
-position = Vector2(-592, 56)
-shape = SubResource("RectangleShape2D_jungle_09")
-
-[node name="Ground_10" type="CollisionShape2D" parent="TerrainCollision" unique_id=2101268720]
-position = Vector2(104, 56)
-shape = SubResource("RectangleShape2D_jungle_10")
-
-[node name="Ground_11" type="CollisionShape2D" parent="TerrainCollision" unique_id=499467315]
-position = Vector2(672, 56)
-shape = SubResource("RectangleShape2D_jungle_11")
-
-[node name="Ground_12" type="CollisionShape2D" parent="TerrainCollision" unique_id=1696763606]
-position = Vector2(-592, 72)
-shape = SubResource("RectangleShape2D_jungle_12")
-
-[node name="Ground_13" type="CollisionShape2D" parent="TerrainCollision" unique_id=1040791401]
-position = Vector2(104, 72)
-shape = SubResource("RectangleShape2D_jungle_13")
-
-[node name="Ground_14" type="CollisionShape2D" parent="TerrainCollision" unique_id=1735721155]
-position = Vector2(672, 72)
-shape = SubResource("RectangleShape2D_jungle_14")
-
-[node name="Ground_15" type="CollisionShape2D" parent="TerrainCollision" unique_id=2068437333]
-position = Vector2(-592, 88)
-shape = SubResource("RectangleShape2D_jungle_15")
-
-[node name="Ground_16" type="CollisionShape2D" parent="TerrainCollision" unique_id=151356353]
-position = Vector2(104, 88)
-shape = SubResource("RectangleShape2D_jungle_16")
-
-[node name="Ground_17" type="CollisionShape2D" parent="TerrainCollision" unique_id=1051655396]
-position = Vector2(672, 88)
-shape = SubResource("RectangleShape2D_jungle_17")
-
-[node name="Ground_18" type="CollisionShape2D" parent="TerrainCollision" unique_id=1587796505]
-position = Vector2(-592, 104)
-shape = SubResource("RectangleShape2D_jungle_18")
-
-[node name="Ground_19" type="CollisionShape2D" parent="TerrainCollision" unique_id=773500480]
-position = Vector2(104, 104)
-shape = SubResource("RectangleShape2D_jungle_19")
-
-[node name="Ground_20" type="CollisionShape2D" parent="TerrainCollision" unique_id=12509799]
-position = Vector2(672, 104)
-shape = SubResource("RectangleShape2D_jungle_20")
-
-[node name="Ground_21" type="CollisionShape2D" parent="TerrainCollision" unique_id=1281721758]
-position = Vector2(-592, 120)
-shape = SubResource("RectangleShape2D_jungle_21")
-
-[node name="Ground_22" type="CollisionShape2D" parent="TerrainCollision" unique_id=1784173798]
-position = Vector2(104, 120)
-shape = SubResource("RectangleShape2D_jungle_22")
-
-[node name="Ground_23" type="CollisionShape2D" parent="TerrainCollision" unique_id=1127177189]
-position = Vector2(672, 120)
-shape = SubResource("RectangleShape2D_jungle_23")
-
-[node name="Ground_24" type="CollisionShape2D" parent="TerrainCollision" unique_id=1666621446]
-position = Vector2(-592, 136)
-shape = SubResource("RectangleShape2D_jungle_24")
-
-[node name="Ground_25" type="CollisionShape2D" parent="TerrainCollision" unique_id=771781626]
-position = Vector2(104, 136)
-shape = SubResource("RectangleShape2D_jungle_25")
-
-[node name="Ground_26" type="CollisionShape2D" parent="TerrainCollision" unique_id=680518829]
-position = Vector2(672, 136)
-shape = SubResource("RectangleShape2D_jungle_26")
-
-[node name="Ground_27" type="CollisionShape2D" parent="TerrainCollision" unique_id=59495433]
-position = Vector2(-592, 152)
-shape = SubResource("RectangleShape2D_jungle_27")
-
-[node name="Ground_28" type="CollisionShape2D" parent="TerrainCollision" unique_id=128221298]
-position = Vector2(104, 152)
-shape = SubResource("RectangleShape2D_jungle_28")
-
-[node name="Ground_29" type="CollisionShape2D" parent="TerrainCollision" unique_id=1479263923]
-position = Vector2(672, 152)
-shape = SubResource("RectangleShape2D_jungle_29")
-
-[node name="Ground_30" type="CollisionShape2D" parent="TerrainCollision" unique_id=1912897314]
-position = Vector2(-592, 168)
-shape = SubResource("RectangleShape2D_jungle_30")
-
-[node name="Ground_31" type="CollisionShape2D" parent="TerrainCollision" unique_id=497462830]
-position = Vector2(104, 168)
-shape = SubResource("RectangleShape2D_jungle_31")
-
-[node name="Ground_32" type="CollisionShape2D" parent="TerrainCollision" unique_id=2135487251]
-position = Vector2(672, 168)
-shape = SubResource("RectangleShape2D_jungle_32")
-
-[node name="Ground_33" type="CollisionShape2D" parent="TerrainCollision" unique_id=384308312]
-position = Vector2(-680, 184)
-shape = SubResource("RectangleShape2D_jungle_33")
-
-[node name="Ground_34" type="CollisionShape2D" parent="TerrainCollision" unique_id=1201484182]
-position = Vector2(104, 184)
-shape = SubResource("RectangleShape2D_jungle_34")
-
-[node name="Ground_35" type="CollisionShape2D" parent="TerrainCollision" unique_id=2060940357]
-position = Vector2(672, 184)
-shape = SubResource("RectangleShape2D_jungle_35")
-
-[node name="Ground_36" type="CollisionShape2D" parent="TerrainCollision" unique_id=1154128540]
-position = Vector2(104, 200)
-shape = SubResource("RectangleShape2D_jungle_36")
-
-[node name="Ground_37" type="CollisionShape2D" parent="TerrainCollision" unique_id=189857033]
-position = Vector2(672, 200)
-shape = SubResource("RectangleShape2D_jungle_37")
-
-[node name="Ground_38" type="CollisionShape2D" parent="TerrainCollision" unique_id=1360782387]
-position = Vector2(672, 216)
-shape = SubResource("RectangleShape2D_jungle_38")
-
 [node name="Ground_39" type="CollisionShape2D" parent="TerrainCollision" unique_id=251809087]
 position = Vector2(-800, -2)
 shape = SubResource("RectangleShape2D_jungle_39")
@@ -16015,7 +15734,7 @@ shape = SubResource("RectangleShape2D_jungle_40")
 metadata/level_boundary = true
 
 [node name="RightBoundary" type="CollisionShape2D" parent="TerrainCollision" unique_id=991674441]
-position = Vector2(1006, 87)
+position = Vector2(997, 85)
 shape = SubResource("RectangleShape2D_jungle_41")
 metadata/level_boundary = true
 
@@ -16095,5 +15814,5 @@ position = Vector2(-496, -150)
 shape = SubResource("RectangleShape2D_jungle_arena_right")
 disabled = true
 
-[node name="AudioSettings" parent="." instance=ExtResource("scene_audio_settings")]
+[node name="AudioSettings" parent="." unique_id=932515454 instance=ExtResource("scene_audio_settings")]
 scene_audio_level = 1

@@ -56,6 +56,7 @@ func play_cue(cue: Dictionary) -> void:
 	var bus: String = str(cue.get("bus", "Master"))
 	player.bus = bus if AudioServer.get_bus_index(bus) >= 0 else "Master"
 	player.volume_db = float(cue.get("volume_db", -10))
+	preload("res://scripts/combat_audio.gd").refresh_route(player)
 	player.play()
 	if float(cue.get("fade_in", 0.0)) > 0.0:
 		var target_volume: float = player.volume_db

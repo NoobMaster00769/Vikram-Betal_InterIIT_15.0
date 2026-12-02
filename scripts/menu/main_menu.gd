@@ -77,6 +77,7 @@ func _ready() -> void:
 	_label(canvas, "↑ ↓ / Tab  Choose     Enter  Select     Esc  " + ("Resume / Back" if pause_mode else "Back"), Rect2(400, 1016, 1120, 36), 24, Color("b8a080"), true)
 	paper_sound = AudioStreamPlayer.new()
 	paper_sound.stream = preload("res://assets/menu/sounds/paper.wav")
+	paper_sound.volume_db = -8.0
 	add_child(paper_sound)
 	_render("Journey")
 	page.hide()

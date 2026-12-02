@@ -57,7 +57,7 @@ func run_checks() -> void:
 			break
 		await frames(1)
 	check(f.basic_count() > 0, "The wave appears as the shove ends")
-	check(summon_origin - p.position.x >= 100.0 and summon_origin - p.position.x < 170.0, "Summon recoil creates space with a shorter shove than the Widow transition")
+	check(summon_origin - p.position.x >= 100.0 and summon_origin - p.position.x < 170.0, "Summon recoil creates space with a shorter shove than Ashtaketu transition")
 	check(f.player_health == summon_hp, "The summon shove costs no health")
 	b.set_physics_process(false)
 	check(f.basic_count() == 4, "Wave contains four goons")
@@ -194,7 +194,7 @@ func run_checks() -> void:
 	f.wave_rest_left = 0
 	f.summon_pair()
 	var second_archers := get_nodes_in_group("jungle_enemies").filter(func(actor): return actor.kind == "archer" and actor.state != "dead")
-	check(f.basic_count() == 5 and second_archers.size() == 3 and f.guard_waves_cleared == 1, "The second wave adds a third archer before the Widow")
+	check(f.basic_count() == 5 and second_archers.size() == 3 and f.guard_waves_cleared == 1, "The second wave adds a third archer before Ashtaketu")
 	if second_archers.size() == 3:
 		for i in second_archers.size():
 			second_archers[i].global_position = p.global_position + Vector2(100.0 + i * 30.0, 0.0)
@@ -219,25 +219,25 @@ func run_checks() -> void:
 	check(not f.transition_push_started and f.entrance_cover.color.a == 0, "The summoner visibly winds up before the shove, with no screen dimming")
 	await frames(60)
 	check(f.entrance_cover.color.a == 0, "Knockback and landing remain completely visible")
-	check(f.transition_push_finished and absf(p.position.x - b.position.x) >= 350 and not is_instance_valid(f.special), "Phase attack pushes Vikram farther back before the Widow appears")
+	check(f.transition_push_finished and absf(p.position.x - b.position.x) >= 350 and not is_instance_valid(f.special), "Phase attack pushes Vikram farther back before Ashtaketu appears")
 	check(f.player_health == transition_hp and p.position.x > f.arena_left and p.position.x < f.arena_right, "Transition knockback stays inside the arena without unavoidable damage")
 	await frames(35)
 	check(f.transition_ritual_started and f.entrance_cover.color.a > 0 and f.entrance_cover.color.a < 0.18 and not is_instance_valid(f.special), "The summoning buildup fades in gently before the reveal")
 	await frames(45)
-	check(is_instance_valid(f.special) and f.special.state == "entrance" and f.special.collision_layer == 0, "The Widow emerges gradually before becoming an active combatant")
-	check(f.special.sprite.animation == &"vanish" and f.special.art_offset == Vector2.ZERO, "Widow materializes using her authored animation without sliding out of the floor")
+	check(is_instance_valid(f.special) and f.special.state == "entrance" and f.special.collision_layer == 0, "Ashtaketu emerges gradually before becoming an active combatant")
+	check(f.special.sprite.animation == &"vanish" and f.special.art_offset == Vector2.ZERO, "Ashtaketu materializes using her authored animation without sliding out of the floor")
 	await frames(80)
-	check(f.entrance_name.visible and f.entrance_name.modulate.a > 0.9, "The phase title appears after the Widow arrives")
+	check(f.entrance_name.visible and f.entrance_name.modulate.a > 0.9, "The phase title appears after Ashtaketu arrives")
 	await frames(100)
 	check(not f.transitioning and p.control_enabled and f.special.collision_layer == 4, "The heavy entrance completes and restores combat")
 	check(f.basic_count() == 0, "Ordinary summons stop at phase two")
 	f.summon_pair()
 	check(f.basic_count() == 0, "Phase two rejects late ordinary summon callbacks")
 	var s: CharacterBody2D = f.special
-	check(s.max_health == 12, "Widow survives six sword hits at the tougher balance")
+	check(s.max_health == 16, "Ashtaketu survives eight sword hits after the one-third health increase")
 	s.state = "attack"
 	s._animation_done()
-	check(is_equal_approx(s.timer, 1.0), "Widow recovers after one second while preserving a punish window")
+	check(is_equal_approx(s.timer, 1.0), "Ashtaketu recovers after one second while preserving a punish window")
 	b.state = "attack"
 	b._animation_done()
 	check(is_equal_approx(b.timer, 0.8), "Summoner recovers faster between attacks")
@@ -259,10 +259,10 @@ func run_checks() -> void:
 	s.hurt = 0
 	s.begin_charge()
 	s.take_damage(100, Vector2(100, 0))
-	check(s.health == special_hp - 2 and s.state == "charge" and s.knockback_x == 0 and s.impact_pause == 0 and s.hurt == 0, "Widow charge is invulnerable even to lethal damage and ignores hit reactions")
+	check(s.health == special_hp - 2 and s.state == "charge" and s.knockback_x == 0 and s.impact_pause == 0 and s.hurt == 0, "Ashtaketu charge is invulnerable even to lethal damage and ignores hit reactions")
 	p.struck.clear()
 	p._sword_query()
-	check(s.health == special_hp - 2, "Sword collision cannot damage the Widow during charge")
+	check(s.health == special_hp - 2, "Sword collision cannot damage Ashtaketu during charge")
 	p.invulnerability = 100
 	var repel_hp: int = f.player_health
 	check(p.velocity.x < -300 and p.attack_left == 0, "Charge immediately repels a nearby player and interrupts sword spam")
@@ -284,7 +284,7 @@ func run_checks() -> void:
 	p.impact_pause = 0
 	s.charge_repel_clock = 0
 	s._repel_nearby_player()
-	check(p.velocity.x > 300 and s.state == "charge", "Charge repels from either side without moving the Widow")
+	check(p.velocity.x > 300 and s.state == "charge", "Charge repels from either side without moving Ashtaketu")
 	p.position = s.position + Vector2(120, 0)
 	p.velocity = Vector2.ZERO
 	p.hurt_motion = 0
@@ -299,7 +299,7 @@ func run_checks() -> void:
 	s._attack("forward attack")
 	var armored_hp: int = s.health
 	s.take_damage(1, Vector2(100, 0))
-	check(s.health == armored_hp - 1 and s.state == "attack" and s.knockback_x == 0 and s.impact_pause == 0, "Committed Widow attacks take damage without being knocked back or cancelled")
+	check(s.health == armored_hp - 1 and s.state == "attack" and s.knockback_x == 0 and s.impact_pause == 0, "Committed Ashtaketu attacks take damage without being knocked back or cancelled")
 	var saved_widow_health: int = s.health
 	s.health = 30 # Keep this stress check alive long enough to observe a full attack.
 	s.set_physics_process(true)
@@ -311,7 +311,7 @@ func run_checks() -> void:
 		if s.hit_done and s.state == "attack":
 			widow_struck = true
 		await frames(1)
-	check(widow_struck and s.health < 30, "Repeated attack pressure cannot stun-lock the Widow out of performing her attack")
+	check(widow_struck and s.health < 30, "Repeated attack pressure cannot stun-lock Ashtaketu out of performing her attack")
 	s.set_physics_process(false)
 	s.health = saved_widow_health
 	s.impact_pause = 0
@@ -343,7 +343,7 @@ func run_checks() -> void:
 	for i: int in range(180):
 		if s.state == "landing": break
 		await frames(1)
-	check(s.state == "landing" and absf(s.position.x - marked.x) < 2 and f.landing_warning, "The Widow reappears at the mark and warns before impact")
+	check(s.state == "landing" and absf(s.position.x - marked.x) < 2 and f.landing_warning, "Ashtaketu reappears at the mark and warns before impact")
 	check(absf(s.position.x - p.position.x) > 50, "Moving after the mark dodges the landing")
 	await frames(70)
 	check(not f.landing_warning, "Landing clears its warning")
@@ -405,13 +405,19 @@ func run_checks() -> void:
 	s.hit_done = false
 	s._play("vanish attack")
 	s.sprite.frame = 4
-	check(f.player_health == hp and p.dash_left > 0.0, "A timed dash protects Vikram inside the Widow's widened landing zone")
+	check(f.player_health == hp and p.dash_left > 0.0, "A timed dash protects Vikram inside Ashtaketu's widened landing zone")
 	b.hurt = 0
 	b.take_damage(100)
-	check(not f.active and current_scene.ending_started and not f.result_label.visible , "Final blow begins the ending flow without a victory banner")
+	check(not f.active and f.victory_pending and not current_scene.ending_started and not f.result_label.visible , "Final blow begins an unobscured death presentation")
 	check(s.state == "dead", "Victory clears the special summon")
 	await frames(75)
-	check(current_scene.ending_player.playing and not f.result_label.visible, "Victory fades directly into the ending cutscene")
+	check(not current_scene.ending_started and is_instance_valid(b), "Death animation remains visible before the ending")
+	for i in 60:
+		if current_scene.ending_started:
+			break
+		await frames(10)
+	await frames(50)
+	check(is_instance_valid(current_scene.ending_player) and current_scene.ending_player.playing and not f.result_label.visible, "Victory fades into the cutscene after the death aftermath")
 	await frames(105)
 	check(not f.victory_pending and not f.result_label.visible, "Ending replaces the old victory text")
 	await frames(120)

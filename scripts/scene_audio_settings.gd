@@ -165,8 +165,8 @@ const PREVIEW_BASE_DB := {
  "tantrik_staff_ground_slam": -8.0,
  "jump": -8.0, "vikram_sword_lightning": -8.0, "dash": -18.0, "death": -6.0,
  "grass_footsteps": -15.0, "wood_footsteps": -15.0, "stone_footsteps": -25.0,
- "guard_footsteps": -3.0, "horse_footsteps": -13.0, "skeleton_footsteps": -12.0,
- "special_footsteps": -8.0, "horse_jump_neigh": -10.0, "horse_quicksand_neigh": -10.0,
+ "guard_footsteps": -3.0, "horse_footsteps": -9.0, "skeleton_footsteps": -12.0,
+ "special_footsteps": -8.0, "horse_jump_neigh": -13.0, "horse_quicksand_neigh": -10.0,
  "lever": -10.0, "barrel_smash": -8.0, "guard_knockdown": -10.0, "marvi_alert_groan": -8.0,
  "first_guard_sword": 4.0, "second_guard_sword": 4.0, "third_guard_sword": 4.0,
  "tantrik_staff": -8.0, "skeleton_sword": -10.0, "special_sword": -10.0,
@@ -186,6 +186,7 @@ func _enter_tree() -> void:
   return
  _refresh_additional_files()
  process_mode = Node.PROCESS_MODE_ALWAYS
+ add_to_group("scene_audio_mixers")
  _prefix = "SceneAudio_%s_" % get_instance_id()
  if not get_tree().node_added.is_connected(_track):
   get_tree().node_added.connect(_track)
@@ -201,24 +202,30 @@ func _music_path(path: String) -> bool:
 
 # Existing menu and level background tracks only.
 func _background_path(path: String) -> bool:
- return path.get_file() in ["ancient_raga_bed.wav", "forest_story_bed.ogg", "scary_temple_ambience.mp3", "final_boss_chant.mp3", "the_march_of_devils_dome_loop.wav", "stealth_in_the_woods.mp3", "laments_of_the_war.mp3"]
+ return path.get_file() in ["darkest_child.mp3", "ancient_raga_bed.wav", "forest_story_bed.ogg", "scary_temple_ambience.mp3", "final_boss_chant.mp3", "the_march_of_devils_dome_loop.wav", "stealth_in_the_woods.mp3", "laments_of_the_war.mp3"]
 
 func _track(node: Node) -> void:
  if node.has_meta("inspector_audio_preview"):
   return
  if node is AudioStreamPlayer or node is AudioStreamPlayer2D or node is AudioStreamPlayer3D:
-  if node.stream == null:
-   return
-  var music := _background_path(str(node.get_meta("audio_source_path", node.stream.resource_path))) or str(node.name) in ["AncientRagaBed", "ForestMusicBed", "FinalBossChant"]
-  if music != (audio_category == 1):
-   return
-  if audio_category == 0 and has_meta("persistent_audio") and str(node.get_meta("audio_source_path", node.stream.resource_path)).get_file() != "menu_press.wav" and not _music_path(str(node.get_meta("audio_source_path", node.stream.resource_path))):
-   return
-  if audio_category == 0 and not has_meta("persistent_audio") and (str(node.get_meta("audio_source_path", node.stream.resource_path)).get_file() == "menu_press.wav" or _music_path(str(node.get_meta("audio_source_path", node.stream.resource_path)))):
-   return
+  # Players often receive their first stream after entering the tree.
+  # Keep watching them, and re-evaluate ownership when a stream changes.
   if not _players.has(node):
    _players.append(node)
   _route(node)
+
+func _accepts(player: Node) -> bool:
+ if player.stream == null:
+  return false
+ var path := str(player.get_meta("audio_source_path", player.stream.resource_path))
+ var music := _background_path(path) or str(player.name) in ["AncientRagaBed", "ForestMusicBed", "FinalBossChant"]
+ if music != (audio_category == 1):
+  return false
+ if audio_category == 1:
+  return true
+ # UI and puzzle feedback also need the same mix when opened from the menu.
+ var persistent := path.begins_with("res://assets/menu/sounds/") or path.begins_with("res://assets/minigames/") or _music_path(path)
+ return persistent == has_meta("persistent_audio")
 
 func _effect_key(player: Node) -> String:
  var path: String = str(player.get_meta("audio_source_path", player.stream.resource_path))
@@ -228,7 +235,7 @@ func _effect_key(player: Node) -> String:
  if CLIPS.has(clip):
   return CLIPS[clip]
  if str(player.name) == "AncientRagaBed":
-  return _additional_key("res://assets/menu/sounds/ancient_raga_bed.wav")
+  return _additional_key(path)
  if PLAYER_NAMES.has(str(player.name)):
   return PLAYER_NAMES[str(player.name)]
  if not path.is_empty():
@@ -238,7 +245,9 @@ func _effect_key(player: Node) -> String:
  return "other_effects"
 
 func _route(player: Node) -> void:
- if player.stream == null:
+ if not _accepts(player):
+  if _routes.has(player) and str(player.bus).begins_with(_prefix):
+   player.bus = _routes[player]
   return
  var key := _effect_key(player)
  var target := StringName(_prefix + key)
@@ -250,9 +259,9 @@ func _route(player: Node) -> void:
   AudioServer.set_bus_send(index, preload("res://scripts/combat_audio.gd").bus())
   _buses.append(target)
  if not _routes.has(player):
-  _routes[player] = player.bus
+  _routes[player] = preload("res://scripts/combat_audio.gd").bus() if str(player.bus).begins_with("SceneAudio_") else player.bus
  elif not str(player.bus).begins_with(_prefix):
-  _routes[player] = player.bus
+  _routes[player] = preload("res://scripts/combat_audio.gd").bus() if str(player.bus).begins_with("SceneAudio_") else player.bus
  player.bus = target
  _update_gain(target)
 
@@ -289,6 +298,7 @@ func _exit_tree() -> void:
  _cleanup_preview_buses()
  if Engine.is_editor_hint():
   return
+ remove_from_group("scene_audio_mixers")
  if get_tree().node_added.is_connected(_track):
   get_tree().node_added.disconnect(_track)
  for player in _routes:
@@ -326,6 +336,7 @@ func _refresh_additional_files() -> void:
  var found: Dictionary = {}
  _collect_audio_files("res://assets/audio", found)
  _collect_audio_files("res://assets/menu/sounds", found)
+ _collect_audio_files("res://assets/minigames", found)
  _additional_files = found
 
 func _collect_audio_files(folder: String, found: Dictionary) -> void:
@@ -354,6 +365,8 @@ func _is_ambience(key: String) -> bool:
  if key in AMBIENCE:
   return true
  var path: String = _additional_files.get(key, "")
+ if path.ends_with("/environment/lava_loop.mp3"):
+  return true
  return _music_path(path) or path.contains("/music/") or path.contains("/story/") or path.contains("/ambience/") or path.contains("/intro/")
 
 func _get_property_list() -> Array[Dictionary]:
@@ -414,6 +427,7 @@ func _preview_paths() -> Array[String]:
  var found: Dictionary = {}
  _collect_preview_files("res://assets/audio", found)
  _collect_preview_files("res://assets/menu/sounds", found)
+ _collect_preview_files("res://assets/minigames", found)
  var paths: Array[String] = []
  for path: String in found:
   if _background_path(path) != (audio_category == 1):
@@ -442,8 +456,19 @@ func _play_preview(override_key: String = "") -> void:
   return
  _refresh_additional_files()
  _preview_key = override_key if not override_key.is_empty() else CLIPS.get(selected_preview_sound_path.get_file().get_basename(), _additional_key(selected_preview_sound_path))
- _preview_base_db = -15.0 if selected_preview_sound_path.ends_with("ancient_raga_bed.wav") else PREVIEW_BASE_DB.get(_preview_key, new_sound_preview_base_db)
- if _preview_key == "stone_footsteps" and scene_audio_level == 2:
+ _preview_base_db = PREVIEW_BASE_DB.get(_preview_key, new_sound_preview_base_db)
+ if selected_preview_sound_path.ends_with("scary_temple_ambience.mp3"):
+  _preview_base_db = -27.0
+ if _background_path(selected_preview_sound_path) and not CLIPS.has(selected_preview_sound_path.get_file().get_basename()):
+  _preview_base_db = -15.0 if selected_preview_sound_path.get_file() in ["ancient_raga_bed.wav", "darkest_child.mp3"] else -6.0
+ elif selected_preview_sound_path.contains("/mixed/"):
+  _preview_base_db = -1.0
+ elif selected_preview_sound_path.get_file() in ["paper.wav", "select.wav", "tutorial_chime.wav"]:
+  _preview_base_db = {"paper.wav": -8.0, "select.wav": -15.0, "tutorial_chime.wav": -21.0}[selected_preview_sound_path.get_file()]
+ elif selected_preview_sound_path.get_file() in ["bridge_creak.ogg", "cage_gate_open.ogg", "lava_loop.mp3", "quicksand_step.wav", "quicksand_land.wav", "cow_moo.mp3"]:
+  # Bridge and landing levels vary with impact; audition a medium contact.
+  _preview_base_db = {"bridge_creak.ogg": -18.0, "cage_gate_open.ogg": -10.0, "lava_loop.mp3": -2.0, "quicksand_step.wav": -8.0, "quicksand_land.wav": -8.5, "cow_moo.mp3": -12.0}[selected_preview_sound_path.get_file()]
+ if _preview_key == "stone_footsteps" and scene_audio_level in [2, 4]:
   _preview_base_db = 5.4
  _preview_output_bus = StringName("InspectorPreviewOutput_%s" % get_instance_id())
  _preview_mix_bus = StringName("InspectorPreviewMix_%s" % get_instance_id())
@@ -526,6 +551,7 @@ func _play_preview_for_property(property: StringName) -> void:
  var files: Dictionary = {}
  _collect_preview_files("res://assets/audio", files)
  _collect_preview_files("res://assets/menu/sounds", files)
+ _collect_preview_files("res://assets/minigames", files)
  for file: String in files:
   if file.get_file().get_basename() == wanted:
    selected_preview_sound_path = file

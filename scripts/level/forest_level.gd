@@ -167,7 +167,7 @@ func _update_pixel_zoom() -> void:
 	var stretch := get_viewport().get_stretch_transform().get_scale().x
 	var desired_pixels := 4.0 * stretch
 	if boss_fight != null and boss_fight.started:
-		# Frame the complete arena so the summoner and Widow stay visible together.
+		# Frame the complete arena so the summoner and Ashtaketu stay visible together.
 		desired_pixels = minf(desired_pixels, get_viewport_rect().size.x * stretch / (boss_fight.arena_right - boss_fight.arena_left + 64.0))
 		pixel_scale = desired_pixels
 		camera.zoom = Vector2.ONE * pixel_scale / maxf(stretch, 0.01)

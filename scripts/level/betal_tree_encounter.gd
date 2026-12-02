@@ -8,6 +8,7 @@ const FLIGHT = preload("res://scripts/level/betal_flight.gd")
 const FINALE = preload("res://scripts/finale/finale_flow.gd")
 const FOREST_BED = preload("res://assets/audio/intro/forest_story_bed.ogg")
 const CEMETERY_BED = preload("res://assets/audio/intro/scary_temple_ambience.mp3")
+const CEMETERY_BASE_DB := -27.0
 const JOURNEY = preload("res://scripts/level/nachiketa_journey.gd")
 const JUDGMENT = preload("res://scripts/level/betal_judgment.gd")
 const STORY_FADE_OUT := 1.0
@@ -370,6 +371,8 @@ func _fade_atmosphere(duration: float = 0.55) -> void:
 func _start_atmosphere() -> void:
 	if music_fade != null:
 		music_fade.kill()
+	# Silence before starting a replacement stream, including its first mix block.
+	atmosphere.volume_db = -65
 	var desired: String = "res://assets/audio/intro/forest_story_bed.ogg"
 	if not completed:
 		desired = CEMETERY_BED.resource_path
@@ -384,12 +387,18 @@ func _start_atmosphere() -> void:
 			(atmosphere.stream as AudioStreamOggVorbis).loop = true
 		atmosphere.set_meta("audio_source_path", desired)
 		atmosphere.set_meta("story_music_path", desired)
+		preload("res://scripts/combat_audio.gd").refresh_route(atmosphere)
 		atmosphere.play()
-	atmosphere.volume_db = -65
 	if not atmosphere.playing:
+		preload("res://scripts/combat_audio.gd").refresh_route(atmosphere)
 		atmosphere.play()
 	music_fade = create_tween()
-	music_fade.tween_property(atmosphere,"volume_db",-12.0 + preload("res://scripts/combat_audio.gd").AMBIENCE_BOOST_DB,1.3)
+	# Edited tale scores are about 8 dB louder than the forest source.
+	var bed_db := -12.0 if desired == FOREST_BED.resource_path else -20.0
+	# This source measures -15 LUFS; the shared forest slider adds 12 dB.
+	if desired == CEMETERY_BED.resource_path:
+		bed_db = CEMETERY_BASE_DB
+	music_fade.tween_property(atmosphere,"volume_db",bed_db + preload("res://scripts/combat_audio.gd").AMBIENCE_BOOST_DB,1.3)
 
 func _exit_tree() -> void:
 	if is_instance_valid(atmosphere):

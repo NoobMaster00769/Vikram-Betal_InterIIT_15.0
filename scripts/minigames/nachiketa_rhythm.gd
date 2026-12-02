@@ -47,6 +47,15 @@ const PRESS_TIME := 0.12
 const HOLD_RELEASE_GRACE := 0.16
 const BACKING_GAIN_DB := -11.0
 const PERFORMANCE_HEADROOM_DB := -4.0
+# Full, correct performances measured near -24 LUFS, above the gameplay bed.
+# Keep the backing audible when notes are missed; trim only the foreground.
+const STAGE_LEAD_TRIM_DB := [-10.0, -8.0, -8.0]
+const PREVIEW_GAIN_DB := {
+	"sa": -12.0, "re": -12.0, "dha": -12.0, "ni": -12.0,
+	"ga": -5.0, "ma": -5.0, "pa": -5.0,
+	"drone_sa": -8.0, "drone_pa": -8.0,
+	"dhin": -11.5, "na": -8.0, "te": -4.0,
+}
 # Bansuri, Sitar, Tabla, and the occasional Tanpura pluck.
 const LANE_GAIN_DB := [0.0, 3.5, 4.5, 3.0]
 @export_range(3.0, 4.0, 0.05) var note_travel_duration := 3.25
@@ -177,6 +186,7 @@ func _start_round() -> void:
 	_update_guide()
 	primary.hide()
 	timeline.volume_db = BACKING_GAIN_DB + PERFORMANCE_HEADROOM_DB
+	lead.volume_db = PERFORMANCE_HEADROOM_DB + STAGE_LEAD_TRIM_DB[stage]
 	timeline.stream = SONG_MIXES[stage]
 	output_latency = AudioServer.get_output_latency()
 	# Show the first tile before the backing starts without shifting musical onsets.
@@ -455,7 +465,7 @@ func _input(event: InputEvent) -> void:
 
 func _build_audio() -> void:
 	paper_audio.stream = preload("res://assets/menu/sounds/paper.wav")
-	paper_audio.volume_db = -12
+	paper_audio.volume_db = -8
 	add_child(paper_audio)
 	paper_audio.play()
 	timeline.finished.connect(func():
@@ -472,8 +482,9 @@ func _build_audio() -> void:
 			var region: Dictionary = CHART.data.previews[key]
 			var start := int(region.offset)
 			audio.stream = _pcm_stream(INSTRUMENT_PREVIEWS.data.slice(start, start + int(region.bytes)))
+			audio.volume_db = PREVIEW_GAIN_DB.get(key, -8.0)
 	lead.stream = AudioStreamPolyphonic.new()
-	lead.volume_db = PERFORMANCE_HEADROOM_DB
+	lead.volume_db = PERFORMANCE_HEADROOM_DB + STAGE_LEAD_TRIM_DB[stage]
 
 func _stop_audio() -> void:
 	timeline.stop()

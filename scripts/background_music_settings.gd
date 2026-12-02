@@ -30,5 +30,5 @@ func _path_for_property(property: StringName) -> String:
  if property == &"additional_sounds/Hell March Volume Db":
   return "res://assets/audio/hell/the_march_of_devils_dome_loop.wav"
  if property == &"additional_sounds/Menu And Tutorial Volume Db":
-  return "res://assets/menu/sounds/ancient_raga_bed.wav"
+  return "res://assets/menu/sounds/darkest_child.mp3"
  return super._path_for_property(property)

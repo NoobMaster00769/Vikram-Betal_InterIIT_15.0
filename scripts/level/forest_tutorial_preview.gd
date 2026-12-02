@@ -295,7 +295,7 @@ func _pose_dash(t: float, origin: float, archer_x: float) -> void:
 			if beat < 1.12:
 				landing_zone.position = Vector2(origin, ground)
 				landing_zone.show()
-		caption.text = "Dash as the Widow strikes"
+		caption.text = "Dash as Ashtaketu strikes"
 	else:
 		_enemy(2, archer_x, &"attack" if beat < 1.35 else &"idle", beat)
 		if beat >= 0.63 and beat < 1.45:

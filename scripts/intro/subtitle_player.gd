@@ -11,7 +11,7 @@ const SPEAKER_NAMES = {
 	"vikram": "Vikram", "betal": "Betal", "betal_whisper": "Betal",
 	"umar": "Umar", "marvi": "Marvi", "nachiketa": "Nachiketa",
 	"father": "Vajashravasa", "yama": "Yama", "pabuji": "Pabuji",
-	"sorcerer": "The Ascetic", "ascetic": "The Ascetic", "messenger": "Messenger",
+	"sorcerer": "The Tantrik", "tantrik": "The Tantrik", "messenger": "Messenger",
 }
 
 var timeline_rate: float = 1.0

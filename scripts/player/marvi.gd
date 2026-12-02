@@ -28,6 +28,8 @@ func _ready() -> void:
 	_alert_voice.volume_db = -8.0
 	add_child(_alert_voice)
 	quiet_stone_footsteps = true
+	# Match Nachiketa's stone level to the wood reference despite the quiet source.
+	stone_step_volume_db = 5.4
 	var listener := AudioListener2D.new()
 	add_child(listener)
 	listener.make_current()

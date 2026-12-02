@@ -36,7 +36,7 @@ const SUMMON_RECOIL_TIME := 0.42
 const SUMMON_MAX_PUSH := 145.0
 const LANDING_REACH := 72.0
 const BOSS_MAX_HEALTH := 20
-const WIDOW_MAX_HEALTH := 12
+const WIDOW_MAX_HEALTH := 16
 const BOSS_RECOVERY := 0.8
 const WIDOW_RECOVERY := 1.0
 const DROP_SOUND := preload("res://assets/audio/combat/special_drop.wav")
@@ -431,6 +431,7 @@ func _play_special_motion_sound(clip: AudioStream, duration: float) -> void:
 	special_audio.stop()
 	special_audio.stream = clip
 	special_audio.pitch_scale = clip.get_length() / maxf(duration, 0.01)
+	preload("res://scripts/combat_audio.gd").refresh_route(special_audio)
 	special_audio.play()
 
 func is_stagger_protected() -> bool:

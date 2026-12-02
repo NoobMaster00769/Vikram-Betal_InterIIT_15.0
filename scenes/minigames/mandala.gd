@@ -106,6 +106,7 @@ func _ready() -> void:
 	_rng.randomize()
 	_page_turn_audio = AudioStreamPlayer.new()
 	_page_turn_audio.stream = preload("res://assets/menu/sounds/paper.wav")
+	_page_turn_audio.volume_db = -8.0
 	add_child(_page_turn_audio)
 
 	canvas = Control.new()
@@ -520,6 +521,7 @@ func _rotate_tile(index: int, direction: int) -> void:
 	cue.volume_db = -9.0 if matched else -13.0
 	var slide_time := maxf(rotation_duration, 0.05)
 	cue.pitch_scale = TURN_SOUND.get_length() / slide_time
+	preload("res://scripts/combat_audio.gd").refresh_route(cue)
 	cue.play(TOCK_START if matched and reduced_motion else 0.0)
 	if reduced_motion:
 		tile.rotation = _target_angles[index]

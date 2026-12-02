@@ -1,3 +1,8 @@
 [gd_resource type="AudioBusLayout" format=3 uid="uid://compnox2akr4f"]
 
+[sub_resource type="AudioEffectLimiter" id="AudioEffectLimiter_output"]
+ceiling_db = -1.0
+
 [resource]
+bus/0/effect/0/effect = SubResource("AudioEffectLimiter_output")
+bus/0/effect/0/enabled = true

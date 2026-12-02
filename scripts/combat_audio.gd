@@ -1,9 +1,16 @@
 extends RefCounted
-## Shared peak protection for the boosted combat and lightning effects.
+## Shared peak protection and immediate routing for reused audio players.
 const BOOST_DB := 0.0
 const LIGHTNING_BOOST_DB := 0.0
 const AMBIENCE_BOOST_DB := 0.0
 const BUS := &"CombatEffects"
+
+static func refresh_route(player: Node) -> void:
+ if not player.is_inside_tree():
+  return
+ for mixer in player.get_tree().get_nodes_in_group("scene_audio_mixers"):
+  mixer._track(player)
+
 static func bus() -> StringName:
  if AudioServer.get_bus_index(BUS) == -1:
   AudioServer.add_bus()

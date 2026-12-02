@@ -21,7 +21,7 @@
       "characters_per_second": 38,
       "fade": 0.3,
       "speaker_colors": {
-        "ascetic": "#E8A0A0",
+        "tantrik": "#E8A0A0",
         "vikram": "#E8DCC3",
         "betal": "#3FD0C9",
         "caption": "#E8DCC3"
@@ -141,7 +141,7 @@
           },
           {
             "id": "music_credit_cinematics",
-            "text": "MUSIC \u2014 THE JOURNEY\nRitual / Night of Chaos\nLightless Dawn / Intrepid / At Rest\nFive Armies / Exotic Battle / The Descent\nKevin MacLeod (incompetech.com)",
+            "text": "MUSIC \u2014 THE JOURNEY\nMain Menu \u2014 Darkest Child\nRitual / Night of Chaos\nLightless Dawn / Intrepid / At Rest\nFive Armies / Exotic Battle / The Descent\nKevin MacLeod (incompetech.com)",
             "font_size": 30,
             "height": 245,
             "gap": 70

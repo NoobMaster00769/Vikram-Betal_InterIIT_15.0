@@ -19,6 +19,11 @@ var arena_right: float
 var active: bool = false
 var victory_pending := false
 var victory_elapsed := 0.0
+var death_settle_elapsed := 0.0
+const VICTORY_MINIMUM_SECONDS := 4.75
+const DEATH_HOLD_SECONDS := 1.75
+const DEATH_FADE_SECONDS := 1.25
+const VICTORY_AFTERMATH_SECONDS := 0.75
 var boss_death_finished := false
 var victory_release := false
 var death_origin := Vector2.ZERO
@@ -269,7 +274,7 @@ func begin_phase_two() -> void:
 	for actor: Node in get_tree().get_nodes_in_group("jungle_enemies"):
 		if actor.kind in ["skeleton", "archer"]:
 			actor.die()
-	entrance_name.text = "THE TARNISHED WIDOW"
+	entrance_name.text = "ASHTAKETU"
 	entrance_cover.color.a = 0
 	entrance_cover.show()
 	entrance_name.modulate.a = 0
@@ -424,6 +429,7 @@ func finish(won: bool) -> void:
 	if won:
 		victory_pending = true
 		victory_elapsed = 0
+		death_settle_elapsed = 0
 		boss_death_finished = false
 		victory_release = false
 		death_origin = boss.position
@@ -431,7 +437,6 @@ func finish(won: bool) -> void:
 		event_burst(death_origin + Vector2(0, -32), "heavy_hit")
 		_play_combat_clip(preload("res://assets/audio/combat/hammer_smash.wav"), death_origin, -6.0)
 		shake = 6.5
-		boss_defeated.emit()
 		return
 	shake = 0.0
 	boss_lost.emit()
@@ -440,17 +445,21 @@ func _update_victory(delta: float) -> void:
 	victory_elapsed += delta
 	if victory_elapsed >= 0.45:
 		player.sprite.play("Idle")
-	if victory_elapsed >= 0.85 and not victory_release:
+	if boss_death_finished:
+		death_settle_elapsed += delta
+	if boss_death_finished and not victory_release:
 		victory_release = true
 		event_burst(death_origin, "victory")
-		_play_combat_clip(preload("res://assets/audio/combat/hammer_smash.wav"), death_origin, -6.0)
+		_play_victory_chime()
+		shake = 3.0
 	if is_instance_valid(boss) and boss_death_finished:
-		boss.sprite.modulate.a = 1.0 - smoothstep(1.7, 2.3, victory_elapsed)
-		if victory_elapsed >= 2.3:
+		boss.sprite.modulate.a = 1.0 - smoothstep(DEATH_HOLD_SECONDS, DEATH_HOLD_SECONDS + DEATH_FADE_SECONDS, death_settle_elapsed)
+		if death_settle_elapsed >= DEATH_HOLD_SECONDS + DEATH_FADE_SECONDS:
 			boss.queue_free()
-	if victory_elapsed >= 2.4 and boss_death_finished:
+	if victory_elapsed >= VICTORY_MINIMUM_SECONDS and death_settle_elapsed >= DEATH_HOLD_SECONDS + DEATH_FADE_SECONDS + VICTORY_AFTERMATH_SECONDS:
 		victory_pending = false
-		# Victory presentation is owned by the ending cutscene flow.
+		# Start the cinematic only after the collapse, dissolve and quiet aftermath.
+		boss_defeated.emit()
 
 func _play_victory_chime() -> void:
 	var stream := AudioStreamWAV.new()
@@ -673,7 +682,7 @@ func _build_hud() -> void:
 	entrance_cover.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	hud.add_child(entrance_cover)
 	entrance_cover.hide()
-	entrance_name = _label("THE TARNISHED WIDOW", Vector2.ZERO, Vector2.ZERO, 38, Color("eee2c4"))
+	entrance_name = _label("ASHTAKETU", Vector2.ZERO, Vector2.ZERO, 38, Color("eee2c4"))
 	entrance_name.hide()
 	for panel: Panel in [player_card, boss_card, result_card]:
 		panel.add_theme_stylebox_override("panel", _panel_style())

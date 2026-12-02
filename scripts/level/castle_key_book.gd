@@ -127,10 +127,10 @@ func _ready() -> void:
 	add_child(page_button)
 	page_button.pressed.connect(func(): clue_requested.emit())
 	paper.stream = preload("res://assets/menu/sounds/paper.wav")
-	paper.volume_db = -12
+	paper.volume_db = -8
 	add_child(paper)
 	select_sound.stream = preload("res://assets/menu/sounds/select.wav")
-	select_sound.volume_db = -20
+	select_sound.volume_db = -15
 	add_child(select_sound)
 	lock_sound.volume_db = -19
 	add_child(lock_sound)

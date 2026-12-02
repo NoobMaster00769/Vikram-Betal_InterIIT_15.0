@@ -455,6 +455,7 @@ func _notice(text_value: String,duration: float) -> void:
 func play_cue(cue: String,volume: float) -> void:
 	sound.stream = load("res://assets/vikram/%s.wav" % cue)
 	sound.volume_db = volume
+	preload("res://scripts/combat_audio.gd").refresh_route(sound)
 	sound.play()
 
 func burst(at: Vector2,count: int,tint: Color,particle_size: Vector2 = Vector2(2,2)) -> void:

@@ -22,7 +22,7 @@
       "characters_per_second": 38,
       "fade": 0.3,
       "speaker_colors": {
-        "ascetic": "#E8A0A0",
+        "tantrik": "#E8A0A0",
         "vikram": "#E8DCC3",
         "betal": "#3FD0C9",
         "caption": "#E8DCC3"
@@ -381,7 +381,7 @@
         {
           "t": 2.2,
           "text": "No... the fire was meant to burn for me.",
-          "speaker": "ascetic",
+          "speaker": "tantrik",
           "hold": 3
         },
         {
@@ -1834,7 +1834,7 @@
       "characters_per_second": 38,
       "fade": 0.3,
       "speaker_colors": {
-        "ascetic": "#E8A0A0",
+        "tantrik": "#E8A0A0",
         "vikram": "#E8DCC3",
         "betal": "#3FD0C9",
         "caption": "#E8DCC3"
@@ -2604,7 +2604,7 @@ func update_time(time: float) -> void:
 		var next_line: Dictionary = lines[cursor]
 		var content: String = str(next_line.get("text", ""))
 		var speaker: String = str(next_line.get("speaker", "narrator"))
-		var character: bool = speaker in ["character", "umar", "marvi", "nachiketa", "father", "yama", "vikram", "sorcerer", "ascetic", "betal_whisper"]
+		var character: bool = speaker in ["character", "umar", "marvi", "nachiketa", "father", "yama", "vikram", "sorcerer", "tantrik", "betal_whisper"]
 		var font_size: int = int(next_line.get("font_size", default_font_size)) + accessibility_size_offset
 		add_theme_font_size_override("normal_font_size", font_size)
 		add_theme_font_size_override("italics_font_size", font_size)
@@ -2790,7 +2790,7 @@ func _update_pixel_zoom() -> void:
 	var stretch := get_viewport().get_stretch_transform().get_scale().x
 	var desired_pixels := 4.0 * stretch
 	if boss_fight != null and boss_fight.started:
-		# Frame the complete arena so the summoner and Widow stay visible together.
+		# Frame the complete arena so the summoner and Ashtaketu stay visible together.
 		desired_pixels = minf(desired_pixels, get_viewport_rect().size.x * stretch / (boss_fight.arena_right - boss_fight.arena_left + 64.0))
 		pixel_scale = desired_pixels
 		camera.zoom = Vector2.ONE * pixel_scale / maxf(stretch, 0.01)
@@ -3166,9 +3166,9 @@ func begin_phase_two() -> void:
 	for actor: Node in get_tree().get_nodes_in_group("jungle_enemies"):
 		if actor.kind in ["skeleton", "archer"]:
 			actor.die()
-	phase_label.text = "THE ASCETIC PREPARES..."
+	phase_label.text = "THE TANTRIK PREPARES..."
 	entrance_title.text = "PHASE II"
-	entrance_name.text = "THE TARNISHED WIDOW"
+	entrance_name.text = "ASHTAKETU"
 	entrance_cover.color.a = 0
 	entrance_cover.show()
 	entrance_title.modulate.a = 0
@@ -3216,7 +3216,7 @@ func _physics_process(delta: float) -> void:
 	if transition_elapsed >= PHASE_RITUAL_TIME and not transition_ritual_started:
 		transition_ritual_started = true
 		transition_spawn_point = free_spawn(screen_spawn(0.5).x)
-		phase_label.text = "THE ASCETIC CALLS..."
+		phase_label.text = "THE TANTRIK CALLS..."
 		event_burst(boss.position + Vector2(boss.facing * 26, 0), "ritual")
 		event_burst(transition_spawn_point, "ritual")
 		_play_impact(boss.position, false)
@@ -3336,7 +3336,7 @@ func finish(won: bool) -> void:
 	result_label.text = "THE FOREST CLAIMS YOU"
 	result_card.show()
 	result_label.show()
-	phase_label.text = "Watch the windups. Move when the Widow vanishes."
+	phase_label.text = "Watch the windups. Move when Ashtaketu vanishes."
 	shake = 1.5
 
 func _update_victory(delta: float) -> void:
@@ -3559,7 +3559,7 @@ func _build_hud() -> void:
 	hud.add_child(entrance_cover)
 	entrance_cover.hide()
 	entrance_title = _label("PHASE II", Vector2.ZERO, Vector2.ZERO, 20, GOLD)
-	entrance_name = _label("THE TARNISHED WIDOW", Vector2.ZERO, Vector2.ZERO, 38, Color("eee2c4"))
+	entrance_name = _label("ASHTAKETU", Vector2.ZERO, Vector2.ZERO, 38, Color("eee2c4"))
 	entrance_title.hide()
 	entrance_name.hide()
 	for panel: Panel in [player_card, boss_card, result_card]:
@@ -3567,7 +3567,7 @@ func _build_hud() -> void:
 		panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		hud.add_child(panel)
 	result_card.hide()
-	boss_title = _label("Ascetic", Vector2.ZERO, Vector2.ZERO, 22, Color("d6ccba"))
+	boss_title = _label("Tantrik", Vector2.ZERO, Vector2.ZERO, 22, Color("d6ccba"))
 	boss_title.add_theme_font_override("font", PIXEL_FONT)
 	phase_label = _label("", Vector2.ZERO, Vector2.ZERO, 14, Color("a6b7a4"))
 	health_label = _label("", Vector2.ZERO, Vector2.ZERO, 19, Color("eee2c4"))
@@ -3715,7 +3715,7 @@ func run_checks() -> void:
 			for record: Dictionary in r.builder.records:
 				if record.data.has("dissolve"):
 					dissolve_seen = float(record.sprite.material.get_shader_parameter("dissolve_progress")) > .4
-			check(dissolve_seen,"Ascetic silhouette dissolves during backfire")
+			check(dissolve_seen,"Tantrik silhouette dissolves during backfire")
 			check(r.builder.cracks.size() == 2 and r.builder.ashes.size() == 1,"Ground cracks, character cracks and ash are built")
 		if index == 1:
 			r.elapsed = 6.2
@@ -3885,7 +3885,7 @@ func run_checks() -> void:
 	check(f.active and f.phase == 1, "Play boots directly into phase one")
 	check(f.player_health == 24 and p.sword_damage == 2 and b.health == 16, "Tuned balance keeps Vikram health and damage while increasing boss health")
 	check(f.player_bar.max_value == 24 and f.boss_bar.max_value == 16, "Health bars match the easier balance")
-	check(f.boss_title.text == "Ascetic" and f.phase_label.text == "", "HUD uses Ascetic and omits guard-wave text")
+	check(f.boss_title.text == "Tantrik" and f.phase_label.text == "", "HUD uses Tantrik and omits guard-wave text")
 	check(f.health_label.get_theme_font("font").resource_path.ends_with("PixelifySans.ttf") and f.boss_title.get_theme_font("font").resource_path.ends_with("PixelifySans.ttf"), "Both health labels use the same simple pixel font")
 	check(f.hud.find_children("*", "Button", true, false).is_empty(), "Combat HUD has no restart button")
 	var scene_before_restart_key := current_scene.get_instance_id()
@@ -4034,7 +4034,7 @@ func run_checks() -> void:
 	check(f.phase == 1, "Phase two refuses to start before two waves are cleared")
 	f.wave_rest_left = 0
 	f.summon_pair()
-	check(f.basic_count() == 4 and f.guard_waves_cleared == 1, "A second full guard wave must be fought before the Widow")
+	check(f.basic_count() == 4 and f.guard_waves_cleared == 1, "A second full guard wave must be fought before Ashtaketu")
 	for actor: Node in get_nodes_in_group("jungle_enemies"):
 		if actor.kind in ["skeleton", "archer"] and actor.state != "dead":
 			actor.die()
@@ -4046,22 +4046,22 @@ func run_checks() -> void:
 	check(not f.transition_push_started and f.entrance_cover.color.a == 0, "The summoner visibly winds up before the shove, with no screen dimming")
 	await frames(60)
 	check(f.entrance_cover.color.a == 0, "Knockback and landing remain completely visible")
-	check(f.transition_push_finished and absf(p.position.x - b.position.x) >= 230 and not is_instance_valid(f.special), "Phase attack knocks Vikram far away before the Widow appears")
+	check(f.transition_push_finished and absf(p.position.x - b.position.x) >= 230 and not is_instance_valid(f.special), "Phase attack knocks Vikram far away before Ashtaketu appears")
 	check(f.player_health == transition_hp and p.position.x > f.arena_left and p.position.x < f.arena_right, "Transition knockback stays inside the arena without unavoidable damage")
 	await frames(35)
 	check(f.transition_ritual_started and f.entrance_cover.color.a > 0 and f.entrance_cover.color.a < 0.18 and not is_instance_valid(f.special), "The summoning buildup fades in gently before the reveal")
 	await frames(45)
-	check(is_instance_valid(f.special) and f.special.state == "entrance" and f.special.collision_layer == 0, "The Widow emerges gradually before becoming an active combatant")
-	check(f.special.sprite.animation == &"vanish" and f.special.art_offset == Vector2.ZERO, "Widow materializes using her authored animation without sliding out of the floor")
+	check(is_instance_valid(f.special) and f.special.state == "entrance" and f.special.collision_layer == 0, "Ashtaketu emerges gradually before becoming an active combatant")
+	check(f.special.sprite.animation == &"vanish" and f.special.art_offset == Vector2.ZERO, "Ashtaketu materializes using her authored animation without sliding out of the floor")
 	await frames(80)
-	check(f.entrance_name.visible and f.entrance_name.modulate.a > 0.9, "The phase title appears after the Widow arrives")
+	check(f.entrance_name.visible and f.entrance_name.modulate.a > 0.9, "The phase title appears after Ashtaketu arrives")
 	await frames(100)
 	check(not f.transitioning and p.control_enabled and f.special.collision_layer == 4, "The heavy entrance completes and restores combat")
 	check(f.basic_count() == 0, "Ordinary summons stop at phase two")
 	f.summon_pair()
 	check(f.basic_count() == 0, "Phase two rejects late ordinary summon callbacks")
 	var s: CharacterBody2D = f.special
-	check(s.max_health == 10, "Widow health is increased slightly")
+	check(s.max_health == 10, "Ashtaketu health is increased slightly")
 	await frames(80)
 	s.set_physics_process(false)
 	s.global_position = p.global_position + Vector2(48, 0)
@@ -4080,10 +4080,10 @@ func run_checks() -> void:
 	s.hurt = 0
 	s.begin_charge()
 	s.take_damage(100, Vector2(100, 0))
-	check(s.health == special_hp - 2 and s.state == "charge" and s.knockback_x == 0 and s.impact_pause == 0 and s.hurt == 0, "Widow charge is invulnerable even to lethal damage and ignores hit reactions")
+	check(s.health == special_hp - 2 and s.state == "charge" and s.knockback_x == 0 and s.impact_pause == 0 and s.hurt == 0, "Ashtaketu charge is invulnerable even to lethal damage and ignores hit reactions")
 	p.struck.clear()
 	p._sword_query()
-	check(s.health == special_hp - 2, "Sword collision cannot damage the Widow during charge")
+	check(s.health == special_hp - 2, "Sword collision cannot damage Ashtaketu during charge")
 	p.invulnerability = 100
 	var repel_hp: int = f.player_health
 	check(p.velocity.x < -300 and p.attack_left == 0, "Charge immediately repels a nearby player and interrupts sword spam")
@@ -4096,7 +4096,7 @@ func run_checks() -> void:
 	p.impact_pause = 0
 	s.charge_repel_clock = 0
 	s._repel_nearby_player()
-	check(p.velocity.x > 300 and s.state == "charge", "Charge repels from either side without moving the Widow")
+	check(p.velocity.x > 300 and s.state == "charge", "Charge repels from either side without moving Ashtaketu")
 	p.position = s.position + Vector2(120, 0)
 	p.velocity = Vector2.ZERO
 	p.hurt_motion = 0
@@ -4111,7 +4111,7 @@ func run_checks() -> void:
 	s._attack("forward attack")
 	var armored_hp: int = s.health
 	s.take_damage(1, Vector2(100, 0))
-	check(s.health == armored_hp - 1 and s.state == "attack" and s.knockback_x == 0 and s.impact_pause == 0, "Committed Widow attacks take damage without being knocked back or cancelled")
+	check(s.health == armored_hp - 1 and s.state == "attack" and s.knockback_x == 0 and s.impact_pause == 0, "Committed Ashtaketu attacks take damage without being knocked back or cancelled")
 	var saved_widow_health: int = s.health
 	s.health = 30 # Keep this stress check alive long enough to observe a full attack.
 	s.set_physics_process(true)
@@ -4123,7 +4123,7 @@ func run_checks() -> void:
 		if s.hit_done and s.state == "attack":
 			widow_struck = true
 		await frames(1)
-	check(widow_struck and s.health < 30, "Repeated attack pressure cannot stun-lock the Widow out of performing her attack")
+	check(widow_struck and s.health < 30, "Repeated attack pressure cannot stun-lock Ashtaketu out of performing her attack")
 	s.set_physics_process(false)
 	s.health = saved_widow_health
 	s.impact_pause = 0

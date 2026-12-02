@@ -4,18 +4,18 @@ func _init(combat: bool = false) -> void:
 	preview_script = preload("res://scripts/level/forest_tutorial_preview.gd")
 	if combat:
 		name = "BossTutorial"
-		location_title = "At the Ascetic’s Gate"
-		titles.assign(["The Ascetic", "Skeleton Guards", "Skeleton Archers", "Parry the Arrows", "Dash", "Tarnished Widow"])
+		location_title = "At the Tantrik’s Gate"
+		titles.assign(["The Tantrik", "Skeleton Guards", "Skeleton Archers", "Parry the Arrows", "Dash", "Ashtaketu"])
 		lessons.assign([
-			"Watch the Ascetic raise his weapon. Step out of his sweep, then close in and strike while he recovers.",
+			"Watch the Tantrik raise his weapon. Step out of his sweep, then close in and strike while he recovers.",
 			"Skeleton guards rush you and wind up at close range. Let them come to you, then swing before they can strike.",
 			"Archers take turns firing from behind the guards. Jump when you see the arrow coming.",
 			"You can parry arrows with your sword. Face the incoming arrow and time your swing so it meets the blade.",
-			"Dash through incoming arrows. If you’re inside the Widow’s marked area, dash as she strikes.",
-			"When the Widow vanishes, move away from where you stood. Strike after she lands."
+			"Dash through incoming arrows. If you’re inside Ashtaketu’s marked area, dash as she strikes.",
+			"When Ashtaketu vanishes, move away from where you stood. Strike after she lands."
 		])
 		lesson_details.assign([
-			"A / D · Move    Left click · Swing\nClear two guard waves and bring him to half health to summon the Widow.",
+			"A / D · Move    Left click · Swing\nClear two guard waves and bring him to half health to summon Ashtaketu.",
 			"Left click again during a swing to chain the next strike.",
 			"Space · Jump",
 			"Left click · Parry",

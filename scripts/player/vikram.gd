@@ -279,6 +279,7 @@ func _start_dash(direction: float, grounded: bool) -> void:
 	sound.bus = &"Master"
 	sound.volume_db = -18.0
 	sound.pitch_scale = 1.0
+	preload("res://scripts/combat_audio.gd").refresh_route(sound)
 	sound.play()
 
 func _move_dash(delta: float) -> void:
@@ -537,6 +538,7 @@ func _on_movement_frame_changed() -> void:
 	elif surface == &"stone" and quiet_stone_footsteps:
 		footstep_sound.stream = STONE_FOOTSTEP
 		footstep_sound.volume_db = stone_step_volume_db
+		preload("res://scripts/combat_audio.gd").refresh_route(footstep_sound)
 		footstep_sound.play()
 		return
 	elif surface == &"grass":
@@ -544,6 +546,7 @@ func _on_movement_frame_changed() -> void:
 	else:
 		return
 	footstep_sound.volume_db = -15.0
+	preload("res://scripts/combat_audio.gd").refresh_route(footstep_sound)
 	footstep_sound.play()
 
 func _movement_surface_underfoot() -> StringName:
@@ -687,12 +690,14 @@ func _play_sound(cue: String, volume: float) -> void:
 		sound.volume_db = volume + preload("res://scripts/combat_audio.gd").LIGHTNING_BOOST_DB
 		sound.bus = preload("res://scripts/combat_audio.gd").bus()
 		sound.pitch_scale = 1.0
+		preload("res://scripts/combat_audio.gd").refresh_route(sound)
 		sound.play()
 		return
 	sound.bus = &"Master"
 	sound.stream = load("res://assets/vikram/%s.wav" % cue)
 	sound.volume_db = volume
 	sound.pitch_scale = rng.randf_range(0.94, 1.06)
+	preload("res://scripts/combat_audio.gd").refresh_route(sound)
 	sound.play()
 
 # Resolve at runtime so preloaded scenes do not depend on autoload parse order.

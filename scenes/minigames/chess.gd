@@ -196,6 +196,7 @@ func _ready() -> void:
 	if pause_level_while_open:
 		get_tree().paused = true
 	_page_turn_audio.stream = preload("res://assets/menu/sounds/paper.wav")
+	_page_turn_audio.volume_db = -8.0
 	add_child(_page_turn_audio)
 
 	# Fill the parent viewport so the hand-made Control cannot remain 0x0.

@@ -21,7 +21,7 @@
       "characters_per_second": 38,
       "fade": 0.3,
       "speaker_colors": {
-        "ascetic": "#E8A0A0",
+        "tantrik": "#E8A0A0",
         "vikram": "#E8DCC3",
         "betal": "#3FD0C9",
         "caption": "#E8DCC3"
@@ -399,7 +399,7 @@
         {
           "t": 2.2,
           "text": "No... the fire was meant to burn for me.",
-          "speaker": "ascetic",
+          "speaker": "tantrik",
           "hold": 3
         },
         {

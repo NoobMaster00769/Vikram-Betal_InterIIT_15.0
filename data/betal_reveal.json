@@ -487,7 +487,7 @@
         },
         {
           "t": 3.6,
-          "text": "The ascetic sent you into a trap. He wants your life.",
+          "text": "The Tantrik sent you into a trap. He wants your life.",
           "speaker": "betal",
           "hold": 0.3
         }
@@ -497,7 +497,7 @@
     },
     {
       "id": "R2",
-      "title": "The ascetic's plan",
+      "title": "The Tantrik's plan",
       "duration": 12,
       "enter": {
         "mode": "dip",
@@ -770,7 +770,7 @@
       "subtitles": [
         {
           "t": 0.6,
-          "text": "Watch, king. This is the ascetic's trap.",
+          "text": "Watch, king. This is the Tantrik's trap.",
           "speaker": "betal",
           "hold": 1.2
         },
@@ -875,7 +875,7 @@
       "text": [
         {
           "id": "vision_context",
-          "text": "THE ASCETIC'S PLAN",
+          "text": "THE TANTRIK'S PLAN",
           "t": 0.15,
           "anchor": [
             0.5,

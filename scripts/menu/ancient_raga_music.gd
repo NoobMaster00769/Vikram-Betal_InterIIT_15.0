@@ -1,7 +1,7 @@
 extends Node
 ## Softly mixed score for the main menu.
 
-const SCORE: AudioStreamWAV = preload("res://assets/menu/sounds/ancient_raga_bed.wav")
+const SCORE: AudioStreamMP3 = preload("res://assets/menu/sounds/darkest_child.mp3")
 const TARGET_DB := -15.0
 const SILENT_DB := -48.0
 const FADE_SECONDS := 1.6
@@ -16,10 +16,9 @@ func _ready() -> void:
 	add_child(settings)
 	player = AudioStreamPlayer.new()
 	player.name = "AncientRagaBed"
-	var looped_score := SCORE.duplicate() as AudioStreamWAV
-	looped_score.loop_mode = AudioStreamWAV.LOOP_FORWARD
-	looped_score.loop_begin = 0
-	looped_score.loop_end = roundi(looped_score.get_length() * looped_score.mix_rate)
+	player.set_meta("audio_source_path", SCORE.resource_path)
+	var looped_score := SCORE.duplicate() as AudioStreamMP3
+	looped_score.loop = true
 	player.stream = looped_score
 	player.volume_db = SILENT_DB
 	add_child(player)

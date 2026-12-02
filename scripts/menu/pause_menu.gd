@@ -101,6 +101,8 @@ func _leave_journey() -> void:
 		return
 	# The pause book is about to be freed, so play the cue on the autoload.
 	return_sound.stream = menu.paper_sound.stream
+	return_sound.volume_db = -8.0
+	preload("res://scripts/combat_audio.gd").refresh_route(return_sound)
 	return_sound.play()
 	# Tale coordinators own detached forest scenes and must release them too.
 	for node in get_tree().root.get_children():

@@ -38,7 +38,7 @@ func run_checks() -> void:
 			for record: Dictionary in r.builder.records:
 				if record.data.has("dissolve"):
 					dissolve_seen = float(record.sprite.material.get_shader_parameter("dissolve_progress")) > .4
-			check(dissolve_seen,"Ascetic silhouette dissolves during backfire")
+			check(dissolve_seen,"Tantrik silhouette dissolves during backfire")
 			check(r.builder.cracks.size() == 2 and r.builder.ashes.size() == 1,"Ground cracks, character cracks and ash are built")
 		if index == 1:
 			r.elapsed = 6.2
@@ -92,8 +92,15 @@ func run_checks() -> void:
 	var fight: Node2D = level.boss_fight
 	fight.guard_waves_cleared = 2
 	fight.boss.take_damage(100)
-	check(level.ending_started and not fight.result_label.visible,"Winning suppresses the old victory message")
+	check(fight.victory_pending and not level.ending_started and not fight.result_label.visible,"Winning holds the arena for the death presentation")
 	check(not level.player.control_enabled and not fight.active,"Victory stops combat before the cinematic fade")
+	await wait_seconds(.85)
+	check(not level.ending_started and is_instance_valid(fight.boss), "Boss collapse stays visible before the cinematic")
+	var victory_deadline := 12.0
+	while not level.ending_started and victory_deadline > 0.0:
+		await wait_seconds(.1)
+		victory_deadline -= .1
+	check(level.ending_started and fight.victory_elapsed >= fight.VICTORY_MINIMUM_SECONDS and fight.victory_release, "Collapse, victory release and aftermath complete before the ending fade")
 	await wait_seconds(.85)
 	check(level.ending_player.playing and level.ending_player.sequence_id == "boss_defeat","Boss victory fade opens the ending")
 	level.ending_player.renderer.finish()
