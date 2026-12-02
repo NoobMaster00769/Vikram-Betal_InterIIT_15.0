@@ -50,7 +50,6 @@ func run_checks() -> void:
 		if actor.kind == "skeleton": melee_count += 1
 		if actor.kind == "archer": ranged_count += 1
 	check(melee_count == 2 and ranged_count == 2, "The first wave pairs two archers with two guards")
-	check(f.claim_archer_windup() and not f.claim_archer_windup(), "Archers cannot wind up on the same beat")
 	var formation_ok := true
 	for actor: Node in get_nodes_in_group("jungle_enemies"):
 		if actor.kind in ["skeleton", "archer"]:
@@ -177,6 +176,19 @@ func run_checks() -> void:
 	f.summon_pair()
 	var second_archers := get_nodes_in_group("jungle_enemies").filter(func(actor): return actor.kind == "archer" and actor.state != "dead")
 	check(f.basic_count() == 5 and second_archers.size() == 3 and f.guard_waves_cleared == 1, "The second wave adds a third archer before the Widow")
+	if second_archers.size() == 3:
+		for i in second_archers.size():
+			second_archers[i].global_position = p.global_position + Vector2(100.0 + i * 30.0, 0.0)
+			second_archers[i]._idle(0.0)
+		check(f.claim_archer_windup(second_archers[0]) and not f.claim_archer_windup(second_archers[1]), "The volley staggers three ready archers")
+		f._physics_process(f.ARCHER_WINDUP_GAP)
+		check(not f.claim_archer_windup(second_archers[0]) and f.claim_archer_windup(second_archers[1]), "The first archer cannot take the second archer's shot")
+		f._physics_process(f.ARCHER_WINDUP_GAP)
+		check(not f.claim_archer_windup(second_archers[1]) and f.claim_archer_windup(second_archers[2]), "The third archer gets the last shot")
+		f._physics_process(f.ARCHER_WINDUP_GAP)
+		check(not f.claim_archer_windup(second_archers[0]), "The complete volley leaves a longer opening to advance")
+		f._physics_process(f.ARCHER_VOLLEY_REST)
+		check(f.claim_archer_windup(second_archers[0]), "A new volley can start after the opening")
 	for actor: Node in get_nodes_in_group("jungle_enemies"):
 		if actor.kind in ["skeleton", "archer"] and actor.state != "dead":
 			actor.die()

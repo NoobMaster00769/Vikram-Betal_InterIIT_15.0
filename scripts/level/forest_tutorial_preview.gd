@@ -10,6 +10,7 @@ const ARCHER_DEMO_LENGTH := 2.8
 const PARRY_SPARK_DURATION := 0.36
 const DASH_IMPRINTS := 3
 const WIDOW_REACH := preload("res://scripts/level/jungle_combatant.gd").LANDING_REACH
+const LANDING_MARK = preload("res://scripts/level/widow_landing_warning.gd")
 
 var viewport: SubViewport
 var hero: AnimatedSprite2D
@@ -330,9 +331,7 @@ func _pose_dash(t: float, origin: float, archer_x: float) -> void:
 		ghost.show()
 
 func _draw_landing_zone() -> void:
-	landing_zone.draw_set_transform(Vector2.ZERO, 0.0, Vector2(1.0, 0.17))
-	landing_zone.draw_circle(Vector2.ZERO, WIDOW_REACH, Color(0.90, 0.75, 0.48, 0.22))
-	landing_zone.draw_arc(Vector2.ZERO, WIDOW_REACH, 0.0, TAU, 40, Color("e6bf7a"), 2.0)
+	LANDING_MARK.draw_on(landing_zone, Vector2.ZERO, WIDOW_REACH)
 
 func _pose_archer(demo_time: float, hero_x: float, archer_x: float, parrying: bool) -> void:
 	const SHOT_TIME := 1.2
