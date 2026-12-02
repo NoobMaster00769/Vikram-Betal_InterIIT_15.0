@@ -98,14 +98,16 @@
       }
     },
     "score": {
-      "path": "res://assets/audio/marvi/marvi_captivity_and_resolve.ogg",
-      "volume_db": -2,
+      "path": "res://assets/audio/mixed/marvi_intro.ogg",
+      "volume_db": -1.0,
       "bus": "Master",
-      "fade_in": 0.35,
+      "fade_in": 1.5,
       "title": "Cinematic Indian",
       "artist": "India_Happy",
       "source_url": "https://pixabay.com/music/adventure-cinematic-indian-487099/",
-      "license_url": "https://pixabay.com/service/license-summary/"
+      "license_url": "https://pixabay.com/service/license-summary/",
+      "fade_out": 1.8,
+      "crossfade": 1.2
     }
   },
   "scenes": [
@@ -347,7 +349,7 @@
         "velocity_min": 12,
         "velocity_max": 26
       },
-      "score_time": 3.2
+      "score_time": 8.1778
     },
     {
       "id": "Q2",
@@ -532,7 +534,7 @@
           "z": 5
         }
       ],
-      "score_time": 11.45
+      "score_time": 22.2796
     },
     {
       "id": "Q3",
@@ -887,7 +889,7 @@
         "speed": 65,
         "spin": 4.2
       },
-      "score_time": 17.45
+      "score_time": 35.1258
     },
     {
       "id": "Q4",
@@ -1068,7 +1070,7 @@
           "opacity": 0.5
         }
       ],
-      "score_time": 23.7
+      "score_time": 45.9591
     },
     {
       "id": "Q5",
@@ -1464,7 +1466,7 @@
           "duration": 0.25
         }
       ],
-      "score_time": 29.95
+      "score_time": 52.2091
     },
     {
       "id": "Q6",
@@ -1732,7 +1734,7 @@
       },
       "finish_at": 6.3,
       "finish_fade": 0.7,
-      "score_time": 37.2
+      "score_time": 66.1091
     }
   ]
 }

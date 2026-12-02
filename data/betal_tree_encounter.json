@@ -44,14 +44,16 @@
 	  "betal_color": "#3FD0C9"
 	},
 	"score": {
-	  "path": "res://assets/audio/intro/betal_tree_reveal.ogg",
-	  "volume_db": -2,
+	  "path": "res://assets/audio/mixed/betal_tree_encounter.ogg",
+	  "volume_db": -1.0,
 	  "bus": "Master",
-	  "fade_in": 0.35,
+	  "fade_in": 1.5,
 	  "title": "Indian Cinematic Trailer",
 	  "artist": "India_Happy",
 	  "source_url": "https://pixabay.com/music/adventure-indian-cinematic-trailer-487102/",
-	  "license_url": "https://pixabay.com/service/license-summary/"
+	  "license_url": "https://pixabay.com/service/license-summary/",
+	  "fade_out": 1.8,
+	  "crossfade": 1.2
 	}
   },
   "scenes": [
@@ -238,7 +240,7 @@
 		  "duration": 0.6
 		}
 	  ],
-	  "score_time": 0.0,
+	  "score_time": 0,
 	  "grade": {
 		"from": "#FFFFFF",
 		"to": "#FFFFFF",
@@ -773,7 +775,7 @@
 		  }
 		}
 	  ],
-	  "score_time": 15.3,
+	  "score_time": 22.8281,
 	  "grade": {
 		"from": "#FFFFFF",
 		"to": "#FFFFFF",
@@ -925,7 +927,7 @@
 		  "loop": false
 		}
 	  ],
-	  "score_time": 22.6,
+	  "score_time": 30.1281,
 	  "finish_fade": 0.65,
 	  "grade": {
 		"from": "#FFFFFF",

@@ -8,7 +8,7 @@ const ENEMY_SCALE := [1.35, 1.5, 1.5, 1.1]
 const ZOOM := 1.66
 const ARCHER_DEMO_LENGTH := 2.8
 const PARRY_SPARK_DURATION := 0.36
-const DASH_IMPRINTS := 3
+const DASH_DURATION := preload("res://scripts/player/vikram.gd").DASH_DURATION
 const WIDOW_REACH := preload("res://scripts/level/jungle_combatant.gd").LANDING_REACH
 const LANDING_MARK = preload("res://scripts/level/widow_landing_warning.gd")
 
@@ -24,7 +24,6 @@ var caption: Label
 var arrow: Node2D
 var parry_spark: Node2D
 var parry_spark_age := 0.0
-var dash_ghosts: Array[AnimatedSprite2D] = []
 var landing_zone: Node2D
 var page := 0
 var elapsed := 0.0
@@ -93,11 +92,6 @@ func configure(level: Node2D, combat_guide: bool) -> void:
 		parry_spark.hide()
 		parry_spark.draw.connect(_draw_parry_spark)
 		viewport.add_child(parry_spark)
-		for index in DASH_IMPRINTS:
-			var ghost := _actor(normal_frames, 1.0)
-			ghost.z_index = 4
-			ghost.hide()
-			dash_ghosts.append(ghost)
 		landing_zone = Node2D.new()
 		landing_zone.z_index = 3
 		landing_zone.hide()
@@ -248,8 +242,6 @@ func _pose_combat(t: float) -> void:
 	arrow.hide()
 	parry_spark.hide()
 	landing_zone.hide()
-	for ghost in dash_ghosts:
-		ghost.hide()
 	controls.text = ""
 	match page:
 		0:
@@ -311,24 +303,10 @@ func _pose_dash(t: float, origin: float, archer_x: float) -> void:
 			arrow.show()
 		caption.text = "Dash through an incoming arrow"
 	controls.text = "Left Shift · Dash"
-	var progress := clampf((beat - launch_time) / 0.20, 0.0, 1.0)
+	var progress := clampf((beat - launch_time) / DASH_DURATION, 0.0, 1.0)
 	var dashing := progress > 0.0 and progress < 1.0
 	var distance := 60.0 * (1.0 - pow(1.0 - progress, 1.35))
-	_place_hero(origin + direction * distance, &"Run" if dashing else &"Idle", beat, direction < 0.0)
-	if dashing:
-		hero.frame = 3
-	var trail_alpha := 1.0 - smoothstep(0.20, 0.39, beat - launch_time)
-	for index in dash_ghosts.size():
-		var gap := (index + 1) * 11.0
-		if distance < gap or trail_alpha <= 0.0 or (reduced and index > 0):
-			continue
-		var ghost := dash_ghosts[index]
-		ghost.animation = &"Run"
-		ghost.frame = 3
-		ghost.flip_h = hero.flip_h
-		ghost.position = hero.position - Vector2(gap * direction, 0.0)
-		ghost.modulate = Color(Color("8cd3be").lerp(Color("f5dfae"), 1.0 - float(index) / DASH_IMPRINTS), trail_alpha * (0.50 - index * 0.11))
-		ghost.show()
+	_place_hero(origin + direction * distance, &"Dash" if dashing else &"Idle", maxf(0.0, beat - launch_time), direction < 0.0)
 
 func _draw_landing_zone() -> void:
 	LANDING_MARK.draw_on(landing_zone, Vector2.ZERO, WIDOW_REACH)
@@ -397,6 +375,13 @@ func _frame(actor: AnimatedSprite2D, clip: StringName, time: float, attack_speed
 	var speed := attack_speed if attack_speed > 0 and not loops else frames.get_animation_speed(clip)
 	var index := int(time * speed)
 	var count := frames.get_frame_count(clip)
+	if clip == &"Dash":
+		var remaining := maxf(0.0, time * speed)
+		for frame_index in range(count):
+			if remaining < frames.get_frame_duration(clip, frame_index) or frame_index == count - 1:
+				actor.frame = frame_index
+				return
+			remaining -= frames.get_frame_duration(clip, frame_index)
 	actor.frame = index % count if loops else mini(index, count - 1)
 
 func _draw() -> void:

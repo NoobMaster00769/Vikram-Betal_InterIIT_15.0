@@ -82,7 +82,12 @@ func run_checks() -> void:
 	check(live != null and live.sequence_id == "bow_trap", "Story entry plays bow_trap")
 	live.renderer.finish()
 	await create_timer(.3,true).timeout
-	check(not paused and current_scene.player.control_enabled and current_scene.boss_fight.active, "Impact handoff enables existing battle")
+	# The arena now presents its tutorial tome between the cinematic and combat.
+	if not current_scene.boss_fight.active and current_scene.tutorial_hud != null:
+		current_scene.tutorial_hud.book.close_book()
+		await current_scene.tutorial_hud.tome_landed
+		await process_frame
+	check(not paused and current_scene.player.control_enabled and current_scene.boss_fight.active, "Impact handoff enables battle after the tutorial tome lands")
 	current_scene.queue_free()
 	await process_frame
 	print("BOW TRAP CHECKS: %d failure(s)" % failures)

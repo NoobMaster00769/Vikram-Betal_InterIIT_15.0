@@ -255,7 +255,7 @@ func _present_question(retry: bool = false) -> void:
 	_fade_cover(0.0,.4)
 	_start_atmosphere()
 
-func _prepare_question_panel(pause_game: bool = true) -> void:
+func _prepare_question_panel(pause_game: bool = false) -> void:
 	if question_panel == null:
 		question_panel = QUESTION.new()
 		ui.add_child(question_panel)

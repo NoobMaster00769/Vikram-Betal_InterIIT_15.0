@@ -57,10 +57,12 @@
       }
     },
     "score": {
-      "path": "res://assets/audio/licensed/nachiketa_mid.ogg",
-      "volume_db": 0,
-      "fade_in": 0.35,
-      "bus": "Master"
+      "path": "res://assets/audio/mixed/nachiketa_mid.ogg",
+      "volume_db": -1.0,
+      "fade_in": 1.5,
+      "bus": "Master",
+      "fade_out": 1.8,
+      "crossfade": 1.2
     }
   },
   "scenes": [
@@ -463,7 +465,7 @@
           "z": 22
         }
       ],
-      "score_time": 6.0
+      "score_time": 7.7636
     },
     {
       "id": "M2",
@@ -808,7 +810,7 @@
           "phase": 6
         }
       ],
-      "score_time": 13.25
+      "score_time": 19.4282
     },
     {
       "id": "M3",
@@ -1136,7 +1138,7 @@
           "phase": 23.79
         }
       ],
-      "score_time": 23.5
+      "score_time": 33.0143
     },
     {
       "id": "M4",
@@ -1489,7 +1491,7 @@
       ],
       "finish_at": 13.4,
       "title": "The third boon and Nachiketa's choice",
-      "score_time": 34.95
+      "score_time": 55.5663
     }
   ]
 }

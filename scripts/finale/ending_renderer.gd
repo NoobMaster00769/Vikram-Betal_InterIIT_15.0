@@ -23,6 +23,7 @@ func build_credits() -> void:
 	credit_roll = Control.new()
 	credit_roll.name = "CreditRoll"
 	credit_roll.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	credit_roll.position.y = float(credit_data.get("start_y", 1100))
 	hud.add_child(credit_roll)
 	var y: float = 0
 	for block: Dictionary in credit_data.get("blocks",[]):

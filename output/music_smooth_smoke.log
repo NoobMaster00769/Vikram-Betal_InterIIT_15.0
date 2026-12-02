@@ -1,0 +1,124 @@
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+
+[godot_ai game_helper] registered mcp capture (debugger active=false, logger=true)
+PASS: pabuji_intro loads its edited soundtrack
+PASS: pabuji_intro scene 1 seeks to its authored musical marker
+PASS: pabuji_intro music covers the complete shot
+PASS: pabuji_intro uses gradual music fades
+PASS: pabuji_intro scene 2 seeks to its authored musical marker
+PASS: pabuji_intro music covers the complete shot
+PASS: pabuji_intro uses gradual music fades
+PASS: pabuji_intro scene 3 seeks to its authored musical marker
+PASS: pabuji_intro music covers the complete shot
+PASS: pabuji_intro uses gradual music fades
+PASS: pabuji_intro scene 4 seeks to its authored musical marker
+PASS: pabuji_intro music covers the complete shot
+PASS: pabuji_intro uses gradual music fades
+PASS: pabuji_intro scene 5 seeks to its authored musical marker
+PASS: pabuji_intro music covers the complete shot
+PASS: pabuji_intro uses gradual music fades
+PASS: pabuji_intro scene 6 seeks to its authored musical marker
+PASS: pabuji_intro music covers the complete shot
+PASS: pabuji_intro uses gradual music fades
+PASS: marvi_intro loads its edited soundtrack
+PASS: marvi_intro scene 1 seeks to its authored musical marker
+PASS: marvi_intro music covers the complete shot
+PASS: marvi_intro uses gradual music fades
+PASS: marvi_intro scene 2 seeks to its authored musical marker
+PASS: marvi_intro music covers the complete shot
+PASS: marvi_intro uses gradual music fades
+PASS: marvi_intro scene 3 seeks to its authored musical marker
+PASS: marvi_intro music covers the complete shot
+PASS: marvi_intro uses gradual music fades
+PASS: marvi_intro scene 4 seeks to its authored musical marker
+PASS: marvi_intro music covers the complete shot
+PASS: marvi_intro uses gradual music fades
+PASS: marvi_intro scene 5 seeks to its authored musical marker
+PASS: marvi_intro music covers the complete shot
+PASS: marvi_intro uses gradual music fades
+PASS: marvi_intro scene 6 seeks to its authored musical marker
+PASS: marvi_intro music covers the complete shot
+PASS: marvi_intro uses gradual music fades
+PASS: marvi_intro scene 7 seeks to its authored musical marker
+PASS: marvi_intro music covers the complete shot
+PASS: marvi_intro uses gradual music fades
+PASS: nachiketa_intro loads its edited soundtrack
+PASS: nachiketa_intro scene 1 seeks to its authored musical marker
+PASS: nachiketa_intro music covers the complete shot
+PASS: nachiketa_intro uses gradual music fades
+PASS: nachiketa_intro scene 2 seeks to its authored musical marker
+PASS: nachiketa_intro music covers the complete shot
+PASS: nachiketa_intro uses gradual music fades
+PASS: nachiketa_intro scene 3 seeks to its authored musical marker
+PASS: nachiketa_intro music covers the complete shot
+PASS: nachiketa_intro uses gradual music fades
+PASS: nachiketa_intro scene 4 seeks to its authored musical marker
+PASS: nachiketa_intro music covers the complete shot
+PASS: nachiketa_intro uses gradual music fades
+PASS: nachiketa_intro scene 5 seeks to its authored musical marker
+PASS: nachiketa_intro music covers the complete shot
+PASS: nachiketa_intro uses gradual music fades
+PASS: nachiketa_mid loads its edited soundtrack
+PASS: nachiketa_mid scene 1 seeks to its authored musical marker
+PASS: nachiketa_mid music covers the complete shot
+PASS: nachiketa_mid uses gradual music fades
+PASS: nachiketa_mid scene 2 seeks to its authored musical marker
+PASS: nachiketa_mid music covers the complete shot
+PASS: nachiketa_mid uses gradual music fades
+PASS: nachiketa_mid scene 3 seeks to its authored musical marker
+PASS: nachiketa_mid music covers the complete shot
+PASS: nachiketa_mid uses gradual music fades
+PASS: nachiketa_mid scene 4 seeks to its authored musical marker
+PASS: nachiketa_mid music covers the complete shot
+PASS: nachiketa_mid uses gradual music fades
+PASS: nachiketa_mid scene 5 seeks to its authored musical marker
+PASS: nachiketa_mid music covers the complete shot
+PASS: nachiketa_mid uses gradual music fades
+PASS: betal_reveal loads its edited soundtrack
+PASS: betal_reveal scene 1 seeks to its authored musical marker
+PASS: betal_reveal music covers the complete shot
+PASS: betal_reveal uses gradual music fades
+PASS: betal_reveal scene 2 seeks to its authored musical marker
+PASS: betal_reveal music covers the complete shot
+PASS: betal_reveal uses gradual music fades
+PASS: betal_reveal scene 3 seeks to its authored musical marker
+PASS: betal_reveal music covers the complete shot
+PASS: betal_reveal uses gradual music fades
+PASS: betal_reveal scene 4 seeks to its authored musical marker
+PASS: betal_reveal music covers the complete shot
+PASS: betal_reveal uses gradual music fades
+PASS: bow_trap loads its edited soundtrack
+PASS: bow_trap scene 1 seeks to its authored musical marker
+PASS: bow_trap music covers the complete shot
+PASS: bow_trap uses gradual music fades
+PASS: bow_trap scene 2 seeks to its authored musical marker
+PASS: bow_trap music covers the complete shot
+PASS: bow_trap uses gradual music fades
+PASS: bow_trap scene 3 seeks to its authored musical marker
+PASS: bow_trap music covers the complete shot
+PASS: bow_trap uses gradual music fades
+PASS: boss_defeat loads its edited soundtrack
+PASS: boss_defeat scene 1 seeks to its authored musical marker
+PASS: boss_defeat music covers the complete shot
+PASS: boss_defeat uses gradual music fades
+PASS: boss_defeat scene 2 seeks to its authored musical marker
+PASS: boss_defeat music covers the complete shot
+PASS: boss_defeat uses gradual music fades
+PASS: boss_defeat scene 3 seeks to its authored musical marker
+PASS: boss_defeat music covers the complete shot
+PASS: boss_defeat uses gradual music fades
+PASS: boss_defeat scene 4 seeks to its authored musical marker
+PASS: boss_defeat music covers the complete shot
+PASS: boss_defeat uses gradual music fades
+PASS: credits loads its edited soundtrack
+PASS: credits scene 1 seeks to its authored musical marker
+PASS: credits music covers the complete shot
+PASS: credits uses gradual music fades
+PASS: Hit stop keeps the musical phrase continuous
+PASS: Music resumes after hit stop
+PASS: Ending and credits reuse the same live music player
+PASS: Credits never seek or crossfade away from the ending's live phrase
+PASS: Credits release the continuous score at completion
+PASS: Stopping a cutscene stops every score voice
+PASS: Stopping a cutscene stops every score voice
+CUTSCENE MUSIC CHECKS: 0 failure(s)

@@ -20,6 +20,8 @@ signal boss_transition_started
 var boss_fight: Node2D
 var tutorial_hud: CanvasLayer
 var boss_guide_page := 0
+var boss_retry_entry := false
+var boss_retrying := false
 var travel_health_bar: Control
 var player: CharacterBody2D
 var camera: Camera2D
@@ -71,8 +73,11 @@ func _ready() -> void:
 		boss_fight.name = "JungleBossFight"
 		add_child(boss_fight)
 		boss_fight.boss_defeated.connect(_on_boss_defeated)
+		boss_fight.boss_lost.connect(_on_boss_lost)
 		_add_betal_companion(false)
-		if boss_story_entry:
+		if boss_retry_entry:
+			_reveal_boss_retry()
+		elif boss_story_entry:
 			_reveal_boss_arena()
 		return
 	_build_travel_health_hud()
@@ -233,21 +238,17 @@ func _enter_boss_arena() -> void:
 	boss_transitioning = true
 	return_to_boss_armed = false
 	player.control_enabled = false
-	player.velocity = Vector2.ZERO
+	player.cinematic_run_direction = -1.0
 	player.attack_left = 0
 	player.combo_queued = false
-	player.sprite.play("Idle")
 	boss_transition_started.emit()
-	tutorial_hud.set_chapter(true)
-	tutorial_hud.introduce_chapter()
-	await tutorial_hud.tome_landed
+	tutorial_hud.hide()
 	flow_cover = _make_flow_cover(0)
 	var fade := create_tween()
 	fade.tween_property(flow_cover, "color:a", 1.0, 0.75).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	await fade.finished
 	# The arena hosts the cinematic behind this completed fade, ready for impact cut.
 	var arena: Node2D = load(BOSS_ARENA).instantiate()
-	arena.boss_guide_page = tutorial_hud.book.page
 	get_tree().change_scene_to_node(arena)
 
 func _reveal_boss_arena() -> void:
@@ -266,13 +267,44 @@ func _reveal_boss_arena() -> void:
 	tutorial_hud = TUTORIAL_HUD.new()
 	add_child(tutorial_hud)
 	tutorial_hud.set_chapter(true, boss_guide_page)
-	tutorial_hud.tome.show()
+	tutorial_hud.introduce_chapter()
+	await tutorial_hud.tome_landed
 	player.control_enabled = true
 	boss_fight.active = true
 	boss_fight.hud.show()
 	cinematic.queue_free()
 	finale.queue_free()
 	flow_cover.get_parent().queue_free()
+
+func _on_boss_lost() -> void:
+	if boss_retrying or ending_started:
+		return
+	boss_retrying = true
+	flow_cover = _make_flow_cover(0)
+	var fade := create_tween()
+	fade.tween_property(flow_cover, "color:a", 1.0, 0.45)
+	await fade.finished
+	var arena: Node2D = load(scene_file_path if not scene_file_path.is_empty() else BOSS_ARENA).instantiate()
+	arena.boss_retry_entry = true
+	if tutorial_hud != null:
+		arena.boss_guide_page = tutorial_hud.book.page
+	get_tree().change_scene_to_node(arena)
+
+func _reveal_boss_retry() -> void:
+	boss_fight.active = false
+	player.control_enabled = false
+	player.sprite.play("Idle")
+	tutorial_hud = TUTORIAL_HUD.new()
+	add_child(tutorial_hud)
+	tutorial_hud.set_chapter(true, boss_guide_page)
+	tutorial_hud.tome.show()
+	flow_cover = _make_flow_cover(1)
+	var fade := create_tween()
+	fade.tween_property(flow_cover, "color:a", 0.0, 0.45)
+	await fade.finished
+	flow_cover.get_parent().queue_free()
+	player.control_enabled = true
+	boss_fight.active = true
 
 func _on_boss_defeated() -> void:
 	if ending_started: return

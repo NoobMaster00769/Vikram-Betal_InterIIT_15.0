@@ -71,6 +71,7 @@ func run_checks() -> void:
 	check(guide.book.page == 3 and guide.book.preview.caption.text.is_empty(), "The return preview has no tale-name caption")
 	guide.book.close_book()
 	var player: CharacterBody2D = level.player
+	await guide.book.closed
 	check(player.is_on_floor() and player.position.x > level.left_edge and player.position.x < level.right_edge,"Menu and intro spawn Vikram on the current starting bank")
 	check(player.is_visible_in_tree() and player.sprite.is_visible_in_tree() and player.control_enabled,"Vikram is visible and controllable")
 	var shift := InputEventKey.new()
@@ -94,14 +95,15 @@ func run_checks() -> void:
 	Input.parse_input_event(shift)
 	await frames(4)
 	check(player.dash_left > 0.0 and absf(player.velocity.x) > player.run_speed * 2.0, "Left Shift starts a burst in Vikram's facing direction")
-	check(player.sprite.animation == &"Run" and player.sprite.frame == 3 and not player.sprite.is_playing() and player.effects.any(func(effect: Dictionary): return effect.kind == "dash_ghost"), "The dash holds a run pose and leaves afterimages")
+	check(player.sprite.animation == &"Dash" and player.sprite.is_playing() and player.effects.is_empty(), "The dash plays the provided spritesheet without generated effects")
 	player._start_attack(1)
 	player.take_damage(1)
 	Input.action_press("vikram_jump")
 	await frames(2)
 	Input.action_release("vikram_jump")
-	check(player.attack_left == 0.0 and player.hurt_motion == 0.0 and player.sprite.frame == 3 and is_zero_approx(player.velocity.y), "Attacks, hit reactions and jumps stay locked during the dash")
-	await frames(18)
+	check(player.attack_left == 0.0 and player.hurt_motion == 0.0 and player.sprite.animation == &"Dash" and is_zero_approx(player.velocity.y), "Attacks, hit reactions and jumps stay locked during the dash")
+	await player.sprite.animation_finished
+	await frames(2)
 	check(player.dash_left == 0.0 and absf(player.position.x - dash_start) > 28.0 and player.sprite.is_playing(), "The dash covers ground and restores normal animations")
 	shift = shift.duplicate()
 	shift.pressed = false

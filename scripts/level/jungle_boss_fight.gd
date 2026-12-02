@@ -1,5 +1,6 @@
 extends Node2D
 signal boss_defeated
+signal boss_lost
 ## Jungle arena director. The authored level remains the source of terrain/art.
 const ENEMY = preload("res://scripts/level/jungle_combatant.gd")
 const PIXEL_FONT: Font = preload("res://assets/menu/fonts/PixelifySans.ttf")
@@ -222,12 +223,12 @@ func begin_phase_two() -> void:
 	transition_push_finished = false
 	var away := -1.0 if player.position.x < boss.position.x else 1.0
 	transition_push_from = player.position
-	transition_push_to = ground_point(clampf(player.position.x + away * 260.0, arena_left + 36, arena_right - 36))
+	transition_push_to = ground_point(clampf(player.position.x + away * 380.0, arena_left + 36, arena_right - 36))
 	transition_boss_from = boss.position
 	transition_boss_to = boss.position
-	if absf(transition_push_to.x - boss.position.x) < 240:
+	if absf(transition_push_to.x - boss.position.x) < 350:
 		# If Vikram is already near a wall, the caster also retreats to leave room.
-		transition_boss_to = ground_point(transition_push_to.x - away * 275.0)
+		transition_boss_to = ground_point(transition_push_to.x - away * 380.0)
 	restore_controls = player.control_enabled
 	player.control_enabled = false
 	player.attack_left = 0
@@ -407,10 +408,8 @@ func finish(won: bool) -> void:
 		shake = 6.5
 		boss_defeated.emit()
 		return
-	result_label.text = "THE FOREST CLAIMS YOU"
-	result_card.show()
-	result_label.show()
-	shake = 1.5
+	shake = 0.0
+	boss_lost.emit()
 
 func _update_victory(delta: float) -> void:
 	victory_elapsed += delta

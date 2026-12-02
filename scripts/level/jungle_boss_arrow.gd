@@ -20,7 +20,7 @@ func _physics_process(delta: float) -> void:
 		queue_free()
 		return
 	var ray := PhysicsRayQueryParameters2D.create(global_position, next, 3)
-	if fight.player.dash_left > 0.0:
+	if fight.player._dash_is_invulnerable():
 		ray.exclude = [fight.player.get_rid()]
 	var hit := get_world_2d().direct_space_state.intersect_ray(ray)
 	if not hit.is_empty():
