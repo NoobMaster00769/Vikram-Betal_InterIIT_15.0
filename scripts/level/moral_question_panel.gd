@@ -258,7 +258,7 @@ func choose(index: int) -> void:
 func present_verdict(story: Dictionary, correct: bool) -> void:
 	present_dialogue("Betal", str(story.correct_response if correct else story.wrong_response))
 
-func present_dialogue(speaker_name: String, message: String) -> void:
+func present_dialogue(speaker_name: String, message: String, auto_continue_seconds: float = 0.0) -> void:
 	if entrance != null: entrance.kill()
 	modulate.a = 1
 	show()
@@ -271,10 +271,17 @@ func present_dialogue(speaker_name: String, message: String) -> void:
 		button.hide()
 	response.text = message
 	response.show()
-	continue_button.show()
+	continue_button.visible = auto_continue_seconds <= 0.0
 	continue_button.text = "..."
 	continue_button.disabled = true
 	note.text = "Read Betal’s words, then continue."
+	if auto_continue_seconds > 0.0:
+		note.text = ""
+		await get_tree().create_timer(auto_continue_seconds, false).timeout
+		if verdict_mode and visible:
+			continue_button.disabled = false
+			finish_verdict()
+		return
 	# Do not let the answer's click or held Enter dismiss the response.
 	await get_tree().create_timer(.6).timeout
 	if not verdict_mode or not visible:

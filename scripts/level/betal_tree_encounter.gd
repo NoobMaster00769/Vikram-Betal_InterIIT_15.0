@@ -171,7 +171,7 @@ func _on_sequence_finished(_sequence_id: String) -> void:
 			return
 		sequence_index += 1
 		if sequence_index < stories[story_index].sequences.size():
-			cutscene.play(stories[story_index].sequences[sequence_index])
+			cutscene.play(stories[story_index].sequences[sequence_index], {}, false)
 		else:
 			pabuji_completed = pabuji_completed or str(stories[story_index].id) == "pabuji"
 			if str(stories[story_index].id) == "nachiketa":
@@ -223,7 +223,7 @@ func resume_nachiketa_from_hell() -> void:
 	cover.show()
 	sequence_index = 1
 	phase = "story"
-	cutscene.play(stories[story_index].sequences[sequence_index])
+	cutscene.play(stories[story_index].sequences[sequence_index], {}, false)
 
 func _start_story() -> void:
 	if busy or story_index >= stories.size():
@@ -234,8 +234,8 @@ func _start_story() -> void:
 	previous_controls = player.control_enabled
 	question_checkpoint = player.global_position
 	_stop_player()
-	_prepare_question_panel()
-	question_panel.present_dialogue("Betal", "Let me tell you a story, King Vikram.")
+	_prepare_question_panel(false)
+	question_panel.present_dialogue("Betal", "Let me tell you a story, King Vikram.", 2.0)
 	await question_panel.verdict_finished
 	if not is_inside_tree() or phase != "story_invitation":
 		return
@@ -245,7 +245,7 @@ func _start_story() -> void:
 	_release_question_pause()
 	sequence_index = 0
 	phase = "story"
-	cutscene.play(stories[story_index].sequences[0])
+	cutscene.play(stories[story_index].sequences[0], {}, false)
 
 func _present_question(retry: bool = false) -> void:
 	phase = "question"
@@ -255,14 +255,15 @@ func _present_question(retry: bool = false) -> void:
 	_fade_cover(0.0,.4)
 	_start_atmosphere()
 
-func _prepare_question_panel() -> void:
+func _prepare_question_panel(pause_game: bool = true) -> void:
 	if question_panel == null:
 		question_panel = QUESTION.new()
 		ui.add_child(question_panel)
 		question_panel.answered.connect(_on_answer)
-	previous_pause = get_tree().paused
-	question_pause_owned = true
-	get_tree().paused = true
+	if pause_game:
+		previous_pause = get_tree().paused
+		question_pause_owned = true
+		get_tree().paused = true
 
 func _on_answer(choice: int) -> void:
 	if phase != "question":

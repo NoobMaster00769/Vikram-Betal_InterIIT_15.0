@@ -33,9 +33,8 @@ func run() -> void:
 	forest.player.global_position = encounter.shrine_point
 	encounter._start_story()
 	await create_timer(0.7).timeout
-	check(encounter.phase == "story_invitation" and paused and not encounter.cutscene.playing, "Betal introduces the third tale before the cutscene")
-	encounter.question_panel.finish_verdict()
-	await create_timer(1.1).timeout
+	check(encounter.phase == "story_invitation" and not paused and not encounter.question_panel.continue_button.visible and not encounter.cutscene.playing, "Betal introduces the third tale without pausing or a prompt")
+	await create_timer(2.5).timeout
 	check(encounter.cutscene.sequence_id == "pabuji_intro", "Third shrine story starts the Pabuji intro")
 	encounter.cutscene.stop()
 	encounter._on_sequence_finished("pabuji_intro")

@@ -25,7 +25,7 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	visible = false
 
-func play(json_path: String, start_data: Dictionary = {}) -> void:
+func play(json_path: String, start_data: Dictionary = {}, pause_game: bool = true) -> void:
 	var continuing: bool = is_instance_valid(carried_score) and json_path.get_file().get_basename() == carry_target
 	stop(continuing)
 	var file: FileAccess = FileAccess.open(json_path, FileAccess.READ)
@@ -39,7 +39,7 @@ func play(json_path: String, start_data: Dictionary = {}) -> void:
 	saved_tree = get_tree()
 	previous_paused = saved_tree.paused
 	pause_owned = true
-	if bool(data.get("pause_game", true)):
+	if pause_game and bool(data.get("pause_game", true)):
 		saved_tree.paused = true
 	playing = true
 	visible = true

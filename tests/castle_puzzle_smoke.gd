@@ -194,9 +194,8 @@ func run_checks() -> void:
 	encounter.marvi_castle_completed = false
 	encounter._start_story()
 	await create_timer(0.7).timeout
-	check(encounter.phase == "story_invitation" and paused and not encounter.cutscene.playing, "Betal introduces the second tale before the cutscene")
-	encounter.question_panel.finish_verdict()
-	await create_timer(1.1).timeout
+	check(encounter.phase == "story_invitation" and not paused and not encounter.question_panel.continue_button.visible and not encounter.cutscene.playing, "Betal introduces the second tale without pausing or a prompt")
+	await create_timer(2.5).timeout
 	check(encounter.cutscene.playing and encounter.cutscene.sequence_id == "marvi_intro", "Marvi's cutscene follows Betal's dialogue")
 	encounter.cutscene.stop()
 	encounter._on_sequence_finished("marvi_intro")

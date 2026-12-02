@@ -30,9 +30,7 @@ func run() -> void:
 	encounter._capture_betal()
 	forest.player.global_position = encounter.shrine_point
 	encounter._start_story()
-	await create_timer(0.7).timeout
-	encounter.question_panel.finish_verdict()
-	await create_timer(1.1).timeout
+	await create_timer(3.2).timeout
 	check(encounter.cutscene.sequence_id == "nachiketa_intro", "First shrine visit starts the existing Nachiketa intro")
 	finish_sequence("nachiketa_intro")
 	await create_timer(0.15).timeout
@@ -84,10 +82,10 @@ func run() -> void:
 	encounter._on_answer(1 - correct)
 	await create_timer(0.7).timeout
 	encounter.question_panel.finish_verdict()
-	for frame in range(240):
+	for attempt in range(100):
 		if encounter.phase == "question":
 			break
-		await process_frame
+		await create_timer(0.05).timeout
 	check(encounter.phase == "question" and encounter.nachiketa_hell_completed, "Wrong answer retries the question without replaying hell")
 	encounter._on_answer(correct)
 	await create_timer(0.7).timeout
