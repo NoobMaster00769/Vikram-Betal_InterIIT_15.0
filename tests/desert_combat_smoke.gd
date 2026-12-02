@@ -30,7 +30,7 @@ func run() -> void:
 	level.tutorial.close_book()
 	await frames(90)
 	var player = level.player
-	check(level.get_node("Background").get_child_count() == 0, "Decorative water sprites removed")
+	check(level.get_node("Background").get_children().all(func(node): return not node is Sprite2D), "Decorative water sprites removed while authored level effects remain")
 	check(level.get_node("ShallowWater").surface.material is ShaderMaterial, "Water uses a shader")
 	check(player.mounted and player.health == 100 and level.bandits.size() == 1, "Mounted start, full health, the configured mounted bandit")
 	for enemy in level.bandits:

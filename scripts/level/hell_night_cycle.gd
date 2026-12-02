@@ -44,6 +44,7 @@ class CelestialBody extends Node2D:
 				draw_rect(Rect2(point, Vector2.ONE), tint)
 
 func _ready() -> void:
+	_input_devices.controllers_changed.connect(_reset_skip_hold)
 	add_to_group("cursor_overlay")
 	name = "GuardianNightCycle"
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -145,6 +146,8 @@ func _input(event: InputEvent) -> void:
 	var input_id: int
 	if event is InputEventKey:
 		input_id = event.physical_keycode if event.physical_keycode != 0 else event.keycode
+	elif event is InputEventJoypadButton and _input_devices.accepts(event) and event.button_index == JOY_BUTTON_A:
+		input_id = -100 - event.device
 	elif event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
 		input_id = LEFT_CLICK_INPUT
 	else:
@@ -203,3 +206,8 @@ func _set_cycle(progress: float) -> void:
 	var moon_phase: float = progress if progress < 0.5 else progress - 1.0
 	moon.position = Vector2(360, -110) if gentle else Vector2(360 + moon_phase * 420, -110 + absf(moon_phase) * 280)
 	sun.position = Vector2(360, -110) if gentle else Vector2(160 + progress * 400, 65 - sin(progress * PI) * 185)
+
+# Resolve at runtime so preloaded scenes do not depend on autoload parse order.
+var _input_devices: Node:
+	get:
+		return (Engine.get_main_loop() as SceneTree).root.get_node("InputDevices")

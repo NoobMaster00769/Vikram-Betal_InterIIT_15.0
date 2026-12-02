@@ -16,6 +16,7 @@ func _physics_process(delta: float) -> void:
 	# Test the swept sword region before the player's hurtbox, including an
 	# arrow that enters the swing between physics ticks.
 	if fight.player.sword_parry_active() and direction.x * fight.player.facing < 0 and _crosses_guard(global_position, next, fight.player.sword_parry_rect()):
+		_input_devices.pulse("parry")
 		fight.event_burst(global_position, "parry")
 		queue_free()
 		return
@@ -49,3 +50,8 @@ func _crosses_guard(a: Vector2, b: Vector2, guard: Rect2) -> bool:
 		if Geometry2D.segment_intersects_segment(a, b, corners[i], corners[(i + 1) % 4]) != null:
 			return true
 	return false
+
+# Resolve at runtime so preloaded scenes do not depend on autoload parse order.
+var _input_devices: Node:
+	get:
+		return (Engine.get_main_loop() as SceneTree).root.get_node("InputDevices")

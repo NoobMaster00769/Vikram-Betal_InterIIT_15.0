@@ -153,10 +153,8 @@ func _ready() -> void:
 	if dash_enabled:
 		_dash_cue = _make_dash_cue()
 
-func _unhandled_key_input(event: InputEvent) -> void:
-	if not dash_enabled or not control_enabled or not event is InputEventKey or not event.pressed or event.echo:
-		return
-	if event.physical_keycode == KEY_SHIFT and event.location == KEY_LOCATION_LEFT:
+func _unhandled_input(event: InputEvent) -> void:
+	if dash_enabled and control_enabled and event.is_action_pressed("player_dash") and not event.is_echo():
 		_dash_requested = true
 		get_viewport().set_input_as_handled()
 
@@ -207,6 +205,7 @@ func _physics_process(delta: float) -> void:
 		elif recovering or sprite.frame >= 2:
 			combo_queued = true
 	if jump_buffer > 0 and coyote > 0 and attack_left <= 0 and hurt_motion <= 0:
+		_input_devices.pulse("jump")
 		velocity.y = -jump_speed
 		jump_buffer = 0.0
 		coyote = 0.0
@@ -236,6 +235,7 @@ func _physics_process(delta: float) -> void:
 	if is_on_floor() and not grounded and fall_speed > 90:
 		burst(clampi(int(fall_speed / 28), 5, 15), Color("b0ad8d"))
 		impact.emit(clampf(fall_speed / 170, 0.5, 2.3))
+		_input_devices.pulse("land", clampf(fall_speed / 400.0, 0.3, 1.0))
 		_play_sound("land", -19)
 	if attack_left > 0:
 		# Animation completion owns the state, never a competing duration timer.
@@ -249,6 +249,7 @@ func _physics_process(delta: float) -> void:
 		respawn()
 
 func _start_dash(direction: float, grounded: bool) -> void:
+	_input_devices.pulse("dash")
 	if absf(direction) > 0.1:
 		facing = signf(direction)
 	_clear_skid()
@@ -365,6 +366,7 @@ func _update_animation() -> void:
 	sprite.modulate.a = 0.55 if invulnerability > 0 and sin(invulnerability * 55) > 0 else 1.0
 
 func _start_attack(index: int) -> void:
+	_input_devices.pulse("swing")
 	if carrying_betal or betal_transition or hurt_motion > 0 or dash_left > 0.0:
 		return
 	_clear_skid()
@@ -425,6 +427,7 @@ func _sword_query(sweep: Rect2 = Rect2()) -> void:
 		if target.has_method("take_damage"):
 			var away := signf((target as Node2D).global_position.x - global_position.x)
 			target.take_damage(sword_damage, Vector2((away if away != 0 else facing) * 100, -50))
+		_input_devices.pulse("hit")
 		sword_hit.emit(target)
 		impact.emit(1.4)
 
@@ -460,10 +463,12 @@ func take_damage(amount: int = 1, knockback: Vector2 = Vector2.ZERO, heavy_recoi
 	if amount >= 2 and heavy_recoil and absf(velocity.x) > 0:
 		velocity.x = signf(velocity.x) * maxf(absf(velocity.x), 310.0)
 	sprite.play("Hit")
+	_input_devices.pulse("hurt")
 	damaged.emit(amount)
 	impact.emit(2.0)
 
 func respawn() -> void:
+	_input_devices.pulse("death")
 	_end_dash()
 	_dash_requested = false
 	_dash_cooldown = 0.0
@@ -655,3 +660,8 @@ func _play_sound(cue: String, volume: float) -> void:
 	sound.volume_db = volume
 	sound.pitch_scale = rng.randf_range(0.94, 1.06)
 	sound.play()
+
+# Resolve at runtime so preloaded scenes do not depend on autoload parse order.
+var _input_devices: Node:
+	get:
+		return (Engine.get_main_loop() as SceneTree).root.get_node("InputDevices")

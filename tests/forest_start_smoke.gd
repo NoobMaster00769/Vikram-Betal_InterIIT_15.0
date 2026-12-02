@@ -22,6 +22,8 @@ func wait_for_scene(path: String) -> bool:
 		if current_scene != null and current_scene.scene_file_path == path:
 			return true
 		await frames(1)
+		# Fixed-fps headless frames must yield wall time to background resource loading.
+		OS.delay_msec(5)
 	return false
 
 func send_key(key: Key, pressed: bool) -> void:

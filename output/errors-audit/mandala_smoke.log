@@ -1,0 +1,50 @@
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+
+[godot_ai game_helper] registered mcp capture (debugger active=false, logger=true)
+PASS: Initial spread shows heritage without overlapping reference content
+PASS: The center is upright while the other 24 fragments begin scrambled
+PASS: Board is centered on the left paper
+PASS: Reference is centered on the right paper
+PASS: Reference bookmark is available without legacy undo controls
+PASS: Tile indicators render above the artwork
+PASS: Bookmark starts a physical page turn
+PASS: Bookmark plays the main menu paper cue
+PASS: Page turn reveals reference without changing puzzle state
+PASS: Reverse page turn restores heritage
+PASS: Rapid turns cannot overshoot the matching orientation
+PASS: Rapid turns settle at the exact visible angle
+PASS: Rotation preserves tile size and settles to the original color
+PASS: Arrow key selects the neighbouring tile
+PASS: An ordinary turn starts the slide cue
+PASS: The ordinary turn matches the slide duration
+PASS: Keyboard rotates the selected tile
+PASS: Counter-clockwise preference is respected
+PASS: A matching tile plays the tock cue before the board is solved
+PASS: A matching tile waits until it finishes turning to glow
+PASS: The matching turn matches the slide and tock duration
+PASS: A matching tile glows when it settles
+PASS: A settled tile ignores mouse and keyboard turns
+PASS: Completion waits until all tile animations settle
+PASS: The final tile also plays its own match cue
+PASS: Restoring all tiles emits completion once
+PASS: Newly matched tiles still glow as the result appears
+PASS: Completion panel is readable and keyboard focused
+PASS: The completed board glows beneath the centered result panel
+PASS: Completion message uses a real line break
+PASS: Board and effects stay behind the completion overlay
+PASS: Page text stays inside the bottom paper border: A pattern restored
+PASS: Page text stays inside the bottom paper border: Every fragment has found its place.
+PASS: Repeated checks cannot duplicate completion
+PASS: The full board keeps glowing after the tile effects fade
+PASS: Closing waits for its final frame before returning to host
+PASS: Continue preserves the host exit and pause contract
+PASS: Reduced motion starts on a single heritage page
+PASS: Reduced motion reference tab hides heritage immediately
+PASS: Reduced motion still plays the page turn cue
+PASS: Reduced motion heritage tab hides reference immediately
+PASS: Reduced motion applies exact rotations on a 3x3 board
+PASS: Reduced motion gives immediate feedback on a matching tile
+PASS: Reduced motion plays the match cue
+PASS: Reduced motion locks matching tiles immediately
+PASS: Match glow fades out
+Mandala smoke: 0 failures

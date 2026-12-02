@@ -368,7 +368,7 @@ func _on_book_closed() -> void:
 	_update_hud_icons()
 
 func _input(event: InputEvent) -> void:
-	if event is InputEventKey and event.pressed and not event.echo and event.keycode==KEY_TAB and clue_page_collected:
+	if event.is_action_pressed("clue_book") and not event.is_echo() and clue_page_collected:
 		open_clue_page()
 		get_viewport().set_input_as_handled()
 

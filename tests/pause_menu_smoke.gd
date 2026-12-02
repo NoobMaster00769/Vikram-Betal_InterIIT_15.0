@@ -38,6 +38,7 @@ func _run() -> void:
 		root.add_child(game)
 		if path == "NachiketaRhythm":
 			game._start_round()
+			game._process(-game.elapsed)
 			await frames()
 		escape()
 		await frames()
@@ -52,6 +53,9 @@ func _run() -> void:
 		check(not is_instance_valid(pause.menu) and paused and game.can_process() and game.visible, "Resume restores the minigame and preserves the host pause for " + path)
 		if path == "NachiketaRhythm":
 			await create_timer(0.15).timeout
+			# The soundtrack clock follows real mixer time, even under --fixed-fps.
+			OS.delay_msec(120)
+			await frames(3)
 			check(game.elapsed > frozen_time and game.timeline.playing and not game.timeline.stream_paused, "Resume restarts the rhythm clock and soundtrack from the paused round")
 		game.queue_free()
 		await frames()

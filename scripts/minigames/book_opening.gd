@@ -58,7 +58,7 @@ func finish() -> void:
 func _input(event: InputEvent) -> void:
 	if not active:
 		return
-	if event.is_action_pressed("ui_cancel"):
+	if event.is_action_pressed("ui_cancel") or event.is_action_pressed("pause_game"):
 		return
 	if event is InputEventKey and event.pressed and not event.echo:
 		if OS.is_debug_build() and (event.keycode == KEY_F2 or event.physical_keycode == KEY_F2):

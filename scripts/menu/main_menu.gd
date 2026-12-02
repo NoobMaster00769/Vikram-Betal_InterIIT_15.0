@@ -26,6 +26,7 @@ var transition: Tween
 var modal: Control
 
 func _ready() -> void:
+	_input_devices.device_changed.connect(_sync_menu_highlights)
 	if not pause_mode:
 		ResourceLoader.load_threaded_request(INTRO_PATH, "PackedScene")
 	if has_node("MenuCanvas"):
@@ -91,6 +92,7 @@ func _ready_baked() -> void:
 		var action: String = button.get_meta("menu_action")
 		if action.is_empty():
 			continue
+		button.add_theme_color_override("font_color", INK)
 		_wire_button(button, button.get_child(0) as TextureRect, _baked_action.bind(action))
 		if action.begins_with("toggle:"):
 			button.toggled.connect(_set_baked_toggle.bind(button, action.trim_prefix("toggle:")))
@@ -113,6 +115,7 @@ func _ready_baked() -> void:
 	resolution.item_selected.connect(func(index: int):
 		Preferences.set_value("resolution", resolution.get_item_metadata(index))
 	)
+	_build_controller_settings()
 	resized.connect(_fit)
 	_fit()
 	_render("Journey")
@@ -174,6 +177,9 @@ func _render_baked(which: String) -> void:
 	for spread: Control in page.get_children():
 		spread.visible = spread.name == key
 	var active := page.get_node(NodePath(key))
+	for button in active.find_children("*", "Button", true, false):
+		if button.has_meta("settings_tab"):
+			button.add_theme_color_override("font_color", INK)
 	for button: Button in active.find_children("*", "Button", true, false):
 		var action: String = button.get_meta("menu_action", "")
 		if action.begins_with("toggle:"):
@@ -646,7 +652,7 @@ func _close_modal() -> void:
 		_focus_page()
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_pressed("ui_cancel") and not event.is_echo() and not busy:
+	if (event.is_action_pressed("ui_cancel") or (pause_mode and event.is_action_pressed("pause_game"))) and not event.is_echo() and not busy:
 		# Resuming detaches this book, so consume the event before emitting.
 		get_viewport().set_input_as_handled()
 		if is_instance_valid(modal):
@@ -708,12 +714,13 @@ func _button(parent: Node, title: String, bounds: Rect2, action: Callable, _prim
 	return button
 
 func _wire_button(button: Button, marker: TextureRect, action: Callable) -> void:
-	button.focus_entered.connect(marker.show)
-	button.focus_exited.connect(func():
-		if not button.is_hovered(): marker.hide()
-	)
+	button.set_meta("menu_marker", marker)
+	button.focus_entered.connect(_sync_menu_highlights)
+	button.focus_exited.connect(marker.hide)
 	button.mouse_entered.connect(func():
-		if not busy: marker.show()
+		if not busy and not _input_devices.controller_active:
+			button.grab_focus()
+			_sync_menu_highlights()
 	)
 	button.mouse_exited.connect(func():
 		if not button.has_focus(): marker.hide()
@@ -721,6 +728,17 @@ func _wire_button(button: Button, marker: TextureRect, action: Callable) -> void
 	button.pressed.connect(func():
 		if not busy: action.call()
 	)
+
+func _sync_menu_highlights() -> void:
+	if not is_inside_tree() or not is_instance_valid(canvas): return
+	for button in canvas.find_children("*", "Button", true, false):
+		if not button.has_meta("menu_marker"): continue
+		var marker: TextureRect = button.get_meta("menu_marker")
+		marker.visible = button.has_focus() and button.is_visible_in_tree()
+		# A hidden mouse pointer must not leave its former hover painted on paper.
+		var hover_ink := Color("853c2c") if button.has_focus() or not _input_devices.controller_active else INK
+		button.add_theme_color_override("font_hover_color", hover_ink)
+		button.add_theme_color_override("font_hover_pressed_color", hover_ink)
 
 func _image(parent: Node, path: String, bounds: Rect2, tint: Color) -> TextureRect:
 	var image := TextureRect.new()
@@ -731,11 +749,11 @@ func _image(parent: Node, path: String, bounds: Rect2, tint: Color) -> TextureRe
 	image.modulate = tint
 	# These story layers are ink silhouettes on white, rather than RGBA cutouts.
 	if path.get_file() in ["s03_far.png", "s03_mid.png", "s04_tree.png", "s04_vikram.png"]:
-		var material := ShaderMaterial.new()
-		material.shader = preload("res://shaders/menu_ink.gdshader")
-		material.set_shader_parameter("tint", Color("755c48") if path.get_file() != "s04_vikram.png" else INK)
-		material.set_shader_parameter("edge_fade", 0.09)
-		image.material = material
+		var ink_material := ShaderMaterial.new()
+		ink_material.shader = preload("res://shaders/menu_ink.gdshader")
+		ink_material.set_shader_parameter("tint", Color("755c48") if path.get_file() != "s04_vikram.png" else INK)
+		ink_material.set_shader_parameter("edge_fade", 0.09)
+		image.material = ink_material
 		image.modulate = Color(1, 1, 1, tint.a)
 	image.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	parent.add_child(image)
@@ -814,3 +832,154 @@ func _ornament(parent: Node, at: Vector2, width: float) -> void:
 		var x := width / 2
 		art.draw_colored_polygon(PackedVector2Array([Vector2(x-7,0),Vector2(x,-6),Vector2(x+7,0),Vector2(x,6)]), c)
 	)
+
+# Controller preferences are available in the main menu and the shared pause book.
+var controller_status: Label
+var controller_picker: OptionButton
+
+func _build_controller_settings() -> void:
+	var spreads := ["SettingsAudio", "SettingsDisplay", "SettingsComfort"]
+	var spread := Control.new()
+	spread.name = "SettingsController"
+	page.add_child(spread)
+	spreads.append("SettingsController")
+	for spread_name in spreads:
+		var parent := page.get_node(NodePath(spread_name))
+		for i in range(4):
+			var title: String = ["Audio", "Display", "Comfort", "Controller"][i]
+			var tab := parent.get_node_or_null(NodePath(title)) as Button
+			if tab == null:
+				tab = _button(parent, title, Rect2(1015 + i * 115, 466, 112, 52), func():
+					settings_tab = title
+					_show("Settings")
+				)
+			tab.position = Vector2(1015 + i * 115, 466)
+			tab.size = Vector2(112, 52)
+			tab.add_theme_font_size_override("font_size", 25)
+			tab.set_meta("settings_tab", title)
+			if tab.get_child_count() > 0 and tab.get_child(0) is TextureRect: tab.get_child(0).modulate.a = 0.0
+	_label(spread, "In your hands", Rect2(437, 260, 450, 90), 53, INK, true, true)
+	_label(spread, "Every tale, every controller", Rect2(440, 389, 445, 65), 33, INK, true, true)
+	controller_status = _label(spread, "", Rect2(465, 480, 400, 100), 24, MUTED, true)
+	controller_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	var notes := ["Auto follows your last input.", "Disconnect pauses the journey.", "Reconnect, then resume when ready."]
+	for i in notes.size():
+		_label(spread, notes[i], Rect2(465, 585 + i * 30, 415, 28), 21, MUTED)
+	var bindings := ["South button · Jump / confirm", "West button · Attack", "North button · Interact", "Right shoulder · Dash", "Left shoulder · Sneak", "View / Share · Tutorial", "Left stick press · Clues", "Menu / Options · Pause"]
+	for i in bindings.size():
+		_label(spread, bindings[i], Rect2(465, 700 + i * 24, 415, 26), 21, MUTED)
+	_label(spread, "Controller", Rect2(1030, 260, 450, 90), 53, INK, false, true)
+	_label(spread, "Preferences are saved automatically.", Rect2(1030, 389, 445, 42), 23, MUTED)
+	_controller_choice(spread, "Input mode", "input_mode", ["Auto", "Keyboard", "Controller"], 530)
+	_label(spread, "Controller", Rect2(1030, 585, 130, 40), 21, INK)
+	controller_picker = _controller_option(spread, "ControllerDevice", 585)
+	controller_picker.item_selected.connect(func(index: int):
+		Preferences.set_value("controller_slot", controller_picker.get_item_id(index))
+		Preferences.set_value("controller_guid", controller_picker.get_item_metadata(index))
+	)
+	_controller_choice(spread, "Button labels", "controller_prompts", ["Auto", "Xbox", "PlayStation", "Nintendo"], 640)
+	_controller_slider(spread, "Stick deadzone", "stick_deadzone", 0.0, 0.5, 0.01, 695)
+	_controller_slider(spread, "Rumble strength", "vibration_strength", 0.0, 1.0, 0.05, 750)
+	var rumble := _button(spread, "", Rect2(1030, 801, 240, 42), func(): pass)
+	rumble.name = "VibrationEnabled"
+	rumble.toggle_mode = true
+	rumble.set_pressed_no_signal(Preferences.values.vibration_enabled)
+	rumble.text = "Rumble ON" if rumble.button_pressed else "Rumble OFF"
+	rumble.toggled.connect(func(enabled: bool):
+		Preferences.set_value("vibration_enabled", enabled)
+		rumble.text = "Rumble ON" if enabled else "Rumble OFF"
+	)
+	var test := _button(spread, "Test rumble", Rect2(1285, 801, 175, 42), func():
+		if _input_devices.active_device < 0:
+			_input_devices.show_notice("Connect a controller to test rumble.")
+		elif not Preferences.values.vibration_enabled or Preferences.values.vibration_strength <= 0:
+			_input_devices.show_notice("Enable rumble and raise its strength to test.")
+		else:
+			_input_devices.stop_haptics()
+			_input_devices.pulse("success", 1.0, true)
+	)
+	test.add_theme_font_size_override("font_size", 27)
+	_button(spread, "Return", Rect2(1040, 854, 405, 48), func(): _show("Journey"))
+	_input_devices.controllers_changed.connect(_refresh_controller_settings)
+	_input_devices.device_changed.connect(_refresh_controller_status)
+	_refresh_controller_settings()
+	for tale in ["Vikram", "Nachiketa", "Marvi", "Pabuji"]:
+		var parent := page.get_node(NodePath("Controls" + tale))
+		var shared := ["Esc  Pause / back", "Arrows / Tab  Navigate menus", "Enter / Space  Select", "Hold Space / Enter  Skip intro"]
+		for i in shared.size():
+			_label(parent, shared[i], Rect2(455, 790 + i * 24, 420, 26), 21, MUTED)
+
+func _controller_option(parent: Control, title: String, y: float) -> OptionButton:
+	var option := OptionButton.new()
+	option.name = title
+	option.position = Vector2(1170, y)
+	option.size = Vector2(285, 42)
+	option.fit_to_longest_item = false
+	option.clip_text = true
+	option.add_theme_font_override("font", pixel)
+	option.add_theme_font_size_override("font_size", 21)
+	option.add_theme_color_override("font_color", INK)
+	option.add_theme_stylebox_override("normal", _style(Color("c5a27a"), GOLD))
+	option.add_theme_stylebox_override("focus", _style(Color(0, 0, 0, 0), Color("853c2c"), 2))
+	option.get_popup().add_theme_font_override("font", pixel)
+	option.get_popup().add_theme_font_size_override("font_size", 24)
+	parent.add_child(option)
+	return option
+
+func _controller_choice(parent: Control, title: String, key: String, choices: Array, y: float) -> void:
+	_label(parent, title, Rect2(1030, y, 140, 42), 21, INK)
+	var option := _controller_option(parent, key, y)
+	for i in range(choices.size()):
+		option.add_item(choices[i])
+		if choices[i] == Preferences.values[key]: option.select(i)
+	option.item_selected.connect(func(index: int): Preferences.set_value(key, choices[index]))
+
+func _controller_slider(parent: Control, title: String, key: String, minimum: float, maximum: float, increment: float, y: float) -> void:
+	_label(parent, title, Rect2(1030, y, 160, 42), 21, INK)
+	var amount := _label(parent, "%d%%" % roundi(float(Preferences.values[key]) * 100), Rect2(1405, y, 65, 42), 21, INK)
+	var slider := HSlider.new()
+	slider.name = key
+	slider.position = Vector2(1200, y + 5)
+	slider.size = Vector2(190, 32)
+	slider.min_value = minimum
+	slider.max_value = maximum
+	slider.step = increment
+	slider.value = Preferences.values[key]
+	slider.add_theme_stylebox_override("slider", _style(Color("29251f"), GOLD))
+	slider.add_theme_stylebox_override("grabber_area", _style(GOLD, GOLD))
+	slider.add_theme_stylebox_override("focus", _style(Color(0, 0, 0, 0), Color("853c2c"), 2))
+	parent.add_child(slider)
+	slider.value_changed.connect(func(value: float):
+		Preferences.set_value(key, value)
+		amount.text = "%d%%" % roundi(value * 100)
+	)
+
+func _refresh_controller_settings() -> void:
+	if not is_instance_valid(controller_picker): return
+	controller_picker.clear()
+	controller_picker.add_item("Any controller", -1)
+	controller_picker.set_item_metadata(0, "")
+	var selected := 0
+	for pad in Input.get_connected_joypads():
+		var index := controller_picker.item_count
+		controller_picker.add_item("%d · %s" % [pad + 1, Input.get_joy_name(pad)], pad)
+		controller_picker.set_item_metadata(index, Input.get_joy_guid(pad))
+		if Input.get_joy_guid(pad) == Preferences.values.controller_guid and pad == _input_devices.active_device: selected = index
+	if selected == 0 and not String(Preferences.values.controller_guid).is_empty():
+		selected = controller_picker.item_count
+		controller_picker.add_item("Saved controller · disconnected")
+		controller_picker.set_item_metadata(selected, Preferences.values.controller_guid)
+	controller_picker.select(selected)
+	controller_picker.tooltip_text = controller_picker.get_item_text(selected)
+	_refresh_controller_status()
+
+func _refresh_controller_status() -> void:
+	if not is_instance_valid(controller_status): return
+	controller_status.text = "No controller connected.
+Keyboard and mouse are available." if _input_devices.active_device < 0 else "%s
+%s prompts · %s" % [Input.get_joy_name(_input_devices.active_device), _input_devices.family(), "Controller active" if _input_devices.controller_active else "Keyboard / mouse active"]
+
+# Resolve at runtime so preloaded scenes do not depend on autoload parse order.
+var _input_devices: Node:
+	get:
+		return (Engine.get_main_loop() as SceneTree).root.get_node("InputDevices")

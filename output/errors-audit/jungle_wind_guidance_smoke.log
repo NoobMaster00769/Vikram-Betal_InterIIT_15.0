@@ -1,0 +1,30 @@
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+
+[godot_ai game_helper] registered mcp capture (debugger active=false, logger=true)
+PASS: Wind guidance is the first forest tutorial page
+PASS: Wind instructions describe direction without naming the destination
+PASS: Forest previews use the gameplay jungle background
+PASS: Wind tutorial demonstrates following the breeze to the tree
+PASS: Wind tutorial demonstrates carrying Betal toward the shrine
+PASS: Forest tutorial page 1 supports reduced motion
+PASS: Preview background respects reduced motion on page 1
+PASS: Forest tutorial page 2 supports reduced motion
+PASS: Preview background respects reduced motion on page 2
+PASS: Forest tutorial page 3 supports reduced motion
+PASS: Preview background respects reduced motion on page 3
+PASS: Forest tutorial page 4 supports reduced motion
+PASS: Preview background respects reduced motion on page 4
+PASS: Existing tree lesson follows the new wind page
+PASS: Combat preview page 1 uses the jungle background
+PASS: Combat preview page 2 uses the jungle background
+PASS: Combat preview page 3 uses the jungle background
+PASS: Combat preview page 4 uses the jungle background
+PASS: Combat preview page 5 uses the jungle background
+PASS: Combat preview page 6 uses the jungle background
+PASS: Spawn wind points toward Betal's tree
+PASS: Pickup reverses wind without jumping the mist
+PASS: Carrying Betal guides the player to the shrine
+PASS: Wind turns toward the shrine after the player passes it
+PASS: Next tree visit restores guidance toward Betal
+PASS: Reduced motion freezes mist and motes and hides wind streaks
+JUNGLE WIND GUIDANCE CHECKS: 0 failure(s)

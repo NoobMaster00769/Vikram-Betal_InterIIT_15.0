@@ -1,0 +1,14 @@
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+
+[godot_ai game_helper] registered mcp capture (debugger active=false, logger=true)
+PASS: Clue guard offers a takedown
+PASS: Spamming E knocks down the guard and leaves the paper in the world
+PASS: Attack spam cannot add the page or keys to inventory
+PASS: Paper completes its fall before pickup
+PASS: Holding E cannot arm or collect the page
+PASS: Pickup validates readiness even if the target was already selected
+PASS: Releasing E reveals the separate pickup interaction
+PASS: Releasing E alone does not collect the page
+PASS: A fresh E press starts the intended pickup flight
+PASS: Normal pickup still awards the page and four keys
+CASTLE CLUE PICKUP CHECKS: 0 failures

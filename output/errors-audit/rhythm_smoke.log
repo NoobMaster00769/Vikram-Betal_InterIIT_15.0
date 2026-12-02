@@ -1,0 +1,156 @@
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+
+[godot_ai game_helper] registered mcp capture (debugger active=false, logger=true)
+PASS: The original book opens on How to Play
+PASS: Original How to Play tab opens
+PASS: Bansuri guide illustration is larger and left aligned
+PASS: Sitar guide illustration is larger and left aligned
+PASS: Tabla guide illustration is larger and left aligned
+PASS: Tanpura guide illustration is larger and left aligned
+PASS: Rhythms starts an animated turn with the paper sound
+PASS: The lanes are hidden during the page turn
+PASS: The turn reveals Rhythms while the tree is paused
+PASS: The lanes return after the turn
+PASS: Original instrument button still previews its sound
+PASS: The score header and progress bar are absent
+PASS: Bansuri artwork and sounds have separate space
+PASS: Sitar artwork and sounds have separate space
+PASS: Tabla artwork and sounds have separate space
+PASS: How to Play starts the reverse turn with sound
+PASS: The reverse turn restores How to Play
+PASS: Reduced motion switches tabs immediately with sound
+PASS: Start uses the Undo text style in the lower action slot
+PASS: The longer falling lanes and icons fit above the action
+PASS: The book has no on-page Close action
+PASS: HelpTab bookmark stays inside the canvas
+PASS: HelpTab label fits its bookmark
+PASS: HelpTab label fits its bookmark
+PASS: InstrumentsTab bookmark stays inside the canvas
+PASS: InstrumentsTab label fits its bookmark
+PASS: Yaman opens with a sparse named chart
+PASS: WASD keeps all four instrument illustrations
+PASS: The first tile enters during the visual lead-in
+PASS: Yaman has audible stereo backing from the start
+PASS: The first note starts at the top of the lane
+PASS: Backing starts at audio time zero after the visual lead-in
+PASS: Misses leave a lead gap while the backing continues
+PASS: Audio playback advances the live chart clock
+PASS: Arrow keys do not match chart notes
+PASS: A near-onset W hit scores Perfect
+PASS: The first tile plays the supplied MIDI pitch as a Bansuri voice
+PASS: An off-beat press shows feedback without a hit
+PASS: A hit 120 ms late can score Good
+PASS: A held note begins at its authored onset
+PASS: Early release cuts the held note and records a miss
+PASS: A failed stage reuses the existing Retry slot
+PASS: Retry restarts the same stage and clears the hit count
+PASS: Stage 1 starts with its own backing and raga name
+PASS: Stage 1 permits missed notes and increases density gradually
+PASS: Ten seconds of extra music, preserved first onset, and 3.25 seconds of travel
+PASS: A single lane has enough time to reach the next note
+PASS: A single lane has enough time to reach the next note
+PASS: A single lane has enough time to reach the next note
+PASS: A single lane has enough time to reach the next note
+PASS: A single lane has enough time to reach the next note
+PASS: A single lane has enough time to reach the next note
+PASS: A single lane has enough time to reach the next note
+PASS: A single lane has enough time to reach the next note
+PASS: A single lane has enough time to reach the next note
+PASS: A single lane has enough time to reach the next note
+PASS: A single lane has enough time to reach the next note
+PASS: A single lane has enough time to reach the next note
+PASS: A single lane has enough time to reach the next note
+PASS: A single lane has enough time to reach the next note
+PASS: A single lane has enough time to reach the next note
+PASS: A single lane has enough time to reach the next note
+PASS: A single lane has enough time to reach the next note
+PASS: A single lane has enough time to reach the next note
+PASS: A single lane has enough time to reach the next note
+PASS: A single lane has enough time to reach the next note
+PASS: A single lane has enough time to reach the next note
+PASS: A single lane has enough time to reach the next note
+PASS: A single lane has enough time to reach the next note
+PASS: A single lane has enough time to reach the next note
+PASS: A single lane has enough time to reach the next note
+PASS: A single lane has enough time to reach the next note
+PASS: Tap and hold judgments complete the stage with one optional drone accent
+PASS: The stage waits for the audio finish signal
+PASS: Results wait for Next Rag
+PASS: Stage 2 starts with its own backing and raga name
+PASS: Stage 2 permits missed notes and increases density gradually
+PASS: Ten seconds of extra music, preserved first onset, and 3.25 seconds of travel
+PASS: A single lane has enough time to reach the next note
+PASS: A single lane has enough time to reach the next note
+PASS: A single lane has enough time to reach the next note
+PASS: A single lane has enough time to reach the next note
+PASS: A single lane has enough time to reach the next note
+PASS: A single lane has enough time to reach the next note
+PASS: A single lane has enough time to reach the next note
+PASS: A single lane has enough time to reach the next note
+PASS: A single lane has enough time to reach the next note
+PASS: A single lane has enough time to reach the next note
+PASS: A single lane has enough time to reach the next note
+PASS: A single lane has enough time to reach the next note
+PASS: A single lane has enough time to reach the next note
+PASS: A single lane has enough time to reach the next note
+PASS: A single lane has enough time to reach the next note
+PASS: A single lane has enough time to reach the next note
+PASS: A single lane has enough time to reach the next note
+PASS: A single lane has enough time to reach the next note
+PASS: A single lane has enough time to reach the next note
+PASS: A single lane has enough time to reach the next note
+PASS: A single lane has enough time to reach the next note
+PASS: A single lane has enough time to reach the next note
+PASS: A single lane has enough time to reach the next note
+PASS: A single lane has enough time to reach the next note
+PASS: A single lane has enough time to reach the next note
+PASS: A single lane has enough time to reach the next note
+PASS: A single lane has enough time to reach the next note
+PASS: A single lane has enough time to reach the next note
+PASS: A single lane has enough time to reach the next note
+PASS: Tap and hold judgments complete the stage with one optional drone accent
+PASS: The stage waits for the audio finish signal
+PASS: Results wait for Next Rag
+PASS: Stage 3 starts with its own backing and raga name
+PASS: Stage 3 permits missed notes and increases density gradually
+PASS: Ten seconds of extra music, preserved first onset, and 3.25 seconds of travel
+PASS: A single lane has enough time to reach the next note
+PASS: A single lane has enough time to reach the next note
+PASS: A single lane has enough time to reach the next note
+PASS: A single lane has enough time to reach the next note
+PASS: A single lane has enough time to reach the next note
+PASS: A single lane has enough time to reach the next note
+PASS: A single lane has enough time to reach the next note
+PASS: A single lane has enough time to reach the next note
+PASS: A single lane has enough time to reach the next note
+PASS: A single lane has enough time to reach the next note
+PASS: A single lane has enough time to reach the next note
+PASS: A single lane has enough time to reach the next note
+PASS: A single lane has enough time to reach the next note
+PASS: A single lane has enough time to reach the next note
+PASS: A single lane has enough time to reach the next note
+PASS: A single lane has enough time to reach the next note
+PASS: A single lane has enough time to reach the next note
+PASS: A single lane has enough time to reach the next note
+PASS: A single lane has enough time to reach the next note
+PASS: A single lane has enough time to reach the next note
+PASS: A single lane has enough time to reach the next note
+PASS: A single lane has enough time to reach the next note
+PASS: A single lane has enough time to reach the next note
+PASS: A single lane has enough time to reach the next note
+PASS: A single lane has enough time to reach the next note
+PASS: A single lane has enough time to reach the next note
+PASS: A single lane has enough time to reach the next note
+PASS: A single lane has enough time to reach the next note
+PASS: A single lane has enough time to reach the next note
+PASS: A single lane has enough time to reach the next note
+PASS: A single lane has enough time to reach the next note
+PASS: Tap and hold judgments complete the stage with one optional drone accent
+PASS: The stage waits for the audio finish signal
+PASS: Clearing all stages opens the existing Continue prompt
+PASS: Continue commits the trial once
+RHYTHM CHECKS: 0 failure(s)
+WARNING: 196 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 4 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)

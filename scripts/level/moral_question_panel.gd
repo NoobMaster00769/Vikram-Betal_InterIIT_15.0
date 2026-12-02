@@ -257,6 +257,7 @@ func choose(index: int) -> void:
 	answered.emit(index)
 
 func present_verdict(story: Dictionary, correct: bool) -> void:
+	_input_devices.pulse("success" if correct else "error")
 	present_dialogue("Betal", str(story.correct_response if correct else story.wrong_response))
 
 func present_dialogue(speaker_name: String, message: String, auto_continue_seconds: float = 0.0) -> void:
@@ -306,3 +307,8 @@ func _unhandled_key_input(event: InputEvent) -> void:
 			if not verdict_mode:
 				choose(event.keycode-KEY_1)
 			get_viewport().set_input_as_handled()
+
+# Resolve at runtime so preloaded scenes do not depend on autoload parse order.
+var _input_devices: Node:
+	get:
+		return (Engine.get_main_loop() as SceneTree).root.get_node("InputDevices")

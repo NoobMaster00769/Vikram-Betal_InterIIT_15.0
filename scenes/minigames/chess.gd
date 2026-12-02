@@ -150,6 +150,8 @@ var _occupied := {}
 var _threats := {}
 var _raja := Vector2i.ZERO
 var _hover := Vector2i(-1, -1)
+var _controller_cell := Vector2i(2, 4)
+var _controller_stick_wait := 0.0
 var _time := 0.0
 var _sprites := {}
 
@@ -195,6 +197,7 @@ func _ready() -> void:
 
 	# Fill the parent viewport so the hand-made Control cannot remain 0x0.
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	focus_mode = Control.FOCUS_ALL
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	for type in PIECE_CELLS:
@@ -229,6 +232,7 @@ func _load_layout(index: int) -> void:
 	var layout: Dictionary = LAYOUTS[index]
 	_enemies = layout["enemies"].duplicate(true)
 	_raja = layout["start"]
+	_controller_cell = _raja
 	_occupied.clear()
 	for e in _enemies:
 		_occupied[e["pos"]] = true
@@ -246,6 +250,7 @@ func _load_layout(index: int) -> void:
 	_result_shade.hide()
 	_navigation.show()
 	_update_tabs()
+	if _input_devices.controller_active: grab_focus.call_deferred()
 	queue_redraw()
 
 
@@ -321,6 +326,24 @@ static func _is_solvable(layout: Dictionary) -> bool:
 # --------------------------------------------------------------------------
 
 func _gui_input(event: InputEvent) -> void:
+	if (event is InputEventJoypadButton or event is InputEventJoypadMotion or event is InputEventAction) and _input_devices.accepts(event) and _state == State.PLAYING and not _rules_open and not _closed:
+		var step := Vector2i.ZERO
+		if event.is_action_pressed("ui_left"): step = Vector2i.LEFT
+		elif event.is_action_pressed("ui_right"): step = Vector2i.RIGHT
+		elif event.is_action_pressed("ui_up"): step = Vector2i.UP
+		elif event.is_action_pressed("ui_down"): step = Vector2i.DOWN
+		elif event.is_action_pressed("ui_accept"):
+			_try_move(_controller_cell)
+			accept_event()
+			return
+		else: return
+		if _controller_stick_wait <= 0:
+			_controller_cell = Vector2i(clampi(_controller_cell.x + step.x, 0, GRID - 1), clampi(_controller_cell.y + step.y, 0, GRID - 1))
+			_hover = _controller_cell
+			_controller_stick_wait = 0.19
+			queue_redraw()
+		accept_event()
+		return
 	var motion := event as InputEventMouseMotion
 	if motion:
 		var c := _cell_at(motion.position)
@@ -364,7 +387,9 @@ func _try_move(target: Vector2i) -> void:
 			_notice = "Watched square. Your move has not been used."
 			return
 
+	_input_devices.pulse("hit" if captured_index >= 0 else "select")
 	_raja = target
+	_controller_cell = target
 	_moves += 1
 	_notice = "Guardian captured." if captured_index >= 0 else "A guardian is considering its move..."
 	if captured_index >= 0:
@@ -550,6 +575,7 @@ func _rebuild_board_state() -> void:
 
 
 func _win() -> void:
+	_input_devices.pulse("success")
 	_state = State.WON
 	_enemy_pending = false
 	_notice = "The way onward is open."
@@ -690,6 +716,14 @@ func _dev_solve() -> void:
 
 
 func _input(event: InputEvent) -> void:
+	if not is_visible_in_tree() or _closed: return
+	if event is InputEventJoypadButton and _input_devices.accepts(event):
+		if event.is_action_pressed("puzzle_rules") and _state != State.LOST:
+			_turn_page()
+			get_viewport().set_input_as_handled()
+		elif event.is_action_pressed("ui_cancel"):
+			close_book()
+			get_viewport().set_input_as_handled()
 	if event is InputEventKey and event.pressed and not event.echo:
 		if OS.is_debug_build() and is_visible_in_tree() and (event.keycode == KEY_F2 or event.physical_keycode == KEY_F2):
 			get_viewport().set_input_as_handled()
@@ -746,6 +780,13 @@ static func _box(bg: Color, border: Color, border_w: int, radius: int, margin: i
 # --------------------------------------------------------------------------
 
 func _process(delta: float) -> void:
+	_controller_stick_wait = maxf(0, _controller_stick_wait - delta)
+	if has_focus() and _input_devices.controller_active and _state == State.PLAYING and not _rules_open and not _closed and _controller_stick_wait <= 0:
+		var step := Vector2i(int(Input.is_action_pressed("ui_right")) - int(Input.is_action_pressed("ui_left")), int(Input.is_action_pressed("ui_down")) - int(Input.is_action_pressed("ui_up")))
+		if step != Vector2i.ZERO:
+			_controller_cell = Vector2i(clampi(_controller_cell.x + step.x, 0, GRID - 1), clampi(_controller_cell.y + step.y, 0, GRID - 1))
+			_hover = _controller_cell
+			_controller_stick_wait = 0.19
 	_time += delta
 	_board_button.disabled = _enemy_pending
 	_rules_button.disabled = _enemy_pending
@@ -827,7 +868,8 @@ func _paper_tab(text: String, at: Vector2, rules: bool) -> Button:
 			button.draw_colored_polygon(points, ink)
 			button.draw_rect(Rect2(43, 44, 34, 5), ink))
 	button.pressed.connect(func():
-		if _rules_open != rules: _turn_page())
+		if _rules_open != rules: _turn_page()
+		elif not rules and _input_devices.controller_active and _state == State.PLAYING: grab_focus())
 	button.mouse_entered.connect(button.queue_redraw)
 	button.mouse_exited.connect(button.queue_redraw)
 	button.focus_entered.connect(button.queue_redraw)
@@ -885,11 +927,12 @@ func _turn_page() -> void:
 		_panel.show()
 		_result_button.grab_focus()
 	else:
-		(_rules_button if _rules_open else _board_button).grab_focus()
+		(self if _input_devices.controller_active and not _rules_open else (_rules_button if _rules_open else _board_button)).grab_focus()
 	queue_redraw()
 
 
 func _line(text: String, x: float, y: float, width: float, fs: int = 28, color: Color = MUTED, heading: bool = false) -> void:
+	text = _input_devices.adapt_text(text)
 	var center := LEFT_PAGE_CENTER if x < 960 else RIGHT_PAGE_CENTER
 	draw_string(TITLE if heading else FONT, Vector2(center - width * 0.5, y), text, HORIZONTAL_ALIGNMENT_CENTER, width, fs, color)
 
@@ -957,6 +1000,8 @@ func _draw_board_page() -> void:
 				draw_rect(r.grow(-5), GREEN, false, 3)
 				if not _occupied.has(c):
 					draw_circle(r.get_center(), 9, GREEN)
+			if _input_devices.controller_active and c == _controller_cell and not _rules_open:
+				draw_rect(r.grow(-4), Color("edc87a"), false, 4.0)
 	for e in _enemies:
 		var pos: Vector2i = e["pos"]
 		_draw_piece(FONT, e["type"], rect.position + (Vector2(pos) + Vector2.ONE * 0.5) * cell, cell, false)
@@ -1087,3 +1132,8 @@ func _poly(pts: Array[Vector2], center: Vector2, s: float, col: Color) -> void:
 	for p in pts:
 		out.append(center + p * s)
 	draw_colored_polygon(out, col)
+
+# Resolve at runtime so preloaded scenes do not depend on autoload parse order.
+var _input_devices: Node:
+	get:
+		return (Engine.get_main_loop() as SceneTree).root.get_node("InputDevices")

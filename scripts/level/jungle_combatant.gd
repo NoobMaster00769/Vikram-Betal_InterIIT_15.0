@@ -334,7 +334,7 @@ func take_damage(amount: int = 1, impulse: Vector2 = Vector2.ZERO) -> void:
 		return
 	if kind == "boss" and fight.phase == 1 and not fight.can_enter_phase_two():
 		# The guard screen must be cleared before the second half of the fight.
-		amount = mini(amount, maxi(0, health - max_health / 2))
+		amount = mini(amount, maxi(0, health - (max_health >> 1)))
 		if amount <= 0:
 			fight.event_burst(global_position + Vector2(0, -26), "parry")
 			return
@@ -351,7 +351,7 @@ func take_damage(amount: int = 1, impulse: Vector2 = Vector2.ZERO) -> void:
 		state = "hurt"
 		timer = 0.32
 		_play("idle")
-	if kind == "boss" and health > 0 and health <= max_health / 2 and fight.phase == 1:
+	if kind == "boss" and health > 0 and health <= (max_health >> 1) and fight.phase == 1:
 		fight.begin_phase_two()
 	if health <= 0:
 		die()

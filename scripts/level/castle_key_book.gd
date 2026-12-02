@@ -206,6 +206,7 @@ func enter_key(index: int) -> void:
 		return
 	reject_left = 0
 	rejected_keys.clear()
+	_input_devices.pulse("select")
 	entered.append(index)
 	stamp_left = STAMP_TIME if animate_feedback else 0
 	select_sound.pitch_scale = 0.86 + entered.size()*0.11
@@ -242,6 +243,7 @@ func _refresh_slots() -> void:
 
 func _check_sequence() -> void:
 	if entered != passkey:
+		_input_devices.pulse("error")
 		caption.text = "Wrong order. Try again."
 		caption.add_theme_color_override("font_color",Color("913d32"))
 		if animate_feedback:
@@ -255,6 +257,7 @@ func _check_sequence() -> void:
 		_refresh_slots()
 	else:
 		locked = true
+		_input_devices.pulse("success")
 		caption.text = "Unlocked."
 		caption.add_theme_color_override("font_color",Keys.COLOURS[Keys.Element.PRITHVI])
 		stamp_left = 0
@@ -283,6 +286,15 @@ func close_book(force: bool = false) -> void:
 	closed.emit()
 
 func _input(event: InputEvent) -> void:
+	if visible and not locked and _input_devices.accepts(event) and event is InputEventJoypadButton:
+		if event.is_action_pressed("ui_cancel"): close_book()
+		elif event.is_action_pressed("puzzle_undo"): undo()
+		elif event.is_action_pressed("clue_book"):
+			if clue_mode: close_book()
+			elif clue_owned: clue_requested.emit()
+		else: return
+		get_viewport().set_input_as_handled()
+		return
 	if not visible or not event is InputEventKey or not event.pressed or event.echo:
 		return
 	match event.keycode:
@@ -375,3 +387,8 @@ func _draw_lock() -> void:
 func _exit_tree() -> void:
 	if owns_pause:
 		get_tree().paused = previous_pause
+
+# Resolve at runtime so preloaded scenes do not depend on autoload parse order.
+var _input_devices: Node:
+	get:
+		return (Engine.get_main_loop() as SceneTree).root.get_node("InputDevices")

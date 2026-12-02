@@ -29,6 +29,8 @@ func run_checks() -> void:
 	await scene_changed
 	level = current_scene
 	level.tutorial.close_book()
+	while level.tutorial.closing:
+		await process_frame
 	player = level.player
 	for g: CharacterBody2D in level.guards:
 		g.set_physics_process(false)

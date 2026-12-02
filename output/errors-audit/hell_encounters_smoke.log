@@ -1,0 +1,91 @@
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+
+[godot_ai game_helper] registered mcp capture (debugger active=false, logger=true)
+PASS: Night cycle reaches daylight with the sun visible
+PASS: Reduced motion keeps the celestial bodies still
+PASS: Hell uses Cream Sash art and shield animation
+PASS: Original movement tuning is preserved
+PASS: Nachiketa cannot punch through attack input or combo requests
+PASS: Original player collision layers are preserved
+PASS: Fire and all four water sprites animate
+PASS: All three supplied guardians load
+PASS: All three guardians use Yamadūta as their dialogue name
+PASS: Second guardian retains the Heavy Slicer sprite and rhythm trial
+PASS: Yamadūta has animated idle frames
+PASS: Yamadūta has animated idle frames
+PASS: Yamadūta has animated idle frames
+PASS: Jumping over Blood King is blocked
+PASS: Air below Blood King is safe until a liquid surface is reached
+PASS: Prompt stays hidden on the first guardian approach
+PASS: Guardian reacts at 50 pixels, before sprite overlap
+PASS: Bypass attempt triggers attack and stun
+PASS: Attack has visible anticipation before the block reaction
+PASS: Blood King faces player and player raises guard
+PASS: Impact briefly holds poses without pausing the world
+PASS: Recoil waits for the short impact beat
+PASS: Impact beat restores pose animation automatically
+PASS: Recoil slides along the ground without a floating arc
+PASS: Short recoil returns player safely to approach side
+PASS: Stun completion resets player tint
+PASS: Prompt appears after recovering from the first stun
+PASS: Guardian turns toward player from either side
+PASS: Reduced motion disables hit-stop and shake
+PASS: Guardian accepts interaction
+PASS: Dialogue pauses exploration
+PASS: Dialogue title and body share a left margin
+PASS: Dialogue rows have consistent spacing without overlap
+PASS: Continue stays above the lower paper border with clear padding
+PASS: Continue opens the guardian's minigame
+PASS: First challenge is mandala
+PASS: Closing an unfinished challenge preserves its lock
+PASS: Unfinished puzzles do not pass a night
+PASS: Closing dialogue resumes player and world
+PASS: Guardian accepts interaction
+PASS: Dialogue pauses exploration
+PASS: Dialogue title and body share a left margin
+PASS: Dialogue rows have consistent spacing without overlap
+PASS: Continue stays above the lower paper border with clear padding
+PASS: Continue opens the guardian's minigame
+PASS: Mandala completion reaches host
+PASS: Mandala success unlocks only first guardian
+PASS: Moon cutaway keeps the world and player paused after puzzle success
+PASS: Night cycle advertises the new skip control
+PASS: Short Space hold fills the cutscene ring without skipping
+PASS: Releasing Space resets skip progress
+PASS: Switching keys does not combine their hold times
+PASS: Holding W skips to the paused guardian verdict
+PASS: Repeated skip cannot finish the same night twice
+PASS: Second guardian blocks leftward passage
+PASS: Air below the middle platform has no invisible death plane
+PASS: A new guardian cannot be spoken to before its first stun
+PASS: First stun enables later guardian interactions
+PASS: Guardian accepts interaction
+PASS: Dialogue pauses exploration
+PASS: Dialogue title and body share a left margin
+PASS: Dialogue rows have consistent spacing without overlap
+PASS: Continue stays above the lower paper border with clear padding
+PASS: Continue opens the guardian's minigame
+PASS: Second challenge is rhythm
+PASS: Rhythm opens Continue after a pass
+PASS: Rhythm victory unlocks second guardian
+PASS: Right arrow skips the second night without losing guardian progress
+PASS: Third guardian blocks lower passage
+PASS: A new guardian cannot be spoken to before its first stun
+PASS: First stun enables later guardian interactions
+PASS: Guardian accepts interaction
+PASS: Dialogue pauses exploration
+PASS: Dialogue title and body share a left margin
+PASS: Dialogue rows have consistent spacing without overlap
+PASS: Continue stays above the lower paper border with clear padding
+PASS: Continue opens the guardian's minigame
+PASS: Third challenge is chess
+PASS: Chess victory unlocks final guardian
+PASS: Final verdict restores exploration
+PASS: Each guardian success plays exactly one full night cycle
+PASS: The cycle returns to night before exploration
+PASS: All passages open after three victories
+HELL ENCOUNTERS: 0 failures
+WARNING: 1 RID of type "CanvasItem" was leaked.
+   at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2733)
+WARNING: 5 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)

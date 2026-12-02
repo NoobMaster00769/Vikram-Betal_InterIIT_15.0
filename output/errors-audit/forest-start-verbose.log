@@ -1,0 +1,258 @@
+WorkerThreadPool: 16 threads, 4 max low-priority.
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+TextServer: Added interface "Dummy"
+TextServer: Added interface "ICU / HarfBuzz / Graphite (Built-in)"
+Using "default" pen tablet driver...
+
+TextServer: Primary interface set to: "ICU / HarfBuzz / Graphite (Built-in)".
+.NET: Initializing module...
+Found hostfxr: C:/Program Files/dotnet/host/fxr/10.0.12/hostfxr.dll
+.NET: hostfxr initialized
+.NET: GodotPlugins initialized
+.NET: Failed to load project assembly
+CORE API HASH: 3677103882
+EDITOR API HASH: 1629494564
+Loading resource: res://tests/forest_start_smoke.gd remapped: res://tests/forest_start_smoke.gd
+Completed load for: 'res://tests/forest_start_smoke.gd' remapped 'res://tests/forest_start_smoke.gd' at thread -1
+SceneTreeFTI: traversal method DEFAULT
+Loading resource: res://scripts/menu/preferences.gd remapped: res://scripts/menu/preferences.gd
+Completed load for: 'res://scripts/menu/preferences.gd' remapped 'res://scripts/menu/preferences.gd' at thread -1
+Loading resource: res://scripts/menu/input_devices.gd remapped: res://scripts/menu/input_devices.gd
+Loading resource: res://assets/menu/fonts/PixelifySans.ttf remapped: res://assets/menu/fonts/PixelifySans.ttf
+Loading resource: res://.godot/imported/PixelifySans.ttf-b595dd2a445d0692b34a42565cb17ef1.fontdata remapped: res://.godot/imported/PixelifySans.ttf-b595dd2a445d0692b34a42565cb17ef1.fontdata
+Completed load for: 'res://assets/menu/fonts/PixelifySans.ttf' remapped 'res://assets/menu/fonts/PixelifySans.ttf' at thread -1
+Completed load for: 'res://scripts/menu/input_devices.gd' remapped 'res://scripts/menu/input_devices.gd' at thread -1
+Loading resource: res://scripts/menu/pause_menu.gd remapped: res://scripts/menu/pause_menu.gd
+Loading resource: res://scenes/menu/MainMenu.tscn remapped: res://scenes/menu/MainMenu.tscn
+Loading resource: res://scripts/menu/main_menu.gd remapped: res://scripts/menu/main_menu.gd
+Loading resource: res://assets/menu/fonts/GrenzeGotisch.ttf remapped: res://assets/menu/fonts/GrenzeGotisch.ttf
+Loading resource: res://.godot/imported/GrenzeGotisch.ttf-150c61bc45c028c8f1d632c53eb45537.fontdata remapped: res://.godot/imported/GrenzeGotisch.ttf-150c61bc45c028c8f1d632c53eb45537.fontdata
+Completed load for: 'res://assets/menu/fonts/GrenzeGotisch.ttf' remapped 'res://assets/menu/fonts/GrenzeGotisch.ttf' at thread -1
+Loading resource: res://assets/menu/sounds/paper.wav remapped: res://assets/menu/sounds/paper.wav
+Loading resource: res://.godot/imported/paper.wav-ca2d815b52998a0e83bfc4e1a5ca90ed.sample remapped: res://.godot/imported/paper.wav-ca2d815b52998a0e83bfc4e1a5ca90ed.sample
+Completed load for: 'res://assets/menu/sounds/paper.wav' remapped 'res://assets/menu/sounds/paper.wav' at thread -1
+Loading resource: res://shaders/menu_ink.gdshader remapped: res://shaders/menu_ink.gdshader
+Completed load for: 'res://shaders/menu_ink.gdshader' remapped 'res://shaders/menu_ink.gdshader' at thread -1
+Completed load for: 'res://scripts/menu/main_menu.gd' remapped 'res://scripts/menu/main_menu.gd' at thread -1
+Loading resource: res://assets/level_background/Background/BackgroundA1.png remapped: res://assets/level_background/Background/BackgroundA1.png
+Loading resource: res://.godot/imported/BackgroundA1.png-bedf7abe3eaf39ee4cbabe71335512af.ctex remapped: res://.godot/imported/BackgroundA1.png-bedf7abe3eaf39ee4cbabe71335512af.ctex
+Completed load for: 'res://assets/level_background/Background/BackgroundA1.png' remapped 'res://assets/level_background/Background/BackgroundA1.png' at thread -1
+Loading resource: res://assets/level_background/Background/BackgroundA2.png remapped: res://assets/level_background/Background/BackgroundA2.png
+Loading resource: res://.godot/imported/BackgroundA2.png-ff477e6fae46c550090d457fc5be1637.ctex remapped: res://.godot/imported/BackgroundA2.png-ff477e6fae46c550090d457fc5be1637.ctex
+Completed load for: 'res://assets/level_background/Background/BackgroundA2.png' remapped 'res://assets/level_background/Background/BackgroundA2.png' at thread -1
+Loading resource: res://assets/level_background/Background/BackgroundA3.png remapped: res://assets/level_background/Background/BackgroundA3.png
+Loading resource: res://.godot/imported/BackgroundA3.png-42f19a0a64301f6e47e6a1ed4929ad36.ctex remapped: res://.godot/imported/BackgroundA3.png-42f19a0a64301f6e47e6a1ed4929ad36.ctex
+Completed load for: 'res://assets/level_background/Background/BackgroundA3.png' remapped 'res://assets/level_background/Background/BackgroundA3.png' at thread -1
+Loading resource: res://assets/level_background/Background/BackgroundA4.png remapped: res://assets/level_background/Background/BackgroundA4.png
+Loading resource: res://.godot/imported/BackgroundA4.png-742542d1c795bbde5dd4958b62ccc90c.ctex remapped: res://.godot/imported/BackgroundA4.png-742542d1c795bbde5dd4958b62ccc90c.ctex
+Completed load for: 'res://assets/level_background/Background/BackgroundA4.png' remapped 'res://assets/level_background/Background/BackgroundA4.png' at thread -1
+Loading resource: res://addons/Super Asset Bundle #2 - Adventure Time v1.5/Updated Paper Book/Sprites/Content/5 Holders/19.png remapped: res://addons/Super Asset Bundle #2 - Adventure Time v1.5/Updated Paper Book/Sprites/Content/5 Holders/19.png
+Loading resource: res://.godot/imported/19.png-deac708be209f1858c8314bc21c7aaee.ctex remapped: res://.godot/imported/19.png-deac708be209f1858c8314bc21c7aaee.ctex
+Completed load for: 'res://addons/Super Asset Bundle #2 - Adventure Time v1.5/Updated Paper Book/Sprites/Content/5 Holders/19.png' remapped 'res://addons/Super Asset Bundle #2 - Adventure Time v1.5/Updated Paper Book/Sprites/Content/5 Holders/19.png' at thread -1
+Loading resource: res://addons/Super Asset Bundle #2 - Adventure Time v1.5/Updated Paper Book/Sprites/Content/5 Holders/20.png remapped: res://addons/Super Asset Bundle #2 - Adventure Time v1.5/Updated Paper Book/Sprites/Content/5 Holders/20.png
+Loading resource: res://.godot/imported/20.png-8353cbea36543df4f79f731d1ec7b474.ctex remapped: res://.godot/imported/20.png-8353cbea36543df4f79f731d1ec7b474.ctex
+Completed load for: 'res://addons/Super Asset Bundle #2 - Adventure Time v1.5/Updated Paper Book/Sprites/Content/5 Holders/20.png' remapped 'res://addons/Super Asset Bundle #2 - Adventure Time v1.5/Updated Paper Book/Sprites/Content/5 Holders/20.png' at thread -1
+Loading resource: res://addons/Super Asset Bundle #2 - Adventure Time v1.5/Updated Paper Book/Sprites/Content/5 Holders/21.png remapped: res://addons/Super Asset Bundle #2 - Adventure Time v1.5/Updated Paper Book/Sprites/Content/5 Holders/21.png
+Loading resource: res://.godot/imported/21.png-4d3eaf778e4a11141154e44a5a7fa3e3.ctex remapped: res://.godot/imported/21.png-4d3eaf778e4a11141154e44a5a7fa3e3.ctex
+Completed load for: 'res://addons/Super Asset Bundle #2 - Adventure Time v1.5/Updated Paper Book/Sprites/Content/5 Holders/21.png' remapped 'res://addons/Super Asset Bundle #2 - Adventure Time v1.5/Updated Paper Book/Sprites/Content/5 Holders/21.png' at thread -1
+Loading resource: res://addons/Super Asset Bundle #2 - Adventure Time v1.5/Updated Paper Book/Sprites/Inventory Book/Book Open and Close/Style 2/Open/4.png remapped: res://addons/Super Asset Bundle #2 - Adventure Time v1.5/Updated Paper Book/Sprites/Inventory Book/Book Open and Close/Style 2/Open/4.png
+Loading resource: res://.godot/imported/4.png-6c372ef4d8cfd727e97cca8f980913c1.ctex remapped: res://.godot/imported/4.png-6c372ef4d8cfd727e97cca8f980913c1.ctex
+Completed load for: 'res://addons/Super Asset Bundle #2 - Adventure Time v1.5/Updated Paper Book/Sprites/Inventory Book/Book Open and Close/Style 2/Open/4.png' remapped 'res://addons/Super Asset Bundle #2 - Adventure Time v1.5/Updated Paper Book/Sprites/Inventory Book/Book Open and Close/Style 2/Open/4.png' at thread -1
+Loading resource: res://assets/intro/s04_tree.png remapped: res://assets/intro/s04_tree.png
+Loading resource: res://.godot/imported/s04_tree.png-31e7b2bdc9b7ada0f230c64cb7e2e5a5.ctex remapped: res://.godot/imported/s04_tree.png-31e7b2bdc9b7ada0f230c64cb7e2e5a5.ctex
+Completed load for: 'res://assets/intro/s04_tree.png' remapped 'res://assets/intro/s04_tree.png' at thread -1
+Loading resource: res://assets/intro/s04_vikram.png remapped: res://assets/intro/s04_vikram.png
+Loading resource: res://.godot/imported/s04_vikram.png-d526c44202a0a14bd996350d0d9d0682.ctex remapped: res://.godot/imported/s04_vikram.png-d526c44202a0a14bd996350d0d9d0682.ctex
+Completed load for: 'res://assets/intro/s04_vikram.png' remapped 'res://assets/intro/s04_vikram.png' at thread -1
+Loading resource: res://addons/Super Asset Bundle #2 - Adventure Time v1.5/Paper Pack/Sprites/Content/Bookmarks/16.png remapped: res://addons/Super Asset Bundle #2 - Adventure Time v1.5/Paper Pack/Sprites/Content/Bookmarks/16.png
+Loading resource: res://.godot/imported/16.png-0e5e2ef293eff72ec189bb36ef61f92a.ctex remapped: res://.godot/imported/16.png-0e5e2ef293eff72ec189bb36ef61f92a.ctex
+Completed load for: 'res://addons/Super Asset Bundle #2 - Adventure Time v1.5/Paper Pack/Sprites/Content/Bookmarks/16.png' remapped 'res://addons/Super Asset Bundle #2 - Adventure Time v1.5/Paper Pack/Sprites/Content/Bookmarks/16.png' at thread -1
+Completed load for: 'res://scenes/menu/MainMenu.tscn' remapped 'res://scenes/menu/MainMenu.tscn' at thread -1
+Completed load for: 'res://scripts/menu/pause_menu.gd' remapped 'res://scripts/menu/pause_menu.gd' at thread -1
+Loading resource: res://scripts/menu/gameplay_cursor.gd remapped: res://scripts/menu/gameplay_cursor.gd
+Loading resource: res://assets/menu/cursor_quill.svg remapped: res://assets/menu/cursor_quill.svg
+Loading resource: res://.godot/imported/cursor_quill.svg-cd5842bc7ea076df886443947acb29c4.ctex remapped: res://.godot/imported/cursor_quill.svg-cd5842bc7ea076df886443947acb29c4.ctex
+Completed load for: 'res://assets/menu/cursor_quill.svg' remapped 'res://assets/menu/cursor_quill.svg' at thread -1
+Loading resource: res://assets/menu/cursor_tilt/01.svg remapped: res://assets/menu/cursor_tilt/01.svg
+Loading resource: res://.godot/imported/01.svg-11fb5b7892ef8a3e099e44c2334fb2e2.ctex remapped: res://.godot/imported/01.svg-11fb5b7892ef8a3e099e44c2334fb2e2.ctex
+Completed load for: 'res://assets/menu/cursor_tilt/01.svg' remapped 'res://assets/menu/cursor_tilt/01.svg' at thread -1
+Loading resource: res://assets/menu/cursor_tilt/02.svg remapped: res://assets/menu/cursor_tilt/02.svg
+Loading resource: res://.godot/imported/02.svg-cc4c420bee4691cb4e9604d5ec54903f.ctex remapped: res://.godot/imported/02.svg-cc4c420bee4691cb4e9604d5ec54903f.ctex
+Completed load for: 'res://assets/menu/cursor_tilt/02.svg' remapped 'res://assets/menu/cursor_tilt/02.svg' at thread -1
+Loading resource: res://assets/menu/cursor_tilt/03.svg remapped: res://assets/menu/cursor_tilt/03.svg
+Loading resource: res://.godot/imported/03.svg-caace22488b189f7d6d98a07f91389be.ctex remapped: res://.godot/imported/03.svg-caace22488b189f7d6d98a07f91389be.ctex
+Completed load for: 'res://assets/menu/cursor_tilt/03.svg' remapped 'res://assets/menu/cursor_tilt/03.svg' at thread -1
+Loading resource: res://assets/menu/cursor_tilt/04.svg remapped: res://assets/menu/cursor_tilt/04.svg
+Loading resource: res://.godot/imported/04.svg-d2028b496c7c59145701438f6acd8a84.ctex remapped: res://.godot/imported/04.svg-d2028b496c7c59145701438f6acd8a84.ctex
+Completed load for: 'res://assets/menu/cursor_tilt/04.svg' remapped 'res://assets/menu/cursor_tilt/04.svg' at thread -1
+Loading resource: res://assets/menu/cursor_tilt/05.svg remapped: res://assets/menu/cursor_tilt/05.svg
+Loading resource: res://.godot/imported/05.svg-ba3124a102ad8807b1a92117cd2ea8c6.ctex remapped: res://.godot/imported/05.svg-ba3124a102ad8807b1a92117cd2ea8c6.ctex
+Completed load for: 'res://assets/menu/cursor_tilt/05.svg' remapped 'res://assets/menu/cursor_tilt/05.svg' at thread -1
+Loading resource: res://assets/menu/cursor_tilt/06.svg remapped: res://assets/menu/cursor_tilt/06.svg
+Loading resource: res://.godot/imported/06.svg-528fa95cde5c3d921e472386e8f5f6e5.ctex remapped: res://.godot/imported/06.svg-528fa95cde5c3d921e472386e8f5f6e5.ctex
+Completed load for: 'res://assets/menu/cursor_tilt/06.svg' remapped 'res://assets/menu/cursor_tilt/06.svg' at thread -1
+Loading resource: res://assets/menu/cursor_tilt/07.svg remapped: res://assets/menu/cursor_tilt/07.svg
+Loading resource: res://.godot/imported/07.svg-72badc27cf6e5722f9040dd9f4f5723c.ctex remapped: res://.godot/imported/07.svg-72badc27cf6e5722f9040dd9f4f5723c.ctex
+Completed load for: 'res://assets/menu/cursor_tilt/07.svg' remapped 'res://assets/menu/cursor_tilt/07.svg' at thread -1
+Loading resource: res://assets/menu/cursor_tilt/08.svg remapped: res://assets/menu/cursor_tilt/08.svg
+Loading resource: res://.godot/imported/08.svg-1f0aaf183ca8b06a3a547ecf49a079ef.ctex remapped: res://.godot/imported/08.svg-1f0aaf183ca8b06a3a547ecf49a079ef.ctex
+Completed load for: 'res://assets/menu/cursor_tilt/08.svg' remapped 'res://assets/menu/cursor_tilt/08.svg' at thread -1
+Completed load for: 'res://scripts/menu/gameplay_cursor.gd' remapped 'res://scripts/menu/gameplay_cursor.gd' at thread -1
+Loading resource: res://addons/godot_ai/runtime/game_helper.gd remapped: res://addons/godot_ai/runtime/game_helper.gd
+Completed load for: 'res://addons/godot_ai/runtime/game_helper.gd' remapped 'res://addons/godot_ai/runtime/game_helper.gd' at thread -1
+Loaded system CA certificates
+[godot_ai game_helper] registered mcp capture (debugger active=false, logger=true)
+Loading resource: res://scenes/intro/IntroSequence.tscn remapped: res://scenes/intro/IntroSequence.tscn
+Loading resource: res://scripts/intro/intro_sequence.gd remapped: res://scripts/intro/intro_sequence.gd
+Loading resource: res://addons/Super Asset Bundle #2 - Adventure Time v1.5/Updated Paper Book/Sprites/Inventory Book/Book Open and Close/Style 2/Open/1.png remapped: res://addons/Super Asset Bundle #2 - Adventure Time v1.5/Updated Paper Book/Sprites/Inventory Book/Book Open and Close/Style 2/Open/1.png
+Loading resource: res://.godot/imported/1.png-bb96f46c76f4e417129182d020bc0f4d.ctex remapped: res://.godot/imported/1.png-bb96f46c76f4e417129182d020bc0f4d.ctex
+Completed load for: 'res://addons/Super Asset Bundle #2 - Adventure Time v1.5/Updated Paper Book/Sprites/Inventory Book/Book Open and Close/Style 2/Open/1.png' remapped 'res://addons/Super Asset Bundle #2 - Adventure Time v1.5/Updated Paper Book/Sprites/Inventory Book/Book Open and Close/Style 2/Open/1.png' at thread -1
+Loading resource: res://addons/Super Asset Bundle #2 - Adventure Time v1.5/Updated Paper Book/Sprites/Inventory Book/Book Open and Close/Style 2/Open/2.png remapped: res://addons/Super Asset Bundle #2 - Adventure Time v1.5/Updated Paper Book/Sprites/Inventory Book/Book Open and Close/Style 2/Open/2.png
+Loading resource: res://.godot/imported/2.png-3b5f6fc54cd2a707b317a15a39ee38b6.ctex remapped: res://.godot/imported/2.png-3b5f6fc54cd2a707b317a15a39ee38b6.ctex
+Completed load for: 'res://addons/Super Asset Bundle #2 - Adventure Time v1.5/Updated Paper Book/Sprites/Inventory Book/Book Open and Close/Style 2/Open/2.png' remapped 'res://addons/Super Asset Bundle #2 - Adventure Time v1.5/Updated Paper Book/Sprites/Inventory Book/Book Open and Close/Style 2/Open/2.png' at thread -1
+Loading resource: res://addons/Super Asset Bundle #2 - Adventure Time v1.5/Updated Paper Book/Sprites/Inventory Book/Book Open and Close/Style 2/Open/3.png remapped: res://addons/Super Asset Bundle #2 - Adventure Time v1.5/Updated Paper Book/Sprites/Inventory Book/Book Open and Close/Style 2/Open/3.png
+Loading resource: res://.godot/imported/3.png-1dd9da8c5b780ef08a8f760ba857b901.ctex remapped: res://.godot/imported/3.png-1dd9da8c5b780ef08a8f760ba857b901.ctex
+Completed load for: 'res://addons/Super Asset Bundle #2 - Adventure Time v1.5/Updated Paper Book/Sprites/Inventory Book/Book Open and Close/Style 2/Open/3.png' remapped 'res://addons/Super Asset Bundle #2 - Adventure Time v1.5/Updated Paper Book/Sprites/Inventory Book/Book Open and Close/Style 2/Open/3.png' at thread -1
+Loading resource: res://shaders/paper_grain.gdshader remapped: res://shaders/paper_grain.gdshader
+Completed load for: 'res://shaders/paper_grain.gdshader' remapped 'res://shaders/paper_grain.gdshader' at thread 0
+Loading resource: res://shaders/vignette.gdshader remapped: res://shaders/vignette.gdshader
+Completed load for: 'res://shaders/vignette.gdshader' remapped 'res://shaders/vignette.gdshader' at thread 0
+Loading resource: res://shaders/silhouette_cutout.gdshader remapped: res://shaders/silhouette_cutout.gdshader
+Completed load for: 'res://shaders/silhouette_cutout.gdshader' remapped 'res://shaders/silhouette_cutout.gdshader' at thread 0
+Loading resource: res://shaders/fog.gdshader remapped: res://shaders/fog.gdshader
+Completed load for: 'res://shaders/fog.gdshader' remapped 'res://shaders/fog.gdshader' at thread 0
+Loading resource: res://addons/Super Asset Bundle #2 - Adventure Time v1.5/Updated Paper Book/Sprites/Inventory Book/Book Open and Close/Style 2/Close/1.png remapped: res://addons/Super Asset Bundle #2 - Adventure Time v1.5/Updated Paper Book/Sprites/Inventory Book/Book Open and Close/Style 2/Close/1.png
+Loading resource: res://.godot/imported/1.png-2cfae48e830e87bdbb007aa74b1c475f.ctex remapped: res://.godot/imported/1.png-2cfae48e830e87bdbb007aa74b1c475f.ctex
+Completed load for: 'res://addons/Super Asset Bundle #2 - Adventure Time v1.5/Updated Paper Book/Sprites/Inventory Book/Book Open and Close/Style 2/Close/1.png' remapped 'res://addons/Super Asset Bundle #2 - Adventure Time v1.5/Updated Paper Book/Sprites/Inventory Book/Book Open and Close/Style 2/Close/1.png' at thread -1
+Loading resource: res://addons/Super Asset Bundle #2 - Adventure Time v1.5/Updated Paper Book/Sprites/Inventory Book/Book Open and Close/Style 2/Close/2.png remapped: res://addons/Super Asset Bundle #2 - Adventure Time v1.5/Updated Paper Book/Sprites/Inventory Book/Book Open and Close/Style 2/Close/2.png
+Loading resource: res://.godot/imported/2.png-64839214702199a0d8063267b3d2258a.ctex remapped: res://.godot/imported/2.png-64839214702199a0d8063267b3d2258a.ctex
+Completed load for: 'res://addons/Super Asset Bundle #2 - Adventure Time v1.5/Updated Paper Book/Sprites/Inventory Book/Book Open and Close/Style 2/Close/2.png' remapped 'res://addons/Super Asset Bundle #2 - Adventure Time v1.5/Updated Paper Book/Sprites/Inventory Book/Book Open and Close/Style 2/Close/2.png' at thread -1
+Loading resource: res://addons/Super Asset Bundle #2 - Adventure Time v1.5/Updated Paper Book/Sprites/Inventory Book/Book Open and Close/Style 2/Close/3.png remapped: res://addons/Super Asset Bundle #2 - Adventure Time v1.5/Updated Paper Book/Sprites/Inventory Book/Book Open and Close/Style 2/Close/3.png
+Loading resource: res://.godot/imported/3.png-ea3adf3fec4cbbb4f4a29cc529f00542.ctex remapped: res://.godot/imported/3.png-ea3adf3fec4cbbb4f4a29cc529f00542.ctex
+Completed load for: 'res://addons/Super Asset Bundle #2 - Adventure Time v1.5/Updated Paper Book/Sprites/Inventory Book/Book Open and Close/Style 2/Close/3.png' remapped 'res://addons/Super Asset Bundle #2 - Adventure Time v1.5/Updated Paper Book/Sprites/Inventory Book/Book Open and Close/Style 2/Close/3.png' at thread -1
+Loading resource: res://addons/Super Asset Bundle #2 - Adventure Time v1.5/Updated Paper Book/Sprites/Inventory Book/Book Open and Close/Style 2/Close/4.png remapped: res://addons/Super Asset Bundle #2 - Adventure Time v1.5/Updated Paper Book/Sprites/Inventory Book/Book Open and Close/Style 2/Close/4.png
+Loading resource: res://.godot/imported/4.png-eff32c89c270b0dede8c474fc87aba83.ctex remapped: res://.godot/imported/4.png-eff32c89c270b0dede8c474fc87aba83.ctex
+Completed load for: 'res://addons/Super Asset Bundle #2 - Adventure Time v1.5/Updated Paper Book/Sprites/Inventory Book/Book Open and Close/Style 2/Close/4.png' remapped 'res://addons/Super Asset Bundle #2 - Adventure Time v1.5/Updated Paper Book/Sprites/Inventory Book/Book Open and Close/Style 2/Close/4.png' at thread -1
+Completed load for: 'res://scripts/intro/intro_sequence.gd' remapped 'res://scripts/intro/intro_sequence.gd' at thread 0
+Completed load for: 'res://scenes/intro/IntroSequence.tscn' remapped 'res://scenes/intro/IntroSequence.tscn' at thread 0
+Loading resource: res://Levels/vikram_main_level.tscn remapped: res://Levels/vikram_main_level.tscn
+Loading resource: res://assets/audio/mixed/intro_opening.ogg remapped: res://assets/audio/mixed/intro_opening.ogg
+Loading resource: res://.godot/imported/intro_opening.ogg-c0545bac4a0da99bf4b7c705445d7bff.oggvorbisstr remapped: res://.godot/imported/intro_opening.ogg-c0545bac4a0da99bf4b7c705445d7bff.oggvorbisstr
+Completed load for: 'res://assets/audio/mixed/intro_opening.ogg' remapped 'res://assets/audio/mixed/intro_opening.ogg' at thread -1
+Loading resource: res://assets/intro/s00_flame.png remapped: res://assets/intro/s00_flame.png
+Loading resource: res://.godot/imported/s00_flame.png-970fa70afe45b352d4295c90b6ca026c.ctex remapped: res://.godot/imported/s00_flame.png-970fa70afe45b352d4295c90b6ca026c.ctex
+Loading resource: res://assets/TileSets/Cremation Tileset/Tileset Add on.png remapped: res://assets/TileSets/Cremation Tileset/Tileset Add on.png
+Loading resource: res://.godot/imported/Tileset Add on.png-118422195e6e7bbb5d88f4025a2e5c6c.ctex remapped: res://.godot/imported/Tileset Add on.png-118422195e6e7bbb5d88f4025a2e5c6c.ctex
+Completed load for: 'res://assets/TileSets/Cremation Tileset/Tileset Add on.png' remapped 'res://assets/TileSets/Cremation Tileset/Tileset Add on.png' at thread 5
+Loading resource: res://assets/TileSets/Cremation Tileset/Tileset.png remapped: res://assets/TileSets/Cremation Tileset/Tileset.png
+Loading resource: res://.godot/imported/Tileset.png-4761bfd81112f76e805f351a65c52e9d.ctex remapped: res://.godot/imported/Tileset.png-4761bfd81112f76e805f351a65c52e9d.ctex
+Completed load for: 'res://assets/TileSets/Cremation Tileset/Tileset.png' remapped 'res://assets/TileSets/Cremation Tileset/Tileset.png' at thread 5
+Loading resource: res://assets/TileSets/Cremation Tileset/tileset 64x64.png remapped: res://assets/TileSets/Cremation Tileset/tileset 64x64.png
+Loading resource: res://.godot/imported/tileset 64x64.png-86200987697f30b9c7d0c759f35ef955.ctex remapped: res://.godot/imported/tileset 64x64.png-86200987697f30b9c7d0c759f35ef955.ctex
+Completed load for: 'res://assets/TileSets/Cremation Tileset/tileset 64x64.png' remapped 'res://assets/TileSets/Cremation Tileset/tileset 64x64.png' at thread 5
+Loading resource: res://assets/TileSets/Cremation Tileset/Tileset1.png remapped: res://assets/TileSets/Cremation Tileset/Tileset1.png
+Loading resource: res://.godot/imported/Tileset1.png-12aefa53539f4069b3de97e69694c8a2.ctex remapped: res://.godot/imported/Tileset1.png-12aefa53539f4069b3de97e69694c8a2.ctex
+Completed load for: 'res://assets/TileSets/Cremation Tileset/Tileset1.png' remapped 'res://assets/TileSets/Cremation Tileset/Tileset1.png' at thread 5
+Loading resource: res://assets/TileSets/Jungle Tileset/mainlev_build_c2.png remapped: res://assets/TileSets/Jungle Tileset/mainlev_build_c2.png
+Loading resource: res://.godot/imported/mainlev_build_c2.png-46fac6dd0ae8e38825b6388ce28ff3ff.ctex remapped: res://.godot/imported/mainlev_build_c2.png-46fac6dd0ae8e38825b6388ce28ff3ff.ctex
+Completed load for: 'res://assets/TileSets/Jungle Tileset/mainlev_build_c2.png' remapped 'res://assets/TileSets/Jungle Tileset/mainlev_build_c2.png' at thread 5
+Loading resource: res://assets/TileSets/Jungle Tileset/Deco Sheet.png remapped: res://assets/TileSets/Jungle Tileset/Deco Sheet.png
+Loading resource: res://.godot/imported/Deco Sheet.png-29295b1f48204ccd52f849ec331caed5.ctex remapped: res://.godot/imported/Deco Sheet.png-29295b1f48204ccd52f849ec331caed5.ctex
+Completed load for: 'res://assets/TileSets/Jungle Tileset/Deco Sheet.png' remapped 'res://assets/TileSets/Jungle Tileset/Deco Sheet.png' at thread 5
+Loading resource: res://assets/TileSets/Jungle Tileset/mainlev_build_layerA.png remapped: res://assets/TileSets/Jungle Tileset/mainlev_build_layerA.png
+Loading resource: res://.godot/imported/mainlev_build_layerA.png-a1c01f5ed0b9b41ac9e15ee4b502cc3d.ctex remapped: res://.godot/imported/mainlev_build_layerA.png-a1c01f5ed0b9b41ac9e15ee4b502cc3d.ctex
+Completed load for: 'res://assets/TileSets/Jungle Tileset/mainlev_build_layerA.png' remapped 'res://assets/TileSets/Jungle Tileset/mainlev_build_layerA.png' at thread 5
+Loading resource: res://assets/TileSets/Cremation Tileset/bloody dirt.png remapped: res://assets/TileSets/Cremation Tileset/bloody dirt.png
+Loading resource: res://.godot/imported/bloody dirt.png-dfe36f4f8ad7c0edff4e9e5ea0ba77fc.ctex remapped: res://.godot/imported/bloody dirt.png-dfe36f4f8ad7c0edff4e9e5ea0ba77fc.ctex
+Completed load for: 'res://assets/TileSets/Cremation Tileset/bloody dirt.png' remapped 'res://assets/TileSets/Cremation Tileset/bloody dirt.png' at thread 5
+Loading resource: res://assets/TileSets/Jungle Tileset/Tileset(changed_interIIT).png remapped: res://assets/TileSets/Jungle Tileset/Tileset(changed_interIIT).png
+Loading resource: res://.godot/imported/Tileset(changed_interIIT).png-8e89291ff4aa1d22cac0dfb8e9b0dccd.ctex remapped: res://.godot/imported/Tileset(changed_interIIT).png-8e89291ff4aa1d22cac0dfb8e9b0dccd.ctex
+Completed load for: 'res://assets/TileSets/Jungle Tileset/Tileset(changed_interIIT).png' remapped 'res://assets/TileSets/Jungle Tileset/Tileset(changed_interIIT).png' at thread 5
+Loading resource: res://scenes/levels/ForestBackground.tscn remapped: res://scenes/levels/ForestBackground.tscn
+Loading resource: res://scripts/level/forest_background.gd remapped: res://scripts/level/forest_background.gd
+Loading resource: res://shaders/forest_sway.gdshader remapped: res://shaders/forest_sway.gdshader
+Completed load for: 'res://shaders/forest_sway.gdshader' remapped 'res://shaders/forest_sway.gdshader' at thread 5
+Completed load for: 'res://scripts/level/forest_background.gd' remapped 'res://scripts/level/forest_background.gd' at thread 5
+Completed load for: 'res://scenes/levels/ForestBackground.tscn' remapped 'res://scenes/levels/ForestBackground.tscn' at thread 5
+Loading resource: res://assets/TileSets/Desert Tileset/Furnace and Sawmill.png remapped: res://assets/TileSets/Desert Tileset/Furnace and Sawmill.png
+Loading resource: res://.godot/imported/Furnace and Sawmill.png-41521f8e1b356ccb1afa18a1f335193f.ctex remapped: res://.godot/imported/Furnace and Sawmill.png-41521f8e1b356ccb1afa18a1f335193f.ctex
+Completed load for: 'res://assets/TileSets/Desert Tileset/Furnace and Sawmill.png' remapped 'res://assets/TileSets/Desert Tileset/Furnace and Sawmill.png' at thread 5
+Loading resource: res://assets/TileSets/Desert Tileset/Decor.png remapped: res://assets/TileSets/Desert Tileset/Decor.png
+Completed load for: 'res://assets/intro/s00_flame.png' remapped 'res://assets/intro/s00_flame.png' at thread -1
+Loading resource: res://.godot/imported/Decor.png-7723b5f731b8e94d16bee5ebe6982aed.ctex remapped: res://.godot/imported/Decor.png-7723b5f731b8e94d16bee5ebe6982aed.ctex
+Completed load for: 'res://assets/TileSets/Desert Tileset/Decor.png' remapped 'res://assets/TileSets/Desert Tileset/Decor.png' at thread 5
+Loading resource: res://scripts/level/forest_level.gd remapped: res://scripts/level/forest_level.gd
+Loading resource: res://assets/intro/s01_sky.png remapped: res://assets/intro/s01_sky.png
+Loading resource: res://assets/intro/s01_far.png remapped: res://assets/intro/s01_far.png
+Loading resource: res://assets/intro/s01_mid.png remapped: res://assets/intro/s01_mid.png
+Loading resource: res://.godot/imported/s01_sky.png-fdd0316d15c2ca5f1549a1c97f3f6d2e.ctex remapped: res://.godot/imported/s01_sky.png-fdd0316d15c2ca5f1549a1c97f3f6d2e.ctex
+Loading resource: res://.godot/imported/s01_mid.png-cae18e22373c61bdd4a54c79518c6958.ctex remapped: res://.godot/imported/s01_mid.png-cae18e22373c61bdd4a54c79518c6958.ctex
+Loading resource: res://.godot/imported/s01_far.png-188abb53135a06320a213601d45fe94d.ctex remapped: res://.godot/imported/s01_far.png-188abb53135a06320a213601d45fe94d.ctex
+Loading resource: res://scenes/player/Vikram.tscn remapped: res://scenes/player/Vikram.tscn
+Loading resource: res://scripts/player/vikram.gd remapped: res://scripts/player/vikram.gd
+Completed load for: 'res://assets/intro/s01_far.png' remapped 'res://assets/intro/s01_far.png' at thread 8
+Loading resource: res://assets/intro/s01_fg.png remapped: res://assets/intro/s01_fg.png
+Loading resource: res://.godot/imported/s01_fg.png-2e5376a4fc607656b1a3bda29477cfe5.ctex remapped: res://.godot/imported/s01_fg.png-2e5376a4fc607656b1a3bda29477cfe5.ctex
+Completed load for: 'res://scripts/player/vikram.gd' remapped 'res://scripts/player/vikram.gd' at thread 5
+Completed load for: 'res://scenes/player/Vikram.tscn' remapped 'res://scenes/player/Vikram.tscn' at thread 5
+Completed load for: 'res://assets/intro/s01_mid.png' remapped 'res://assets/intro/s01_mid.png' at thread 9
+Completed load for: 'res://assets/intro/s01_sky.png' remapped 'res://assets/intro/s01_sky.png' at thread 7
+Completed load for: 'res://assets/intro/s01_fg.png' remapped 'res://assets/intro/s01_fg.png' at thread 8
+Loading resource: res://scenes/cutscene/CutscenePlayer.tscn remapped: res://scenes/cutscene/CutscenePlayer.tscn
+Loading resource: res://scripts/cutscene/cutscene_player.gd remapped: res://scripts/cutscene/cutscene_player.gd
+Loading resource: res://shaders/lamp_reveal.gdshader remapped: res://shaders/lamp_reveal.gdshader
+Completed load for: 'res://shaders/lamp_reveal.gdshader' remapped 'res://shaders/lamp_reveal.gdshader' at thread 5
+Loading resource: res://shaders/circle_mask.gdshader remapped: res://shaders/circle_mask.gdshader
+Completed load for: 'res://shaders/circle_mask.gdshader' remapped 'res://shaders/circle_mask.gdshader' at thread 5
+Loading resource: res://shaders/eye_reveal.gdshader remapped: res://shaders/eye_reveal.gdshader
+Completed load for: 'res://shaders/eye_reveal.gdshader' remapped 'res://shaders/eye_reveal.gdshader' at thread 5
+ERROR: FAIL: Opening intro loads the playable forest
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/forest_start_smoke.gd:18)
+       [1] run_checks (res://tests/forest_start_smoke.gd:47)
+       [2] wait_for_scene (res://tests/forest_start_smoke.gd:25)
+       [3] frames (res://tests/forest_start_smoke.gd:11)
+Failed loading resource: res://scenes/cutscene/CutscenePlayer.tscn
+Failed loading resource: res://Levels/vikram_main_level.tscn
+Unloading: Disposing tracked instances...
+Unloading: Finished disposing tracked instances.
+XR: Clearing primary interface
+XR: Removed interface "Native mobile"
+XR: Removed interface "OpenXR"
+Leaked instance: RefCounted:9223372118895363855 - Reference count: 1
+Leaked instance: RefCounted:9223372123274217328 - Reference count: 0
+Leaked instance: RefCounted:9223372124599617411 - Reference count: 1
+Leaked instance: RefCounted:9223372125807576982 - Reference count: 0
+Leaked instance: RefCounted:9223372161257834395 - Reference count: 1
+Leaked instance: RefCounted:9223372161207502752 - Reference count: 1
+Leaked instance: RefCounted:9223372161190725541 - Reference count: 1
+Leaked instance: RefCounted:9223372161224279975 - Reference count: 1
+Leaked instance: RefCounted:9223372161241057194 - Reference count: 1
+ERROR: Parse Error: Failed. [Resource file res://scenes/cutscene/CutscenePlayer.tscn:8]
+   at: _parse_node_tag (scene/resources/resource_format_text.cpp:293)
+ERROR: Failed loading resource: res://scenes/cutscene/CutscenePlayer.tscn.
+   at: _load (core/io/resource_loader.cpp:317)
+SCRIPT ERROR: Parse Error: Could not preload resource file "res://scenes/cutscene/CutscenePlayer.tscn".
+   at: GDScript::reload (res://scripts/level/forest_level.gd:259)
+SCRIPT ERROR: Parse Error: Could not preload resource file "res://scenes/cutscene/CutscenePlayer.tscn".
+   at: GDScript::reload (res://scripts/level/forest_level.gd:321)
+ERROR: Failed to load script "res://scripts/level/forest_level.gd" with error "Parse error".
+   at: load (modules/gdscript/gdscript_resource_format.cpp:46)
+ERROR: res://Levels/vikram_main_level.tscn:24 - Parse Error: .
+   at: _printerr (scene/resources/resource_format_text.cpp:41)
+ERROR: Failed loading resource: res://Levels/vikram_main_level.tscn.
+Leaked instance: RefCounted:9223372161274611629 - Reference count: 1
+Leaked instance: RefCounted:9223372128559040431 - Reference count: 2
+Leaked instance: RefCounted:9223372128642926513 - Reference count: 1
+Leaked instance: RefCounted:9223372132652681156 - Reference count: 0
+Leaked instance: RefCounted:9223372135907461073 - Reference count: 0
+Leaked instance: RefCounted:9223372137618737109 - Reference count: 0
+Leaked instance: RefCounted:9223372109332351405 - Reference count: 0
+Leaked instance: RefCounted:9223372110322207298 - Reference count: 0
+Leaked instance: RefCounted:9223372113107225702 - Reference count: 0
+Leaked instance: RefCounted:9223372113392438391 - Reference count: 0
+Hint: Leaked instances typically happen when nodes are removed from the scene tree (with `remove_child()`) but not freed (with `free()` or `queue_free()`).
+   at: _load (core/io/resource_loader.cpp:317)
+WARNING: 19 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)

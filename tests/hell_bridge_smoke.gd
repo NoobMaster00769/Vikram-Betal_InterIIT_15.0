@@ -35,6 +35,8 @@ func run() -> void:
 	await create_timer(0.54).timeout
 	check(level.tutorial.page == 1 and level.tutorial.heading.text == "Guardian Trials", "The shared turn opens the guardian lesson")
 	level.tutorial.close_book()
+	while level.tutorial.closing:
+		await process_frame
 	await create_timer(0.9).timeout
 	check(not paused and level.tutorial_button.visible, "The closed tome flies into the HUD")
 	var alt := InputEventKey.new()
@@ -44,6 +46,8 @@ func run() -> void:
 	await process_frame
 	check(paused and level.tutorial.visible, "Alt reopens the Hell tutorial")
 	level.tutorial.close_book()
+	while level.tutorial.closing:
+		await process_frame
 	level.set_physics_process(false)
 	await frames(2)
 	var player = level.player
@@ -106,6 +110,8 @@ func run() -> void:
 	current_scene = forest
 	await frames(3)
 	forest.tutorial_hud.book.close_book()
+	while forest.tutorial_hud.book.closing:
+		await process_frame
 	check(forest.bridges.size() == 2 and forest.bridges[0].polygons.size() > 0, "Current jungle scene still builds both original bridges")
 	forest.player.position = Vector2(-184, -10)
 	forest.player.velocity = Vector2.ZERO

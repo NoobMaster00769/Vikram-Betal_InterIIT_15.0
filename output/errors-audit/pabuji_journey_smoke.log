@@ -1,0 +1,22 @@
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+
+[godot_ai game_helper] registered mcp capture (debugger active=false, logger=true)
+PASS: Standalone Pabuji intro leads directly to the desert
+PASS: Betal introduces the third tale without pausing or a prompt
+PASS: Third shrine story starts the Pabuji intro
+PASS: Desert shows its guide and keeps the earned passkey in Castle
+PASS: Tab does not open the Castle passkey in Desert
+PASS: Desert retains the exact forest and its story progress
+PASS: Cows are trapped before the lever is used
+PASS: Lever begins the cattle rescue
+PASS: Freeing the cows returns to the retained forest
+PASS: Desert completion resumes the third tale without replaying its intro
+PASS: Betal invites the third question with the original player restored
+PASS: Continuing opens Pabuji's original third question
+PASS: Wrong answers retry the question without replaying the desert
+PASS: Standalone desert return opens the third question in a fresh forest
+PABUJI JOURNEY: 0 failure(s)
+WARNING: 8 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 2 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)

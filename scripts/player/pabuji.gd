@@ -252,6 +252,7 @@ func _physics_process(delta: float) -> void:
 			velocity.y = -jump_speed
 			coyote_time = 0.0
 			jump_count += 1
+			_input_devices.pulse("jump")
 			jumped.emit()
 	if Input.is_action_just_released("vikram_jump") and velocity.y < -125.0:
 		velocity.y = -125.0
@@ -270,6 +271,7 @@ func _physics_process(delta: float) -> void:
 		die.call_deferred()
 	var grounded := is_on_floor() and (not mounted or GROUND.has_support(self))
 	if not was_grounded and grounded:
+		_input_devices.pulse("land", clampf(fall_speed / 500.0, 0.25, 1.0))
 		landed.emit(maxf(0.0, fall_speed))
 	if absf(direction) > 0.01:
 		if attack_left <= 0.0 and not stopping and hurt_left <= 0.0:
@@ -439,6 +441,7 @@ func respawn() -> void:
 	_quicksand_rearing = false
 	_neigh_cooldown = 0.0
 	_quicksand_neigh.stop()
+	_input_devices.pulse("mount")
 	mounted = true
 	_ledge_release_left = 0.0
 	_ledge_release_direction = 0.0
@@ -482,6 +485,7 @@ func respawn() -> void:
 func die(quicksand_failure: bool = false) -> void:
 	if dying or not control_enabled:
 		return
+	_input_devices.pulse("death")
 	dying = true
 	_quicksand_rescue_left = 0.0
 	control_enabled = false
@@ -572,6 +576,7 @@ func _begin_dismount(in_daldal: bool) -> void:
 	dismount_left = 0.6
 	sprite.rotation = 0.0
 	sprite.position = Vector2(0,-32 if horse_trapped else GROUND.MOUNTED_GROUND_OFFSET)
+	_input_devices.pulse("mount")
 	sprite.play("dismount")
 	trapped_horse = AnimatedSprite2D.new()
 	trapped_horse.name = "TrappedHorse" if horse_trapped else "ParkedHorse"
@@ -585,6 +590,7 @@ func _begin_dismount(in_daldal: bool) -> void:
 	trapped_horse.play("idle")
 
 func _finish_mount() -> void:
+	_input_devices.pulse("mount")
 	mounted = true
 	horse_trapped = false
 	if is_instance_valid(trapped_horse):
@@ -626,6 +632,7 @@ func start_attack(buffered: bool = false) -> void:
 			attack_buffer = attack_left + 0.12
 			_buffered_spear_down = Input.is_action_pressed("pabuji_aim_down")
 		return
+	_input_devices.pulse("swing")
 	attack_buffer = 0.0
 	attack_elapsed = 0.0
 	_attack_chain_left = ATTACK_CHAIN_GRACE
@@ -684,6 +691,7 @@ func _strike() -> bool:
 						get_parent().juice.mounted_spear_hit(tip, facing, momentum)
 					if not get_parent().juice.reduced_motion():
 						hit_pause = maxf(hit_pause, pause)
+	if damaged: _input_devices.pulse("hit")
 	return damaged
 
 func _strike_scarecrow(tip: Vector2) -> bool:
@@ -706,6 +714,7 @@ func _strike_scarecrow(tip: Vector2) -> bool:
 func take_damage(amount: int, from_direction: float = 0.0) -> bool:
 	if dying or not control_enabled or invulnerability > 0.0 or dismount_left > 0.0 or mount_left > 0.0:
 		return false
+	_input_devices.pulse("hurt")
 	health = maxi(0, health - amount)
 	health_changed.emit(health, max_health)
 	invulnerability = 0.8
@@ -762,3 +771,8 @@ func _update_horse_turn(direction: float, delta: float, grounded: bool) -> bool:
 			return false
 		return true
 	return false
+
+# Resolve at runtime so preloaded scenes do not depend on autoload parse order.
+var _input_devices: Node:
+	get:
+		return (Engine.get_main_loop() as SceneTree).root.get_node("InputDevices")

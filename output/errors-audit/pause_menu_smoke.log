@@ -1,0 +1,105 @@
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+
+[godot_ai game_helper] registered mcp capture (debugger active=false, logger=true)
+PASS: Escape opens the level pause book and freezes mandala
+PASS: Resume restores the minigame and preserves the host pause for mandala
+PASS: Escape opens the level pause book and freezes NachiketaRhythm
+PASS: Pause freezes the rhythm clock
+PASS: Pause silences the rhythm soundtrack
+PASS: Resume restores the minigame and preserves the host pause for NachiketaRhythm
+PASS: Resume restarts the rhythm clock and soundtrack from the paused round
+PASS: Escape opens the level pause book and freezes chess
+PASS: Resume restores the minigame and preserves the host pause for chess
+PASS: The tutorial shows the cursor
+PASS: Escape closes the entry guide before pausing res://Levels/vikram_main_level.tscn
+PASS: Gameplay hides the cursor with the guide closed
+PASS: Escape pauses res://Levels/vikram_main_level.tscn
+PASS: The pause menu shows the cursor
+PASS: Gameplay remains frozen while the book is open
+PASS: Pause uses the main menu's book scene
+PASS: The shared layout keeps the pause copy
+PASS: Settings work while gameplay is paused
+PASS: Escape returns from settings without resuming
+PASS: Controls display the selected tale's bindings
+PASS: Tale controls: Vikram
+PASS: Left Shift dash appears only in Vikram's controls
+PASS: Tale controls: Nachiketa
+PASS: Left Shift dash appears only in Vikram's controls
+PASS: Tale controls: Marvi
+PASS: Left Shift dash appears only in Vikram's controls
+PASS: Tale controls: Pabuji
+PASS: Left Shift dash appears only in Vikram's controls
+PASS: Leaving the journey requires confirmation
+PASS: Escape dismisses the confirmation
+PASS: Escape resumes and removes the pause book
+PASS: Returning to gameplay hides the cursor again
+PASS: An existing story pause is preserved
+PASS: The tutorial shows the cursor
+PASS: Escape closes the entry guide before pausing res://Levels/Castle_Level.tscn
+PASS: Gameplay hides the cursor with the guide closed
+PASS: Escape pauses res://Levels/Castle_Level.tscn
+PASS: The pause menu shows the cursor
+PASS: Gameplay remains frozen while the book is open
+PASS: Pause uses the main menu's book scene
+PASS: The shared layout keeps the pause copy
+PASS: Settings work while gameplay is paused
+PASS: Escape returns from settings without resuming
+PASS: Controls display the selected tale's bindings
+PASS: Leaving the journey requires confirmation
+PASS: Escape dismisses the confirmation
+PASS: Escape resumes and removes the pause book
+PASS: Returning to gameplay hides the cursor again
+PASS: An existing story pause is preserved
+PASS: The tutorial shows the cursor
+PASS: Escape closes the entry guide before pausing res://Levels/desert_level.tscn
+PASS: Gameplay hides the cursor with the guide closed
+PASS: Escape pauses res://Levels/desert_level.tscn
+PASS: The pause menu shows the cursor
+PASS: Gameplay remains frozen while the book is open
+PASS: Pause uses the main menu's book scene
+PASS: The shared layout keeps the pause copy
+PASS: Settings work while gameplay is paused
+PASS: Escape returns from settings without resuming
+PASS: Controls display the selected tale's bindings
+PASS: Leaving the journey requires confirmation
+PASS: Escape dismisses the confirmation
+PASS: Escape resumes and removes the pause book
+PASS: Returning to gameplay hides the cursor again
+PASS: An existing story pause is preserved
+PASS: The tutorial shows the cursor
+PASS: Escape closes the entry guide before pausing res://Levels/hell_level.tscn
+PASS: Gameplay hides the cursor with the guide closed
+PASS: Escape pauses res://Levels/hell_level.tscn
+PASS: The pause menu shows the cursor
+PASS: Gameplay remains frozen while the book is open
+PASS: Pause uses the main menu's book scene
+PASS: The shared layout keeps the pause copy
+PASS: Settings work while gameplay is paused
+PASS: Escape returns from settings without resuming
+PASS: Controls display the selected tale's bindings
+PASS: Leaving the journey requires confirmation
+PASS: Escape dismisses the confirmation
+PASS: Escape resumes and removes the pause book
+PASS: Returning to gameplay hides the cursor again
+PASS: An existing story pause is preserved
+PASS: Opening the pause book plays its paper cue
+PASS: Opening animation completes while the scene is paused
+PASS: Animated page turns complete while paused
+PASS: Resume button begins closing the book before unpausing
+PASS: Gameplay stays frozen during the closing animation
+PASS: Resume button unpauses after the book closes
+PASS: Escape also begins the closing animation
+PASS: Escape resumes after the book closes
+PASS: Confirming Main menu plays the paper cue across the scene change
+PASS: Returning to main menu releases the pause
+PASS: The main menu shows the cursor
+PASS: Returning releases the detached forest and its tale coordinator
+PASS: The main menu does not open a gameplay pause
+PASS: Main menu shares the updated controls spread
+PAUSE MENU CHECKS: 0 failures
+WARNING: 1 RID of type "CanvasItem" was leaked.
+   at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2733)
+WARNING: 9 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 1 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)

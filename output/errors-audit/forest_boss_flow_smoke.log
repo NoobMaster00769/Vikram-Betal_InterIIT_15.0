@@ -1,0 +1,75 @@
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+
+[godot_ai game_helper] registered mcp capture (debugger active=false, logger=true)
+PASS: Normal Play starts at the menu instead of the boss test
+PASS: Forest starts on the marked bank immediately before the rope bridge
+PASS: Forest exploration contains no active boss fight or combat HUD
+PASS: Boss preview sprites stay hidden during the three tales
+PASS: Crossing back over the bridge before the reveal does not start combat
+PASS: First tree visit starts the existing Betal encounter cutscene
+PASS: First tree encounter returns control to Vikram
+PASS: First pickup puts Betal on Vikram's shoulder
+PASS: Tree visit 1 preserves the correct tale and carried Betal
+PASS: Correct answer 1 returns Betal to the tree
+PASS: Earlier answers cannot unlock the boss return
+PASS: Tree pickup 2 returns to exploration
+PASS: Tree visit 2 preserves the correct tale and carried Betal
+PASS: Correct answer 2 returns Betal to the tree
+PASS: Earlier answers cannot unlock the boss return
+PASS: Tree pickup 3 returns to exploration
+PASS: Tree visit 3 preserves the correct tale and carried Betal
+PASS: The third correct answer starts the Betal reveal
+PASS: Boss handoff stays locked while the reveal plays
+PASS: Reveal finishes back in the forest instead of jumping straight to combat
+PASS: Three completed visits and the reveal arm the return crossing
+PASS: Revealed Betal floats beside Vikram instead of returning to the tree
+PASS: Betal guides Vikram after the reveal
+PASS: Betal's route points to the bridge crossing
+PASS: Betal flies left toward the bridge even while Vikram faces right
+PASS: Betal waits within sight when Vikram stops
+PASS: Waiting Betal plays the upright floating loop
+PASS: Betal keeps facing left briefly when Vikram turns right
+PASS: Betal turns and flies right after the delay
+PASS: Betal settles ahead on the right when Vikram stops
+PASS: Betal also delays the turn back to the left
+PASS: Betal turns and flies left again
+PASS: Betal returns to the left lead and floats when Vikram stops
+PASS: Betal continues leading as Vikram follows
+PASS: Opening a pause also freezes Betal's guidance
+PASS: Reduced motion preserves smooth guidance instead of teleporting Betal
+PASS: Crossing the gate toward the tree does not start the boss
+PASS: Bridge crossing fades without opening the boss tutorial
+PASS: Vikram keeps running across the bridge during the fade
+PASS: Betal keeps flying toward the boss through the bridge fade
+PASS: The temporary cutscene handoff loads the production boss arena
+PASS: Arena combat waits until the arrival fade is clear
+PASS: The bridge leads into the boss introduction cinematic
+PASS: Boss tutorial stays hidden throughout the introduction
+PASS: Tutorial opens after the cinematic while combat waits
+PASS: The boss guide gives parry and dash separate pages
+PASS: Combat page 2 advances with its preview
+PASS: Combat page 2 has no overlapping copy
+PASS: Combat page 3 advances with its preview
+PASS: Combat page 3 has no overlapping copy
+PASS: The archer page teaches jumping over an arrow
+PASS: Combat page 4 advances with its preview
+PASS: Combat page 4 has no overlapping copy
+PASS: The dedicated parry page shows Vikram facing the arrow and beginning his swing
+PASS: The sword intercepts the arrow, including in the reduced-motion pose
+PASS: Combat page 5 advances with its preview
+PASS: Combat page 5 has no overlapping copy
+PASS: Dash preview shows the arrow passing through the authored dash animation
+PASS: Dash preview shows Vikram avoiding the Widow's marked landing
+PASS: Combat page 6 advances with its preview
+PASS: Combat page 6 has no overlapping copy
+PASS: Done plays the closing animation before releasing the book pause
+PASS: Closing the guide keeps combat held until the tome lands
+PASS: Book flight uses a soft chime without paper noise
+PASS: The boss fight begins after its introduction finishes
+PASS: Combat and the guide HUD appear together
+PASS: The arena reopens the last combat lesson
+PASS: Closing a reopened lesson resumes the same fight
+PASS: Betal hovers beside the arena starting position during the battle
+PASS: Betal's battle perch is beside Vikram's original spawn
+PASS: Betal stays at the battle entry when Vikram advances
+FOREST BOSS FLOW: 0 failure(s)

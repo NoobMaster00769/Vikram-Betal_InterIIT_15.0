@@ -45,6 +45,8 @@ func run_checks() -> void:
 	await create_timer(0.54).timeout
 	check(level.tutorial.page == 2 and level.tutorial.page_content.visible, "Back reveals the previous lesson after the flip")
 	level.tutorial.close_book()
+	while level.tutorial.closing:
+		await process_frame
 	check(not paused and not level.tutorial_button.visible, "Closing the first guide resumes gameplay and starts the flight")
 	await create_timer(0.9).timeout
 	check(level.tutorial_button.visible, "The guide lands in its HUD slot")
@@ -61,6 +63,8 @@ func run_checks() -> void:
 	Input.parse_input_event(release)
 	Input.parse_input_event(alt)
 	await process_frame
+	while level.tutorial.closing:
+		await process_frame
 	check(not paused and not level.tutorial.visible, "A second Alt press closes the Castle guide and resumes gameplay")
 	var watchman: CharacterBody2D = level.get_node("Guards/DoorWatchman")
 	check(watchman.kind=="pagri" and watchman.stationary and watchman.facing==-1,"The stationary clue carrier is a pagri guard")

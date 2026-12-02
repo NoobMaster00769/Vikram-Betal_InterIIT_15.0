@@ -1,0 +1,38 @@
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+
+[godot_ai game_helper] registered mcp capture (debugger active=false, logger=true)
+PASS: attack uses its mounted sheet at native frame size
+PASS: attack_idle uses its mounted sheet at native frame size
+PASS: death uses its mounted sheet at native frame size
+PASS: dismount uses its mounted sheet at native frame size
+PASS: down uses its mounted sheet at native frame size
+PASS: down_idle uses its mounted sheet at native frame size
+PASS: idle uses its mounted sheet at native frame size
+PASS: mount uses its mounted sheet at native frame size
+PASS: raise uses its mounted sheet at native frame size
+PASS: recoil uses its mounted sheet at native frame size
+PASS: run uses its mounted sheet at native frame size
+PASS: stop uses its mounted sheet at native frame size
+PASS: Stationary mounted attacks use the supplied idle-horse variant
+PASS: Stationary mounted attacks do not make the horse slide
+PASS: Moving during a mounted attack switches to the galloping variant
+PASS: The gallop continues at the next matching stride frame
+PASS: Dismount uses the revised Pabuji-MountOff strip
+PASS: Parked horse uses the matching updated horse art
+PASS: On-foot animations use the newly supplied pack
+PASS: Updated mount animation returns to the mounted controller
+PASS: The spear stays in Pabuji's hand during a mounted jump
+PASS: The spear remains visible through the horse's stopping animation
+PASS: A target beyond the spear's reach is safe through the first active frame
+PASS: The longer spear reaches 52 pixels and deals 34 damage once from a standstill
+PASS: Momentum scales from 34 through 43 to 51 damage
+PASS: A full-speed thrust deals 51 damage
+PASS: Holding down aims a stationary mounted thrust downward
+PASS: A downward strike misses outside the visible tip
+PASS: A downward strike connects at its tip and triggers mounted recoil
+PASS: Pabuji keeps his spear in hand while recoiling
+UPDATED PABUJI ANIMATIONS: 0 failure(s)
+WARNING: 13 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 3 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)

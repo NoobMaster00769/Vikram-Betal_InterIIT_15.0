@@ -275,6 +275,7 @@ func _miss(index: int, lane: int = -1, message: String = "Miss") -> void:
 	_feedback(lane, message, RED, MISS_FADE_TIME)
 
 func _record_hit(index: int, perfect: bool) -> void:
+	_input_devices.pulse("note", 1.0 if perfect else 0.65)
 	judgments[index] = Judgment.PERFECT if perfect else Judgment.GOOD
 	correct += 1
 	_feedback(notes[index].lane, "Perfect!" if perfect else "Good", GOLD if perfect else GREEN, HIT_FLASH_TIME)
@@ -312,6 +313,7 @@ func _complete() -> void:
 	_stop_audio()
 	phase = Phase.COMPLETE
 	stage_passed = correct >= required_hits
+	_input_devices.pulse("success" if stage_passed else "error")
 	sequence_passed = stage_passed and stage == CHART.data.stages.size() - 1
 	_show_help(true)
 	_update_guide()
@@ -360,6 +362,17 @@ func _leave() -> void:
 		get_tree().change_scene_to_file("res://scenes/menu/MainMenu.tscn")
 
 func _input(event: InputEvent) -> void:
+	if event is InputEventJoypadButton and _input_devices.accepts(event) and phase != Phase.CLOSED:
+		var lane: int = _input_devices.RHYTHM_BUTTONS.find(event.button_index)
+		if phase == Phase.PLAY and lane >= 0:
+			if event.pressed: _press_lane(lane)
+			else: _release_lane(lane)
+			get_viewport().set_input_as_handled()
+			return
+		if event.is_action_pressed("puzzle_retry") and not notes.is_empty() and not stage_passed:
+			_start_round()
+			get_viewport().set_input_as_handled()
+			return
 	if not event is InputEventKey or event.echo or phase == Phase.CLOSED:
 		return
 	var key: int = event.physical_keycode if event.physical_keycode != KEY_NONE else event.keycode
@@ -609,7 +622,7 @@ func _draw_tracks() -> void:
 			var light := maxf(press, flare * flare)
 			lane_canvas.draw_line(strike - Vector2(42, 0), strike + Vector2(42, 0), Color("ffe4ab", light), 4 + 2 * flare, true)
 		var key_dip := 0.0 if reduced_motion else press * 4.0
-		_center_text(LETTERS[index], strike + Vector2(0, 26 + key_dip), 25, INK.lerp(GOLD, press))
+		_center_text((_input_devices.rhythm_button(index) if _input_devices.controller_active else LETTERS[index]), strike + Vector2(0, 26 + key_dip), 25, INK.lerp(GOLD, press))
 		_draw_lane_icon(index, center, flare, press)
 	if phase == Phase.PLAY:
 		_draw_notes()
@@ -693,3 +706,8 @@ func _draw_music_tile(center: Vector2, beats: float, ink: Color = INK) -> void:
 func _center_text(value: String, at: Vector2, font_size: int, tint: Color) -> void:
 	var width := FONT.get_string_size(value, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
 	lane_canvas.draw_string(FONT, at - Vector2(width * 0.5, 0), value, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, tint)
+
+# Resolve at runtime so preloaded scenes do not depend on autoload parse order.
+var _input_devices: Node:
+	get:
+		return (Engine.get_main_loop() as SceneTree).root.get_node("InputDevices")

@@ -1,0 +1,108 @@
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+
+[godot_ai game_helper] registered mcp capture (debugger active=false, logger=true)
+PASS: Standalone Marvi intro leads to the castle
+PASS: Castle opens the guide before gameplay
+PASS: Rapid clicks cannot skip the page turn
+PASS: Second page previews a helmeted guard
+PASS: Third page presents cover and detection
+PASS: The hiding page shows all five authored cover objects
+PASS: Cover image 1 uses the level's original tiles
+PASS: Cover image 2 uses the level's original tiles
+PASS: Cover image 3 uses the level's original tiles
+PASS: Cover image 4 uses the level's original tiles
+PASS: Cover image 5 uses the level's original tiles
+PASS: Fourth page introduces the lever and barrel trap
+PASS: The cover gallery appears only on the hiding page
+PASS: Back starts the bundled right-flip frames without showing stale content
+PASS: Back reveals the previous lesson after the flip
+ERROR: FAIL: Closing the first guide resumes gameplay and starts the flight
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/castle_puzzle_smoke.gd:14)
+       [1] run_checks (res://tests/castle_puzzle_smoke.gd:48)
+ERROR: FAIL: The guide lands in its HUD slot
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/castle_puzzle_smoke.gd:14)
+       [1] run_checks (res://tests/castle_puzzle_smoke.gd:50)
+PASS: The tome shows its Alt shortcut
+ERROR: FAIL: Alt reopens the Castle guide
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/castle_puzzle_smoke.gd:14)
+       [1] run_checks (res://tests/castle_puzzle_smoke.gd:57)
+ERROR: FAIL: The open guide displays its close shortcut during the opening animation
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/castle_puzzle_smoke.gd:14)
+       [1] run_checks (res://tests/castle_puzzle_smoke.gd:58)
+PASS: A second Alt press closes the Castle guide and resumes gameplay
+PASS: The stationary clue carrier is a pagri guard
+PASS: The helmet guard patrols the original route toward the exit
+PASS: The roaming exit guard uses helmet artwork
+PASS: Marvi can approach the clue carrier from behind
+PASS: The clue carrier offers a quiet takedown
+PASS: The quiet takedown drops the clue
+PASS: Dropped page offers read interaction
+PASS: Flying paper starts at the visible world pickup
+PASS: Only the folded parchment is visible at the pickup
+PASS: Paper moves toward the top-right corner
+PASS: Paper arrival registers the keys and reveals the scroll icon
+PASS: Scroll and tutorial icons stay in separate HUD slots
+PASS: The tutorial owns the rightmost HUD slot
+PASS: Tab keycap sits beneath the passkey icon
+PASS: The HUD has no elemental key icons
+PASS: The passkey opens automatically after its first pickup
+PASS: First view explains how to reopen the passkey
+PASS: The HUD shortcut hides while the passkey is open
+PASS: The randomized passkey uses each element once
+PASS: The passkey shows this run's order without numbering
+PASS: Collected page contains only the clue, with no lock controls
+PASS: Closing the page resumes the castle
+PASS: Both HUD icons return when the clue closes
+PASS: Closing the clue clears the displayed password
+PASS: Hidden status overlay is absent
+PASS: Tab reopens the clue without repeating the first-view hint
+PASS: Reopening the clue keeps this run's password
+PASS: Tab toggles the focused passkey view closed
+PASS: Clue viewer cannot enter keys or unlock anything
+PASS: Lock entry and unlocking are blocked away from the door
+PASS: Marked bottom-right doorway offers the unlock interaction
+PASS: Door interaction opens a separate lock-only view
+PASS: The gate puzzle uses the Elemental Lock heading
+PASS: The lock opens with empty sockets and no password
+PASS: All lock controls stay comfortably inside the paper border
+PASS: The lock uses the scroll shortcut
+PASS: Agni uses an unnumbered stone icon without a box
+PASS: Agni keeps the same label color on hover
+PASS: Jal uses an unnumbered stone icon without a box
+PASS: Jal keeps the same label color on hover
+PASS: Prithvi uses an unnumbered stone icon without a box
+PASS: Prithvi keeps the same label color on hover
+PASS: Vayu uses an unnumbered stone icon without a box
+PASS: Vayu keeps the same label color on hover
+PASS: Undo is centered and the lock has no Unlock button
+PASS: Stone icons stay inside the lock and clue
+PASS: Inserted keys show their names and animate into the sockets
+PASS: Opening the clue from the lock preserves entered keys
+PASS: Closing the nested clue returns to the lock with its pause and input intact
+PASS: The fourth wrong key resets the order without leaving the castle
+PASS: The rejected keys flash together as the lock rattles
+PASS: Door requires collecting the guard's clue
+PASS: The lock waits for the last key
+PASS: The last correct key immediately releases the lock
+PASS: The clue cannot interrupt the unlock
+PASS: The shackle animates while the solved lock ignores further input
+PASS: Solved door returns to the jungle scene
+PASS: Return begins with Betal's spoken-style invitation before the question
+PASS: Invitation uses the same Betal dialogue box as correct/wrong verdicts
+PASS: Continuing Betal's dialogue opens the second question page
+PASS: Question book and carried Betal are restored
+PASS: The question starts with the closed book
+PASS: The book opens and focuses the first answer while gameplay is paused
+PASS: Betal introduces the second tale without pausing or a prompt
+PASS: Marvi's cutscene follows Betal's dialogue
+PASS: Finishing the hosted Marvi intro enters the castle
+PASS: Castle completion resumes the same forest with Betal's invitation to question two
+CASTLE PUZZLE CHECKS: 4 failure(s)

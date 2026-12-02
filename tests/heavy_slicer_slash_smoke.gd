@@ -14,6 +14,8 @@ func run() -> void:
 	root.add_child(level)
 	current_scene = level
 	level.tutorial.close_book()
+	while level.tutorial.closing:
+		await process_frame
 	await process_frame
 	level.set_physics_process(false)
 	level.player.set_physics_process(false)

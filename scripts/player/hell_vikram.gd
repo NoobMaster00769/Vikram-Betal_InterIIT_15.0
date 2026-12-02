@@ -80,6 +80,7 @@ func _align_feet() -> void:
 		sprite.position = Vector2(0, -128 * ART_SCALE)
 
 func begin_guardian_block(guardian_position: Vector2) -> void:
+	_input_devices.pulse("parry", 0.75)
 	facing = signf(guardian_position.x - global_position.x)
 	sprite.flip_h = facing < 0
 	sprite.speed_scale = 1

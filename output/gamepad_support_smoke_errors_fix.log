@@ -1,0 +1,101 @@
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+
+[godot_ai game_helper] registered mcp capture (debugger active=false, logger=true)
+Physical controllers detected: []
+PASS: Keyboard shortcut actions preserve logical key events
+PASS: Attack has a controller binding
+PASS: Unselected controllers cannot operate raw puzzle handlers
+PASS: Xbox prompts use physical button positions
+PASS: Xbox interaction prompts
+PASS: PlayStation prompts use physical button positions
+PASS: PlayStation interaction prompts
+PASS: Nintendo prompts use physical button positions
+PASS: Nintendo interaction prompts
+PASS: Prompt updates preserve story prose
+PASS: Controller confirm opens Settings through GUI input
+PASS: Controller preferences are reachable with the controller
+PASS: D-pad navigates the controller settings
+PASS: Baked controls page changes to the active controller
+PASS: Keyboard use restores the original keyboard and mouse prompts
+PASS: Stick drift does not switch prompts or move the player
+PASS: Animated tutorial prompts follow the active device every frame
+PASS: View closes the tutorial and restores gameplay
+PASS: Analog stick drives gameplay movement
+PASS: South button jumps
+PASS: West button attacks
+PASS: Right shoulder performs the gameplay dash
+PASS: View reopens the tutorial through its controller shortcut
+PASS: The reopened tutorial closes cleanly
+PASS: Disconnecting the active controller opens the pause book
+PASS: Disconnect clears held movement and restores keyboard prompts
+PASS: Reconnection never resumes the game automatically
+ERROR: Can't use get_node() with absolute paths from outside the active scene tree.
+   at: get_node_or_null (scene/main/node.cpp:1910)
+   GDScript backtrace (most recent call first):
+       [0] @_input_devices_getter (res://scripts/menu/main_menu.gd:971)
+       [1] _refresh_controller_status (res://scripts/menu/main_menu.gd:964)
+       [2] _refresh_prompts (res://scripts/menu/input_devices.gd:196)
+       [3] _set_controller_active (res://scripts/menu/input_devices.gd:189)
+       [4] virtual_controller (res://tests/gamepad_support_smoke.gd:46)
+       [5] _run (res://tests/gamepad_support_smoke.gd:166)
+       [6] frames (res://tests/gamepad_support_smoke.gd:15)
+ERROR: Node not found: "/root/InputDevices" (absolute path attempted from "PauseBook").
+   at: get_node (scene/main/node.cpp:1972)
+   GDScript backtrace (most recent call first):
+       [0] @_input_devices_getter (res://scripts/menu/main_menu.gd:971)
+       [1] _refresh_controller_status (res://scripts/menu/main_menu.gd:964)
+       [2] _refresh_prompts (res://scripts/menu/input_devices.gd:196)
+       [3] _set_controller_active (res://scripts/menu/input_devices.gd:189)
+       [4] virtual_controller (res://tests/gamepad_support_smoke.gd:46)
+       [5] _run (res://tests/gamepad_support_smoke.gd:166)
+       [6] frames (res://tests/gamepad_support_smoke.gd:15)
+SCRIPT ERROR: Invalid access to property or key 'active_device' on a base object of type 'null instance'.
+   at: _refresh_controller_status (res://scripts/menu/main_menu.gd:964)
+   GDScript backtrace (most recent call first):
+       [0] _refresh_controller_status (res://scripts/menu/main_menu.gd:964)
+       [1] _refresh_prompts (res://scripts/menu/input_devices.gd:196)
+       [2] _set_controller_active (res://scripts/menu/input_devices.gd:189)
+       [3] virtual_controller (res://tests/gamepad_support_smoke.gd:46)
+       [4] _run (res://tests/gamepad_support_smoke.gd:166)
+       [5] frames (res://tests/gamepad_support_smoke.gd:15)
+ERROR: Can't use get_node() with absolute paths from outside the active scene tree.
+   at: get_node_or_null (scene/main/node.cpp:1910)
+   GDScript backtrace (most recent call first):
+       [0] @_input_devices_getter (res://scripts/menu/main_menu.gd:971)
+       [1] _refresh_controller_status (res://scripts/menu/main_menu.gd:964)
+       [2] _refresh_prompts (res://scripts/menu/input_devices.gd:196)
+       [3] virtual_controller (res://tests/gamepad_support_smoke.gd:47)
+       [4] _run (res://tests/gamepad_support_smoke.gd:166)
+       [5] frames (res://tests/gamepad_support_smoke.gd:15)
+ERROR: Node not found: "/root/InputDevices" (absolute path attempted from "PauseBook").
+   at: get_node (scene/main/node.cpp:1972)
+   GDScript backtrace (most recent call first):
+       [0] @_input_devices_getter (res://scripts/menu/main_menu.gd:971)
+       [1] _refresh_controller_status (res://scripts/menu/main_menu.gd:964)
+       [2] _refresh_prompts (res://scripts/menu/input_devices.gd:196)
+       [3] virtual_controller (res://tests/gamepad_support_smoke.gd:47)
+       [4] _run (res://tests/gamepad_support_smoke.gd:166)
+       [5] frames (res://tests/gamepad_support_smoke.gd:15)
+SCRIPT ERROR: Invalid access to property or key 'active_device' on a base object of type 'null instance'.
+   at: _refresh_controller_status (res://scripts/menu/main_menu.gd:964)
+   GDScript backtrace (most recent call first):
+       [0] _refresh_controller_status (res://scripts/menu/main_menu.gd:964)
+       [1] _refresh_prompts (res://scripts/menu/input_devices.gd:196)
+       [2] virtual_controller (res://tests/gamepad_support_smoke.gd:47)
+       [3] _run (res://tests/gamepad_support_smoke.gd:166)
+       [4] frames (res://tests/gamepad_support_smoke.gd:15)
+PASS: Left shoulder holds Marvi's sneak action
+PASS: Stick press opens the collected castle clue
+PASS: Stick press closes the clue without reopening it
+PASS: D-pad selects a mandala tile
+PASS: Controller confirm rotates the selected mandala tile
+PASS: D-pad moves the chess target from the king's square
+PASS: Controller confirm commits a legal chess move
+PASS: Rhythm receives D-pad lanes through the real input handler
+PASS: Menu button pauses and freezes an active rhythm trial
+PASS: Damage rumble has priority over menu focus ticks
+PASS: Disabling vibration silences all feedback
+PASS: Keyboard mode removes controller menu bindings
+GAMEPAD SUPPORT: 0 failures
+WARNING: 5 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)

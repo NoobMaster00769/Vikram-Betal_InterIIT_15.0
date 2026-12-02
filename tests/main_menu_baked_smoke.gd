@@ -31,7 +31,7 @@ func _run() -> void:
 	root.add_child(menu)
 	await settle()
 	check(menu.get_node("MenuCanvas").get_child_count() == canvas_children, "Runtime uses the baked canvas without duplicating it")
-	check(menu.page.get_child_count() == 8, "All eight spreads are editable scene nodes")
+	check(menu.page.get_child_count() == 9 and menu.page.has_node("SettingsController"), "Eight authored spreads and controller preferences are available")
 	var settings_button: Button
 	for button: Button in journey.find_children("*", "Button", true, false):
 		if button.get_meta("menu_action", "") == "section:Settings": settings_button = button
@@ -39,7 +39,7 @@ func _run() -> void:
 	settings_button.pressed.emit()
 	await settle()
 	check(menu.section == "Settings" and menu.page.get_node("SettingsAudio").visible, "Edited button text preserves its action")
-	for tab in ["Display", "Comfort", "Audio"]:
+	for tab in ["Display", "Comfort", "Controller", "Audio"]:
 		menu._baked_action("settings:" + tab)
 		await settle()
 		check(menu.page.get_node("Settings" + tab).is_visible_in_tree(), "Settings tab works: " + tab)

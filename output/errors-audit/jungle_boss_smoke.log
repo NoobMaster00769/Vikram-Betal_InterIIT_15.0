@@ -1,0 +1,107 @@
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+
+[godot_ai game_helper] registered mcp capture (debugger active=false, logger=true)
+PASS: Play boots directly into phase one
+PASS: Moderate difficulty increases boss health while keeping Vikram's stats
+PASS: Health bars match the tougher boss balance
+PASS: HUD omits phase and health bar labels
+PASS: Combat HUD has no restart button
+PASS: R no longer restarts the encounter
+PASS: Top-right control instructions are removed
+PASS: Player and boss health bars have no UI boxes
+PASS: Changed top ground row has matching collision
+PASS: Actors collide with terrain and one another
+PASS: Wave contains four goons
+PASS: The first wave pairs two archers with two guards
+PASS: All goons spawn near the staff, on Vikram's side of the summoner
+PASS: Boss art is visibly larger than Vikram
+PASS: A live wave prevents stacking summons
+PASS: Boss stays behind the living summons instead of charging Vikram
+PASS: Archer approaches outside bow range
+PASS: Boss HUD stays inside the viewport
+PASS: Vikram defeats a goon with one stronger sword hit
+PASS: Archer is also defeated by the stronger sword damage
+PASS: Only a completely cleared wave advances the phase requirement
+PASS: The 2.5-second wave cooldown starts when the last goon dies
+PASS: Killing a wave cannot immediately spawn another
+PASS: The shorter wave cooldown still provides a breathing window
+PASS: Boss contact applies heavy damage and a strong knockback impulse
+PASS: Boss damage produces a strong camera impulse and local hit stop
+PASS: Movement and attack inputs cannot cancel heavy hit recoil
+PASS: Knockback survives controller input braking
+PASS: Invulnerability blocks duplicate damage
+PASS: Damage trail holds the previous health behind the fill
+PASS: Player health eases toward its new value instead of stepping between blocks
+PASS: Fluid health fill settles accurately on the real health
+PASS: Sword windup does not damage an enemy before the blade arrives
+PASS: The first attack hits an enemy behind Vikram during its visible backswing
+PASS: An enemy is hit only once across multiple frames of the same swing
+PASS: The combo's backswing mirrors correctly when Vikram faces left
+PASS: Live sword animation hits the boss and returns to idle
+PASS: Rushing boss damage cannot skip the two guard waves or kill the boss early
+PASS: Phase two refuses to start before two waves are cleared
+PASS: The second wave adds a third archer before the Widow
+PASS: The volley staggers three ready archers
+PASS: The first archer cannot take the second archer's shot
+PASS: The third archer gets the last shot
+PASS: The complete volley leaves a longer opening to advance
+PASS: A new volley can start after the opening
+PASS: The second clear unlocks the phase change
+PASS: Half health begins a phase transition before revealing the special summon
+PASS: Transition starts with a clear view and no premature title or blackout
+PASS: The summoner visibly winds up before the shove, with no screen dimming
+PASS: Knockback and landing remain completely visible
+PASS: Phase attack pushes Vikram farther back before the Widow appears
+PASS: Transition knockback stays inside the arena without unavoidable damage
+PASS: The summoning buildup fades in gently before the reveal
+PASS: The Widow emerges gradually before becoming an active combatant
+PASS: Widow materializes using her authored animation without sliding out of the floor
+PASS: The phase title appears after the Widow arrives
+PASS: The heavy entrance completes and restores combat
+PASS: Ordinary summons stop at phase two
+PASS: Phase two rejects late ordinary summon callbacks
+PASS: Widow survives six sword hits at the tougher balance
+PASS: Widow recovers after one second while preserving a punish window
+PASS: Summoner recovers faster between attacks
+PASS: Vikram's sword damages and staggers the special summon at melee range
+PASS: Special summon visibly recoils and holds a hit pose
+PASS: Widow charge is invulnerable even to lethal damage and ignores hit reactions
+PASS: Sword collision cannot damage the Widow during charge
+PASS: Charge immediately repels a nearby player and interrupts sword spam
+PASS: Charge knockback creates distance up to the arena wall without dealing health damage
+PASS: Charge repels from either side without moving the Widow
+PASS: Staying outside charge range causes no knockback
+PASS: Committed Widow attacks take damage without being knocked back or cancelled
+PASS: Repeated attack pressure cannot stun-lock the Widow out of performing her attack
+PASS: Special forward attack delivers the same heavy knockback as the boss
+PASS: Authored charge animation remains without the added purple charge effect
+PASS: Special holds a readable charge before vanishing
+PASS: Vanish snapshots the old player position without a purple ground marker
+PASS: The Widow reappears at the mark and warns before impact
+PASS: Moving after the mark dodges the landing
+PASS: Landing clears its warning
+PASS: Forward attack completes and recovers
+PASS: A timed frontal sword swing destroys an incoming arrow
+PASS: A rear shot bypasses the parry and deals two damage
+PASS: Arrows expire beyond their extended range
+PASS: An aimed arrow can deal two damage from well beyond its old range
+PASS: Dashing through a live arrow avoids damage and leaves it in flight
+PASS: A timed dash protects Vikram inside the Widow's widened landing zone
+PASS: Final blow begins the ending flow without a victory banner
+PASS: Victory clears the special summon
+PASS: Victory fades directly into the ending cutscene
+PASS: Ending replaces the old victory text
+PASS: Combat HUD stays hidden during the ending
+PASS: Restart resets boss health, phase, and player health
+PASS: Player defeat ends combat without a restart button
+PASS: Defeat fades directly to retry without a result banner
+PASS: Retry arena loads behind an opaque fade with movement held
+PASS: Automatic retry fades back into a fresh boss fight
+PASS: Retry keeps the guide available without replaying the tutorial
+PASS: Phase transition makes extra room even when Vikram is already against a wall
+PASS: Wall fallback keeps both actors within arena bounds
+JUNGLE BOSS CHECKS: 0 failure(s)
+WARNING: 4 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 1 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)

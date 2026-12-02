@@ -1,0 +1,12 @@
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+
+[godot_ai game_helper] registered mcp capture (debugger active=false, logger=true)
+PASS: Existing interact action is bound to E
+FAIL: E plays dismount on dry ground
+FAIL: Holding E leaves rider dismounted beside a parked horse
+FAIL: Mount prompt appears by the parked horse
+SCRIPT ERROR: Invalid access to property or key 'global_position' on a base object of type 'Nil'.
+   at: run (res://tests/desert_mount_smoke.gd:44)
+   GDScript backtrace (most recent call first):
+       [0] run (res://tests/desert_mount_smoke.gd:44)
+       [1] frames (res://tests/desert_mount_smoke.gd:10)

@@ -271,7 +271,7 @@ func recover_player(rider: CharacterBody2D, quicksand_failure: bool = false) -> 
 	recovering = false
 
 func _unhandled_key_input(event: InputEvent) -> void:
-	if completed and not return_to_betal_on_completion and event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_R:
+	if completed and not return_to_betal_on_completion and event.is_action_pressed("puzzle_retry") and not event.is_echo():
 		get_tree().reload_current_scene()
 
 func _update_mount_prompts() -> void:

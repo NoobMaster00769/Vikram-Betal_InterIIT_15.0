@@ -1,0 +1,40 @@
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+
+[godot_ai game_helper] registered mcp capture (debugger active=false, logger=true)
+PASS: Cows begin inside the closed cage
+PASS: Cow has idle and grazing animation frames
+PASS: Cow naturally switches to eating
+PASS: Cow has idle and grazing animation frames
+PASS: Cow naturally switches to eating
+PASS: Cow has idle and grazing animation frames
+PASS: Cow naturally switches to eating
+PASS: Cow has idle and grazing animation frames
+PASS: Cow naturally switches to eating
+PASS: Cow has idle and grazing animation frames
+PASS: Cow naturally switches to eating
+PASS: Cow has idle and grazing animation frames
+PASS: Cow naturally switches to eating
+PASS: Cow has idle and grazing animation frames
+PASS: Cow naturally switches to eating
+PASS: Cow has idle and grazing animation frames
+PASS: Cow naturally switches to eating
+PASS: Cow has idle and grazing animation frames
+PASS: Cow naturally switches to eating
+PASS: The final cage contains nine cows with two coat colors
+PASS: All cows start between the cage walls
+PASS: There is one cattle stop and no rescue counter
+PASS: The lever cannot be pulled remotely
+PASS: Walking to the level boundary does not skip the ending
+PASS: Lever shows a nearby interaction prompt
+PASS: Lever has the outlined 15-frame one-shot pull animation
+PASS: E pulls the lever before it can dismount Pabuji
+PASS: Controls lock during the reveal and completion waits for it
+PASS: Pulling the lever starts the animation
+PASS: Front gate swings outward and up
+PASS: Hinge stays anchored and its pin turns with the gate
+PASS: The rescue camera holds as the cows walk out
+PASS: All nine cows leave the open cage before the level completes
+PASS: Every cow exits the cage and the rescue camera stays on the herd
+PASS: Lever holds the fully pulled pose
+PASS: Ending is one-shot and cannot replay
+DESERT ENDING: 0 failure(s)

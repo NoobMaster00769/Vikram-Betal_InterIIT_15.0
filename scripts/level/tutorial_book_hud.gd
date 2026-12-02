@@ -25,10 +25,9 @@ static func make_tome_button(caption: String, open_book: Callable) -> Button:
 	button.icon_scale = 0.66
 	button.icon_caption = caption
 	button.icon_accessibility = "Open " + caption
-	var alt := InputEventKey.new()
-	alt.keycode = KEY_ALT
+	button.set_meta("shortcut_action", "tutorial_book")
 	button.shortcut = Shortcut.new()
-	button.shortcut.events = [alt]
+	button.shortcut.events = InputMap.action_get_events("tutorial_book")
 	button.shortcut_in_tooltip = false
 	button.pressed.connect(open_book)
 	add_key_hint(button, "Press Alt\nto open", "TutorialShortcutHint")

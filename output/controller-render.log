@@ -1,0 +1,22 @@
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 610.88 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 4060 Laptop GPU
+
+[godot_ai game_helper] registered mcp capture (debugger active=false, logger=true)
+Physical controllers detected: [0]
+PASS: Keyboard shortcut actions preserve logical key events
+PASS: Attack has a controller binding
+PASS: Unselected controllers cannot operate raw puzzle handlers
+PASS: Xbox prompts use physical button positions
+PASS: Xbox interaction prompts
+PASS: PlayStation prompts use physical button positions
+PASS: PlayStation interaction prompts
+PASS: Nintendo prompts use physical button positions
+PASS: Nintendo interaction prompts
+PASS: Prompt updates preserve story prose
+PASS: Controller confirm opens Settings through GUI input
+PASS: Controller preferences are reachable with the controller
+PASS: D-pad navigates the controller settings
+PASS: Baked controls page changes to the active controller
+PASS: Keyboard use restores the original keyboard and mouse prompts
+PASS: Stick drift does not switch prompts or move the player
+ERROR: 1 RID allocations of type 'N5GLES37TextureE' were leaked at exit.

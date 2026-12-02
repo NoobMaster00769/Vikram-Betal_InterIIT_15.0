@@ -1,0 +1,63 @@
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+
+[godot_ai game_helper] registered mcp capture (debugger active=false, logger=true)
+PASS: Actors, visuals, body shapes and terrain colliders exist before entering the tree
+PASS: Marvi and every guard are authored at 85 percent size
+PASS: Barrels, their colliders and lever glows are authored scene nodes
+ERROR: FAIL: Top spawn stands on the painted floor without sideways ejection
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/castle_stealth_smoke.gd:19)
+       [1] run_checks (res://tests/castle_stealth_smoke.gd:39)
+       [2] frames (res://tests/castle_stealth_smoke.gd:12)
+PASS: Original movement speeds remain
+PASS: All three authored lever/barrel pairs are wired
+PASS: Every hanging barrel keeps its exact authored visual position
+PASS: Only the authored well and four bundle piles supply cover
+PASS: Visible Marvi draws in front of props
+PASS: Every guard draws in front of wells and bundles
+PASS: New back attack and regular run use the extended sheet
+PASS: Marked side platforms and pillars have colliders
+PASS: Divider collider remains editable, including saved scene overrides
+PASS: Both stair ramps end on their painted runs without overshooting
+PASS: Guards stay supported inside their patrol ranges and face their travel
+PASS: Every mobile patrol turns at its endpoints
+PASS: Guard walks both up and down the lower stairs
+PASS: Intro guard stands still, faces left, directly under the authored barrel
+PASS: Floor probe turns guards before an unplanned gap
+PASS: Original well offers its hide interaction
+PASS: Hiding alone places Marvi behind props
+PASS: Leaving cover restores the forward layer
+PASS: Authored bundle piles offer cover too
+PASS: Rear approach offers pagri takedown
+PASS: Back attack winds up before contact
+PASS: Attack contact triggers the guard's original first-row rest animation
+PASS: Full back attack restores movement
+PASS: Helmet guard remains immune to hand takedowns
+PASS: The helmet sentry blocks a grounded rear takedown
+PASS: The upper lever and outline start tilted right
+PASS: The upper lever cannot be pushed from the left
+PASS: Top lever offers release prompt
+PASS: Marvi pushes the upper lever left from its right side
+PASS: Top lever drops the barrel and breaks it on the stationary guard
+PASS: Broken barrel shows non-solid debris
+PASS: Barrel knockout uses rest animation and used lever stops glowing
+PASS: Detection starts the supplied final-row caught sequence
+PASS: Caught animation reaches its final pose before the screen fades
+PASS: Retry returns Marvi to the upper start
+PASS: Retry restores barrels, sentry, rest poses and lever glows
+PASS: Retry restores the upper lever's right-leaning frame
+PASS: Retry restores intact barrel collision and visuals
+PASS: A barrel breaks on the castle floor without hitting a guard
+PASS: Barrel rubble remains after the impact particles expire
+PASS: A sideways impact against a wall breaks the barrel
+PASS: All castle levers use the shoulder-height iron artwork
+PASS: Paired auras dim together
+PASS: Paired auras brighten together
+PASS: The marked middle platform reveals the floor below
+PASS: The camera restores normal framing off the lookout platform
+CASTLE CHECKS: 1 failure(s)
+WARNING: 3 RIDs of type "CanvasItem" were leaked.
+   at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2735)
+WARNING: 5 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)

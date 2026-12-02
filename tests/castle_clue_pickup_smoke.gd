@@ -22,6 +22,8 @@ func run_checks() -> void:
 	await scene_changed
 	var level: Node2D = current_scene
 	level.tutorial.close_book()
+	while level.tutorial.closing:
+		await process_frame
 	for guard: CharacterBody2D in level.guards:
 		guard.set_physics_process(false)
 	var watchman: CharacterBody2D = level.get_node("Guards/DoorWatchman")

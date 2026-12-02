@@ -21,6 +21,8 @@ func run() -> void:
 	root.add_child(scene)
 	current_scene = scene
 	scene.tutorial.close_book()
+	while scene.tutorial.closing:
+		await process_frame
 	await frames(20)
 	var player = scene.player
 	var spear_sheets := {&"idle":"RiderIdle", &"run":"RiderRun", &"recoil":"RiderRecoil", &"attack":"FrontalRun", &"attack_idle":"FrontalIdle", &"down":"DownwardRun", &"down_idle":"DownwardIdle"}

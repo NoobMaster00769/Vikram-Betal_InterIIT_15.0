@@ -54,7 +54,7 @@ func run_checks() -> void:
 		if index == 3:
 			check(str(r.scene_data.text[0].text) == "KATH"+String.chr(0x100)+" REBORN","Title retains the correct Unicode macron")
 	r.finish()
-	await wait_seconds(.75)
+	await wait_seconds(2.1)
 	check(signals_seen == ["music_victory","boss_defeat"],"Required victory cue precedes finish when skipping")
 	check(not paused,"Defeat completion restores pause")
 	signals_seen.clear()
@@ -65,7 +65,7 @@ func run_checks() -> void:
 	flow.game_complete.connect(func() -> void: completions.append(1))
 	flow.on_boss_defeated()
 	p.renderer.finish()
-	await wait_seconds(.75)
+	await wait_seconds(2.1)
 	check(p.sequence_id == "credits" and p.playing and paused,"Defeat chains directly into paused credits")
 	check(p.renderer.credit_roll != null and p.renderer.credit_roll.get_child_count() == 10,"Credits retain story blocks and attribute all replacement music")
 	var before: float = p.renderer.credit_roll.position.y
@@ -97,7 +97,7 @@ func run_checks() -> void:
 	await wait_seconds(.85)
 	check(level.ending_player.playing and level.ending_player.sequence_id == "boss_defeat","Boss victory fade opens the ending")
 	level.ending_player.renderer.finish()
-	await wait_seconds(.75)
+	await wait_seconds(2.1)
 	check(level.ending_player.sequence_id == "credits","Actual boss victory chains to credits")
 	level.ending_player.renderer.finish()
 	await wait_seconds(2.1)

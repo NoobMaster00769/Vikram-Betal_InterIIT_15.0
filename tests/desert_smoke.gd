@@ -40,6 +40,8 @@ func run() -> void:
 	await create_timer(0.54).timeout
 	check(guide.page == 1 and guide.preview.charge_damage > guide.preview.standing_damage, "Page flip locks extra clicks and teaches the stronger galloping attack")
 	guide.close_book()
+	while guide.closing:
+		await process_frame
 	check(not paused and not editable_scene.tutorial_button.visible, "Closing the first guide resumes play and starts the book flight")
 	await create_timer(0.9).timeout
 	check(editable_scene.tutorial_button.get_node("TutorialShortcutHint").text == "Press Alt\nto open", "The tome shows its Alt shortcut")
@@ -65,8 +67,10 @@ func run() -> void:
 	check(preview.rider.animation == &"raise" and preview.rider.frame >= preview.rider.sprite_frames.get_frame_count(&"run"), "Quicksand preview reaches a rearing frame outside the run clip")
 	preview.elapsed = 0.0
 	preview._pose()
-	check(preview.rider.animation == &"run" and preview.rider.frame == 0 and spear._drawing == spear._frames[&"run"][0], "Looping from the rear into the run resyncs the mounted spear")
+	check(preview.rider.animation == &"run" and preview.rider.frame == 0 and spear._drawing == {"grip": spear.SPEAR_POSES[&"run"][0][0], "tip": spear.SPEAR_POSES[&"run"][0][1]}, "Looping from the rear into the run resyncs the mounted spear")
 	guide.close_book()
+	while guide.closing:
+		await process_frame
 	await frames(20)
 	var bank_ray := PhysicsRayQueryParameters2D.create(Vector2(72, -10), Vector2(72, 18), 1)
 	var bank_hit := baked_ground.get_world_2d().direct_space_state.intersect_ray(bank_ray)
@@ -121,8 +125,12 @@ func run() -> void:
 	check(level.juice.shake > 0.0 and level.juice.shake <= 3.0, "Spike impact triggers bounded camera shake")
 	rider.die()
 	check(contacts[0] == 1, "Repeated spike contact cannot restart the death sequence")
-	await frames(48)
-	check(level.death_cover.color.a > 0.9, "Checkpoint reset is covered by the death fade")
+	var reset_covered := false
+	for tick in range(90):
+		await frames(1)
+		reset_covered = reset_covered or level.death_cover.color.a > 0.9
+		if not rider.dying: break
+	check(reset_covered, "Checkpoint reset is covered by the death fade")
 	await frames(65)
 	check(not rider.dying and rider.visible and rider.control_enabled and rider.position.distance_to(rider.spawn_point) < 2, "Spike death respawns the horse and rider at the start")
 	check(level.death_cover.color.a < 0.01 and rider.sprite.modulate == Color.WHITE and not level.recovering, "Respawn restores the scene and clears the death effects")

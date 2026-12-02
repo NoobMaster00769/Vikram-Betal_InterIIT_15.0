@@ -1,0 +1,29 @@
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+
+[godot_ai game_helper] registered mcp capture (debugger active=false, logger=true)
+PASS: Entering the forest automatically opens the story guide
+PASS: The first page explains wind guidance before finding Betal
+PASS: The shared page turn reveals the carry preview
+PASS: Closing the guide flies it into the HUD and resumes gameplay
+PASS: Only the tome occupies the rightmost HUD slot
+PASS: Alt reopens the story guide on the retained page
+PASS: The return preview has no tale-name caption
+PASS: Menu and intro spawn Vikram on the current starting bank
+PASS: Vikram is visible and controllable
+PASS: Right Shift does not dash
+PASS: Left Shift cannot dash while carrying Betal
+PASS: Left Shift starts a burst in Vikram's facing direction
+PASS: The dash plays the provided spritesheet without generated effects
+PASS: Attacks, hit reactions and jumps stay locked during the dash
+PASS: The dash covers ground and restores normal animations
+PASS: Camera includes Vikram at spawn
+PASS: Falling respawns Vikram on the same safe bank
+PASS: Invisible shrine marker preserves the story destination
+PASS: Reaching the shrine shows Betal's dialogue while game time keeps running
+PASS: Betal uses the verdict dialogue box to introduce the tale
+PASS: The invitation has no Enter prompt
+PASS: The invitation automatically fades the forest after two seconds
+PASS: Nachiketa fades in from black with Vikram's controls disabled
+FOREST START CHECKS: 0 failure(s)
+WARNING: 36 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)

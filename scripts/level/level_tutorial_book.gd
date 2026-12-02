@@ -98,20 +98,20 @@ func _draw_rangoli_frame() -> void:
 		_rosette(center, 5.0, 8, PI / 8.0, peacock, saffron)
 		frame.draw_circle(center, 1.6, gold, true, -1.0, true)
 
-func _lattice(center: Vector2, rotation: float, gold: Color, peacock: Color, vermilion: Color) -> void:
+func _lattice(center: Vector2, angle: float, gold: Color, peacock: Color, vermilion: Color) -> void:
 	for offset in [-3.5, 3.5]:
 		var points := PackedVector2Array()
 		for step in [Vector2(-10, 0), Vector2(0, -5), Vector2(10, 0), Vector2(0, 5), Vector2(-10, 0)]:
-			points.append(center + (step + Vector2(offset, 0)).rotated(rotation))
+			points.append(center + (step + Vector2(offset, 0)).rotated(angle))
 		frame.draw_colored_polygon(points.slice(0, 4), peacock if offset < 0 else vermilion)
 		frame.draw_polyline(points, gold, 0.75, true)
-	_rosette(center, 4.2, 4, rotation + PI / 4.0, Color("d68251"), gold)
+	_rosette(center, 4.2, 4, angle + PI / 4.0, Color("d68251"), gold)
 	for offset in [-5.5, 5.5]:
-		frame.draw_circle(center + Vector2(0, offset).rotated(rotation), 0.9, gold)
+		frame.draw_circle(center + Vector2(0, offset).rotated(angle), 0.9, gold)
 
-func _rosette(center: Vector2, radius: float, count: int, rotation: float, fill: Color, highlight: Color) -> void:
+func _rosette(center: Vector2, radius: float, count: int, angle: float, fill: Color, highlight: Color) -> void:
 	for index in range(count):
-		var axis := Vector2.RIGHT.rotated(rotation + TAU * index / count)
+		var axis := Vector2.RIGHT.rotated(angle + TAU * index / count)
 		var side := axis.orthogonal() * radius * minf(0.32, PI / count * 0.72)
 		var petal := PackedVector2Array([center, center + axis * radius * 0.6 + side, center + axis * radius, center + axis * radius * 0.6 - side])
 		frame.draw_colored_polygon(petal, fill)
@@ -232,6 +232,17 @@ func _exit_tree() -> void:
 	_restore_pause()
 
 func _input(event: InputEvent) -> void:
+	if visible and _input_devices.accepts(event) and not event.is_echo():
+		if event.is_action_pressed("tutorial_book") or event.is_action_pressed("ui_cancel") or event.is_action_pressed("pause_game"):
+			get_viewport().set_input_as_handled()
+			close_book()
+			return
+		if event is InputEventJoypadButton and event.pressed:
+			if event.button_index == JOY_BUTTON_LEFT_SHOULDER: flip(-1)
+			elif event.button_index == JOY_BUTTON_RIGHT_SHOULDER: flip(1)
+			else: return
+			get_viewport().set_input_as_handled()
+			return
 	if not visible or not event is InputEventKey or not event.pressed or event.echo:
 		return
 	if event.keycode == KEY_ALT or event.physical_keycode == KEY_ALT:

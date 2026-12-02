@@ -1,0 +1,34 @@
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+
+[godot_ai game_helper] registered mcp capture (debugger active=false, logger=true)
+PASS: Decorative water sprites removed while authored level effects remain
+PASS: Water uses a shader
+PASS: Mounted start, full health, the configured mounted bandit
+PASS: BanditSpawn1_Bandit0 spawns on terrain
+PASS: Passing above water does not dismount the rider
+PASS: Falling into the final pool plays the imported dismount
+PASS: Rider separates from trapped standalone horse
+PASS: Trapped horse floats near the final pool's surface
+PASS: Unmounted Pabuji uses supplied saffron stock
+PASS: Saffron stock frames preserve 64x48 cells
+PASS: Supplied pixel health bar stays compact and has no percentage text
+PASS: Thick daldal supports Pabuji at wading depth
+PASS: Wading speed is reduced to 48 percent
+PASS: Horse stays trapped while rider moves
+PASS: Leaving water restores on-foot land speed
+PASS: On-foot land speed is slower than mounted speed
+PASS: On-foot attack uses imported animation
+PASS: On-foot sword deals damage once per swing
+PASS: Respawn restores rider, horse and health
+PASS: Mounted slash deals damage once per swing
+PASS: HUD tracks health and invulnerability prevents duplicate hits
+PASS: A recovering bandit backs away from an incoming attack
+PASS: Mounted bandit winds up and attacks Pabuji
+PASS: Defeated mounted bandit leaves a visible non-blocking horse and rider
+PASS: Lethal combat damage completes checkpoint recovery
+PASS: Checkpoint recovery resets encounters
+DESERT COMBAT: 0 failure(s)
+WARNING: 2 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 1 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)

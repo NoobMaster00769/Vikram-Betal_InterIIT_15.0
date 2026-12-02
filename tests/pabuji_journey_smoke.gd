@@ -23,6 +23,8 @@ func run() -> void:
 	current_scene = forest
 	await frames(2)
 	forest.tutorial_hud.book.close_book()
+	while forest.tutorial_hud.book.closing:
+		await process_frame
 	forest.set_physics_process(false)
 	var encounter = forest.get_node("BetalTreeEncounter")
 	encounter.set_physics_process(false)
@@ -45,6 +47,8 @@ func run() -> void:
 		quit(1)
 		return
 	desert.tutorial.close_book()
+	while desert.tutorial.closing:
+		await process_frame
 	await create_timer(0.9).timeout
 	check(desert.tutorial_button.visible and desert.find_children("OpenCluePage", "Button", true, false).is_empty(), "Desert shows its guide and keeps the earned passkey in Castle")
 	var tab := InputEventKey.new()
@@ -70,7 +74,7 @@ func run() -> void:
 			break
 	check(current_scene == forest and forest.is_inside_tree(), "Freeing the cows returns to the retained forest")
 	check(encounter.story_index == 2 and encounter.pabuji_desert_completed and encounter.pabuji_completed, "Desert completion resumes the third tale without replaying its intro")
-	check(encounter.phase == "question_invitation" and paused and forest.player.carrying_betal, "Betal invites the third question with the original player restored")
+	check(encounter.phase == "question_invitation" and not forest.player.control_enabled and forest.player.carrying_betal, "Betal invites the third question with the original player restored")
 	await create_timer(0.7).timeout
 	encounter.question_panel.finish_verdict()
 	await frames(2)
@@ -91,6 +95,8 @@ func run() -> void:
 	root.add_child(standalone)
 	current_scene = standalone
 	standalone.tutorial.close_book()
+	while standalone.tutorial.closing:
+		await process_frame
 	var journey = load("res://scripts/level/pabuji_journey.gd").new()
 	journey.name = "PabujiJourney"
 	root.add_child(journey)

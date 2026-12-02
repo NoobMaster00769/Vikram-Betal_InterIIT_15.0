@@ -1,0 +1,24 @@
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+
+[godot_ai game_helper] registered mcp capture (debugger active=false, logger=true)
+PASS: Marker counts create the exact requested enemy total
+PASS: Spawn 0 uses its selected mounted or foot type
+PASS: Spawn 0 respects inspector health
+PASS: Spawn 1 uses its selected mounted or foot type
+PASS: Spawn 1 respects inspector health
+PASS: Spawn 2 uses its selected mounted or foot type
+PASS: Spawn 2 respects inspector health
+PASS: Spawn 3 uses its selected mounted or foot type
+PASS: Spawn 3 respects inspector health
+PASS: Spawn 4 uses its selected mounted or foot type
+PASS: Spawn 4 respects inspector health
+PASS: Dragging, rotating and scaling a marker controls world spawn positions
+PASS: Foot bandits use on-foot sprites
+PASS: Checkpoint reset preserves authored spawn and health settings
+PASS: Zero counts create an empty desert without fallback enemies
+PASS: Horse reaches mounted speed
+PASS: Reversing plays Stop before flipping or moving backwards
+PASS: Horse brakes to rest while completing the stop animation
+PASS: Horse turns and resumes movement after Stop finishes
+PASS: Respawn clears the horse turn state
+DESERT AUTHORING: 0 failure(s)

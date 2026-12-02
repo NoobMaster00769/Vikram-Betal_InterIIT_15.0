@@ -1,0 +1,50 @@
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+
+[godot_ai game_helper] registered mcp capture (debugger active=false, logger=true)
+PASS: Layout 0 starts with a legal move
+PASS: Layout 0 can be won against moving guardians
+PASS: Layout 0 completes through the real turn flow
+PASS: Layout 1 starts with a legal move
+PASS: Layout 1 can be won against moving guardians
+PASS: Layout 1 completes through the real turn flow
+PASS: Layout 2 starts with a legal move
+PASS: Layout 2 can be won against moving guardians
+PASS: Layout 2 completes through the real turn flow
+PASS: Layout 3 starts with a legal move
+PASS: Layout 3 can be won against moving guardians
+PASS: Layout 3 completes through the real turn flow
+PASS: A chess page turn starts the shared paper sound
+PASS: Rules spread locks board input
+PASS: Returning preserves the board
+PASS: Watched destination never costs a turn
+PASS: Blocked move explains why
+PASS: Unguarded capture is highlighted
+PASS: Defended capture has no legal marker
+PASS: Defended capture is rejected
+PASS: Safe capture removes guardian and finishes turn
+PASS: Trapped position is detected
+PASS: Defeat gives a clear reason and emits failure
+PASS: Failure requires no retry button
+PASS: Failure automatically restores the same playable board
+PASS: Navigation contains only the two icon bookmarks
+PASS: Second occurrence of a position remains playable
+PASS: Invalid clicks never count as repetitions
+PASS: Third occurrence loses and emits failure once
+PASS: Repetition loss explains the reason and auto-retries
+PASS: Retry clears repetition history and counts the starting board once
+PASS: Repetition ignores guardian array order
+PASS: Captures create a different position
+PASS: A guardian move creates a different position
+PASS: Far edge wins before the guardians reply
+PASS: Info bookmark stays available on the victory screen
+PASS: Victory info opens a readable rules spread
+PASS: Reading victory info keeps the completed board
+PASS: Returning from info restores victory and Continue
+PASS: Continue keeps host completion integration
+PASS: Repeated Continue does not duplicate completion
+PASS: Closing restores the host pause state
+Chess smoke: 0 failures
+WARNING: 14 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 3 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)

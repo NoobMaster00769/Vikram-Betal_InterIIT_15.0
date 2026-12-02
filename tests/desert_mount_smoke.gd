@@ -25,6 +25,8 @@ func run() -> void:
 	root.add_child(level)
 	current_scene = level
 	level.tutorial.close_book()
+	while level.tutorial.closing:
+		await process_frame
 	await frames(20)
 	var player = level.player
 	for enemy in level.bandits:

@@ -242,6 +242,8 @@ func _step_mounted(delta: float, offset: Vector2, active: bool) -> void:
 		knockback_x = 0.0
 		if charge_phase == Charge.WINDUP or charge_phase == Charge.PASS:
 			_brake_after_pass()
+		elif charge_phase == Charge.APPROACH and hurt_left <= 0.0:
+			sprite.play(&"idle")
 
 func _step_foot(_delta: float, offset: Vector2, active: bool) -> void:
 	var foot_rank := _foot_group_rank(offset) if active else -1

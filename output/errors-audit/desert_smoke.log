@@ -1,0 +1,40 @@
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+
+[godot_ai game_helper] registered mcp capture (debugger active=false, logger=true)
+PASS: The scene saves editable terrain and spike bodies with TileMap collision disabled
+PASS: Ground polygons belong to the saved scene
+PASS: Standalone Desert opens its guide without an unearned Castle passkey
+PASS: Desert preview uses the authored terrain without its collisions
+PASS: The preview uses a private copy of the real quicksand material
+PASS: Page flip locks extra clicks and teaches the stronger galloping attack
+PASS: Closing the first guide resumes play and starts the book flight
+PASS: The tome shows its Alt shortcut
+PASS: Alt reopens the last tutorial page
+PASS: Quicksand preview holds the horse at the bank
+PASS: The preview reins in on the authored right bank facing the pool
+PASS: Quicksand preview reaches a rearing frame outside the run clip
+PASS: Looping from the rear into the run resyncs the mounted spear
+PASS: Physics uses the edited bank polygon at runtime
+PASS: Desert health and tutorial HUD do not overlap
+PASS: Mounted Pabuji spawns on solid terrain
+PASS: Horse climbs the rocky ramp without jumping
+PASS: Mounted jump leaves the ground
+PASS: Jump produces one takeoff event and dust feedback
+PASS: Falling returns horse and rider to the starting bank
+PASS: The saved spike body is marked lethal
+PASS: The exposed test spike has a saved collider
+PASS: Passing above spikes does not kill the rider
+PASS: Spike death shows a visible hit reaction and locks controls
+PASS: Spike impact triggers bounded camera shake
+PASS: Repeated spike contact cannot restart the death sequence
+PASS: Checkpoint reset is covered by the death fade
+PASS: Spike death respawns the horse and rider at the start
+PASS: Respawn restores the scene and clears the death effects
+PASS: Respawn clears shake, deformation and dust
+PASS: Reduced motion disables camera shake
+PASS: The mounted horse can ride under the low overhang
+PASS: The horse cannot jump directly under the overhang
+PASS: On-foot Pabuji also hits the underside with his upper body
+PASS: Reaching the end does not bypass the lever ending
+PASS: Lever and cage sequence complete the level
+DESERT CHECKS: 0 failure(s), final position (4030.0, -96.00391)

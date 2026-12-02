@@ -35,6 +35,7 @@ func _ready() -> void:
 	var key: Label = make_label("E")
 	key.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	badge.add_child(key)
+	key.minimum_size_changed.connect(_fit_content.call_deferred)
 	row.add_child(badge)
 	caption = make_label("Hear Betal")
 	caption.name = "Caption"

@@ -64,6 +64,8 @@ func _is_interactive(control: Control) -> bool:
 	return false
 
 func _show_cursor() -> bool:
+	if _input_devices.controller_active:
+		return false
 	var tree := get_tree()
 	var scene := tree.current_scene
 	if scene == null or tree.paused:
@@ -82,3 +84,15 @@ func _show_cursor() -> bool:
 	# The HUD remains usable without keeping the pointer over the game world.
 	var hovered := get_viewport().gui_get_hovered_control()
 	return hovered is BaseButton
+
+func _exit_tree() -> void:
+	# Release native cursor textures while the rendering server is still alive.
+	for shape in [Input.CURSOR_ARROW, Input.CURSOR_POINTING_HAND, Input.CURSOR_CAN_DROP, Input.CURSOR_DRAG]:
+		Input.set_custom_mouse_cursor(null, shape)
+	applied_arrow = null
+	applied_hover = null
+
+# Resolve at runtime so preloaded scenes do not depend on autoload parse order.
+var _input_devices: Node:
+	get:
+		return (Engine.get_main_loop() as SceneTree).root.get_node("InputDevices")

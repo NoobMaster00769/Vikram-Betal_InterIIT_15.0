@@ -1,0 +1,16 @@
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+
+[godot_ai game_helper] registered mcp capture (debugger active=false, logger=true)
+PASS: Middle walkway now uses pagri behavior and artwork
+PASS: Stair patrol now uses helmet behavior and artwork
+PASS: Swapped guards use the authored patrol routes
+PASS: The sentry beneath the barrel uses helmet behavior and artwork
+PASS: The helmet sentry stays beneath the barrel and faces left
+PASS: No detection mark when unaware
+PASS: Initial suspicion shows one yellow exclamation
+PASS: Increasing suspicion shows two orange exclamations
+PASS: Caught threshold shows three red exclamations
+PASS: Caught marks remain visible during the caught animation
+PASS: Resting guard has no detection marks
+PASS: Retry clears exclamation marks
+CASTLE ALERT CHECKS: 0 failure(s)

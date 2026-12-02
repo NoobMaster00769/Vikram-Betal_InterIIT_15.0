@@ -21,6 +21,8 @@ func run() -> void:
 	root.add_child(level)
 	current_scene = level
 	level.tutorial.close_book()
+	while level.tutorial.closing:
+		await process_frame
 	await frames(20)
 	var player = level.player
 	player.toggle_mount()
@@ -68,8 +70,8 @@ func run() -> void:
 	check(enemy.collision_layer == 0, "Lethal damage immediately removes the bandit collision layer")
 	await frames(95)
 	check(enemy.defeated and enemy.visible and enemy.body_shape.disabled, "Dead mounted enemies remain visible and their collider is disabled")
-	check(is_instance_valid(enemy.loose_horse) and enemy.loose_horse.scale == Vector2.ONE and enemy.loose_horse.animation == &"idle" and is_instance_valid(enemy.fallen_rider), "Mounted defeat leaves a standing horse and fallen rider")
-	check(enemy.loose_horse.sprite_frames.get_frame_texture("idle",0).atlas.resource_path.contains("Dark-Wheat"), "The loose horse keeps its selected coat")
+	check(is_instance_valid(enemy.loose_horse) and enemy.loose_horse.scale == Vector2.ONE and enemy.loose_horse.animation == &"run" and is_instance_valid(enemy.fallen_rider), "Mounted defeat leaves an escaping horse and fallen rider")
+	check(enemy.loose_horse.sprite_frames.get_frame_texture("run",0).atlas.resource_path.contains("Dark-Wheat"), "The loose horse keeps its selected coat")
 	player.position = Vector2(72,-260)
 	player.velocity = Vector2.ZERO
 	await frames(8)

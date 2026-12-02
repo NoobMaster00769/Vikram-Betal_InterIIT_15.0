@@ -1,0 +1,15 @@
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+
+[godot_ai game_helper] registered mcp capture (debugger active=false, logger=true)
+PASS: Unmounted Pabuji leans gently on slopes, capped at 18 degrees
+PASS: Recoil moves Pabuji backwards without turning him during or after stun
+PASS: Lethal damage immediately removes the bandit collision layer
+PASS: Dead mounted enemies remain visible and their collider is disabled
+PASS: Mounted defeat leaves an escaping horse and fallen rider
+PASS: The loose horse keeps its selected coat
+PASS: Pabuji walks through a defeated enemy without an invisible barrier
+PASS: Checkpoint reset restores the live collider and removes defeat visuals
+PASS: Foot bandits hold the last death frame instead of disappearing
+PASS: Mounted bandit pursues briefly, then idles on dry ground
+PASS: Knockback toward quicksand leaves the bandit horse on the bank
+DESERT POLISH: 0 failure(s)

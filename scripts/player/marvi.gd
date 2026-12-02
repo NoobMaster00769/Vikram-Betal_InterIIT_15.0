@@ -29,12 +29,13 @@ func _ready() -> void:
 	rng.seed = 93
 
 func _physics_process(delta: float) -> void:
-	sneaking = Input.is_physical_key_pressed(KEY_SHIFT)
+	sneaking = Input.is_action_pressed("player_sneak")
 	if hidden_in_cover and (Input.get_axis("vikram_left","vikram_right") != 0 or Input.is_action_just_pressed("vikram_jump")):
 		set_hidden(false)
 	action_left = maxf(0,action_left-delta) if not caught_animation else 10.0
 	if is_instance_valid(takedown_target) and not takedown_contact and action_left <= 0.30:
 		takedown_contact = true
+		_input_devices.pulse("hit")
 		takedown_target.knock_down()
 		_play_sound("land",-25)
 	if action_left <= 0:
@@ -84,6 +85,7 @@ func perform_interaction(direction: float) -> void:
 
 func play_caught() -> void:
 	set_hidden(false)
+	_input_devices.pulse("hurt")
 	caught_animation = true
 	takedown_target = null
 	action_clip = &"caught"

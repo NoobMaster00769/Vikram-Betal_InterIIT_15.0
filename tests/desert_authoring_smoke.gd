@@ -54,6 +54,8 @@ func run() -> void:
 	root.add_child(empty)
 	current_scene = empty
 	empty.tutorial.close_book()
+	while empty.tutorial.closing:
+		await process_frame
 	check(empty.bandits.is_empty(), "Zero counts create an empty desert without fallback enemies")
 	await frames(20)
 	var player = empty.player

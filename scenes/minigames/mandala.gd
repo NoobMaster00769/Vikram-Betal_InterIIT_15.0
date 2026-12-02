@@ -134,6 +134,14 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
+	_stick_wait = maxf(0, _stick_wait - delta)
+	if is_instance_valid(board_area) and board_area.has_focus() and _input_devices.controller_active and not solved and not busy and not _closed and _stick_wait <= 0:
+		var step := Vector2i(int(Input.is_action_pressed("ui_right")) - int(Input.is_action_pressed("ui_left")), int(Input.is_action_pressed("ui_down")) - int(Input.is_action_pressed("ui_up")))
+		if step != Vector2i.ZERO:
+			_selected_cell = Vector2i(clampi(_selected_cell.x + step.x, 0, grid_size - 1), clampi(_selected_cell.y + step.y, 0, grid_size - 1))
+			_keyboard_selection = true
+			_stick_wait = 0.19
+			tile_overlay.queue_redraw()
 	var redraw := false
 	for i in _glow.size():
 		if _glow[i] <= 0: continue
@@ -444,7 +452,9 @@ func _scramble() -> void:
 
 func _on_board_input(event: InputEvent) -> void:
 	if solved or busy: return
-	if event is InputEventKey:
+	if event is InputEventJoypadButton or event is InputEventJoypadMotion or event is InputEventAction:
+		if _handle_board_controller(event): board_area.accept_event()
+	elif event is InputEventKey:
 		if _handle_board_key(event): board_area.accept_event()
 	elif event is InputEventMouseMotion:
 		_hover_cell = _cell_from_position(event.position)
@@ -492,6 +502,7 @@ func _cell_from_position(pos: Vector2) -> Vector2i:
 func _rotate_tile(index: int, direction: int) -> void:
 	if index < 0 or index >= tile_nodes.size() or busy or solved or _closed: return
 	if tile_steps[index] == 0: return
+	_input_devices.pulse("select")
 	tile_steps[index] = posmod(tile_steps[index] + direction, 4)
 	if tile_steps[index] != 0:
 		_set_feedback("Follow the lines into the next tile.", MUTED)
@@ -564,6 +575,7 @@ func _check_win() -> void:
 	for step in tile_steps:
 		if step != 0:
 			return
+	_input_devices.pulse("success")
 	solved = true
 	_solved_glow = SOLVED_GLOW_REST if _reduced_motion() else 1.0
 	tile_overlay.queue_redraw()
@@ -744,6 +756,13 @@ func _panel_style(fill: Color, border: Color, width: int, radius: int, margin: i
 
 
 func _input(event: InputEvent) -> void:
+	if is_visible_in_tree() and not _closed and event is InputEventJoypadButton and _input_devices.accepts(event):
+		if event.is_action_pressed("puzzle_rules"):
+			_set_reference_open(not reference_open)
+			get_viewport().set_input_as_handled()
+		elif event.is_action_pressed("ui_cancel"):
+			close_book()
+			get_viewport().set_input_as_handled()
 	if OS.is_debug_build() and is_visible_in_tree() and event is InputEventKey and event.pressed and not event.echo and (event.keycode == KEY_F2 or event.physical_keycode == KEY_F2):
 		get_viewport().set_input_as_handled()
 		_dev_solve()
@@ -813,3 +832,28 @@ func close_book() -> void:
 func _stop_turn_audio() -> void:
 	for cue in _turn_audio:
 		cue.stop()
+
+func _handle_board_controller(event: InputEvent) -> bool:
+	if not _input_devices.accepts(event) or solved or busy or _closed: return false
+	var step := Vector2i.ZERO
+	if event.is_action_pressed("ui_left"): step = Vector2i.LEFT
+	elif event.is_action_pressed("ui_right"): step = Vector2i.RIGHT
+	elif event.is_action_pressed("ui_up"): step = Vector2i.UP
+	elif event.is_action_pressed("ui_down"): step = Vector2i.DOWN
+	elif event.is_action_pressed("ui_accept"): _rotate_tile(_selected_cell.y * grid_size + _selected_cell.x, 1)
+	elif event.is_action_pressed("puzzle_reverse") and allow_counter_clockwise: _rotate_tile(_selected_cell.y * grid_size + _selected_cell.x, -1)
+	else: return false
+	if step != Vector2i.ZERO:
+		if _stick_wait > 0: return true
+		_stick_wait = 0.19
+	_selected_cell = Vector2i(clampi(_selected_cell.x + step.x, 0, grid_size - 1), clampi(_selected_cell.y + step.y, 0, grid_size - 1))
+	_keyboard_selection = true
+	tile_overlay.queue_redraw()
+	return true
+
+var _stick_wait := 0.0
+
+# Resolve at runtime so preloaded scenes do not depend on autoload parse order.
+var _input_devices: Node:
+	get:
+		return (Engine.get_main_loop() as SceneTree).root.get_node("InputDevices")

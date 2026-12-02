@@ -45,7 +45,7 @@ func run_checks() -> void:
 			await RenderingServer.frame_post_draw
 			root.get_texture().get_image().save_png("user://betal-judgment-preview.png")
 		await create_timer(2.1).timeout
-		check(encounter.phase == "question" and paused, "Death fades into the same question retry")
+		check(encounter.phase == "question" and not player.control_enabled, "Death fades into the same question retry")
 		check(not forest.has_node("BetalJudgment") and player.sprite.visible, "Death effect is cleaned up and original sprite restored")
 		check(player.global_position.distance_to(encounter.question_checkpoint) < 0.1, "Retry restores the question checkpoint")
 		check(player.carrying_betal and player.sprite.animation == &"Idle", "Betal and idle animation survive the retry")

@@ -1,0 +1,38 @@
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+
+[godot_ai game_helper] registered mcp capture (debugger active=false, logger=true)
+PASS: Bridge deck has authored collision along all planks
+PASS: Hell opens its tutorial on entry
+PASS: The preview copies the Hell scene's Tree Behind layer
+PASS: The preview renders the actual Hell terrain without running its collisions
+PASS: Preview 1 aligns Nachiketa’s feet with the action
+PASS: Preview 2 aligns Nachiketa’s feet with the action
+PASS: Preview 3 aligns Nachiketa’s feet with the action
+PASS: The shared turn opens the guardian lesson
+PASS: The closed tome flies into the HUD
+PASS: Alt reopens the Hell tutorial
+PASS: The free tip dips under Vikram's weight
+PASS: The tip's artwork and collision dip together
+PASS: The ledge stays anchored to the wall
+PASS: The middle ledge dips at its free left tip
+PASS: The middle ledge's artwork and collision dip together
+PASS: The middle ledge stays anchored on the right
+PASS: The middle ledge retains its mirrored tile artwork
+PASS: Jungle spring drives the bridge artwork and colliders
+PASS: Player lands on and follows the curved deck
+PASS: Player weight produces bounded spring sag
+PASS: Jumping releases the deck and starts its rebound
+PASS: Player lands back on the moving bridge
+PASS: Player walks across the sagging span without falling through seams
+PASS: Bridge supports travel in reverse
+PASS: Unloaded bridge settles back to its painted shape
+PASS: The ledge tip returns to its resting height
+PASS: The middle ledge tip rebounds to its resting height
+PASS: Current jungle scene still builds both original bridges
+PASS: Jungle bridge retains its original support and spring response
+PASS: Jungle bridge still settles after unloading
+HELL BRIDGE: 0 failures
+WARNING: 1 RID of type "CanvasItem" was leaked.
+   at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2733)
+WARNING: 5 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)

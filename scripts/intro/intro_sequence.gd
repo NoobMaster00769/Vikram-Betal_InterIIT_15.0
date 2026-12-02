@@ -63,6 +63,7 @@ var cut_index: int = -1
 var cut_start: float = 0.0
 
 func _ready() -> void:
+	_input_devices.controllers_changed.connect(_reset_device_hold)
 	# Load gameplay in the background so the opening shot can draw immediately.
 	if not loop_capture and not next_scene_path.is_empty() and ResourceLoader.exists(next_scene_path):
 		next_scene_requested = ResourceLoader.load_threaded_request(next_scene_path, "PackedScene") == OK
@@ -445,7 +446,7 @@ func _input(event: InputEvent) -> void:
 	if event is InputEventKey and not event.echo:
 		code = "key:%d" % event.physical_keycode
 		pressed = event.pressed
-	elif event is InputEventJoypadButton:
+	elif event is InputEventJoypadButton and _input_devices.accepts(event) and event.button_index == JOY_BUTTON_A:
 		code = "pad:%d:%d" % [event.device, event.button_index]
 		pressed = event.pressed
 	elif event is InputEventMouseButton and event.button_index < MOUSE_BUTTON_WHEEL_UP:
@@ -464,3 +465,13 @@ func _notification(what: int) -> void:
 
 func _exit_tree() -> void:
 	builder.release()
+
+func _reset_device_hold() -> void:
+	held_inputs.clear()
+	skip_elapsed = 0.0
+	if is_instance_valid(skip_ring): skip_ring.progress = 0.0
+
+# Resolve at runtime so preloaded scenes do not depend on autoload parse order.
+var _input_devices: Node:
+	get:
+		return (Engine.get_main_loop() as SceneTree).root.get_node("InputDevices")

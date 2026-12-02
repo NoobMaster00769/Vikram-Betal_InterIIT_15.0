@@ -23,6 +23,8 @@ func run() -> void:
 	current_scene = forest
 	await process_frame
 	forest.tutorial_hud.book.close_book()
+	while forest.tutorial_hud.book.closing:
+		await process_frame
 	forest.set_physics_process(false)
 	encounter = forest.get_node("BetalTreeEncounter")
 	encounter.set_physics_process(false)
@@ -41,6 +43,8 @@ func run() -> void:
 		return
 	hell.set_physics_process(false)
 	hell.tutorial.close_book()
+	while hell.tutorial.closing:
+		await process_frame
 	check(not forest.is_inside_tree(), "Forest is retained outside the tree without active collisions")
 	check(is_instance_valid(hell.boat) and hell.boat_prompt != null, "Boat and paper interaction prompt are present")
 	check(not hell.try_board_boat(), "Boat cannot bypass unfinished guardian challenges")
@@ -72,12 +76,12 @@ func run() -> void:
 	check(encounter.nachiketa_hell_completed and encounter.cutscene.sequence_id == "nachiketa_mid", "Existing middle cutscene, including its ending, follows hell")
 	check(encounter.stories[0].sequences.size() == 2, "Cutscene sequence content remains unchanged")
 	finish_sequence("nachiketa_mid")
-	check(encounter.phase == "question_invitation" and paused, "Nachiketa ending waits for Betal's invitation before the question")
+	check(encounter.phase == "question_invitation" and not forest.player.control_enabled, "Nachiketa ending waits for Betal's invitation before the question")
 	check(encounter.question_panel.dialogue_box.visible and not encounter.question_panel.question_page.visible and encounter.question_panel.response.text == "Now answer the question, king.", "Nachiketa uses the same Betal invitation dialogue as Marvi")
 	await create_timer(0.7).timeout
 	encounter.question_panel.finish_verdict()
 	await process_frame
-	check(encounter.phase == "question" and paused, "Continuing Betal's invitation opens the original question")
+	check(encounter.phase == "question" and not forest.player.control_enabled, "Continuing Betal's invitation opens the original question")
 	var correct: int = int(encounter.stories[0].correct_choice)
 	encounter._on_answer(1 - correct)
 	await create_timer(0.7).timeout

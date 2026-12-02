@@ -1,0 +1,28 @@
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+
+[godot_ai game_helper] registered mcp capture (debugger active=false, logger=true)
+PASS: Nearby Marvi raises suspicion much faster than distant Marvi
+PASS: Guard interrupts patrol to investigate a clear sighting
+PASS: Alert memory cannot detect Marvi behind the visible cone
+PASS: Scaled guard cannot detect beyond the drawn cone's far edge, even when alerted
+PASS: Marvi below the visible cone is not detected
+PASS: Marvi above the visible cone is not detected
+PASS: Left-facing cone detects Marvi inside its visible area
+PASS: Left-facing cone obeys the same scaled range
+PASS: Unaware guards allow a quiet rear approach
+PASS: Cover protects Marvi even at close range
+PASS: Proximity does not catch Marvi on another floor
+PASS: An active rear takedown is not interrupted by contact detection
+PASS: A wall blocks detection even while the guard remembers Marvi
+PASS: Visible cone stops at the front of the wall
+PASS: Guard eventually calms down after losing sight
+PASS: Close detection cannot catch through a wall
+PASS: A cone starting inside a wall cannot see out through it
+PASS: Sustained nearby sight catches Marvi before she reaches contact distance
+PASS: Walking close in front triggers a catch immediately
+PASS: Rear proximity cannot catch Marvi outside the visible cone
+CASTLE DETECTION CHECKS: 0 failure(s)
+WARNING: 5 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 2 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)

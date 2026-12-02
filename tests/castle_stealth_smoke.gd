@@ -34,6 +34,8 @@ func run_checks() -> void:
 	await scene_changed
 	level = current_scene
 	level.tutorial.close_book()
+	while level.tutorial.closing:
+		await process_frame
 	await frames(30)
 	player = level.player
 	check(player.is_on_floor() and absf(player.position.y+723)<2 and absf(player.position.x-400)<1,"Top spawn stands on the painted floor without sideways ejection")

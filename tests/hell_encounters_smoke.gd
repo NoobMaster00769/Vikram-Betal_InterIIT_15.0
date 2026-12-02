@@ -51,6 +51,8 @@ func run() -> void:
 	level = load("res://Levels/hell_level.tscn").instantiate()
 	root.add_child(level)
 	level.tutorial.close_book()
+	while level.tutorial.closing:
+		await process_frame
 	await physics_frame
 	await physics_frame
 	level.set_physics_process(false)
@@ -134,7 +136,7 @@ func run() -> void:
 	await create_timer(0.7).timeout
 	check(level.active_index == 1 and level.guardians[0].cleared, "Mandala success unlocks only first guardian")
 	check(level.phase == "night_cycle" and level.night_cycle.visible and paused and not level.player.control_enabled, "Moon cutaway keeps the world and player paused after puzzle success")
-	check(level.night_cycle.get_node("SkipHint").text == "HOLD ANY KEY OR LEFT CLICK TO SKIP", "Night cycle advertises the new skip control")
+	check(level.night_cycle.get_node("SkipHint").text == "HOLD ANY KEY TO SKIP", "Night cycle advertises the new skip control")
 	var hold_key := InputEventKey.new()
 	hold_key.keycode = KEY_SPACE
 	hold_key.pressed = true
@@ -165,10 +167,15 @@ func run() -> void:
 	await open_guardian()
 	check(level.minigame.has_method("_press_lane"), "Second challenge is rhythm")
 	level.minigame._start_round()
-	for cue in level.minigame.notes.slice(0, 8):
-		level.minigame._advance(cue.time)
-		level.minigame._judge(cue.lane)
-	level.minigame._advance(level.minigame.sequence_duration)
+	for stage in range(3):
+		for cue in level.minigame.notes:
+			level.minigame._advance(cue.time)
+			level.minigame._judge(cue.lane)
+			if cue.hold:
+				level.minigame._advance(float(cue.time) + float(cue.duration))
+		level.minigame._advance(level.minigame.sequence_duration)
+		level.minigame.timeline.finished.emit()
+		if stage < 2: level.minigame.primary.pressed.emit()
 	check(not level.minigame.primary.visible and level.minigame.success_prompt.visible, "Rhythm opens Continue after a pass")
 	level.minigame.continue_button.pressed.emit()
 	await create_timer(0.7).timeout
