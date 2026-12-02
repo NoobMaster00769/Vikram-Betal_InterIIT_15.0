@@ -51,6 +51,7 @@ func play_cue(cue: Dictionary) -> void:
 		add_child(player)
 		tracks[key] = player
 	player.set_meta("path", path)
+	player.set_meta("audio_source_path", path)
 	player.stream = stream
 	var bus: String = str(cue.get("bus", "Master"))
 	player.bus = bus if AudioServer.get_bus_index(bus) >= 0 else "Master"

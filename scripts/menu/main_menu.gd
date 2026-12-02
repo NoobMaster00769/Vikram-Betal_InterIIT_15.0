@@ -19,6 +19,8 @@ var serif: Font = preload("res://assets/menu/fonts/GrenzeGotisch.ttf")
 var pixel: Font = preload("res://assets/menu/fonts/PixelifySans.ttf")
 var busy := true
 var paper_sound: AudioStreamPlayer
+var select_sound: AudioStreamPlayer
+var _last_sound_button: WeakRef
 var frame_cache: Dictionary = {}
 const PACK := "res://addons/Super Asset Bundle #2 - Adventure Time v1.5/"
 const ANIM := PACK + "Updated Paper Book/Sprites/Inventory Book/"
@@ -27,7 +29,13 @@ var modal: Control
 
 func _ready() -> void:
 	_input_devices.device_changed.connect(_sync_menu_highlights)
+	select_sound = AudioStreamPlayer.new()
+	select_sound.name = "MenuSelectSound"
+	select_sound.stream = preload("res://assets/menu/sounds/menu_press.wav")
+	select_sound.volume_db = 6.0
+	add_child(select_sound)
 	if not pause_mode:
+		_raga_music().play_bed()
 		ResourceLoader.load_threaded_request(INTRO_PATH, "PackedScene")
 	if has_node("MenuCanvas"):
 		await _ready_baked()
@@ -79,6 +87,10 @@ func _ready() -> void:
 	busy = false
 	_focus_page()
 
+func _exit_tree() -> void:
+	if not pause_mode and is_inside_tree():
+		_raga_music().stop_bed()
+
 func _ready_baked() -> void:
 	canvas = $MenuCanvas
 	book = $MenuCanvas/AnimatedBook
@@ -87,6 +99,7 @@ func _ready_baked() -> void:
 	if pause_mode:
 		_configure_pause_spreads()
 	for button: Button in canvas.find_children("*", "Button", true, false):
+		_connect_hover_sound(button)
 		if not button.has_meta("menu_action"):
 			continue
 		var action: String = button.get_meta("menu_action")
@@ -448,6 +461,7 @@ func _resolution_selector() -> void:
 	resolution.item_selected.connect(func(index: int):
 		Preferences.set_value("resolution", choices[index])
 	)
+	_connect_hover_sound(resolution)
 	page.add_child(resolution)
 
 func _toggle(title: String, key: String, y: float) -> void:
@@ -714,6 +728,7 @@ func _button(parent: Node, title: String, bounds: Rect2, action: Callable, _prim
 	return button
 
 func _wire_button(button: Button, marker: TextureRect, action: Callable) -> void:
+	_connect_hover_sound(button)
 	button.set_meta("menu_marker", marker)
 	button.focus_entered.connect(_sync_menu_highlights)
 	button.focus_exited.connect(marker.hide)
@@ -728,6 +743,25 @@ func _wire_button(button: Button, marker: TextureRect, action: Callable) -> void
 	button.pressed.connect(func():
 		if not busy: action.call()
 	)
+
+func _connect_hover_sound(button: Button) -> void:
+	if button.has_meta("menu_hover_sound_connected"):
+		return
+	button.set_meta("menu_hover_sound_connected", true)
+	button.mouse_entered.connect(_select_sound_button.bind(button))
+	button.focus_entered.connect(_select_sound_button.bind(button))
+
+func _select_sound_button(button: Button) -> void:
+	if busy or button.disabled or not button.is_visible_in_tree():
+		return
+	if _last_sound_button != null and _last_sound_button.get_ref() == button:
+		return
+	_last_sound_button = weakref(button)
+	_play_select_sound()
+
+func _play_select_sound() -> void:
+	if is_instance_valid(select_sound):
+		select_sound.play()
 
 func _sync_menu_highlights() -> void:
 	if not is_inside_tree() or not is_instance_valid(canvas): return
@@ -946,6 +980,7 @@ func _controller_option(parent: Control, title: String, y: float) -> OptionButto
 	option.get_popup().add_theme_font_override("font", pixel)
 	option.get_popup().add_theme_font_size_override("font_size", 24)
 	parent.add_child(option)
+	_connect_hover_sound(option)
 	return option
 
 func _controller_choice(parent: Control, title: String, key: String, choices: Array, y: float) -> void:
@@ -1020,3 +1055,12 @@ func _input(event: InputEvent) -> void:
 	var direction := -1 if event.button_index == JOY_BUTTON_LEFT_SHOULDER else 1
 	settings_tab = categories[posmod(categories.find(settings_tab) + direction, categories.size())]
 	_show("Settings")
+
+# Resolve at runtime so a newly added autoload does not break loaded scripts.
+func _raga_music() -> Node:
+	var music := get_tree().root.get_node_or_null("AncientRagaMusic")
+	if music == null:
+		music = preload("res://scripts/menu/ancient_raga_music.gd").new()
+		music.name = "AncientRagaMusic"
+		get_tree().root.add_child(music)
+	return music

@@ -1,7 +1,7 @@
 @tool
 extends EditorInspectorPlugin
 func _can_handle(object: Object) -> bool:
- return object is Node and object.get_script() != null and object.get_script().resource_path == "res://scripts/scene_audio_settings.gd"
+ return object is Node and object.get_script() != null and object.get_script().resource_path in ["res://scripts/scene_audio_settings.gd", "res://scripts/background_music_settings.gd"]
 func _parse_property(_object: Object, type: Variant.Type, name: String, _hint: PropertyHint, _hint_text: String, _usage: int, _wide: bool) -> bool:
  if type != TYPE_FLOAT or not (name.ends_with("_volume_db") or name.begins_with("additional_sounds/") or name == "new_sound_preview_base_db"):
   return false

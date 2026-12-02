@@ -25,6 +25,7 @@ Preferences="*res://scripts/menu/preferences.gd"
 InputDevices="*res://scripts/menu/input_devices.gd"
 PauseMenu="*res://scripts/menu/pause_menu.gd"
 GameplayCursor="*res://scripts/menu/gameplay_cursor.gd"
+AncientRagaMusic="*res://scripts/menu/ancient_raga_music.gd"
 ThunderAmbience="*res://scripts/menu/thunder_ambience.gd"
 _mcp_game_helper="*res://addons/godot_ai/runtime/game_helper.gd"
 

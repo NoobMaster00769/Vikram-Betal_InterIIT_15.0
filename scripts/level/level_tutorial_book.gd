@@ -149,6 +149,7 @@ func open_book() -> void:
 	opened_frame = Engine.get_process_frames()
 	if visible or closing:
 		return
+	_raga_music().play_bed()
 	get_node("TutorialCloseHint").show()
 	paper_sound.stream = preload("res://assets/menu/sounds/paper.wav")
 	paper_sound.volume_db = -8
@@ -225,6 +226,7 @@ func _finish_closing() -> void:
 	_restore_pause()
 	closing = false
 	locked = false
+	_raga_music().stop_bed()
 	closed.emit()
 
 func _restore_pause() -> void:
@@ -234,6 +236,7 @@ func _restore_pause() -> void:
 
 func _exit_tree() -> void:
 	_restore_pause()
+	_raga_music().stop_bed()
 
 func _input(event: InputEvent) -> void:
 	if visible and event.is_action_released("tutorial_book"):
@@ -270,3 +273,12 @@ func _input(event: InputEvent) -> void:
 
 func _unhandled_key_input(_event: InputEvent) -> void:
 	pass
+
+# Resolve at runtime so a newly added autoload does not break loaded scripts.
+func _raga_music() -> Node:
+	var music := get_tree().root.get_node_or_null("AncientRagaMusic")
+	if music == null:
+		music = preload("res://scripts/menu/ancient_raga_music.gd").new()
+		music.name = "AncientRagaMusic"
+		get_tree().root.add_child(music)
+	return music

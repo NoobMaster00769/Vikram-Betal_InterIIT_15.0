@@ -45,6 +45,7 @@ func play_cue(cue: Dictionary) -> void:
 		(stream as AudioStreamMP3).loop = bool(cue.get("loop", false))
 	elif stream is AudioStreamWAV:
 		(stream as AudioStreamWAV).loop_mode = AudioStreamWAV.LOOP_FORWARD if cue.get("loop", false) else AudioStreamWAV.LOOP_DISABLED
+	player.set_meta("audio_source_path", path)
 	player.stream = stream
 	var bus: String = str(cue.get("bus", "Master"))
 	player.bus = bus if AudioServer.get_bus_index(bus) >= 0 else "Master"

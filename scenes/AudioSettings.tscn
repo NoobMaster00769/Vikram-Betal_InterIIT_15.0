@@ -1,10 +1,11 @@
 [gd_scene format=3 uid="uid://1xi107dbba8d"]
 
 [ext_resource type="Script" uid="uid://bf1o1sxjsgvt0" path="res://scripts/scene_audio_settings.gd" id="1"]
+[ext_resource type="Script" uid="uid://dl2w60vsh28jw" path="res://scripts/background_music_settings.gd" id="2_music"]
 
 [node name="AudioSettings" type="Node" unique_id=1171506508]
 script = ExtResource("1")
-selected_preview_sound_path = "res://assets/audio/combat/tantrik_charge_boom.wav"
+selected_preview_sound_path = "res://assets/audio/combat/tantrik_staff_ground_slam.wav"
 preview_sound = 24
 master_volume_db = -0.5
 jump_volume_db = 1.0
@@ -45,3 +46,15 @@ guard_footsteps_volume_db = -1.5
 lever_volume_db = 0.5
 guard_knockdown_volume_db = 2.0
 marvi_alert_groan_volume_db = -1.0
+
+[node name="BackgroundMusic" type="Node" parent="." unique_id=561772784]
+script = ExtResource("2_music")
+audio_category = 1
+additional_sound_volumes_db = {
+"res://assets/menu/sounds/ancient_raga_bed.wav": 6.5
+}
+selected_preview_sound_path = "res://assets/menu/sounds/ancient_raga_bed.wav"
+preview_sound = 2
+other_music_volume_db = 0.5
+forest_music_volume_db = -60.0
+boss_chant_volume_db = 14.0
