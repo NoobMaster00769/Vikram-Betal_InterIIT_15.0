@@ -40,7 +40,9 @@
       "source_url": "https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100748",
       "license_url": "https://creativecommons.org/licenses/by/4.0/",
       "source_tracks": [
-        "At Rest"
+        "Intrepid",
+        "At Rest",
+        "Five Armies"
       ]
     }
   },
@@ -1022,7 +1024,7 @@
           "color": "#3FD0C9"
         }
       ],
-      "score_time": 12.125
+      "score_time": 12.425
     },
     {
       "id": "B3",
@@ -1544,7 +1546,7 @@
           "fade_out": 0.4
         }
       ],
-      "score_time": 23.2244
+      "score_time": 23.5244
     },
     {
       "id": "B4",
@@ -1827,7 +1829,7 @@
           "fade_in": 0.4
         }
       ],
-      "score_time": 35.2049
+      "score_time": 35.5049
     }
   ]
 }

@@ -15820,8 +15820,8 @@ position = Vector2(183, -2)
 
 [node name="Final Boss" parent="." unique_id=1417012003 instance=ExtResource("15_e43vl")]
 position = Vector2(-741, -42)
-animation = &"attack"
-frame_progress = 0.6625261
+frame = 5
+frame_progress = 0.4116359
 
 [node name="Skeleton Summon" parent="." unique_id=1480063657 instance=ExtResource("16_06nms")]
 position = Vector2(-715.5, -17)

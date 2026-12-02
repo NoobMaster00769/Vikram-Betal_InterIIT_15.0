@@ -141,9 +141,9 @@
           },
           {
             "id": "music_credit_cinematics",
-            "text": "MUSIC \u2014 THE JOURNEY\nRitual / Night of Chaos\nLightless Dawn / Intrepid / At Rest\nKevin MacLeod (incompetech.com)",
+            "text": "MUSIC \u2014 THE JOURNEY\nRitual / Night of Chaos\nLightless Dawn / Intrepid / At Rest\nFive Armies / Exotic Battle / The Descent\nKevin MacLeod (incompetech.com)",
             "font_size": 30,
-            "height": 200,
+            "height": 245,
             "gap": 70
           },
           {
@@ -173,7 +173,7 @@
           }
         ]
       },
-      "score_time": 47.8049
+      "score_time": 48.1049
     }
   ]
 }

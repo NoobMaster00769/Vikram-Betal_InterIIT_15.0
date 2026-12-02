@@ -55,7 +55,8 @@
 	  "fade_out": 1.8,
 	  "crossfade": 1.2,
 	  "source_tracks": [
-	    "Ritual"
+	    "Ritual",
+	    "Night of Chaos"
 	  ]
 	}
   },
