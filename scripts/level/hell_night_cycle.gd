@@ -44,6 +44,7 @@ class CelestialBody extends Node2D:
 				draw_rect(Rect2(point, Vector2.ONE), tint)
 
 func _ready() -> void:
+	add_to_group("cursor_overlay")
 	name = "GuardianNightCycle"
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)

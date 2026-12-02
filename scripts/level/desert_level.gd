@@ -169,6 +169,7 @@ func _build_transition() -> void:
 func _build_quicksand_notice(layer: CanvasLayer) -> void:
 	_quicksand_notice = CenterContainer.new()
 	_quicksand_notice.name = &"QuicksandFailure"
+	_quicksand_notice.add_to_group("cursor_overlay")
 	_quicksand_notice.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	layer.add_child(_quicksand_notice)
 	_quicksand_notice.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)

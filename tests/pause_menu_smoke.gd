@@ -31,6 +31,7 @@ func _run() -> void:
 	var reduced_before: bool = preferences.values.reduced_motion
 	preferences.values.reduced_motion = true
 	var pause := root.get_node("PauseMenu")
+	var cursor := root.get_node("GameplayCursor")
 	for path in ["mandala", "NachiketaRhythm", "chess"]:
 		var game: Control = load("res://scenes/minigames/%s.tscn" % path).instantiate()
 		paused = true
@@ -63,14 +64,17 @@ func _run() -> void:
 		if forest_hud != null:
 			tutorial = forest_hud.book
 		if tutorial != null and tutorial.visible:
+			check(cursor._show_cursor(), "The tutorial shows the cursor")
 			escape()
 			await frames()
 			check(not paused and not tutorial.visible, "Escape closes the entry guide before pausing " + path)
+		check(not cursor._show_cursor(), "Gameplay hides the cursor with the guide closed")
 		escape()
 		await frames()
 		check(paused and is_instance_valid(pause.menu), "Escape pauses " + path)
 		if not is_instance_valid(pause.menu):
 			continue
+		check(cursor._show_cursor(), "The pause menu shows the cursor")
 		var player: Node2D = current_scene.get("player")
 		var position_before := player.position
 		Input.action_press("vikram_right")
@@ -128,6 +132,7 @@ func _run() -> void:
 		escape()
 		await frames()
 		check(not paused and not is_instance_valid(pause.menu), "Escape resumes and removes the pause book")
+		check(not cursor._show_cursor(), "Returning to gameplay hides the cursor again")
 		paused = true
 		escape()
 		await frames()
@@ -172,6 +177,7 @@ func _run() -> void:
 	pause._return_to_menu()
 	await frames(20)
 	check(not paused and current_scene.scene_file_path == pause.MENU_PATH, "Returning to main menu releases the pause")
+	check(cursor._show_cursor(), "The main menu shows the cursor")
 	check(not is_instance_valid(coordinator) and not is_instance_valid(retained_forest), "Returning releases the detached forest and its tale coordinator")
 	preferences.values.reduced_motion = true
 	await frames(30)

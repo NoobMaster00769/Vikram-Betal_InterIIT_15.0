@@ -21,6 +21,7 @@ var carried_score: Node
 var carry_target: String = ""
 
 func _ready() -> void:
+	add_to_group("cursor_overlay")
 	layer = 100
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	visible = false

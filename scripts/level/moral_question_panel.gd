@@ -25,6 +25,7 @@ var verdict_mode: bool = false
 var speaker: Label
 
 func _ready() -> void:
+	add_to_group("cursor_overlay")
 	name = "BetalQuestion"
 	size = Vector2(1920,1080)
 	mouse_filter = Control.MOUSE_FILTER_STOP

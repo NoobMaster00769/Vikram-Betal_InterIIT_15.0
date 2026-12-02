@@ -10,7 +10,6 @@ const PLAYABLE := [
 ]
 var menu: Control
 var previous_focus: Control
-var previous_mouse_mode := Input.MOUSE_MODE_VISIBLE
 var previous_pause := false
 var paused_minigame: Control
 var minigame_process_mode: Node.ProcessMode
@@ -44,8 +43,6 @@ func open(game: Control = null) -> void:
 		return
 	previous_pause = get_tree().paused
 	previous_focus = get_viewport().gui_get_focus_owner()
-	previous_mouse_mode = Input.mouse_mode
-	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	paused_minigame = game
 	if game != null:
 		minigame_process_mode = game.process_mode
@@ -85,7 +82,6 @@ func resume() -> void:
 		if is_instance_valid(player):
 			player.stream_paused = false
 	paused_audio.clear()
-	Input.mouse_mode = previous_mouse_mode
 	if is_instance_valid(previous_focus) and previous_focus.is_inside_tree():
 		previous_focus.grab_focus()
 
@@ -109,4 +105,3 @@ func _leave_journey() -> void:
 			node.queue_free()
 	resume()
 	get_tree().paused = false
-	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
