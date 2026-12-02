@@ -1,5 +1,13 @@
 extends Node2D
 ## Desert-local dust, sword trails, hit sparks, sound and bounded camera feedback.
+const MOUNTED_EFFECTS := {
+	&"spear-normal": [preload("res://assets/pabuji/mounted_feedback/spear-normal.png"), 24.0, Vector2(12, 12)],
+	&"spear-heavy": [preload("res://assets/pabuji/mounted_feedback/spear-heavy.png"), 24.0, Vector2(12, 12)],
+	&"gallop-dust": [preload("res://assets/pabuji/mounted_feedback/gallop-dust.png"), 18.0, Vector2(20, 19)],
+	&"brake-dust": [preload("res://assets/pabuji/mounted_feedback/brake-dust.png"), 18.0, Vector2(20, 19)],
+}
+var mounted_shake_left := 0.0
+var mounted_shake_x := 0.0
 var player: CharacterBody2D
 var camera: Camera2D
 var shake: float = 0.0
@@ -12,6 +20,7 @@ var sound_index: int = 0
 
 func _ready() -> void:
 	z_index = 9
+	texture_filter = TEXTURE_FILTER_NEAREST
 	player = get_parent().player
 	camera = get_parent().camera
 	player.jumped.connect(_on_jump)
@@ -35,15 +44,25 @@ func _process(delta: float) -> void:
 	shake_clock += delta
 	shake = move_toward(shake, 0.0, delta * 11.0)
 	camera.offset = Vector2.ZERO if reduced_motion() else (Vector2(sin(shake_clock * 83.0), cos(shake_clock * 69.0)) * shake).round()
+	if mounted_shake_left > 0.0:
+		camera.offset = Vector2.ZERO
+		if not reduced_motion():
+			camera.offset.x = mounted_shake_x if mounted_shake_left > 0.06 else -signf(mounted_shake_x)
+		mounted_shake_left = maxf(0.0, mounted_shake_left - delta)
 
 func _physics_process(delta: float) -> void:
 	hoof_timer = maxf(0.0, hoof_timer - delta)
 	if player.dying or not player.water_zones.is_empty() or not player.is_on_floor() or absf(player.velocity.x) < 35.0:
 		return
+	if player.mounted and (reduced_motion() or player.horse_stop_left > 0.0 or player.hurt_left > 0.0):
+		return
 	if hoof_timer <= 0.0:
 		hoof_timer = 0.14 if player.mounted else 0.22
 		var direction := signf(player.velocity.x)
-		emit_dust(player.position + Vector2(-direction * 13, -2), 3, 16.0, Vector2(-direction, -0.5))
+		if player.mounted:
+			_mounted_effect(&"gallop-dust", player.global_position + Vector2(-direction * 9, -1), direction)
+		else:
+			emit_dust(player.position + Vector2(-direction * 13, -2), 3, 16.0, Vector2(-direction, -0.5))
 
 func add_shake(strength: float) -> void:
 	if not reduced_motion():
@@ -103,6 +122,7 @@ func clear_feedback() -> void:
 	combat_effects.clear()
 	queue_redraw()
 	shake = 0.0
+	mounted_shake_left = 0.0
 	camera.offset = Vector2.ZERO
 	hoof_timer = 0.0
 	if pose_tween != null:
@@ -111,14 +131,32 @@ func clear_feedback() -> void:
 	for dust in get_children():
 		dust.queue_free()
 
+func _mounted_effect(kind: StringName, at: Vector2, direction: float) -> void:
+	if combat_effects.size() >= 24:
+		return
+	var spec: Array = MOUNTED_EFFECTS[kind]
+	combat_effects.append({"kind": "mounted_atlas", "at": at.round(), "facing": direction,
+		"spec": spec, "age": 0.0, "life": 6.0 / float(spec[1])})
+
+func mounted_brake(at: Vector2, direction: float) -> void:
+	if not reduced_motion():
+		hoof_timer = 0.14
+		_mounted_effect(&"brake-dust", at + Vector2(13.0 * direction, -1), direction)
+
+func mounted_spear_hit(at: Vector2, direction: float, momentum: float) -> void:
+	var heavy := momentum >= 0.65
+	_mounted_effect(&"spear-heavy" if heavy else &"spear-normal", at, direction)
+	if not reduced_motion():
+		mounted_shake_x = -direction * (2.0 if heavy else 1.0)
+		mounted_shake_left = 0.095
+	_play_sound("hit", at, -14.0)
+
 func sword_swing(actor: CharacterBody2D) -> void:
 	if combat_effects.size() < 24:
 		combat_effects.append({"kind":"slash","at":actor.global_position+Vector2(actor.facing*6,-28 if actor.mounted else -23),"facing":actor.facing,"radius":33.0 if actor.mounted else 25.0,"age":0.0,"life":0.14})
 	_play_sound("swing",actor.global_position,-20.0)
 
-func spear_thrust(tip: Vector2, direction: Vector2) -> void:
-	if combat_effects.size() < 24:
-		combat_effects.append({"kind":"thrust","at":tip,"direction":direction,"age":0.0,"life":0.12})
+func spear_thrust(tip: Vector2, _direction: Vector2) -> void:
 	_play_sound("swing",tip,-20.0)
 
 func sword_ready(at: Vector2) -> void:
@@ -178,14 +216,21 @@ func _draw() -> void:
 		if effect.kind == "hay":
 			_draw_hay(effect)
 			continue
+		if effect.kind == "mounted_atlas":
+			var spec: Array = effect.spec
+			var frame := mini(5, int(effect.age * spec[1]))
+			var pivot: Vector2 = spec[2]
+			var facing: float = effect.facing
+			draw_set_transform(to_local(effect.at), 0.0, Vector2(facing, 1.0))
+			draw_texture_rect_region(spec[0], Rect2(-pivot, Vector2(32, 24)),
+				Rect2(frame * 32, 0, 32, 24))
+			draw_set_transform(Vector2.ZERO)
+			continue
 		var progress: float = effect.age / effect.life
 		var fade: float = 1.0-progress
 		var color := Color(1.0,0.86,0.58,fade)
 		var at: Vector2 = effect.at
-		if effect.kind == "thrust":
-			var thrust: Vector2 = effect.direction
-			draw_line(at - thrust * (8.0 - progress * 6.0), at + thrust * (2.0 + progress * 5.0), color, 1.0)
-		elif effect.kind == "slash":
+		if effect.kind == "slash":
 			var points := PackedVector2Array()
 			var base: float = 0.0 if effect.facing > 0.0 else PI
 			var start: float = base-1.1+progress*0.9

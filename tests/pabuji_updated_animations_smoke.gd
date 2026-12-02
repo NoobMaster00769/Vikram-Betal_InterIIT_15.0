@@ -23,7 +23,7 @@ func run() -> void:
 	scene.tutorial.close_book()
 	await frames(20)
 	var player = scene.player
-	var spear_sheets := {&"idle":"Idle", &"run":"Run", &"attack":"StabForwardRun", &"attack_idle":"StabForwardIdle"}
+	var spear_sheets := {&"idle":"RiderIdle", &"run":"RiderRun", &"recoil":"RiderRecoil", &"attack":"FrontalRun", &"attack_idle":"FrontalIdle", &"down":"DownwardRun", &"down_idle":"DownwardIdle"}
 	for animation in player.mounted_frames.get_animation_names():
 		var texture: AtlasTexture = player.mounted_frames.get_frame_texture(animation,0)
 		var expected_path := "res://assets/pabuji/updated/mounted/"
@@ -86,15 +86,44 @@ func run() -> void:
 	await frames(20)
 	check(target.health == 41, "The longer spear reaches 52 pixels and deals 34 damage once from a standstill")
 	target.health = 75
-	target.position.x = player.position.x + 108
+	check(player.mounted_spear_damage(0.0) == 34 and player.mounted_spear_damage(0.5) == 43
+		and player.mounted_spear_damage(1.0) == 51, "Momentum scales from 34 through 43 to 51 damage")
+	player.position = Vector2(2350, 94)
+	player.velocity = Vector2.ZERO
+	target.position = Vector2(2492, 96)
+	await frames(7)
 	Input.action_press("vikram_right")
-	await frames(11)
+	await frames(16)
 	player.start_attack()
 	for tick in range(60):
 		await frames(1)
 		if target.health < 75:
 			break
 	Input.action_release("vikram_right")
-	check(target.health == 27, "A galloping thrust deals 48 damage")
+	check(target.health == 24, "A full-speed thrust deals 51 damage")
+	player.respawn()
+	await frames(12)
+	player.facing = 1.0
+	target.position = player.position + Vector2(120, 0)
+	target.health = 75
+	Input.action_press("pabuji_aim_down")
+	player.start_attack()
+	Input.action_release("pabuji_aim_down")
+	check(player.sprite.animation == &"down_idle", "Holding down aims a stationary mounted thrust downward")
+	while player.sprite.frame < 4 and player.attack_left > 0.0:
+		await frames(1)
+	var tip: Vector2 = player._spear_art.tip_world(1.0)
+	target.position = tip + Vector2(18, 0)
+	check(not player._strike() and target.health == 75, "A downward strike misses outside the visible tip")
+	target.position = tip + Vector2(0, 2)
+	check(player._strike() and target.health == 41 and target.sprite.animation == &"recoil",
+		"A downward strike connects at its tip and triggers mounted recoil")
+	player.respawn()
+	await frames(8)
+	player.invulnerability = 0.0
+	player.take_damage(1, -1.0)
+	await frames(5)
+	check(player.sprite.animation == &"recoil" and not player._spear_art._drawing.is_empty(),
+		"Pabuji keeps his spear in hand while recoiling")
 	print("UPDATED PABUJI ANIMATIONS: %d failure(s)" % failures)
 	quit(1 if failures else 0)

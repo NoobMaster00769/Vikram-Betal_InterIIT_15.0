@@ -124,10 +124,10 @@ func run() -> void:
 	check(enemy.position.x - player.position.x > initial_gap, "A recovering bandit backs away from an incoming attack")
 	player.attack_left = 0.0
 	enemy.position = player.position + Vector2(38,0)
-	enemy.spawn_point = original_spawn
 	enemy.cooldown = 0
 	await frames(28)
 	check(player.health == 72, "Mounted bandit winds up and attacks Pabuji")
+	enemy.spawn_point = original_spawn
 	enemy.take_damage(100)
 	await frames(90)
 	check(enemy.defeated and enemy.visible and enemy.collision_layer == 0 and is_instance_valid(enemy.loose_horse), "Defeated mounted bandit leaves a visible non-blocking horse and rider")
