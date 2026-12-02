@@ -1,8 +1,16 @@
 [gd_scene format=3 uid="uid://cijfmu4un2nbm"]
 
 [ext_resource type="Script" uid="uid://dyblexqjcalb3" path="res://scenes/minigames/chess.gd" id="1_jqu8r"]
+[ext_resource type="AudioStream" path="res://assets/minigames/chess/move-self.mp3" id="2_move"]
+[ext_resource type="AudioStream" path="res://assets/minigames/chess/capture.mp3" id="3_capture"]
 
 [node name="chess" type="Control" unique_id=99451192]
 layout_mode = 3
 anchors_preset = 0
 script = ExtResource("1_jqu8r")
+
+[node name="MoveSound" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("2_move")
+
+[node name="CaptureSound" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("3_capture")

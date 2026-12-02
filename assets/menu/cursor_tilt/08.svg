@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 40 40"><g transform="rotate(-18.0 2 2)">
+  <!-- The nib at (2, 2) is the click point. -->
+  <path d="M3 4 7 17 12 15 16 23 22 28 29 30 28 23 23 16 15 12 17 7Z" fill="#17131b" fill-opacity=".45"/>
+  <path d="M2 2 6 15 10 12 14 20 20 25 27 27 26 20 21 13 13 10 15 6Z" fill="#302735" stroke="#302735" stroke-width="2" stroke-linejoin="round"/>
+  <path d="m3 3 4 10 3-3 3-3Z" fill="#eec980"/>
+  <path d="m11 10 4 9 6 5 5 2-2-6-4-6Z" fill="#c7a064"/>
+  <path d="m11 10 9 4 4 6 2 6-7-7Z" fill="#f0dbad"/>
+  <path d="m6 6 18 18m-3-8 4-1m0 6 5-1m-1 7 5-1" fill="none" stroke="#866346" stroke-width="1"/>
+  <path d="m11 9 3 3-2 2-3-3Z" fill="#853c2c"/>
+</g></svg>

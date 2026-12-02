@@ -181,6 +181,9 @@ var _dev_solving: bool = false
 
 var show_level_behind := false
 
+@onready var _move_sound: AudioStreamPlayer = $MoveSound
+@onready var _capture_sound: AudioStreamPlayer = $CaptureSound
+
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	add_to_group("pausable_minigame")
@@ -367,6 +370,9 @@ func _try_move(target: Vector2i) -> void:
 	if captured_index >= 0:
 		_enemies = remaining_enemies
 		_rebuild_board_state()
+		_capture_sound.play()
+	else:
+		_move_sound.play()
 
 	if target.y == 0:
 		_win()
@@ -431,6 +437,7 @@ func _enemy_take_turn() -> void:
 		_last_to = best_target
 		_enemies[best_enemy]["pos"] = best_target
 		_rebuild_board_state()
+		_move_sound.play()
 		queue_redraw()
 
 
