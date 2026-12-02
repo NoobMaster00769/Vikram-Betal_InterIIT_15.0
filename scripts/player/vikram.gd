@@ -185,7 +185,7 @@ func _physics_process(delta: float) -> void:
 			velocity.x = facing * run_speed
 			velocity.y += gravity * delta
 			move_and_slide()
-			sprite.flip_h = facing < 0.0
+			_update_sprite_facing()
 			sprite.speed_scale = 1.0
 			sprite.play("Run")
 		else:
@@ -332,10 +332,13 @@ func _clear_skid() -> void:
 	_skid_direction = 0.0
 	_skid_frame = -1
 
+func _update_sprite_facing() -> void:
+	sprite.flip_h = facing < 0
+
 func _update_animation() -> void:
 	if betal_transition or dash_left > 0.0:
 		return
-	sprite.flip_h = facing < 0
+	_update_sprite_facing()
 	var animation := "Idle"
 	if hurt_motion > 0 or invulnerability > 0.72:
 		animation = "Hit"

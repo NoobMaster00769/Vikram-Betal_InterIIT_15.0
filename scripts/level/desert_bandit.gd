@@ -49,6 +49,8 @@ var fallen_rider: AnimatedSprite2D
 var knockback_x: float = 0.0
 var hit_pause: float = 0.0
 var suppress_hit_flash := false
+var spear_flash_left := 0.0
+var spear_flash_strength := 0.0
 var hit_material: ShaderMaterial
 var grouped_on_foot := false
 var swing_reach := 0.0
@@ -124,6 +126,13 @@ func _time_mounted_windup() -> void:
 	var pose := frames.get_frame_texture(&"attack", MOUNTED_COMMITMENT_FRAME)
 	frames.set_frame(&"attack", MOUNTED_COMMITMENT_FRAME, pose, commitment_weight)
 
+func _process(delta: float) -> void:
+	if spear_flash_left <= 0.0:
+		return
+	spear_flash_left = maxf(0.0, spear_flash_left - delta)
+	var flash := 0.0 if get_parent().juice.reduced_motion() else spear_flash_strength * spear_flash_left / 0.08
+	hit_material.set_shader_parameter("flash", flash)
+
 func _physics_process(delta: float) -> void:
 	if defeated:
 		if not death_settled:
@@ -144,7 +153,8 @@ func _physics_process(delta: float) -> void:
 	sprite.speed_scale = 1.0
 	cooldown = maxf(0.0, cooldown - delta)
 	hurt_left = maxf(0.0, hurt_left - delta)
-	hit_material.set_shader_parameter("flash",0.0 if suppress_hit_flash else clampf((hurt_left-0.14)/0.08,0.0,0.85))
+	if not suppress_hit_flash:
+		hit_material.set_shader_parameter("flash",clampf((hurt_left-0.14)/0.08,0.0,0.85))
 	velocity.y = minf(600.0, velocity.y + 1100 * delta)
 	var offset: Vector2 = target.global_position - global_position
 	var active: bool = not target.dying and target.control_enabled and absf(offset.x) < detection_range and absf(offset.y) < 75
@@ -424,8 +434,12 @@ func take_damage(amount: int, direction: float = 0.0, spear_hit: bool = false, p
 		sprite.play(&"recoil")
 		sprite.set_frame_and_progress(0, 0.0)
 	suppress_hit_flash = spear_hit
+	spear_flash_left = 0.0
 	if spear_hit:
-		hit_material.set_shader_parameter("flash", 0.0)
+		spear_flash_strength = lerpf(0.25, 0.48, momentum)
+		if health > 0 and not get_parent().juice.reduced_motion():
+			spear_flash_left = 0.08
+		hit_material.set_shader_parameter("flash", spear_flash_strength if spear_flash_left > 0.0 else 0.0)
 	else:
 		get_parent().juice.combat_hit(global_position + Vector2(0,-24),away,false)
 	if not get_parent().juice.reduced_motion():
@@ -473,6 +487,8 @@ func reset() -> void:
 	hurt_left = 0.0
 	hit_pause = 0.0
 	knockback_x = 0.0
+	spear_flash_left = 0.0
+	suppress_hit_flash = false
 	sprite.speed_scale = 1.0
 	hit_material.set_shader_parameter("flash",0.0)
 	stop_left = 0.0

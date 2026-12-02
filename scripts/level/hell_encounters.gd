@@ -394,7 +394,7 @@ func _repel(guardian: Node2D) -> void:
 	player.jump_buffer = 0
 	player.velocity = Vector2.ZERO
 	player.facing = signf(guardian.global_position.x - player.global_position.x)
-	player.sprite.flip_h = player.facing < 0
+	player._update_sprite_facing()
 	player.sprite.play("Idle")
 
 func _apply_guardian_hit() -> void:
@@ -464,7 +464,7 @@ func try_board_boat() -> bool:
 	player.jump_buffer = 0
 	boarding_from = player.global_position
 	player.facing = -1
-	player.sprite.flip_h = true
+	player._update_sprite_facing()
 	boat.z_index = player.z_index + 1
 	_board_and_depart(already_aboard)
 	return true

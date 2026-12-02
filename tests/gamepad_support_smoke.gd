@@ -267,9 +267,13 @@ func _run() -> void:
 	devices.pulse("focus")
 	check(effects == ["hurt"], "Damage rumble has priority over menu focus ticks")
 	devices.stop_haptics()
+	devices.pulse("desert_hurt")
+	devices.pulse("hit")
+	check(effects == ["hurt", "desert_hurt"], "Desert damage rumble plays ahead of attack feedback")
+	devices.stop_haptics()
 	preferences.values.vibration_enabled = false
-	devices.pulse("success")
-	check(effects == ["hurt"], "Disabling vibration silences all feedback")
+	devices.pulse("desert_hurt")
+	check(effects == ["hurt", "desert_hurt"], "Disabling vibration silences desert damage feedback")
 	preferences.values.input_mode = "Keyboard"
 	devices._resolve_device()
 	check(not devices.controller_active and not InputMap.action_get_events("ui_accept").any(func(e): return e is InputEventJoypadButton), "Keyboard mode removes controller menu bindings")

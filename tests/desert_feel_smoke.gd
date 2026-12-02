@@ -67,6 +67,8 @@ func run() -> void:
 	player.invulnerability = 0
 	var before: Vector2 = player.position
 	check(player.take_damage(14,-1), "A clean enemy hit damages Pabuji")
+	level.juice._process(0.0)
+	check(level.camera.offset == Vector2(-2, 0), "Taking damage gives a small directional camera kick")
 	Input.action_press("vikram_right")
 	await frames(12)
 	Input.action_release("vikram_right")
@@ -109,7 +111,8 @@ func run() -> void:
 	player.invulnerability = 0
 	player.hit_pause = 0
 	player.take_damage(1,-1)
-	check(player.hit_pause == 0 and level.juice.shake <= 3, "Reduced motion skips hit pause and keeps feedback bounded")
+	level.juice._process(0.0)
+	check(player.hit_pause == 0 and level.camera.offset == Vector2.ZERO, "Reduced motion skips hit pause and keeps feedback bounded")
 	preferences.values.reduced_motion = saved
 	player.respawn()
 	check(player.hurt_left == 0 and player.hit_pause == 0 and level.juice.combat_effects.is_empty(), "Checkpoint reset clears combat feedback and recoil")

@@ -21,7 +21,7 @@ const SPEAR_POSES := {
 	&"attack_idle": [
 		[Vector2(9, -1), Vector2(15, -32)],
 		[Vector2(6, -2), Vector2(25, -24)],
-		[Vector2(6, 0), Vector2(29, -7)],
+		[Vector2(5, 0), Vector2(29, -7)],
 		[Vector2(8, -1), Vector2(38, -3)],
 		[Vector2(14, -2), Vector2(44, -3)],
 		[Vector2(14, -2), Vector2(44, -3)],
@@ -31,7 +31,7 @@ const SPEAR_POSES := {
 	&"attack": [
 		[Vector2(10, 0), Vector2(28, -25)],
 		[Vector2(8, -2), Vector2(27, -24)],
-		[Vector2(8, 0), Vector2(31, -7)],
+		[Vector2(7, 0), Vector2(31, -7)],
 		[Vector2(8, 0), Vector2(39, -2)],
 		[Vector2(14, -1), Vector2(44, -2)],
 		[Vector2(14, -2), Vector2(44, -3)],
@@ -41,7 +41,7 @@ const SPEAR_POSES := {
 	&"down_idle": [
 		[Vector2(9, -1), Vector2(14, -28)],
 		[Vector2(6, -4), Vector2(20, -27)],
-		[Vector2(4, -6), Vector2(31, -17)],
+		[Vector2(3, -6), Vector2(31, -17)],
 		[Vector2(10, -6), Vector2(25, 11)],
 		[Vector2(13, 5), Vector2(20, 27)],
 		[Vector2(12, 5), Vector2(18, 27)],
@@ -51,7 +51,7 @@ const SPEAR_POSES := {
 	&"down": [
 		[Vector2(10, 0), Vector2(25, -22)],
 		[Vector2(8, -4), Vector2(22, -27)],
-		[Vector2(6, -6), Vector2(33, -17)],
+		[Vector2(5, -6), Vector2(33, -17)],
 		[Vector2(11, -5), Vector2(26, 12)],
 		[Vector2(13, 6), Vector2(20, 28)],
 		[Vector2(12, 5), Vector2(18, 27)],
@@ -60,9 +60,9 @@ const SPEAR_POSES := {
 	],
 	&"recoil": [
 		[Vector2(9, -1), Vector2(15, -32)],
-		[Vector2(8, -1), Vector2(15, -32)],
 		[Vector2(7, -1), Vector2(15, -32)],
-		[Vector2(8, -1), Vector2(15, -32)],
+		[Vector2(6, -1), Vector2(15, -32)],
+		[Vector2(7, -1), Vector2(15, -32)],
 		[Vector2(8, -1), Vector2(15, -32)],
 		[Vector2(9, -1), Vector2(15, -32)],
 	],
