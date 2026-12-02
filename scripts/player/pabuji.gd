@@ -187,8 +187,7 @@ func _physics_process(delta: float) -> void:
 				if not _spear_thrust_started:
 					_spear_thrust_started = true
 					var tip: Vector2 = _spear_art.tip_world(facing)
-					var grip: Vector2 = _spear_art.grip_world(facing)
-					get_parent().juice.spear_thrust(tip, grip.direction_to(tip))
+					get_parent().juice.spear_thrust(tip)
 				if not attack_hit:
 					attack_hit = _strike()
 		elif not attack_hit and sprite.frame >= 2:

@@ -4,6 +4,17 @@ const SHEET := preload("res://assets/desert_ending/desert_statue_break.png")
 const CELL := Vector2i(96, 72)
 const FOOT := Vector2i(48, 68)
 const ATLAS_ORIGIN := Vector2i(24, 16)
+const FRACTURE := [
+	Vector2i(55, 24), Vector2i(54, 25), Vector2i(53, 26), Vector2i(52, 26),
+	Vector2i(51, 27), Vector2i(51, 28), Vector2i(50, 29), Vector2i(50, 30),
+	Vector2i(49, 31), Vector2i(48, 31), Vector2i(47, 32), Vector2i(47, 33),
+	Vector2i(46, 34), Vector2i(46, 35), Vector2i(45, 36),
+]
+const FRACTURE_BRANCH := [
+	Vector2i(51, 29), Vector2i(52, 30), Vector2i(53, 31), Vector2i(54, 31),
+]
+const FRACTURE_SHADOW := Color("#332923")
+const FRACTURE_EDGE := Color("#d2bca1")
 
 static var _frames: SpriteFrames
 static var _masks: Array[BitMap] = []
@@ -29,7 +40,22 @@ func _ready() -> void:
 	offset = -Vector2(FOOT)
 	texture_filter = TEXTURE_FILTER_NEAREST
 	animation = &"crack"
+	frame_changed.connect(queue_redraw)
+	animation_changed.connect(queue_redraw)
 	add_to_group(&"desert_breakable_props")
+
+func _draw() -> void:
+	if animation != &"crack" or frame < 5:
+		return
+	var length := mini(FRACTURE.size(), (frame - 4) * 5)
+	for i in range(length):
+		var pixel: Vector2 = Vector2(FRACTURE[i] - FOOT)
+		draw_rect(Rect2(pixel + Vector2.DOWN, Vector2.ONE), FRACTURE_EDGE)
+	for i in range(length):
+		draw_rect(Rect2(Vector2(FRACTURE[i] - FOOT), Vector2.ONE), FRACTURE_SHADOW)
+	if frame >= 6:
+		for pixel in FRACTURE_BRANCH:
+			draw_rect(Rect2(Vector2(pixel - FOOT), Vector2.ONE), FRACTURE_SHADOW)
 
 static func _build_frames() -> void:
 	_frames = SpriteFrames.new()
