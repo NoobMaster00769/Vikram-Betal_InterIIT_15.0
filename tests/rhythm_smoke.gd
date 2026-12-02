@@ -74,16 +74,19 @@ func run() -> void:
 		check(paper.get_global_rect().end.x <= game.canvas.get_global_rect().end.x, "%s bookmark stays inside the canvas" % tab_name)
 		for line in tab.text.split("\n"):
 			check(font.get_string_size(line, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x <= available, "%s label fits its bookmark" % tab_name)
-	check(game.notes.size() == 15 and game.status.text == "Stage 1 · Raga Yaman", "Yaman opens with a sparse named chart")
+	check(game.notes.size() == 26 and game.status.text == "Stage 1 · Raga Yaman", "Yaman opens with a sparse named chart")
 	check(game.LETTERS == ["W", "A", "S", "D"] and game.lane_art.size() == 4 and game.LANE_ART == ["Bansuri", "Sitar", "Tabla", "Tanpura"], "WASD keeps all four instrument illustrations")
 	game.primary.pressed.emit()
-	check(game.phase == game.Phase.PLAY and game.timeline.playing and game.elapsed == 0.0, "The first falling note and music start immediately")
+	check(game.phase == game.Phase.PLAY and not game.timeline.playing and game.elapsed < 0.0, "The first tile enters during the visual lead-in")
 	var backing: AudioStreamWAV = game.timeline.stream
 	check(backing.stereo and backing == game.SONG_MIXES[0] and backing.data.decode_s16(3500) != 0, "Yaman has audible stereo backing from the start")
-	check(is_equal_approx(game.notes[0].time * game.note_speed, game.HIT_Y - game.NOTE_ENTRY_Y), "The first note starts at the top of the lane")
+	check(is_equal_approx((game.notes[0].time - game.elapsed) * game.note_speed, game.HIT_Y - game.NOTE_ENTRY_Y), "The first note starts at the top of the lane")
+	game._process(-game.elapsed)
+	check(game.timeline.playing and game.elapsed == 0.0, "Backing starts at audio time zero after the visual lead-in")
 	game._advance(float(game.notes[0].time) + game.hit_window + 0.01)
 	check(game.judgments[0] == game.Judgment.MISS and not game.lead.playing and game.timeline.playing, "Misses leave a lead gap while the backing continues")
 	game._start_round()
+	game._process(-game.elapsed)
 	await create_timer(0.25).timeout
 	if DisplayServer.get_name() != "headless" or OS.get_cmdline_args().find("--fixed-fps") == -1:
 		check(game.elapsed > 0.0, "Audio playback advances the live chart clock")
@@ -95,36 +98,38 @@ func run() -> void:
 	press(KEY_W)
 	await process_frame
 	await process_frame
-	check(game.correct == 1 and game.combo == 1 and game.score == 100 and game.flash_text[0] == "Perfect!", "A near-onset W hit scores Perfect")
+	check(game.correct == 1 and game.flash_text[0] == "Perfect!", "A near-onset W hit scores Perfect")
 	game._advance(game.notes[0].time)
 	check(game.lead.playing and game.notes[0].pitch == 73, "The first tile plays the supplied MIDI pitch as a Bansuri voice")
 	press(KEY_A)
 	await process_frame
 	await process_frame
-	check(game.correct == 1 and game.combo == 0 and game.flash_text[1] == "Off beat", "A wrong lane sounds a quiet pitched response and breaks combo")
+	check(game.correct == 1 and game.flash_text[1] == "Off beat", "An off-beat press shows feedback without a hit")
 	game._advance(float(game.notes[1].time) + 0.12)
 	game._judge(game.notes[1].lane)
-	check(game.correct == 2 and game.flash_text[0] == "Good", "A hit within 150 ms can score Good")
+	check(game.correct == 2 and game.flash_text[0] == "Good", "A hit 120 ms late can score Good")
 	var hold_index: int = game.notes.find_custom(func(note): return note.hold)
 	var hold: Dictionary = game.notes[hold_index]
 	game._advance(hold.time)
 	game._judge(hold.lane)
 	check(game.judgments[hold_index] == game.Judgment.HOLDING, "A held note begins at its authored onset")
 	game._release_lane(hold.lane)
-	check(game.judgments[hold_index] == game.Judgment.MISS and game.combo == 0, "Early release cuts the held note and breaks combo")
-	game._advance(game.sequence_duration)
+	check(game.judgments[hold_index] == game.Judgment.MISS, "Early release cuts the held note and records a miss")
+	game.timeline.finished.emit()
 	check(game.phase == game.Phase.COMPLETE and game.primary.text == "Retry" and game.primary.get_global_rect() == action_rect, "A failed stage reuses the existing Retry slot")
 	game.primary.pressed.emit()
-	check(game.phase == game.Phase.PLAY and game.score == 0 and game.combo == 0, "Retry restarts the same stage and clears scoring")
+	check(game.phase == game.Phase.PLAY and game.correct == 0, "Retry restarts the same stage and clears the hit count")
 	var completions := [0]
 	var exits := [0]
 	game.completed.connect(func(): completions[0] += 1)
 	game.exit_requested.connect(func(): exits[0] += 1)
 	var ragas := ["Raga Yaman", "Raga Kafi", "Raga Bhairav"]
-	var counts := [15, 19, 27]
+	var counts := [26, 29, 31]
 	for stage in range(3):
-		check(game.stage == stage and game.phase == game.Phase.PLAY and game.timeline.stream == game.SONG_MIXES[stage] and ragas[stage] in game.status.text, "Stage %d starts immediately with its own backing and raga name" % (stage + 1))
+		game._process(-game.elapsed)
+		check(game.stage == stage and game.phase == game.Phase.PLAY and game.timeline.stream == game.SONG_MIXES[stage] and ragas[stage] in game.status.text, "Stage %d starts with its own backing and raga name" % (stage + 1))
 		check(game.notes.size() == counts[stage] and game.required_hits < game.notes.size() * 0.67, "Stage %d permits missed notes and increases density gradually" % (stage + 1))
+		check(absf(game.sequence_duration - (18.0 * game.beat_seconds + 10.28)) < 0.001 and is_equal_approx(game.notes[0].time, 3.0 * game.beat_seconds) and is_equal_approx(game.note_travel_duration, 3.25), "Ten seconds of extra music, preserved first onset, and 3.25 seconds of travel")
 		var prior := -1.0
 		var drone_notes := 0
 		for note: Dictionary in game.notes:
@@ -136,9 +141,15 @@ func run() -> void:
 			game._judge(note.lane)
 			if note.hold:
 				game._advance(float(note.time) + float(note.duration))
-		check(drone_notes == 1 and game.correct == game.notes.size() and game.score > 0, "Tap and hold judgments complete the stage with one optional drone accent")
+		check(drone_notes == 1 and game.correct == game.notes.size(), "Tap and hold judgments complete the stage with one optional drone accent")
 		game._advance(game.sequence_duration)
-	check(not game.primary.visible and game.success_prompt.visible and game.continue_button.has_focus(), "Clearing all stages opens the existing Continue prompt")
+		check(game.phase == game.Phase.PLAY and not game.primary.visible, "The stage waits for the audio finish signal")
+		game.timeline.finished.emit()
+		if stage < 2:
+			await process_frame
+			check(game.stage == stage and game.phase == game.Phase.COMPLETE and not game.timeline.playing and game.primary.text == "Next Rag" and not game.guide_cue.visible, "Results wait for Next Rag")
+			game.primary.pressed.emit()
+	check(not game.primary.visible and game.success_prompt.visible and game.continue_button.has_focus() and not game.guide_cue.visible, "Clearing all stages opens the existing Continue prompt")
 	game.continue_button.pressed.emit()
 	await create_timer(0.75).timeout
 	check(completions[0] == 1 and exits[0] == 1, "Continue commits the trial once")
