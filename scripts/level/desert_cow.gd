@@ -10,7 +10,7 @@ var grazing: bool = false
 var cycle: float = 0.0
 var walking_out: bool = false
 var freed: bool = false
-var escape_target: Vector2
+var escape_target_x: float
 var escape_gate_x: float
 
 func _ready() -> void:
@@ -40,10 +40,10 @@ func _process(delta: float) -> void:
  if Engine.is_editor_hint() or sprite == null:
   return
  if walking_out:
-  position = position.move_toward(escape_target,88.0*delta)
+  position.x = move_toward(position.x,escape_target_x,88.0*delta)
   if position.x < escape_gate_x and z_index < 12:
    z_index += 13
-  if position.distance_to(escape_target) < 0.1:
+  if is_equal_approx(position.x, escape_target_x):
    walking_out = false
    freed = true
    cycle = 1.5+phase
@@ -57,10 +57,10 @@ func _process(delta: float) -> void:
   cycle = 4.5+phase*0.3 if grazing else 2.0+phase*0.4
   sprite.play("eat" if grazing else "idle")
 
-func release_to(target: Vector2, gate_x: float) -> void:
+func release_to(target_x: float, gate_x: float) -> void:
  if freed or walking_out:
   return
- escape_target = target
+ escape_target_x = target_x
  escape_gate_x = gate_x
  grazing = false
  walking_out = true

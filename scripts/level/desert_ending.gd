@@ -9,6 +9,8 @@ const BAR_SECTION_WIDTH := 21
 const CAGE_LEFT := -243.0
 const EXTRA_BAR_SECTIONS := 2
 const CAGE_EXTENSION := BAR_SECTION_WIDTH * EXTRA_BAR_SECTIONS
+const HERD_FLOOR_Y := 0.0
+const HERD_SETTLE_TIME := 0.18
 var active: bool = false
 var completed: bool = false
 var cage_window: Control
@@ -80,7 +82,14 @@ func activate(player: CharacterBody2D) -> bool:
  sequence.tween_property(cage,"rotation_degrees",OPEN_ANGLE,swing_time).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
  sequence.parallel().tween_property(hinge_pin,"rotation_degrees",OPEN_ANGLE,swing_time).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
  sequence.tween_callback(_settle)
- sequence.tween_callback(_free_cows)
+ if not cows.is_empty():
+  # The display offsets inside the cage are only for composition.
+  for i in cows.size():
+   var settling := sequence if i == 0 else sequence.parallel()
+   settling.tween_property(cows[i], "position:y", HERD_FLOOR_Y, HERD_SETTLE_TIME).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+  sequence.tween_callback(_free_cows)
+ else:
+  sequence.tween_callback(_free_cows)
  return true
 
 func _settle() -> void:
@@ -93,19 +102,17 @@ func _free_cows() -> void:
  if cows_remaining == 0:
   _complete()
   return
- # Start the cows nearest the opening first, in groups of three.
+ # Give the lead cows a small head start so the group streams out together.
  cows.sort_custom(func(a: Node2D, b: Node2D) -> bool: return a.position.x < b.position.x)
  var gate_x := cage_window.position.x
  for i in cows.size():
   var cow = cows[i]
-  var group := floori(float(i) / 3.0)
   cow.escaped.connect(_on_cow_escaped, CONNECT_ONE_SHOT)
   var release := create_tween()
-  release.tween_interval(group * 0.24 + fmod(cow.phase, 1.0) * 0.10)
+  release.tween_interval(i * 0.045)
   # Spread the herd across uneven stopping points beyond the gate.
-  var exit_x := gate_x - 46.0 - (cows.size() - 1 - i) * 15.0 + randf_range(-8.0, 8.0)
-  var exit_y := randf_range(-7.0, 2.0)
-  release.tween_callback(cow.release_to.bind(Vector2(exit_x, exit_y), gate_x))
+  var exit_x := gate_x - 46.0 - (cows.size() - 1 - i) * 15.0 + randf_range(-4.0, 4.0)
+  release.tween_callback(cow.release_to.bind(exit_x, gate_x))
 
 func _on_cow_escaped() -> void:
  cows_remaining -= 1

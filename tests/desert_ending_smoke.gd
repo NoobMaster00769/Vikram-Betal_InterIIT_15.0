@@ -48,7 +48,7 @@ func run() -> void:
 			coats[cow.coat] = true
 			check(cow.sprite.animation == "idle" and cow.sprite.sprite_frames.get_frame_count("eat") == 9, "Cow has idle and grazing animation frames")
 			cow.cycle = 0
-			await frames(1)
+			cow._process(1.0 / 60.0)
 			check(cow.sprite.animation == "eat", "Cow naturally switches to eating")
 	check(cows == 9 and coats.size() == 2, "The final cage contains nine cows with two coat colors")
 	check(ending.cows.all(func(cow): return cow.position.x > ending.cage_window.position.x and cow.position.x < ending.cage_window.position.x + ending.cage_window.size.x), "All cows start between the cage walls")
@@ -78,10 +78,17 @@ func run() -> void:
 	check(ending.cage_window.visible and ending.cage.rotation_degrees > 0 and ending.cage.rotation_degrees < 90, "Front gate swings outward and up")
 	var pivot: Vector2 = ending.cage.pivot_offset
 	check((ending.cage.get_transform() * pivot).is_equal_approx(pivot) and is_equal_approx(ending.hinge_pin.rotation_degrees, ending.cage.rotation_degrees), "Hinge stays anchored and its pin turns with the gate")
-	await frames(100)
+	var all_grounded := true
+	for tick in 100:
+		await frames(1)
+		if ending.cows.any(func(cow): return cow.walking_out):
+			all_grounded = all_grounded and ending.cows.all(func(cow): return is_zero_approx(cow.position.y))
 	check(ending.cows.any(func(cow): return cow.walking_out and cow.sprite.animation == &"walk") and not level.completed, "The rescue camera holds as the cows walk out")
 	var camera_position: Vector2 = level.camera.position
-	await frames(320)
+	for tick in 320:
+		await frames(1)
+		all_grounded = all_grounded and ending.cows.all(func(cow): return is_zero_approx(cow.position.y))
+	check(all_grounded, "The herd settles before its first step and stays grounded through the exit")
 	check(level.completed and ending.completed and is_equal_approx(ending.cage.rotation_degrees, 90.0) and ending.escaped_cows == 9, "All nine cows leave the open cage before the level completes")
 	check(ending.cows.all(func(cow): return cow.freed and cow.position.x < ending.cage_window.position.x) and level.camera.position == camera_position, "Every cow exits the cage and the rescue camera stays on the herd")
 	check(lever.art.frame == 14 and not lever.art.is_playing(), "Lever holds the fully pulled pose")
