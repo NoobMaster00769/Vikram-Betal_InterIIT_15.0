@@ -6,7 +6,7 @@
 [node name="AudioSettings" type="Node" unique_id=1171506508]
 script = ExtResource("1")
 selected_preview_sound_path = "res://assets/audio/combat/tantrik_staff_ground_slam.wav"
-preview_sound = 25
+preview_sound = 31
 master_volume_db = -0.5
 jump_volume_db = 1.0
 vikram_sword_lightning_volume_db = 3.0
@@ -42,6 +42,8 @@ third_guard_sword_volume_db = 3.0
 thunder_volume_db = 12.0
 lake_water_volume_db = 4.0
 horse_footsteps_volume_db = 4.0
+horse_jump_neigh_volume_db = 4.0
+horse_quicksand_neigh_volume_db = 4.0
 guard_footsteps_volume_db = -1.5
 lever_volume_db = 0.5
 guard_knockdown_volume_db = 2.0
@@ -51,11 +53,13 @@ marvi_alert_groan_volume_db = -1.0
 script = ExtResource("2_music")
 audio_category = 1
 additional_sound_volumes_db = {
-"res://assets/audio/castle/stealth_in_the_woods.mp3": 4.0,
-"res://assets/audio/hell/the_march_of_devils_dome_loop.wav": 4.0,
+"res://assets/audio/castle/stealth_in_the_woods.mp3": 5.0,
+"res://assets/audio/desert/laments_of_the_war.mp3": 7.0,
+"res://assets/audio/hell/the_march_of_devils_dome_loop.wav": 5.0,
 "res://assets/menu/sounds/ancient_raga_bed.wav": 20.0
 }
-selected_preview_sound_path = "res://assets/audio/castle/stealth_in_the_woods.mp3"
+selected_preview_sound_path = "res://assets/audio/desert/laments_of_the_war.mp3"
+preview_sound = 2
 other_music_volume_db = 0.5
 forest_music_volume_db = -60.0
 boss_chant_volume_db = 14.0

@@ -283,6 +283,8 @@ func _physics_process(delta: float) -> void:
 		die.call_deferred()
 	var grounded := is_on_floor() and (not mounted or GROUND.has_support(self))
 	if not was_grounded and grounded:
+		if fall_speed > 0.0:
+			_jump_sound.play()
 		_input_devices.pulse("land", clampf(fall_speed / 500.0, 0.25, 1.0))
 		landed.emit(maxf(0.0, fall_speed))
 	if absf(direction) > 0.01:

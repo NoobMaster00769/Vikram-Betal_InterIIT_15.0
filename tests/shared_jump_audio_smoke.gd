@@ -16,6 +16,21 @@ func jump_and_check(hero, label):
  Input.action_release('vikram_jump')
  check(hero.velocity.y < 0 and hero._jump_sound.playing and hero._jump_sound.stream == CLIP, label + ' actual jump uses shared Marvi clip')
  check(hero._jump_sound.pitch_scale == 1.0 and hero._jump_sound.volume_db == -8.0, label + ' keeps shared jump pitch and volume')
+func fall_and_check(hero, label):
+ hero.position.y -= 55
+ hero.velocity = Vector2.ZERO
+ hero._jump_sound.stop()
+ await frames(3)
+ var landed = false
+ for i in 90:
+  await frames(1)
+  if hero.is_on_floor():
+   landed = true
+   break
+ check(landed and hero._jump_sound.playing and hero._jump_sound.stream == CLIP, label + ' falling without jump plays shared cue on landing')
+ hero._jump_sound.stop()
+ await frames(3)
+ check(not hero._jump_sound.playing, label + ' grounded frames do not repeat landing cue')
 func run():
  var floor_body := StaticBody2D.new()
  var shape := CollisionShape2D.new()
@@ -35,6 +50,7 @@ func run():
   check(not hero.sound.playing or hero.sound.stream.resource_path != 'res://assets/vikram/jump.wav', 'legacy jump is never layered')
   await frames(55)
   check(hero.is_on_floor() and not hero.sound.playing, 'landing after jump does not play the legacy player sound')
+  await fall_and_check(hero, resource.get_file())
   hero.queue_free()
   await process_frame
  floor_body.queue_free()
@@ -49,10 +65,13 @@ func run():
  await frames(8)
  await jump_and_check(desert.player, 'Pabuji mounted')
  await frames(65)
+ await fall_and_check(desert.player, 'Pabuji mounted')
  desert.player.toggle_mount()
  await frames(65)
  check(not desert.player.mounted, 'Pabuji dismount completes')
  await jump_and_check(desert.player, 'Pabuji on foot')
+ await frames(65)
+ await fall_and_check(desert.player, 'Pabuji on foot')
  desert.queue_free()
  await process_frame
  print('SHARED JUMP AUDIO: %d failures' % failures)

@@ -25,6 +25,7 @@ func _ready() -> void:
 	add_child(player)
 
 func play_bed() -> void:
+	player.stream_paused = false
 	if not player.playing:
 		player.play()
 	_fade_to(TARGET_DB)

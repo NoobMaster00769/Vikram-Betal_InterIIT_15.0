@@ -69,7 +69,7 @@ var lava_contact_region := Rect2()
 var lava_contact_time := 0.0
 var lava_warning := AudioStreamPlayer.new()
 var lake_ambience := AudioStreamPlayer.new()
-var background_music := AudioStreamPlayer.new()
+var background_music := preload("res://scripts/level/hell_background_music.gd").new()
 var _lake_ambience_started := false
 var _lake_ambience_finished := false
 @onready var player: CharacterBody2D = $Vikram
@@ -139,25 +139,7 @@ func _ready() -> void:
 	tutorial.preview.configure(self)
 	tutorial.closed.connect(_on_tutorial_closed, CONNECT_ONE_SHOT)
 	tutorial.open_book()
-	# The level controller runs during modal UI; its music must follow gameplay.
-	background_music.name = "HellMarchMusic"
-	# Explicitly suspend the stream, including when created in a paused tree.
-	background_music.process_mode = Node.PROCESS_MODE_ALWAYS
-	var march := preload("res://assets/audio/hell/the_march_of_devils_dome_loop.wav").duplicate() as AudioStreamWAV
-	march.loop_mode = AudioStreamWAV.LOOP_FORWARD
-	march.loop_begin = 0
-	march.loop_end = roundi(march.get_length() * march.mix_rate)
-	background_music.stream = march
-	background_music.set_meta("audio_source_path", "res://assets/audio/hell/the_march_of_devils_dome_loop.wav")
-	background_music.volume_db = -12.0
 	add_child(background_music)
-	_update_background_music()
-
-func _update_background_music() -> void:
-	var suspended := get_tree().paused or is_instance_valid(minigame) or (is_instance_valid(tutorial) and tutorial.visible)
-	if not background_music.playing and not suspended:
-		background_music.play()
-	background_music.stream_paused = suspended
 
 func _open_tutorial() -> void:
 	if not _tutorial_available():
@@ -203,7 +185,6 @@ func _setup_exit_door() -> void:
 	atmosphere.add_door_glow(exit_door)
 
 func _process(delta: float) -> void:
-	_update_background_music()
 	if not get_tree().paused:
 		_update_lake_ambience()
 	tutorial_button.disabled = not _tutorial_available()

@@ -197,11 +197,11 @@ func _scan(node: Node) -> void:
   _scan(child)
 
 func _music_path(path: String) -> bool:
- return path.contains("/intro/") or path.contains("/mixed/") or path.contains("/licensed/") or path.contains("/marvi/") or path.contains("/pabuji/") or path.contains("/music/") or path.contains("/finale/") or path.ends_with("ancient_raga_bed.wav") or path.ends_with("final_boss_chant.mp3") or path.ends_with("the_march_of_devils_dome_loop.wav") or path.ends_with("stealth_in_the_woods.mp3")
+ return path.contains("/intro/") or path.contains("/mixed/") or path.contains("/licensed/") or path.contains("/marvi/") or path.contains("/pabuji/") or path.contains("/music/") or path.contains("/finale/") or path.ends_with("ancient_raga_bed.wav") or path.ends_with("final_boss_chant.mp3") or path.ends_with("the_march_of_devils_dome_loop.wav") or path.ends_with("stealth_in_the_woods.mp3") or path.ends_with("laments_of_the_war.mp3")
 
 # Existing menu and level background tracks only.
 func _background_path(path: String) -> bool:
- return path.get_file() in ["ancient_raga_bed.wav", "forest_story_bed.ogg", "final_boss_chant.mp3", "the_march_of_devils_dome_loop.wav", "stealth_in_the_woods.mp3"]
+ return path.get_file() in ["ancient_raga_bed.wav", "forest_story_bed.ogg", "final_boss_chant.mp3", "the_march_of_devils_dome_loop.wav", "stealth_in_the_woods.mp3", "laments_of_the_war.mp3"]
 
 func _track(node: Node) -> void:
  if node.has_meta("inspector_audio_preview"):

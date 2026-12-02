@@ -242,6 +242,8 @@ func _physics_process(delta: float) -> void:
 	move_and_slide()
 	if _skid_enabled:
 		_update_skid(direction, previous_speed, grounded)
+	if is_on_floor() and not grounded and fall_speed > 0:
+		_jump_sound.play()
 	if is_on_floor() and not grounded and fall_speed > 90:
 		burst(clampi(int(fall_speed / 28), 5, 15), Color("b0ad8d"))
 		impact.emit(clampf(fall_speed / 170, 0.5, 2.3))

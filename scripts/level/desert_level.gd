@@ -31,6 +31,7 @@ var tutorial: Control
 var tutorial_button: Button
 var tutorial_collected := false
 var _tutorial_hud: CanvasLayer
+var background_music := preload("res://scripts/level/desert_background_music.gd").new()
 
 func _ready() -> void:
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
@@ -64,6 +65,7 @@ func _ready() -> void:
 	var statue := preload("res://scripts/level/desert_breakable_statue.gd")
 	statue.replace_tiles($Background, 3)
 	statue.replace_tiles($Decoration, 0)
+	add_child(background_music)
 
 func _build_combat() -> void:
 	var hud_layer := CanvasLayer.new()
