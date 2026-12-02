@@ -264,6 +264,7 @@ func begin_phase_two() -> void:
 	boss.velocity = Vector2.ZERO
 	boss.facing = away
 	boss._play("attack")
+	_play_combat_clip(preload("res://assets/audio/combat/tantrik_charge_boom.wav"), boss.position, -8.0)
 	boss.sprite.speed_scale = 0.7
 	for actor: Node in get_tree().get_nodes_in_group("jungle_enemies"):
 		if actor.kind in ["skeleton", "archer"]:
@@ -295,7 +296,7 @@ func _physics_process(delta: float) -> void:
 		player.sprite.play("Hit")
 		attack_sweep(player.position + Vector2(0, -24), boss.facing, true)
 		event_burst(player.position + Vector2(0, -22), "heavy_hit")
-		_play_combat_clip(preload("res://assets/audio/combat/hammer_smash.wav"), player.position, -8.0)
+		_play_combat_clip(preload("res://assets/audio/combat/tantrik_staff_ground_slam.wav"), boss.position, -8.0)
 		shake = 6.0
 	if transition_push_started and not transition_push_finished:
 		var progress := clampf((transition_elapsed - PHASE_STRIKE_TIME) / PHASE_PUSH_DURATION, 0, 1)
