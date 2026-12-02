@@ -107,5 +107,33 @@ func run() -> void:
 			minimum_spacing = minf(minimum_spacing, fighters[slot - 1].position.x - fighters[slot].position.x)
 	check(peak_swings >= 2 and peak_swings <= 3 and reserve_waited and front_line_attacked.size() == 3, "The foot front line takes swings while the fourth waits")
 	check(minimum_spacing >= 10.0 and fighters.all(func(fighter): return fighter.is_on_floor()), "The foot group stays grounded and leaves physical space between fighters")
+	for fighter in fighters:
+		fighter.queue_free()
+	level.bandits.clear()
+	await frames(2)
+
+	rider.set_physics_process(false)
+	for mounted_enemy: bool in [true, false]:
+		var label := "Mounted bandit" if mounted_enemy else "Foot bandit"
+		rider.position = Vector2(2430, 96)
+		var pursuer := spawn(level, Vector2(2300, 96), mounted_enemy)
+		await frames(20)
+		rider.position = Vector2(2740, 96)
+		await frames(340)
+		check(pursuer.position.x > 2630.0 and pursuer.is_on_floor(), label + " follows across the plain beyond its old patrol limit")
+		pursuer.queue_free()
+		level.bandits.clear()
+		await frames(2)
+
+		rider.position = Vector2(1980, 32)
+		pursuer = spawn(level, Vector2(2150, 96), mounted_enemy)
+		await frames(105)
+		check(pursuer.position.x >= 2069.0 and pursuer.position.x < 2120.0 and absf(pursuer.position.y - 96.0) < 2.0, label + " stops at the slope on the west edge of the plain")
+		rider.position = Vector2(2270, 96)
+		await frames(80)
+		check(pursuer.position.x > 2140.0, label + " resumes chasing when the player returns to the plain")
+		pursuer.queue_free()
+		level.bandits.clear()
+		await frames(2)
 	print("DESERT SPACING: %d failure(s)" % failures)
 	quit(1 if failures else 0)
