@@ -57,10 +57,12 @@
       }
     },
     "score": {
-      "path": "res://assets/audio/licensed/nachiketa_intro.ogg",
-      "volume_db": 0,
-      "fade_in": 0.35,
-      "bus": "Master"
+      "path": "res://assets/audio/mixed/nachiketa_intro.ogg",
+      "volume_db": -1.0,
+      "fade_in": 1.5,
+      "bus": "Master",
+      "fade_out": 1.8,
+      "crossfade": 1.2
     }
   },
   "scenes": [
@@ -305,7 +307,7 @@
           "embers": 36
         }
       ],
-      "score_time": 3.2
+      "score_time": 6.4074
     },
     {
       "id": "N2",
@@ -464,7 +466,7 @@
         }
       ],
       "finish_fade": 0.6,
-      "score_time": 10.45
+      "score_time": 14.0074
     },
     {
       "id": "N3",
@@ -744,7 +746,7 @@
           "duration": 0.12
         }
       ],
-      "score_time": 16.7
+      "score_time": 20.7926
     },
     {
       "id": "N4",
@@ -994,7 +996,7 @@
         "velocity_max": 65
       },
       "finish_at": 7,
-      "score_time": 24.95
+      "score_time": 42.9481
     }
   ]
 }

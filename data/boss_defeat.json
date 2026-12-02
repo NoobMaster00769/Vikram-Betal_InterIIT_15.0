@@ -28,11 +28,13 @@
       }
     },
     "score": {
-      "path": "res://assets/audio/licensed/ending_and_credits.ogg",
-      "volume_db": 0,
-      "fade_in": 0.35,
+      "path": "res://assets/audio/mixed/ending_and_credits.ogg",
+      "volume_db": -1.0,
+      "fade_in": 1.5,
       "bus": "Master",
-      "continue_to": "credits"
+      "continue_to": "credits",
+      "fade_out": 1.8,
+      "crossfade": 1.2
     }
   },
   "scenes": [
@@ -1532,7 +1534,7 @@
           "fade_out": 0.4
         }
       ],
-      "score_time": 20.25
+      "score_time": 23.2244
     },
     {
       "id": "B4",
@@ -1815,7 +1817,7 @@
           "fade_in": 0.4
         }
       ],
-      "score_time": 31.375
+      "score_time": 35.2049
     }
   ]
 }

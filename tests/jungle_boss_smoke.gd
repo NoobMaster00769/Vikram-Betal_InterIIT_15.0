@@ -200,7 +200,7 @@ func run_checks() -> void:
 	check(not f.transition_push_started and f.entrance_cover.color.a == 0, "The summoner visibly winds up before the shove, with no screen dimming")
 	await frames(60)
 	check(f.entrance_cover.color.a == 0, "Knockback and landing remain completely visible")
-	check(f.transition_push_finished and absf(p.position.x - b.position.x) >= 230 and not is_instance_valid(f.special), "Phase attack knocks Vikram far away before the Widow appears")
+	check(f.transition_push_finished and absf(p.position.x - b.position.x) >= 350 and not is_instance_valid(f.special), "Phase attack pushes Vikram farther back before the Widow appears")
 	check(f.player_health == transition_hp and p.position.x > f.arena_left and p.position.x < f.arena_right, "Transition knockback stays inside the arena without unavoidable damage")
 	await frames(35)
 	check(f.transition_ritual_started and f.entrance_cover.color.a > 0 and f.entrance_cover.color.a < 0.18 and not is_instance_valid(f.special), "The summoning buildup fades in gently before the reveal")
@@ -405,17 +405,20 @@ func run_checks() -> void:
 	f.player.invulnerability = 0
 	f.player.take_damage(24)
 	check(not f.active and not f.player.control_enabled , "Player defeat ends combat without a restart button")
-	change_scene_to_file("res://scenes/levels/JungleBossTest.tscn")
+	check(not f.result_label.visible and current_scene.boss_retrying, "Defeat fades directly to retry without a result banner")
 	await scene_changed
-	await frames(5)
+	check(current_scene.boss_retry_entry and current_scene.flow_cover.color.a == 1.0 and not current_scene.player.control_enabled, "Retry arena loads behind an opaque fade with movement held")
+	await frames(35)
 	f = current_scene.boss_fight
+	check(f.active and f.player.control_enabled and f.phase == 1 and f.player_health == 24 and f.boss.health == 20, "Automatic retry fades back into a fresh boss fight")
+	check(current_scene.tutorial_hud.tome.visible and not current_scene.tutorial_hud.book.visible and not paused, "Retry keeps the guide available without replaying the tutorial")
 	f.player.position = f.ground_point(f.arena_left + 38)
 	f.boss.position = f.ground_point(f.arena_left + 100)
 	f.guard_waves_cleared = 2
 	f.boss.health = 8
 	f.begin_phase_two()
 	await frames(110)
-	check(absf(f.player.position.x - f.boss.position.x) >= 230, "Phase transition makes room even when Vikram is already against a wall")
+	check(absf(f.player.position.x - f.boss.position.x) >= 350, "Phase transition makes extra room even when Vikram is already against a wall")
 	check(f.player.position.x > f.arena_left and f.boss.position.x < f.arena_right, "Wall fallback keeps both actors within arena bounds")
 	print("JUNGLE BOSS CHECKS: %d failure(s)" % failures)
 	current_scene.queue_free()

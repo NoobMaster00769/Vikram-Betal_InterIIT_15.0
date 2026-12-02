@@ -27,10 +27,12 @@
       }
     },
     "score": {
-      "path": "res://assets/audio/licensed/bow_trap.ogg",
-      "volume_db": 0,
-      "fade_in": 0.35,
-      "bus": "Master"
+      "path": "res://assets/audio/mixed/bow_trap.ogg",
+      "volume_db": -1.0,
+      "fade_in": 1.5,
+      "bus": "Master",
+      "fade_out": 1.8,
+      "crossfade": 1.2
     }
   },
   "scenes": [
@@ -419,7 +421,7 @@
           "path": "res://assets/audio/finale/drone.wav",
           "bus": "Master",
           "loop": true,
-          "volume_db": -24.0
+          "volume_db": -30
         },
         {
           "t": 0,
@@ -775,7 +777,7 @@
           "whisper_rings": true
         }
       ],
-      "score_time": 14.125
+      "score_time": 32.2731
     },
     {
       "id": "B3",
@@ -1464,7 +1466,7 @@
         "font_size": 96,
         "color": "#E8DCC3"
       },
-      "score_time": 19.75,
+      "score_time": 47.7523,
       "staff_clash": {
         "t": 7.4,
         "anchor": [

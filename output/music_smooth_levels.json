@@ -1,0 +1,72 @@
+[
+  {
+    "track": "betal_reveal",
+    "rms_db": -22.49,
+    "peak_db": -6.31,
+    "duration": 71.86,
+    "largest_one_second_change_db": 4.67
+  },
+  {
+    "track": "betal_tree_encounter",
+    "rms_db": -22.45,
+    "peak_db": -6.31,
+    "duration": 47.13,
+    "largest_one_second_change_db": 4.67
+  },
+  {
+    "track": "bow_trap",
+    "rms_db": -22.49,
+    "peak_db": -6.31,
+    "duration": 89.99,
+    "largest_one_second_change_db": 11.07
+  },
+  {
+    "track": "ending_and_credits",
+    "rms_db": -22.22,
+    "peak_db": -5.97,
+    "duration": 97.8,
+    "largest_one_second_change_db": 6.98
+  },
+  {
+    "track": "intro_opening",
+    "rms_db": -22.1,
+    "peak_db": -8.5,
+    "duration": 43.37,
+    "largest_one_second_change_db": 2.31
+  },
+  {
+    "track": "intro_sequence",
+    "rms_db": -22.23,
+    "peak_db": -6.31,
+    "duration": 78.8,
+    "largest_one_second_change_db": 8.87
+  },
+  {
+    "track": "marvi_intro",
+    "rms_db": -22.22,
+    "peak_db": -5.97,
+    "duration": 91.41,
+    "largest_one_second_change_db": 6.98
+  },
+  {
+    "track": "nachiketa_intro",
+    "rms_db": -22.46,
+    "peak_db": -4.29,
+    "duration": 61.95,
+    "largest_one_second_change_db": 9.53
+  },
+  {
+    "track": "nachiketa_mid",
+    "rms_db": -22.21,
+    "peak_db": -5.97,
+    "duration": 88.75,
+    "largest_one_second_change_db": 6.98
+  },
+  {
+    "track": "pabuji_intro",
+    "rms_db": -22.45,
+    "peak_db": -4.29,
+    "duration": 59.26,
+    "largest_one_second_change_db": 9.53
+  }
+]

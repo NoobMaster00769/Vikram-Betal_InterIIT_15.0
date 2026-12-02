@@ -15,6 +15,7 @@ func run_checks() -> void:
 	await process_frame
 	var level: Node2D = current_scene
 	level.tutorial_hud.book.close_book()
+	await level.tutorial_hud.book.closed
 	var encounter: Node = level.get_node("BetalTreeEncounter")
 	encounter.set_physics_process(false)
 	encounter._capture_betal()
@@ -36,7 +37,11 @@ func run_checks() -> void:
 		check(encounter.phase == "story" and encounter.cutscene.playing and not paused and encounter.cutscene.renderer.black.color.a > 0.0, "Tale %d starts automatically and fades in with game time running" % (index + 1))
 		encounter.cutscene.stop()
 	encounter._present_question()
-	check(paused and encounter.question_pause_owned, "Answer selection still owns its normal question pause")
+	check(not paused and not encounter.question_pause_owned and not level.player.control_enabled, "Answer selection holds movement while the forest keeps running")
+	var atmosphere: Node = level.get_node("TreeAtmosphere")
+	var before: float = atmosphere.clock
+	await create_timer(0.2).timeout
+	check(atmosphere.clock > before, "Forest wind and motes advance while the question book is open")
 	encounter._release_question_pause()
 	level.queue_free()
 	await process_frame

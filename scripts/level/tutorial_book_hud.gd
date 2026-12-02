@@ -2,8 +2,8 @@ extends RefCounted
 
 const ICON_BUTTON = preload("res://scripts/level/page_icon_button.gd")
 const TOME = preload("res://assets/castle/tutorial_tome.png")
-const PICKUP = preload("res://assets/minigames/echoes/audio/bansuri_sa.tres")
 const FONT = preload("res://assets/menu/fonts/PixelifySans.ttf")
+const FLIGHT_CHIME = preload("res://assets/menu/sounds/tutorial_chime.wav")
 
 static func make_row(layer: CanvasLayer, row_name: String) -> HBoxContainer:
 	var slots := HBoxContainer.new()
@@ -60,6 +60,13 @@ static func add_key_hint(button: Button, key: String, hint_name: String) -> void
 	button.add_child(hint)
 
 static func fly_tome(host: Node, layer: CanvasLayer, button: Button, landed: Callable, finished_flight: Callable) -> void:
+	var chime := AudioStreamPlayer.new()
+	chime.name = "TutorialFlightChime"
+	chime.stream = FLIGHT_CHIME
+	chime.volume_db = -21
+	host.add_child(chime)
+	chime.finished.connect(chime.queue_free)
+	chime.play()
 	var proxy := Sprite2D.new()
 	proxy.name = "FlyingTutorialBook"
 	proxy.texture = TOME
@@ -79,12 +86,6 @@ static func fly_to_slot(host: Node, proxy: Sprite2D, button: Button, icon_scale:
 	flight.tween_property(proxy, "scale", Vector2.ONE * icon_scale, 0.65)
 	flight.chain().tween_callback(func():
 		proxy.queue_free()
-		var chime := AudioStreamPlayer.new()
-		chime.stream = PICKUP
-		chime.volume_db = -19
-		button.add_child(chime)
-		chime.finished.connect(chime.queue_free)
-		chime.play()
 		landed.call()
 		button.scale = Vector2.ONE * 1.2
 		button.modulate = Color(1.35, 1.24, 1.08)
