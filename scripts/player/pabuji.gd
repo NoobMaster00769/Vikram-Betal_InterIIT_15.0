@@ -186,7 +186,9 @@ func _physics_process(delta: float) -> void:
 			if sprite.frame >= SPEAR_CONTACT_FIRST and sprite.frame <= SPEAR_CONTACT_LAST:
 				if not _spear_thrust_started:
 					_spear_thrust_started = true
-					get_parent().juice.spear_thrust(_spear_art.tip_world(facing), Vector2(facing, 0).rotated(sprite.global_rotation))
+					var tip: Vector2 = _spear_art.tip_world(facing)
+					var grip: Vector2 = _spear_art.grip_world(facing)
+					get_parent().juice.spear_thrust(tip, grip.direction_to(tip))
 				if not attack_hit:
 					attack_hit = _strike()
 		elif not attack_hit and sprite.frame >= 2:
@@ -720,7 +722,7 @@ func _strike_desert_prop(tip: Vector2) -> bool:
 func take_damage(amount: int, from_direction: float = 0.0) -> bool:
 	if dying or not control_enabled or invulnerability > 0.0 or dismount_left > 0.0 or mount_left > 0.0:
 		return false
-	_input_devices.pulse("hurt")
+	_input_devices.pulse("desert_hurt")
 	health = maxi(0, health - amount)
 	health_changed.emit(health, max_health)
 	invulnerability = 0.8

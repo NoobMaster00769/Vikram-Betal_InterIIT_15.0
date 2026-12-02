@@ -8,6 +8,8 @@ const MOUNTED_EFFECTS := {
 }
 var mounted_shake_left := 0.0
 var mounted_shake_x := 0.0
+var hurt_shake_left := 0.0
+var hurt_shake_direction := 0.0
 var player: CharacterBody2D
 var camera: Camera2D
 var shake: float = 0.0
@@ -29,6 +31,7 @@ func _ready() -> void:
 	player.fell.connect(clear_feedback)
 	sound_bank["swing"] = _make_sound(&"swing")
 	sound_bank["hit"] = _make_sound(&"hit")
+	sound_bank["heavy_hit"] = _make_sound(&"heavy_hit")
 	sound_bank["sword_ready"] = _make_sound(&"sword_ready")
 
 func reduced_motion() -> bool:
@@ -49,6 +52,10 @@ func _process(delta: float) -> void:
 		if not reduced_motion():
 			camera.offset.x = mounted_shake_x if mounted_shake_left > 0.06 else -signf(mounted_shake_x)
 		mounted_shake_left = maxf(0.0, mounted_shake_left - delta)
+	if hurt_shake_left > 0.0:
+		if not reduced_motion():
+			camera.offset = Vector2(hurt_shake_direction * (2.0 if hurt_shake_left > 0.065 else -1.0), 0.0)
+		hurt_shake_left = maxf(0.0, hurt_shake_left - delta)
 
 func _physics_process(delta: float) -> void:
 	hoof_timer = maxf(0.0, hoof_timer - delta)
@@ -123,6 +130,7 @@ func clear_feedback() -> void:
 	queue_redraw()
 	shake = 0.0
 	mounted_shake_left = 0.0
+	hurt_shake_left = 0.0
 	camera.offset = Vector2.ZERO
 	hoof_timer = 0.0
 	if pose_tween != null:
@@ -147,16 +155,20 @@ func mounted_spear_hit(at: Vector2, direction: float, momentum: float) -> void:
 	var heavy := momentum >= 0.65
 	_mounted_effect(&"spear-heavy" if heavy else &"spear-normal", at, direction)
 	if not reduced_motion():
-		mounted_shake_x = -direction * (2.0 if heavy else 1.0)
-		mounted_shake_left = 0.095
-	_play_sound("hit", at, -14.0)
+		mounted_shake_x = -direction * (3.0 if heavy else 2.0)
+		mounted_shake_left = 0.115
+		if heavy:
+			emit_dust(at + Vector2(direction * 5.0, 27.0), 5, 32.0, Vector2(direction, -0.45))
+	_play_sound("heavy_hit" if heavy else "hit", at, -13.0 if heavy else -14.0)
 
 func sword_swing(actor: CharacterBody2D) -> void:
 	if combat_effects.size() < 24:
-		combat_effects.append({"kind":"slash","at":actor.global_position+Vector2(actor.facing*6,-28 if actor.mounted else -23),"facing":actor.facing,"radius":33.0 if actor.mounted else 25.0,"age":0.0,"life":0.14})
+		combat_effects.append({"kind":"slash","at":actor.global_position+Vector2(actor.facing*6,-28 if actor.mounted else -23),"facing":actor.facing,"radius":33.0 if actor.mounted else 25.0,"age":0.0,"life":0.19})
 	_play_sound("swing",actor.global_position,-20.0)
 
-func spear_thrust(tip: Vector2, _direction: Vector2) -> void:
+func spear_thrust(tip: Vector2, direction: Vector2) -> void:
+	if not reduced_motion() and combat_effects.size() < 24:
+		combat_effects.append({"kind":"thrust", "at":tip, "direction":direction, "age":0.0, "life":0.13})
 	_play_sound("swing",tip,-20.0)
 
 func sword_ready(at: Vector2) -> void:
@@ -164,8 +176,13 @@ func sword_ready(at: Vector2) -> void:
 
 func combat_hit(at: Vector2, direction: float, player_hurt: bool) -> void:
 	if combat_effects.size() < 24:
-		combat_effects.append({"kind":"hit","at":at,"facing":direction,"radius":12.0,"age":0.0,"life":0.19})
-	add_shake(2.5 if player_hurt else 1.6)
+		combat_effects.append({"kind":"hit","at":at,"facing":direction,"age":0.0,"life":0.22})
+	if player_hurt:
+		if not reduced_motion():
+			hurt_shake_direction = signf(direction)
+			hurt_shake_left = 0.10
+	else:
+		add_shake(1.6)
 	_play_sound("hit",at,-14.0)
 	if not reduced_motion():
 		emit_dust(at+Vector2(0,17),6,30.0,Vector2(direction,-0.5))
@@ -228,31 +245,37 @@ func _draw() -> void:
 			continue
 		var progress: float = effect.age / effect.life
 		var fade: float = 1.0-progress
-		var color := Color(1.0,0.86,0.58,fade)
+		var color := Color(1.0,0.91,0.73,fade)
 		var at: Vector2 = effect.at
-		if effect.kind == "slash":
+		if effect.kind == "thrust":
+			var direction: Vector2 = effect.direction
+			var at_tip := at + direction * (progress * 5.0)
+			draw_line((at_tip - direction * 17.0).round(), at_tip.round(), Color(0.88,0.52,0.24,fade * 0.8), 4.0, false)
+			draw_line((at_tip - direction * 11.0).round(), at_tip.round(), color, 2.0, false)
+		elif effect.kind == "slash":
 			var points := PackedVector2Array()
 			var base: float = 0.0 if effect.facing > 0.0 else PI
 			var start: float = base-1.1+progress*0.9
 			for i in 9:
 				var angle: float = start + float(i)*0.17
 				points.append(at+Vector2.from_angle(angle)*effect.radius)
-			draw_polyline(points,Color(0.88,0.46,0.16,fade*0.6),3.0,false)
-			draw_polyline(points,color,1.0,false)
+			draw_polyline(points,Color(0.88,0.46,0.16,fade*0.8),5.0,false)
+			draw_polyline(points,color,2.0,false)
 		else:
-			var distance: float = 3.0 if reduced_motion() else 3.0+progress*14.0
+			var distance: float = 3.0 if reduced_motion() else 3.0+progress*18.0
 			for i in 6:
 				var ray := Vector2.from_angle(float(i)*TAU/6.0 + 0.22)
-				draw_line(at+ray*distance,at+ray*(distance+5.0*fade),color,2.0,false)
+				draw_line(at+ray*distance,at+ray*(distance+7.0*fade),color,2.0,false)
 			if progress < 0.35:
 				draw_line(at+Vector2(-4,0),at+Vector2(4,0),color,2.0,false)
 				draw_line(at+Vector2(0,-4),at+Vector2(0,4),color,2.0,false)
 
 func _make_sound(kind: StringName) -> AudioStreamWAV:
-	var impact := kind == &"hit"
+	var heavy := kind == &"heavy_hit"
+	var impact := kind == &"hit" or heavy
 	var blade_cue := kind == &"sword_ready"
 	var rate: int = 22050
-	var duration: float = 0.11 if impact else 0.13
+	var duration := 0.17 if heavy else (0.11 if impact else 0.13)
 	if blade_cue:
 		duration = 0.07
 	var count: int = int(rate*duration)
@@ -269,7 +292,9 @@ func _make_sound(kind: StringName) -> AudioStreamWAV:
 			var ring := sin(TAU * 1730.0 * t) * 0.46 + sin(TAU * 2680.0 * t) * 0.27 + sin(TAU * 3970.0 * t) * 0.16
 			value = (ring + filtered * exp(-t * 260.0) * 0.20) * exp(-t * 67.0)
 		elif impact:
-			value = (sin(TAU*(150.0*t-380.0*t*t))*0.65+filtered*0.7)*exp(-t*42.0)
+			var thump := sin(TAU * ((112.0 if heavy else 156.0) * t - 245.0 * t * t))
+			var snap := (filtered * 0.56 + sin(TAU * 920.0 * t) * 0.18) * exp(-t * 130.0)
+			value = thump * 0.66 * exp(-t * (25.0 if heavy else 42.0)) + snap
 		else:
 			value = filtered*pow(sin(PI*t/duration),2.0)*0.7
 		bytes.encode_s16(i*2,int(clampf(value,-1.0,1.0)*26000))
