@@ -144,7 +144,7 @@ const CLIPS := {
  "punch": "damage_punch", "hammer_smash": "heavy_impact", "shield_block": "charge_repel",
  "arrow_release": "arrow_release", "arrow_parry": "arrow_parry", "distant_thunder": "thunder",
  "vikram_wind": "wind", "lake_water": "lake_water", "final_boss_chant": "boss_chant",
- "forest_story_bed": "forest_music"
+ "forest_story_bed": "forest_music", "scary_temple_ambience": "forest_music"
 }
 const AMBIENCE := ["thunder", "wind", "lake_water", "boss_chant", "forest_music", "other_music"]
 const PLAYER_NAMES := {"DistantThunder": "thunder", "FinalFloorLakeAmbience": "lake_water", "FinalBossChant": "boss_chant", "ForestMusicBed": "forest_music", "WindSound": "wind", "GuardAlertVoice": "marvi_alert_groan", "JumpSound": "jump", "SharedDeathSound": "death"}
@@ -201,7 +201,7 @@ func _music_path(path: String) -> bool:
 
 # Existing menu and level background tracks only.
 func _background_path(path: String) -> bool:
- return path.get_file() in ["ancient_raga_bed.wav", "forest_story_bed.ogg", "final_boss_chant.mp3", "the_march_of_devils_dome_loop.wav", "stealth_in_the_woods.mp3", "laments_of_the_war.mp3"]
+ return path.get_file() in ["ancient_raga_bed.wav", "forest_story_bed.ogg", "scary_temple_ambience.mp3", "final_boss_chant.mp3", "the_march_of_devils_dome_loop.wav", "stealth_in_the_woods.mp3", "laments_of_the_war.mp3"]
 
 func _track(node: Node) -> void:
  if node.has_meta("inspector_audio_preview"):

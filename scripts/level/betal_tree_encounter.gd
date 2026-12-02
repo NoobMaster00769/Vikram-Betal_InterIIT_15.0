@@ -7,6 +7,7 @@ const QUESTION = preload("res://scripts/level/moral_question_panel.gd")
 const FLIGHT = preload("res://scripts/level/betal_flight.gd")
 const FINALE = preload("res://scripts/finale/finale_flow.gd")
 const FOREST_BED = preload("res://assets/audio/intro/forest_story_bed.ogg")
+const CEMETERY_BED = preload("res://assets/audio/intro/scary_temple_ambience.mp3")
 const JOURNEY = preload("res://scripts/level/nachiketa_journey.gd")
 const JUDGMENT = preload("res://scripts/level/betal_judgment.gd")
 const STORY_FADE_OUT := 1.0
@@ -76,8 +77,9 @@ func _ready() -> void:
 	atmosphere = AudioStreamPlayer.new()
 	atmosphere.name = "ForestMusicBed"
 	atmosphere.bus = preload("res://scripts/combat_audio.gd").bus()
-	atmosphere.stream = FOREST_BED.duplicate()
-	(atmosphere.stream as AudioStreamOggVorbis).loop = true
+	atmosphere.stream = CEMETERY_BED.duplicate()
+	(atmosphere.stream as AudioStreamMP3).loop = true
+	atmosphere.set_meta("audio_source_path", CEMETERY_BED.resource_path)
 	add_child(atmosphere)
 	_start_atmosphere()
 
@@ -369,12 +371,18 @@ func _start_atmosphere() -> void:
 	if music_fade != null:
 		music_fade.kill()
 	var desired: String = "res://assets/audio/intro/forest_story_bed.ogg"
+	if not completed:
+		desired = CEMETERY_BED.resource_path
 	if player != null and player.carrying_betal and story_index < stories.size():
 		var story_data: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(stories[story_index].sequences[0]))
 		desired = str(story_data.settings.score.path)
 	if str(atmosphere.get_meta("story_music_path", "")) != desired:
 		atmosphere.stream = load(desired).duplicate()
-		(atmosphere.stream as AudioStreamOggVorbis).loop = true
+		if atmosphere.stream is AudioStreamMP3:
+			(atmosphere.stream as AudioStreamMP3).loop = true
+		else:
+			(atmosphere.stream as AudioStreamOggVorbis).loop = true
+		atmosphere.set_meta("audio_source_path", desired)
 		atmosphere.set_meta("story_music_path", desired)
 		atmosphere.play()
 	atmosphere.volume_db = -65
