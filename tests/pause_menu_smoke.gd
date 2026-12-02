@@ -145,6 +145,7 @@ func _run() -> void:
 	root.add_child(coordinator)
 	preferences.values.reduced_motion = false
 	pause.open()
+	check(pause.menu.paper_sound.playing, "Opening the pause book plays its paper cue")
 	await create_timer(0.4).timeout
 	check(not pause.menu.busy, "Opening animation completes while the scene is paused")
 	pause.menu._show("Controls")
@@ -174,7 +175,13 @@ func _run() -> void:
 	check(not paused and not is_instance_valid(pause.menu), "Escape resumes after the book closes")
 	pause.open()
 	await create_timer(0.4).timeout
-	pause._return_to_menu()
+	pause.menu.page.get_node("Journey/CloseTheBook").pressed.emit()
+	for button in pause.menu.modal.find_children("*", "Button", true, false):
+		if button.text == "Main menu":
+			button.pressed.emit()
+			break
+	await frames(2)
+	check(pause.return_sound.playing and pause.return_sound.stream.resource_path == "res://assets/menu/sounds/paper.wav", "Confirming Main menu plays the paper cue across the scene change")
 	await frames(20)
 	check(not paused and current_scene.scene_file_path == pause.MENU_PATH, "Returning to main menu releases the pause")
 	check(cursor._show_cursor(), "The main menu shows the cursor")

@@ -14,10 +14,12 @@ var previous_pause := false
 var paused_minigame: Control
 var minigame_process_mode: Node.ProcessMode
 var paused_audio: Array[AudioStreamPlayer] = []
+var return_sound := AudioStreamPlayer.new()
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	layer = 90
+	add_child(return_sound)
 
 func _input(event: InputEvent) -> void:
 	if is_instance_valid(menu) or not event.is_action_pressed("ui_cancel") or event.is_echo():
@@ -90,10 +92,15 @@ func _return_to_menu() -> void:
 	_leave_journey.call_deferred()
 
 func _leave_journey() -> void:
+	if not is_instance_valid(menu):
+		return
 	var result := get_tree().change_scene_to_file(MENU_PATH)
 	if result != OK:
 		push_error("Could not return to the main menu: " + error_string(result))
 		return
+	# The pause book is about to be freed, so play the cue on the autoload.
+	return_sound.stream = menu.paper_sound.stream
+	return_sound.play()
 	# Tale coordinators own detached forest scenes and must release them too.
 	for node in get_tree().root.get_children():
 		var script := node.get_script() as Script

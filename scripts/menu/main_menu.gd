@@ -118,6 +118,8 @@ func _ready_baked() -> void:
 	_render("Journey")
 	page.hide()
 	for tab in tabs: tab.hide()
+	if pause_mode:
+		paper_sound.play()
 	await _book_animation("Book Open and Close/Style 2/Open", 4)
 	page.show()
 	for tab in tabs: tab.show()
