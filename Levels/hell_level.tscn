@@ -11236,7 +11236,6 @@ tile_map_data = PackedByteArray("AAASAAMAAgACAAYAAAASAAQAAgACAAcAAAASAAUAAgACAAg
 tile_set = SubResource("TileSet_cxyel")
 
 [node name="TerrainCollision" type="StaticBody2D" parent="." unique_id=545279496]
-visible = false
 collision_mask = 2
 
 [node name="UpperWalkway" type="CollisionShape2D" parent="TerrainCollision" unique_id=417327738]
@@ -11374,7 +11373,6 @@ position = Vector2(15, -4)
 script = null
 
 [node name="LavaPools" type="Node2D" parent="." unique_id=1804827160]
-visible = false
 
 [node name="LeftRecess" parent="LavaPools" unique_id=561267636 instance=ExtResource("19_djawx")]
 position = Vector2(224, 182.00002)
@@ -11393,7 +11391,6 @@ boat_pool = true
 muddy_water = true
 
 [node name="BridgeMotion" parent="." unique_id=1453381476 instance=ExtResource("20_gnc6n")]
-visible = false
 
 [node name="Demon 2" parent="." unique_id=290610829 instance=ExtResource("20_fdcwv")]
 position = Vector2(123, 80)
