@@ -1,79 +1,99 @@
 {
-	"name": "Mālsarī",
-	"bpm": 72.0,
-	"notes": [
-		{
-			"beat": 0.0,
-			"lane": "up",
-			"symbol": "half",
-			"sound": "sa"
-		},
-		{
-			"beat": 1.0,
-			"lane": "down",
-			"symbol": "quarter",
-			"sound": "ga"
-		},
-		{
-			"beat": 2.0,
-			"lane": "down",
-			"symbol": "quarter",
-			"sound": "ga"
-		},
-		{
-			"beat": 3.0,
-			"lane": "right",
-			"symbol": "quarter",
-			"sound": "pa"
-		},
-		{
-			"beat": 4.0,
-			"lane": "right",
-			"symbol": "quarter",
-			"sound": "pa"
-		},
-		{
-			"beat": 5.0,
-			"lane": "down",
-			"symbol": "quarter",
-			"sound": "ga"
-		},
-		{
-			"beat": 6.0,
-			"lane": "up",
-			"symbol": "quarter",
-			"sound": "sa"
-		},
-		{
-			"beat": 7.0,
-			"lane": "left",
-			"symbol": "eighth",
-			"sound": "re"
-		},
-		{
-			"lane": "up",
-			"symbol": "quarter",
-			"sound": "ma",
-			"beat": 8.0
-		},
-		{
-			"lane": "left",
-			"symbol": "quarter",
-			"sound": "re",
-			"beat": 9.0
-		},
-		{
-			"lane": "down",
-			"symbol": "quarter",
-			"sound": "dhin",
-			"beat": 10.0
-		},
-		{
-			"lane": "right",
-			"symbol": "quarter",
-			"sound": "pa",
-			"beat": 11.0
-		}
-	],
-	"beats": 12.0
+  "stages": [
+    {
+      "name": "Morning Refrain",
+      "bpm": 71.8993409227082,
+      "beats": 24,
+      "speed": 150,
+      "target": 13,
+      "notes": [
+        [0.0, "W", "sa"],
+        [1.0065908, "A", "ga"],
+        [2.0071899, "S", "tabla_low"],
+        [3.996405, "A", "pa"],
+        [4.9970042, "D", "drone_sa"],
+        [5.9856201, "W", "dha"],
+        [6.9982025, "A", "pa"],
+        [8.0047933, "S", "tabla_high"],
+        [9.9940084, "A", "ga"],
+        [10.9946075, "D", "drone_pa"],
+        [11.9952067, "W", "re"],
+        [12.9898143, "A", "ga"],
+        [13.9844218, "A", "ma"],
+        [15.9916117, "W", "re"],
+        [16.9862193, "W", "sa"],
+        [17.9988017, "S", "tabla_low"],
+        [18.9934092, "D", "drone_pa"],
+        [20.9946075, "A", "ga"],
+        [22.0011983, "A", "ma"],
+        [22.9958059, "A", "pa"]
+      ]
+    },
+    {
+      "name": "Morning Refrain · Variation",
+      "bpm": 71.13218731475993,
+      "beats": 24,
+      "speed": 166,
+      "target": 15,
+      "notes": [
+        [0.0, "W", "sa"],
+        [1.0017783, "A", "ga"],
+        [2.0035566, "S", "tabla_low"],
+        [2.9994072, "A", "pa"],
+        [4.0071132, "D", "drone_sa"],
+        [5.0029638, "W", "dha"],
+        [5.4949615, "W", "ni"],
+        [7.0005928, "A", "pa"],
+        [7.9964434, "S", "tabla_high"],
+        [8.9982217, "A", "ga"],
+        [10.0118554, "A", "ma"],
+        [11.0017783, "A", "pa"],
+        [13.0053349, "D", "drone_pa"],
+        [14.0011855, "W", "re"],
+        [15.0029638, "A", "ga"],
+        [15.9928868, "W", "re"],
+        [17.0065205, "W", "sa"],
+        [17.5103734, "W", "re"],
+        [19.0041494, "W", "sa"],
+        [20.0059277, "S", "tabla_low"],
+        [21.0017783, "D", "drone_sa"],
+        [22.0094843, "A", "ga"],
+        [23.0053349, "A", "ma"]
+      ]
+    },
+    {
+      "name": "Morning Refrain · Finale",
+      "bpm": 70.9639266706091,
+      "beats": 24,
+      "speed": 174,
+      "target": 17,
+      "notes": [
+        [0.0, "W", "sa"],
+        [0.9875813, "A", "ga"],
+        [1.9988173, "S", "tabla_low"],
+        [2.9982259, "A", "pa"],
+        [3.9976345, "W", "dha"],
+        [4.5002957, "A", "pa"],
+        [4.9911295, "D", "drone_sa"],
+        [5.9905381, "A", "ga"],
+        [7.9834418, "W", "re"],
+        [8.988764, "S", "tabla_high"],
+        [9.9940863, "A", "ga"],
+        [10.9994086, "A", "ma"],
+        [11.9988173, "A", "pa"],
+        [12.4955648, "W", "dha"],
+        [12.9923122, "W", "ni"],
+        [13.9917209, "D", "drone_pa"],
+        [14.9911295, "A", "ma"],
+        [16.9958604, "A", "ga"],
+        [17.9952691, "W", "re"],
+        [19.0005914, "W", "sa"],
+        [19.9940863, "S", "tabla_high"],
+        [20.4967475, "D", "drone_pa"],
+        [20.9994086, "A", "ga"],
+        [21.9988173, "A", "ma"],
+        [22.9982259, "A", "pa"]
+      ]
+    }
+  ]
 }
