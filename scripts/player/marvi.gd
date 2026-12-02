@@ -1,9 +1,7 @@
 extends "res://scripts/player/vikram.gd"
 ## Marvi movement, jump voice and capture voice use the shared movement controller.
 signal retry_requested
-const JUMP_VOICE := preload("res://assets/audio/castle/marvi_jump.wav")
 const CAUGHT_VOICE := preload("res://assets/audio/castle/marvi_caught_groan.wav")
-var _voice := AudioStreamPlayer.new()
 var _alert_voice := AudioStreamPlayer.new()
 var _guard_alert_active := false
 var hidden_in_cover: bool = false
@@ -24,7 +22,7 @@ func _ready() -> void:
 	sound.free()
 	sprite = $Animation
 	sound = $Sound
-	add_child(_voice)
+	add_child(_jump_sound)
 	_alert_voice.name = "GuardAlertVoice"
 	_alert_voice.stream = CAUGHT_VOICE
 	_alert_voice.volume_db = -8.0
@@ -98,7 +96,7 @@ func play_caught() -> void:
 		return
 	# Preserve the alert's playback position when detection becomes capture.
 	set_guard_alert_voice(true)
-	_voice.stop()
+	_jump_sound.stop()
 	set_hidden(false)
 	_input_devices.pulse("hurt")
 	caught_animation = true
@@ -141,11 +139,7 @@ func _draw() -> void:
 	super._draw()
 
 func _play_sound(cue: String, volume: float) -> void:
-	if cue == "jump":
-		_voice.stream = JUMP_VOICE
-		_voice.volume_db = -8.0
-		_voice.play()
-	elif cue == "land":
+	if cue == "land":
 		# Marvi uses the supplied jump clip without the old synthetic landing cue.
 		return
 	else:

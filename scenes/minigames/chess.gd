@@ -189,6 +189,9 @@ var show_level_behind := false
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	add_to_group("pausable_minigame")
+	var thunder := get_node_or_null("/root/ThunderAmbience")
+	if thunder != null:
+		thunder.suspend_for_minigame(self)
 	_was_tree_paused = get_tree().paused
 	if pause_level_while_open:
 		get_tree().paused = true

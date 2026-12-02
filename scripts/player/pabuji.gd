@@ -72,6 +72,7 @@ var _ledge_release_direction := 0.0
 var _spear_art: Node2D
 var _horse_step_players: Array[AudioStreamPlayer] = []
 var _horse_step_index := 0
+var _jump_sound := preload("res://scripts/player/jump_sound.gd").new()
 var _quicksand_neigh := AudioStreamPlayer.new()
 var _neigh_cooldown := 0.0
 var _quicksand_rearing := false
@@ -117,6 +118,8 @@ func _ready() -> void:
 		add_child(hoof_sound)
 		_horse_step_players.append(hoof_sound)
 	sprite.frame_changed.connect(_on_movement_frame_changed)
+	add_child(_jump_sound)
+	jumped.connect(_jump_sound.play)
 	_quicksand_neigh.stream = preload("res://assets/audio/movement/horse_quicksand_neigh.wav")
 	_quicksand_neigh.volume_db = -10.0
 	add_child(_quicksand_neigh)
@@ -438,6 +441,7 @@ func _touching_spikes() -> bool:
 	return false
 
 func respawn() -> void:
+	_jump_sound.stop()
 	_quicksand_rearing = false
 	_neigh_cooldown = 0.0
 	_quicksand_neigh.stop()

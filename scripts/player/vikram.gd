@@ -28,6 +28,7 @@ const STONE_FOOTSTEP := preload("res://assets/audio/movement/step_stone.wav")
 @export var dash_enabled := false
 @export var wood_footsteps := false
 @export var quiet_stone_footsteps := false
+@export var stone_step_volume_db: float = -25.0
 var facing: float = 1.0
 var coyote: float = 0.0
 var jump_buffer: float = 0.0
@@ -56,6 +57,7 @@ var effects: Array[Dictionary] = []
 var struck: Array[Node] = []
 var sprite := AnimatedSprite2D.new()
 var sound := AudioStreamPlayer.new()
+var _jump_sound := preload("res://scripts/player/jump_sound.gd").new()
 var footstep_sound := AudioStreamPlayer.new()
 var rng := RandomNumberGenerator.new()
 var _skid_enabled := true
@@ -143,6 +145,7 @@ func _ready() -> void:
 	sprite.sprite_frames = frames
 	add_child(sprite)
 	add_child(sound)
+	add_child(_jump_sound)
 	_setup_footsteps()
 	sprite.frame_changed.connect(_align_feet)
 	sprite.frame_changed.connect(_on_movement_frame_changed)
@@ -236,7 +239,6 @@ func _physics_process(delta: float) -> void:
 		burst(clampi(int(fall_speed / 28), 5, 15), Color("b0ad8d"))
 		impact.emit(clampf(fall_speed / 170, 0.5, 2.3))
 		_input_devices.pulse("land", clampf(fall_speed / 400.0, 0.3, 1.0))
-		_play_sound("land", -19)
 	if attack_left > 0:
 		# Animation completion owns the state, never a competing duration timer.
 		attack_left = maxf(0.001, attack_left - delta)
@@ -519,7 +521,7 @@ func _on_movement_frame_changed() -> void:
 		footstep_sound.stream = WOOD_FOOTSTEP
 	elif surface == &"stone" and quiet_stone_footsteps:
 		footstep_sound.stream = STONE_FOOTSTEP
-		footstep_sound.volume_db = -25.0
+		footstep_sound.volume_db = stone_step_volume_db
 		footstep_sound.play()
 		return
 	elif surface == &"grass":
@@ -658,6 +660,9 @@ func _draw() -> void:
 			draw_arc(at, 23, center - 1.0, center + 1.0, 14, Color(1, 0.83, 0.48, alpha * 0.8), 1.3, true)
 
 func _play_sound(cue: String, volume: float) -> void:
+	if cue == "jump":
+		_jump_sound.play()
+		return
 	sound.stream = load("res://assets/vikram/%s.wav" % cue)
 	sound.volume_db = volume
 	sound.pitch_scale = rng.randf_range(0.94, 1.06)

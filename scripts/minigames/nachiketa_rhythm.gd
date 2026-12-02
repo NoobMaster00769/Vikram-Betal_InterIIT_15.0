@@ -102,6 +102,9 @@ var page_turn: Tween
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	add_to_group("pausable_minigame")
+	var thunder := get_node_or_null("/root/ThunderAmbience")
+	if thunder != null:
+		thunder.suspend_for_minigame(self)
 	var preferences := get_node_or_null("/root/Preferences")
 	reduced_motion = preferences != null and bool(preferences.values.get("reduced_motion", false))
 	_build_audio()

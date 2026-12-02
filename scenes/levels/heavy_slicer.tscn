@@ -3,7 +3,7 @@
 [ext_resource type="Script" path="res://scripts/level/heavy_slicer_guardian.gd" id="1"]
 [ext_resource type="Texture2D" path="res://assets/demons/heavy_slicer/character.png" id="2"]
 [ext_resource type="Texture2D" path="res://assets/demons/heavy_slicer/slash_vfx.png" id="3"]
-[ext_resource type="AudioStream" path="res://assets/demons/heavy_slicer/slash.wav" id="4"]
+[ext_resource type="AudioStream" path="res://assets/audio/hell/heavy_slicer_slash.wav" id="4"]
 
 [sub_resource type="AtlasTexture" id="idle_0"]
 atlas = ExtResource("2")
@@ -288,5 +288,5 @@ centered = false
 
 [node name="Whoosh" type="AudioStreamPlayer2D" parent="."]
 stream = ExtResource("4")
-volume_db = -18.0
+volume_db = 4.0
 max_distance = 700.0

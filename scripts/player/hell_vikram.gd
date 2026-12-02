@@ -34,6 +34,8 @@ func _ready() -> void:
 	dash_enabled = false
 	_skid_enabled = false
 	quiet_stone_footsteps = true
+	# Stone source RMS is 20.4 dB below wood; compensate to match wood at -15 dB.
+	stone_step_volume_db = 5.4
 	super._ready()
 	var frames: SpriteFrames = SpriteFrames.new()
 	frames.remove_animation("default")

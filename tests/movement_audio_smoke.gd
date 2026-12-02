@@ -35,10 +35,12 @@ func run():
  hero.velocity.x = 30
  hero._on_movement_frame_changed()
  check(hero.footstep_sound.stream == hero.STONE_FOOTSTEP, 'Nachiketa stone plays quiet stone clip')
+ check(is_equal_approx(hero.footstep_sound.volume_db, 5.4), 'Nachiketa compensates quiet stone source to match wood loudness')
  floor_body.set_meta('footstep_surface','wood')
  check(hero._movement_surface_underfoot() == &'wood', 'wood metadata overrides stone fallback')
  hero._on_movement_frame_changed()
  check(hero.footstep_sound.stream == hero.WOOD_FOOTSTEP, 'Nachiketa wooden bridge plays wood clip')
+ check(is_equal_approx(hero.footstep_sound.volume_db, -15.0), 'wood footstep retains reference volume')
  floor_body.remove_meta('footstep_surface')
  floor_body.name = 'UpperWoodenLedge'
  check(hero._movement_surface_underfoot() == &'wood', 'wooden ledge recognized')
@@ -83,7 +85,7 @@ func run():
  current_scene = castle
  paused = false
  for guard in castle.guards:
-  check(guard._step_audio.max_distance == 440.0 and guard._step_audio.attenuation > 0.0, 'castle guard has distance attenuation')
+  check(guard._step_audio.max_distance == 300.0 and guard._step_audio.attenuation == 3.0, 'castle guard retains stronger distance attenuation')
   check(guard._step_audio.stream == load('res://assets/audio/movement/step_stone_guard.wav'), 'castle guard uses loud stone impact')
  castle.queue_free()
  await process_frame

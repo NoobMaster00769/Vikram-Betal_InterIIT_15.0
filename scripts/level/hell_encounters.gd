@@ -68,6 +68,9 @@ var last_liquid_check := Vector2.INF
 var lava_contact_region := Rect2()
 var lava_contact_time := 0.0
 var lava_warning := AudioStreamPlayer.new()
+var lake_ambience := AudioStreamPlayer.new()
+var _lake_ambience_started := false
+var _lake_ambience_finished := false
 @onready var player: CharacterBody2D = $Vikram
 @onready var boat_deck: Marker2D = $Ship/PassengerDeck
 @onready var boat_collider: AnimatableBody2D = $Ship/DeckCollider
@@ -112,6 +115,13 @@ func _ready() -> void:
 	lava_warning.stream = preload("res://assets/vikram/land.wav")
 	lava_warning.volume_db = -19
 	add_child(lava_warning)
+	lake_ambience.name = "FinalFloorLakeAmbience"
+	lake_ambience.process_mode = Node.PROCESS_MODE_PAUSABLE
+	var lake_stream := preload("res://assets/audio/hell/lake_water.mp3").duplicate() as AudioStreamMP3
+	lake_stream.loop = true
+	lake_ambience.stream = lake_stream
+	lake_ambience.volume_db = -18.0
+	add_child(lake_ambience)
 	_setup_boat()
 	_setup_exit_door()
 	var slots := BOOK_HUD.make_row(ui, "HellHUDIcons")
@@ -169,6 +179,8 @@ func _setup_exit_door() -> void:
 	atmosphere.add_door_glow(exit_door)
 
 func _process(delta: float) -> void:
+	if not get_tree().paused:
+		_update_lake_ambience()
 	tutorial_button.disabled = not _tutorial_available()
 	if boat == null or get_tree().paused:
 		return
@@ -532,7 +544,21 @@ func _open_exit_door() -> void:
 		await walking.finished
 	door_opened = true
 	phase = "door_entering"
+	_stop_lake_ambience()
 	await get_tree().create_timer(0.18).timeout
+
+func _update_lake_ambience() -> void:
+	if _lake_ambience_finished or _lake_ambience_started:
+		return
+	# Entering the lowest walkable tier starts the lake, before the boat ride.
+	var lower_floor_y := guardians[2].global_position.y - 48.0
+	if player.is_on_floor() and player.global_position.y >= lower_floor_y and player.global_position.y < player.respawn_y:
+		_lake_ambience_started = true
+		lake_ambience.play()
+
+func _stop_lake_ambience() -> void:
+	_lake_ambience_finished = true
+	lake_ambience.stop()
 
 func _on_dialogue_finished() -> void:
 	if phase == "invitation":
