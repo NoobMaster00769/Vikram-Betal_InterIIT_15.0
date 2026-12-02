@@ -31,6 +31,7 @@ func _physics_process(delta: float) -> void:
 	sprite.play("Block" if is_on_floor() else "Fall")
 
 func _ready() -> void:
+	dash_enabled = false
 	_skid_enabled = false
 	quiet_stone_footsteps = true
 	super._ready()

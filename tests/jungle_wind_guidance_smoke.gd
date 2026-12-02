@@ -68,6 +68,8 @@ func run_checks() -> void:
 	for i: int in range(12):
 		air._process(0.1)
 	check(air.wind_direction > 0.0, "Next tree visit restores guidance toward Betal")
+	encounter.story_index = encounter.stories.size()
+	check(air._guidance_direction() == signf(level.get_node("BossReturnGate").global_position.x - player.global_position.x), "Finishing all stories switches wind to the bridge route immediately")
 	level.arm_boss_return()
 	var gate: Marker2D = level.get_node("BossReturnGate")
 	player.global_position.x = gate.global_position.x + 50.0

@@ -296,6 +296,7 @@ func _die_and_respawn(contact: Vector2 = Vector2.INF, splash_on_death: bool = tr
 		return
 	busy = true
 	phase = "death"
+	get_node("/root/InputDevices").pulse("death")
 	lava_contact_region = Rect2()
 	lava_contact_time = 0.0
 	death_count += 1

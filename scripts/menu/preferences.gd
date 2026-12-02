@@ -3,7 +3,7 @@ extends Node
 signal changed(key: String)
 const PATH := "user://preferences.cfg"
 const RESOLUTIONS := [Vector2i(960, 540), Vector2i(1280, 720), Vector2i(1600, 900), Vector2i(1920, 1080), Vector2i(2560, 1440), Vector2i(3840, 2160)]
-const DEFAULTS := {"volume": 80.0, "muted": false, "fullscreen": true, "resolution": Vector2i(1280, 720), "vsync": true, "reduced_motion": false, "large_subtitles": false, "input_mode": "Auto", "controller_guid": "", "controller_slot": -1, "controller_prompts": "Auto", "stick_deadzone": 0.05, "vibration_enabled": true, "vibration_strength": 1.0}
+const DEFAULTS := {"volume": 80.0, "muted": false, "fullscreen": true, "resolution": Vector2i(1280, 720), "vsync": true, "reduced_motion": false, "large_subtitles": false, "input_mode": "Auto", "controller_guid": "", "controller_slot": -1, "controller_prompts": "Auto", "stick_deadzone": 0.2, "vibration_enabled": true, "vibration_strength": 1.0}
 var values: Dictionary = DEFAULTS.duplicate()
 var _applied_resolution := Vector2i.ZERO
 var _applied_fullscreen := true
@@ -80,5 +80,5 @@ func apply() -> void:
 func _normalize_controller() -> void:
 	if values.input_mode not in ["Auto", "Keyboard", "Controller"]: values.input_mode = "Auto"
 	if values.controller_prompts not in ["Auto", "Xbox", "PlayStation", "Nintendo"]: values.controller_prompts = "Auto"
-	values.stick_deadzone = clampf(float(values.stick_deadzone), 0.0, 0.5)
+	values.stick_deadzone = clampf(float(values.stick_deadzone), 0.0, 1.0)
 	values.vibration_strength = clampf(float(values.vibration_strength), 0.0, 1.0)

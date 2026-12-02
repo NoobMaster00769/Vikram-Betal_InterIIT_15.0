@@ -19,8 +19,8 @@ var _navigation_action: StringName = &""
 var _navigation_repeat := 0.0
 const BUTTONS := {"vikram_jump": JOY_BUTTON_A, "vikram_attack": JOY_BUTTON_X,
 	"vikram_interact": JOY_BUTTON_Y, "player_dash": JOY_BUTTON_RIGHT_SHOULDER,
-	"player_sneak": JOY_BUTTON_LEFT_SHOULDER, "tutorial_book": JOY_BUTTON_BACK,
-	"clue_book": JOY_BUTTON_LEFT_STICK, "pause_game": JOY_BUTTON_START,
+	"player_sneak": JOY_BUTTON_LEFT_STICK, "tutorial_book": JOY_BUTTON_LEFT_SHOULDER,
+	"clue_book": JOY_BUTTON_RIGHT_SHOULDER, "pause_game": JOY_BUTTON_START,
 	"puzzle_reverse": JOY_BUTTON_X, "puzzle_retry": JOY_BUTTON_Y,
 	"puzzle_rules": JOY_BUTTON_RIGHT_STICK, "puzzle_undo": JOY_BUTTON_X}
 const UI_BUTTONS := {"ui_accept": JOY_BUTTON_A, "ui_cancel": JOY_BUTTON_B,
@@ -115,7 +115,7 @@ func _preferences_changed(key: String) -> void:
 		return
 	if key == "stick_deadzone":
 		for action in ["vikram_left", "vikram_right", "pabuji_aim_down", "ui_left", "ui_right", "ui_up", "ui_down"]:
-			InputMap.action_set_deadzone(action, float(Preferences.values.stick_deadzone))
+			InputMap.action_set_deadzone(action, 0.18 if String(action).begins_with("ui_") else float(Preferences.values.stick_deadzone))
 		return
 	if key not in ["input_mode", "controller_guid", "controller_slot"]: return
 	stop_haptics()
@@ -160,8 +160,9 @@ func _rebuild_bindings() -> void:
 	for action in BUTTONS: _bind_button(action, BUTTONS[action])
 	for action in UI_BUTTONS: _bind_button(action, UI_BUTTONS[action])
 	for binding in [["vikram_left", JOY_AXIS_LEFT_X, -1.0], ["vikram_right", JOY_AXIS_LEFT_X, 1.0],
-		["pabuji_aim_down", JOY_AXIS_LEFT_Y, 1.0], ["ui_left", JOY_AXIS_LEFT_X, -1.0],
+		["pabuji_aim_down", JOY_AXIS_LEFT_Y, 1.0], ["player_sneak", JOY_AXIS_TRIGGER_LEFT, 1.0], ["ui_left", JOY_AXIS_LEFT_X, -1.0],
 		["ui_right", JOY_AXIS_LEFT_X, 1.0], ["ui_up", JOY_AXIS_LEFT_Y, -1.0], ["ui_down", JOY_AXIS_LEFT_Y, 1.0]]:
+		if String(binding[0]).begins_with("ui_"): continue
 		var motion := InputEventJoypadMotion.new()
 		motion.device = active_device
 		motion.axis = binding[1]
@@ -189,7 +190,7 @@ func _input(event: InputEvent) -> void:
 		elif event.axis == JOY_AXIS_LEFT_Y: _navigation_stick.y = event.axis_value
 	if event is InputEventJoypadButton or event is InputEventJoypadMotion:
 		if Preferences.values.input_mode == "Keyboard": return
-		var deliberate: bool = event.pressed if event is InputEventJoypadButton else absf(event.axis_value) > maxf(0.05, Preferences.values.stick_deadzone)
+		var deliberate: bool = event.pressed if event is InputEventJoypadButton else absf(event.axis_value) > 0.18
 		if not deliberate: return
 		if event.device != active_device and Preferences.values.controller_guid.is_empty() and event.device in Input.get_connected_joypads():
 			stop_haptics()
@@ -273,6 +274,7 @@ func button_name(index: int) -> String:
 
 func prompt(action: String) -> String:
 	if controller_active:
+		if action == "player_sneak": return "L2" if family() == "PlayStation" else "LT"
 		if action in BUTTONS: return button_name(BUTTONS[action])
 		if action in UI_BUTTONS: return button_name(UI_BUTTONS[action])
 		return "Left stick / D-pad"
@@ -305,7 +307,7 @@ func adapt_text(source: String) -> String:
 		"Left Shift": prompt("player_dash"), "Hold Shift": "Hold " + prompt("player_sneak"),
 		"Shift · Sneak": prompt("player_sneak") + " · Sneak",
 		"Esc  Pause": prompt("pause_game") + "  Pause", "Esc inside a puzzle": prompt("ui_cancel") + " inside a puzzle",
-		"South button": prompt("vikram_jump"), "West button": prompt("vikram_attack"), "North button": prompt("vikram_interact"), "Right shoulder": prompt("player_dash"), "Left shoulder": prompt("player_sneak"), "View / Share": prompt("tutorial_book"), "Left stick press": prompt("clue_book"), "Menu / Options": prompt("pause_game"), "F1": prompt("puzzle_rules"), "R restarts": prompt("puzzle_retry") + " restarts", "E / Space turn, Q reverse": prompt("ui_accept") + " turn, " + prompt("puzzle_reverse") + " reverse",
+		"South button": prompt("vikram_jump"), "West button": prompt("vikram_attack"), "North button": prompt("vikram_interact"), "Right shoulder": prompt("player_dash"), "Left shoulder": prompt("player_sneak"), "Left trigger": prompt("player_sneak"), "View / Share": prompt("tutorial_book"), "Left stick press": prompt("clue_book"), "Menu / Options": prompt("pause_game"), "F1": prompt("puzzle_rules"), "R restarts": prompt("puzzle_retry") + " restarts", "E / Space turn, Q reverse": prompt("ui_accept") + " turn, " + prompt("puzzle_reverse") + " reverse",
 		"Click to turn / right-click to turn back": prompt("ui_accept") + " turn / " + prompt("puzzle_reverse") + " reverse",
 		"Click to turn a tile clockwise": prompt("ui_accept") + " turn a tile clockwise",
 		"click again": "press again", "click a tile": "select a tile", "Click a tile": "Select a tile", "Hold any key": "Hold " + prompt("ui_accept"), "hold any key": "hold " + prompt("ui_accept")}
@@ -411,8 +413,8 @@ func _repeat_menu_stick(delta: float) -> void:
 			_navigation_action = &""
 			return
 	var action: StringName = &""
-	var threshold := maxf(0.05, float(Preferences.values.stick_deadzone))
-	if _navigation_stick.length() >= threshold:
+	var threshold := 0.18
+	if maxf(absf(_navigation_stick.x), absf(_navigation_stick.y)) >= threshold:
 		if absf(_navigation_stick.x) > absf(_navigation_stick.y):
 			action = &"ui_left" if _navigation_stick.x < 0 else &"ui_right"
 		else:
@@ -420,11 +422,12 @@ func _repeat_menu_stick(delta: float) -> void:
 	if action != _navigation_action:
 		_navigation_action = action
 		_navigation_repeat = 0.34
-		return # The physical axis event supplies the first step.
-	if action == &"": return
-	_navigation_repeat -= delta
-	if _navigation_repeat > 0: return
-	_navigation_repeat = 0.12
+		if action == &"": return
+	else:
+		if action == &"": return
+		_navigation_repeat -= delta
+		if _navigation_repeat > 0: return
+		_navigation_repeat = 0.12
 	var target: Viewport = get_viewport()
 	if focus is OptionButton and focus.get_popup().visible: target = focus.get_popup()
 	for pressed in [true, false]:

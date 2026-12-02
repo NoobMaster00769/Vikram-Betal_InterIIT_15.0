@@ -23,9 +23,10 @@ func run_checks() -> void:
 		encounter.story_index = index
 		encounter.busy = false
 		encounter.cover.color.a = 0.0
+		level.player.control_enabled = true
 		encounter._start_story()
 		var panel: Control = encounter.question_panel
-		check(not paused and not encounter.question_pause_owned and not level.player.control_enabled, "Tale %d keeps game time running while holding player movement" % (index + 1))
+		check(not paused and not encounter.question_pause_owned and level.player.control_enabled, "Tale %d allows movement during the story invitation" % (index + 1))
 		await create_timer(0.7).timeout
 		check(panel.visible and not panel.continue_button.visible and panel.continue_button.disabled, "Tale %d shows no Enter prompt" % (index + 1))
 		panel.finish_verdict()

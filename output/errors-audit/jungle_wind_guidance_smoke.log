@@ -26,5 +26,8 @@ PASS: Pickup reverses wind without jumping the mist
 PASS: Carrying Betal guides the player to the shrine
 PASS: Wind turns toward the shrine after the player passes it
 PASS: Next tree visit restores guidance toward Betal
+PASS: Finishing all stories switches wind to the bridge route immediately
+PASS: After Betal's reveal the wind leads to the boss route
+PASS: The boss route remains the wind target when approached from the other side
 PASS: Reduced motion freezes mist and motes and hides wind streaks
 JUNGLE WIND GUIDANCE CHECKS: 0 failure(s)

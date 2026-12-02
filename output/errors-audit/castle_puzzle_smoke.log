@@ -90,7 +90,3 @@ PASS: Marvi's cutscene follows Betal's dialogue
 PASS: Finishing the hosted Marvi intro enters the castle
 PASS: Castle completion resumes the same forest with Betal's invitation to question two
 CASTLE PUZZLE CHECKS: 0 failure(s)
-WARNING: 6 ObjectDB instances were leaked at exit (run with `--verbose` for details).
-   at: cleanup (core/object/object.cpp:2536)
-ERROR: 2 resources still in use at exit (run with --verbose for details).
-   at: clear (core/io/resource.cpp:822)

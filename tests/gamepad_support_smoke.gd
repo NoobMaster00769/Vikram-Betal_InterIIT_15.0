@@ -86,15 +86,19 @@ func _run() -> void:
 	find_button(menu, "Settings").grab_focus()
 	await tap(JOY_BUTTON_A)
 	check(menu.section == "Settings", "Controller confirm opens Settings through GUI input")
-	find_button(menu, "Controller").grab_focus()
+	find_button(menu, "Input").grab_focus()
 	await tap(JOY_BUTTON_A)
-	check(menu.settings_tab == "Controller" and menu.page.get_node("SettingsController").is_visible_in_tree(), "Controller preferences are reachable with the controller")
+	check(menu.settings_tab == "Input" and menu.page.get_node("SettingsInput").is_visible_in_tree(), "Controller preferences are reachable with the controller")
+	await tap(JOY_BUTTON_RIGHT_SHOULDER)
+	check(menu.settings_tab == "Audio", "Right shoulder cycles settings categories with wraparound")
+	await tap(JOY_BUTTON_LEFT_SHOULDER)
+	check(menu.settings_tab == "Input", "Left shoulder cycles settings categories backwards")
 	var focus_before := root.gui_get_focus_owner()
-	stick(JOY_AXIS_LEFT_Y, 1.0)
+	stick(JOY_AXIS_LEFT_Y, 0.25)
 	await frames(3)
 	stick(JOY_AXIS_LEFT_Y, 0.0)
 	await frames(3)
-	check(root.gui_get_focus_owner() != null and root.gui_get_focus_owner() != focus_before, "Left stick navigates controller settings")
+	check(root.gui_get_focus_owner() != null and root.gui_get_focus_owner() != focus_before, "Quarter-travel left stick navigates controller settings")
 	var highlighted: Array = menu.canvas.find_children("*", "Button", true, false).filter(func(button): return button.has_meta("menu_marker") and button.get_meta("menu_marker").is_visible_in_tree())
 	check(highlighted.size() <= 1 and highlighted.all(func(button): return button.has_focus()), "Only the current menu selection shows its focus marker")
 	root.gui_get_focus_owner().release_focus()
@@ -103,7 +107,7 @@ func _run() -> void:
 	var moves := [0]
 	var track_focus: Callable = func(_control: Control): moves[0] += 1
 	root.gui_focus_changed.connect(track_focus)
-	stick(JOY_AXIS_LEFT_Y, 1.0)
+	stick(JOY_AXIS_LEFT_Y, 0.25)
 	await frames(5)
 	preferences.values.vibration_strength = 0.5
 	preferences.changed.emit("vibration_strength")
@@ -132,7 +136,7 @@ func _run() -> void:
 	stick(JOY_AXIS_LEFT_X, 0.0)
 	virtual_controller()
 	if "--capture" in OS.get_cmdline_user_args():
-		menu.settings_tab = "Controller"
+		menu.settings_tab = "Input"
 		menu._show("Settings")
 		await frames(10)
 		await RenderingServer.frame_post_draw
@@ -151,10 +155,12 @@ func _run() -> void:
 	var hud: Node = current_scene.get("tutorial_hud")
 	if hud != null and hud.book.visible:
 		check("Left stick" in hud.book.preview.controls.text, "Animated tutorial prompts follow the active device every frame")
-		await tap(JOY_BUTTON_BACK)
-		check(not hud.book.visible and not paused, "View closes the tutorial and restores gameplay")
+		await tap(JOY_BUTTON_LEFT_SHOULDER)
+		check(not hud.book.visible and not paused, "Left shoulder closes the tutorial and restores gameplay")
 	await frames(25)
 	var player: CharacterBody2D = current_scene.player
+	await tap(JOY_BUTTON_B)
+	check(not paused and not is_instance_valid(root.get_node("PauseMenu").menu), "B never opens the gameplay pause menu")
 	var start := player.position.x
 	stick(JOY_AXIS_LEFT_X, 1.0)
 	await frames(12)
@@ -171,9 +177,9 @@ func _run() -> void:
 	await tap(JOY_BUTTON_RIGHT_SHOULDER)
 	check(player.dash_left > 0, "Right shoulder performs the gameplay dash")
 	await frames(60)
-	await tap(JOY_BUTTON_BACK)
-	check(hud != null and hud.book.visible and paused, "View reopens the tutorial through its controller shortcut")
-	await tap(JOY_BUTTON_BACK)
+	await tap(JOY_BUTTON_LEFT_SHOULDER)
+	check(hud != null and hud.book.visible and paused, "Left shoulder reopens the tutorial through its controller shortcut")
+	await tap(JOY_BUTTON_LEFT_SHOULDER)
 	check(not paused, "The reopened tutorial closes cleanly")
 	stick(JOY_AXIS_LEFT_X, 1.0)
 	await frames(2)
@@ -189,20 +195,20 @@ func _run() -> void:
 	virtual_controller()
 	change_scene_to_file("res://Levels/Castle_Level.tscn")
 	await frames(6)
-	await tap(JOY_BUTTON_BACK)
+	await tap(JOY_BUTTON_LEFT_SHOULDER)
 	await frames(5)
-	Input.parse_input_event(pad_event(JOY_BUTTON_LEFT_SHOULDER))
+	Input.parse_input_event(pad_event(JOY_BUTTON_LEFT_STICK))
 	await frames(2)
-	check(current_scene.player.sneaking, "Left shoulder holds Marvi's sneak action")
-	Input.parse_input_event(pad_event(JOY_BUTTON_LEFT_SHOULDER, false))
+	check(current_scene.player.sneaking, "Stick press holds Marvi's sneak action")
+	Input.parse_input_event(pad_event(JOY_BUTTON_LEFT_STICK, false))
 	current_scene.clue_seen = true
 	current_scene.clue_page_collected = true
 	current_scene.clue_in_flight = false
 	current_scene.veil.modulate.a = 0
-	await tap(JOY_BUTTON_LEFT_STICK)
-	check(current_scene.clue_viewer.visible and paused, "Stick press opens the collected castle clue")
-	await tap(JOY_BUTTON_LEFT_STICK)
-	check(not current_scene.clue_viewer.visible and not paused, "Stick press closes the clue without reopening it")
+	await tap(JOY_BUTTON_RIGHT_SHOULDER)
+	check(current_scene.clue_viewer.visible and paused, "Right shoulder opens the collected castle clue")
+	await tap(JOY_BUTTON_RIGHT_SHOULDER)
+	check(not current_scene.clue_viewer.visible and not paused, "Right shoulder closes the clue without reopening it")
 	change_scene_to_file("res://scenes/menu/MainMenu.tscn")
 	await frames(5)
 	virtual_controller()

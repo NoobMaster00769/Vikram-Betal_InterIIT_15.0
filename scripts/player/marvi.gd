@@ -10,6 +10,7 @@ var takedown_target: CharacterBody2D
 var takedown_contact: bool = false
 
 func _ready() -> void:
+	dash_enabled = false
 	_skid_enabled = false
 	spawn_point = global_position
 	add_to_group("player")

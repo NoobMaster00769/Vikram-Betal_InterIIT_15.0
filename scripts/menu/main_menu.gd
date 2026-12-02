@@ -840,13 +840,13 @@ var controller_picker: OptionButton
 func _build_controller_settings() -> void:
 	var spreads := ["SettingsAudio", "SettingsDisplay", "SettingsComfort"]
 	var spread := Control.new()
-	spread.name = "SettingsController"
+	spread.name = "SettingsInput"
 	page.add_child(spread)
-	spreads.append("SettingsController")
+	spreads.append("SettingsInput")
 	for spread_name in spreads:
 		var parent := page.get_node(NodePath(spread_name))
 		for i in range(4):
-			var title: String = ["Audio", "Display", "Comfort", "Controller"][i]
+			var title: String = ["Audio", "Display", "Comfort", "Input"][i]
 			var tab := parent.get_node_or_null(NodePath(title)) as Button
 			if tab == null:
 				tab = _button(parent, title, Rect2(1015 + i * 115, 466, 112, 52), func():
@@ -865,10 +865,10 @@ func _build_controller_settings() -> void:
 	var notes := ["Auto follows your last input.", "Disconnect pauses the journey.", "Reconnect, then resume when ready."]
 	for i in notes.size():
 		_label(spread, notes[i], Rect2(465, 585 + i * 30, 415, 28), 21, MUTED)
-	var bindings := ["South button · Jump / confirm", "West button · Attack", "North button · Interact", "Right shoulder · Dash", "Left shoulder · Sneak", "View / Share · Tutorial", "Left stick press · Clues", "Menu / Options · Pause"]
+	var bindings := ["South button · Jump / confirm", "West button · Attack", "North button · Interact", "Right shoulder · Dash", "Left trigger · Sneak", "Alt · Tutorial", "Tab · Clues", "Menu / Options · Pause"]
 	for i in bindings.size():
 		_label(spread, bindings[i], Rect2(465, 700 + i * 24, 415, 26), 21, MUTED)
-	_label(spread, "Controller", Rect2(1030, 260, 450, 90), 53, INK, false, true)
+	_label(spread, "Input", Rect2(1030, 260, 450, 90), 53, INK, false, true)
 	_label(spread, "Preferences are saved automatically.", Rect2(1030, 389, 445, 42), 23, MUTED)
 	_controller_choice(spread, "Input mode", "input_mode", ["Auto", "Keyboard", "Controller"], 530)
 	_label(spread, "Controller", Rect2(1030, 585, 130, 40), 21, INK)
@@ -878,11 +878,12 @@ func _build_controller_settings() -> void:
 		Preferences.set_value("controller_guid", controller_picker.get_item_metadata(index))
 	)
 	_controller_choice(spread, "Button labels", "controller_prompts", ["Auto", "Xbox", "PlayStation", "Nintendo"], 640)
-	_controller_slider(spread, "Stick deadzone", "stick_deadzone", 0.0, 0.5, 0.01, 695)
+	_controller_slider(spread, "Stick deadzone", "stick_deadzone", 0.0, 1.0, 0.01, 695)
 	_controller_slider(spread, "Rumble strength", "vibration_strength", 0.0, 1.0, 0.05, 750)
 	var rumble := _button(spread, "", Rect2(1030, 801, 240, 42), func(): pass)
 	rumble.name = "VibrationEnabled"
 	rumble.toggle_mode = true
+	rumble.add_theme_color_override("font_pressed_color", INK)
 	rumble.set_pressed_no_signal(Preferences.values.vibration_enabled)
 	rumble.text = "Rumble ON" if rumble.button_pressed else "Rumble OFF"
 	rumble.toggled.connect(func(enabled: bool):
@@ -896,7 +897,7 @@ func _build_controller_settings() -> void:
 			_input_devices.show_notice("Enable rumble and raise its strength to test.")
 		else:
 			_input_devices.stop_haptics()
-			_input_devices.pulse("success", 1.0, true)
+			_input_devices.pulse("death", 1.0, true)
 	)
 	test.add_theme_font_size_override("font_size", 27)
 	_button(spread, "Return", Rect2(1040, 854, 405, 48), func(): _show("Journey"))
@@ -912,8 +913,8 @@ func _build_controller_settings() -> void:
 func _controller_option(parent: Control, title: String, y: float) -> OptionButton:
 	var option := OptionButton.new()
 	option.name = title
-	option.position = Vector2(1170, y)
-	option.size = Vector2(285, 42)
+	option.position = Vector2(1200, y)
+	option.size = Vector2(255, 42)
 	option.fit_to_longest_item = false
 	option.clip_text = true
 	option.add_theme_font_override("font", pixel)
@@ -935,12 +936,12 @@ func _controller_choice(parent: Control, title: String, key: String, choices: Ar
 	option.item_selected.connect(func(index: int): Preferences.set_value(key, choices[index]))
 
 func _controller_slider(parent: Control, title: String, key: String, minimum: float, maximum: float, increment: float, y: float) -> void:
-	_label(parent, title, Rect2(1030, y, 160, 42), 21, INK)
+	_label(parent, title, Rect2(1030, y, 210, 42), 20, INK)
 	var amount := _label(parent, "%d%%" % roundi(float(Preferences.values[key]) * 100), Rect2(1405, y, 65, 42), 21, INK)
 	var slider := HSlider.new()
 	slider.name = key
-	slider.position = Vector2(1200, y + 5)
-	slider.size = Vector2(190, 32)
+	slider.position = Vector2(1265, y + 5)
+	slider.size = Vector2(115, 32)
 	slider.min_value = minimum
 	slider.max_value = maximum
 	slider.step = increment
@@ -949,6 +950,11 @@ func _controller_slider(parent: Control, title: String, key: String, minimum: fl
 	slider.add_theme_stylebox_override("grabber_area", _style(GOLD, GOLD))
 	slider.add_theme_stylebox_override("focus", _style(Color(0, 0, 0, 0), Color("853c2c"), 2))
 	parent.add_child(slider)
+	slider.focus_entered.connect(_sync_menu_highlights)
+	var focus_frame := _style(Color(0, 0, 0, 0), Color("853c2c"), 2)
+	focus_frame.content_margin_left = 0
+	focus_frame.content_margin_right = 0
+	slider.add_theme_stylebox_override("focus", focus_frame)
 	slider.value_changed.connect(func(value: float):
 		Preferences.set_value(key, value)
 		amount.text = "%d%%" % roundi(value * 100)
@@ -983,3 +989,13 @@ Keyboard and mouse are available." if _input_devices.active_device < 0 else "%s
 var _input_devices: Node:
 	get:
 		return (Engine.get_main_loop() as SceneTree).root.get_node("InputDevices")
+
+func _input(event: InputEvent) -> void:
+	if section != "Settings" or busy or is_instance_valid(modal) or not _input_devices.accepts(event): return
+	if not event is InputEventJoypadButton or not event.pressed: return
+	if event.button_index not in [JOY_BUTTON_LEFT_SHOULDER, JOY_BUTTON_RIGHT_SHOULDER]: return
+	get_viewport().set_input_as_handled()
+	var categories := ["Audio", "Display", "Comfort", "Input"]
+	var direction := -1 if event.button_index == JOY_BUTTON_LEFT_SHOULDER else 1
+	settings_tab = categories[posmod(categories.find(settings_tab) + direction, categories.size())]
+	_show("Settings")

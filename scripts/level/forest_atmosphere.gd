@@ -12,10 +12,12 @@ func _guidance_direction() -> float:
 	if level.player == null:
 		return 1.0
 	var target_x: float
-	if level.boss_fight != null and level.boss_fight.started:
-		target_x = level.to_global(Vector2((level.boss_fight.arena_left + level.boss_fight.arena_right) * 0.5, 0)).x
-	elif level.return_to_boss_armed:
+	var story = level.get_node_or_null("BetalTreeEncounter")
+	var all_stories_done: bool = story != null and not story.stories.is_empty() and story.story_index >= story.stories.size()
+	if level.return_to_boss_armed or all_stories_done:
 		target_x = level.get_node("BossReturnGate").global_position.x
+	elif level.boss_fight != null and level.boss_fight.started:
+		target_x = level.to_global(Vector2((level.boss_fight.arena_left + level.boss_fight.arena_right) * 0.5, 0)).x
 	else:
 		var tree := level.get_node_or_null("BetalTreeAnchor") as Node2D
 		if tree == null:

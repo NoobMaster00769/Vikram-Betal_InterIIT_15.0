@@ -48,6 +48,8 @@ func run() -> void:
 	await process_frame
 	level.set_physics_process(false)
 	level.player.set_physics_process(false)
+	level.player._start_dash(1.0, true)
+	check(not level.player.dash_enabled and level.player.dash_left == 0.0, "Nachiketa cannot dash, including direct dash requests")
 	check(level.atmosphere.water_regions.size() == 1 and level.atmosphere.lava_regions.size() == 2, "Two lava pockets and one muddy lake use visible hazard bounds")
 	check(level.atmosphere.water_materials.size() == 3, "All three surfaces have independent shader materials")
 	check(level.get_node("LavaPools/LowerLake").muddy_water and not level.get_node("LavaPools/LeftRecess").muddy_water, "Lower lake stays muddy green; upper pockets stay lava")

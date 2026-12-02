@@ -24,7 +24,3 @@ PASS: Dash recovery continues falling without restoring an old vertical speed
 PASS: Dashing during a jump preserves ascent while gravity slows it
 PASS: Arrows can hit the visual recovery after dash immunity ends
 DASH RECOVERY: 0 failure(s)
-WARNING: 6 ObjectDB instances were leaked at exit (run with `--verbose` for details).
-   at: cleanup (core/object/object.cpp:2536)
-ERROR: 1 resources still in use at exit (run with --verbose for details).
-   at: clear (core/io/resource.cpp:822)

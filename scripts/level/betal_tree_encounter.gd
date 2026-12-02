@@ -233,7 +233,6 @@ func _start_story() -> void:
 	pabuji_started = pabuji_started or str(stories[story_index].id) == "pabuji"
 	previous_controls = player.control_enabled
 	question_checkpoint = player.global_position
-	_stop_player()
 	_prepare_question_panel(false)
 	question_panel.present_dialogue("Betal", "Let me tell you a story, King Vikram.", 2.0)
 	await question_panel.verdict_finished
@@ -243,6 +242,7 @@ func _start_story() -> void:
 	_fade_atmosphere(STORY_FADE_OUT)
 	await _fade_cover(1.0, STORY_FADE_OUT).finished
 	_release_question_pause()
+	_stop_player()
 	sequence_index = 0
 	phase = "story"
 	cutscene.play(stories[story_index].sequences[0], {}, false)

@@ -22,7 +22,7 @@ func _ready() -> void:
 	add_child(return_sound)
 
 func _input(event: InputEvent) -> void:
-	if is_instance_valid(menu) or not (event.is_action_pressed("ui_cancel") or event.is_action_pressed("pause_game")) or event.is_echo():
+	if is_instance_valid(menu) or not (event.is_action_pressed("pause_game") or (event is InputEventKey and event.is_action_pressed("ui_cancel"))) or event.is_echo():
 		return
 	for game in get_tree().get_nodes_in_group("pausable_minigame"):
 		if game.is_visible_in_tree() and game.can_process():
@@ -31,7 +31,7 @@ func _input(event: InputEvent) -> void:
 			return
 
 func _unhandled_input(event: InputEvent) -> void:
-	if is_instance_valid(menu) or not (event.is_action_pressed("ui_cancel") or event.is_action_pressed("pause_game")) or event.is_echo():
+	if is_instance_valid(menu) or not (event.is_action_pressed("pause_game") or (event is InputEventKey and event.is_action_pressed("ui_cancel"))) or event.is_echo():
 		return
 	var scene := get_tree().current_scene
 	# Do not steal Escape from puzzles, questions, or cinematics that own a pause.

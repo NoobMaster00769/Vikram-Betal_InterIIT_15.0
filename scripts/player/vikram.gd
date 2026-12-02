@@ -189,7 +189,7 @@ func _physics_process(delta: float) -> void:
 	sprite.speed_scale = 1
 	if grounded:
 		_air_dash_spent = false
-	if dash_requested and _dash_cooldown <= 0.0 and not _air_dash_spent and attack_left <= 0.0 and hurt_motion <= 0.0 and not carrying_betal and not betal_transition:
+	if dash_enabled and dash_requested and _dash_cooldown <= 0.0 and not _air_dash_spent and attack_left <= 0.0 and hurt_motion <= 0.0 and not carrying_betal and not betal_transition:
 		_start_dash(direction, grounded)
 		_move_dash(delta)
 		return
@@ -249,6 +249,7 @@ func _physics_process(delta: float) -> void:
 		respawn()
 
 func _start_dash(direction: float, grounded: bool) -> void:
+	if not dash_enabled: return
 	_input_devices.pulse("dash")
 	if absf(direction) > 0.1:
 		facing = signf(direction)
@@ -468,7 +469,8 @@ func take_damage(amount: int = 1, knockback: Vector2 = Vector2.ZERO, heavy_recoi
 	impact.emit(2.0)
 
 func respawn() -> void:
-	_input_devices.pulse("death")
+	if not has_method("begin_guardian_block"):
+		_input_devices.pulse("death")
 	_end_dash()
 	_dash_requested = false
 	_dash_cooldown = 0.0

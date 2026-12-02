@@ -151,7 +151,7 @@ func _label(value: String,rect: Rect2,font_size: int,title: bool = false) -> Lab
 
 func _button(value: String,rect: Rect2,underline_on_highlight := true) -> Button:
 	var button := PAPER_TEXT_BUTTON.new()
-	button.underline_on_highlight = underline_on_highlight
+	button.underline_on_highlight = true
 	button.text = value
 	button.position = rect.position
 	button.size = rect.size
@@ -316,7 +316,7 @@ func _process(delta: float) -> void:
 		return
 	if not clue_mode:
 		for i in range(key_buttons.size()):
-			var highlighted := key_buttons[i].is_hovered() and not key_buttons[i].disabled
+			var highlighted: bool = (key_buttons[i].has_focus() or (key_buttons[i].is_hovered() and not _input_devices.controller_active)) and not key_buttons[i].disabled
 			var target_scale := 1.26 if highlighted else 1.0
 			key_icons[i].scale = Vector2.ONE*move_toward(key_icons[i].scale.x,target_scale,delta*2.8)
 	if stamp_left>0 or reject_left>0 or (locked and unlock_progress<1):
@@ -338,7 +338,11 @@ func _draw_ink() -> void:
 				ink_layer.draw_polyline(PackedVector2Array([at+Vector2(-5,60),at+Vector2(0,66),at+Vector2(5,60)]),BRONZE,1.5,true)
 	elif not clue_mode:
 		_draw_lock()
-	if close_button.is_hovered():
+		for button in key_buttons:
+			if button.has_focus() and not button.disabled:
+				ink_layer.draw_rect(button.get_rect().grow(5), Color(0.95, 0.77, 0.43, 0.25))
+				ink_layer.draw_rect(button.get_rect().grow(5), Color("913d32"), false, 3.0)
+	if close_button.has_focus() or (close_button.is_hovered() and not _input_devices.controller_active):
 		ink_layer.draw_set_transform(close_button.get_rect().get_center(),0,Vector2(1,0.36))
 		for radius: float in [69,58,47,37]:
 			ink_layer.draw_circle(Vector2.ZERO,radius,Color(1.0,0.87,0.56,0.22),true,-1.0,true)

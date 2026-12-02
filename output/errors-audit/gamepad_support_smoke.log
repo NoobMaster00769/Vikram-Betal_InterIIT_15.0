@@ -14,7 +14,9 @@ PASS: Nintendo interaction prompts
 PASS: Prompt updates preserve story prose
 PASS: Controller confirm opens Settings through GUI input
 PASS: Controller preferences are reachable with the controller
-PASS: Left stick navigates controller settings
+PASS: Right shoulder cycles settings categories with wraparound
+PASS: Left shoulder cycles settings categories backwards
+PASS: Quarter-travel left stick navigates controller settings
 PASS: Only the current menu selection shows its focus marker
 PASS: Focus recovery skips accessibility-only labels
 PASS: Holding the left stick repeats navigation across settings changes
@@ -23,19 +25,20 @@ PASS: Baked controls page changes to the active controller
 PASS: Keyboard use restores the original keyboard and mouse prompts
 PASS: Stick drift does not switch prompts or move the player
 PASS: Animated tutorial prompts follow the active device every frame
-PASS: View closes the tutorial and restores gameplay
+PASS: Left shoulder closes the tutorial and restores gameplay
+PASS: B never opens the gameplay pause menu
 PASS: Analog stick drives gameplay movement
 PASS: South button jumps
 PASS: West button attacks
 PASS: Right shoulder performs the gameplay dash
-PASS: View reopens the tutorial through its controller shortcut
+PASS: Left shoulder reopens the tutorial through its controller shortcut
 PASS: The reopened tutorial closes cleanly
 PASS: Disconnecting the active controller opens the pause book
 PASS: Disconnect clears held movement and restores keyboard prompts
 PASS: Reconnection never resumes the game automatically
-PASS: Left shoulder holds Marvi's sneak action
-PASS: Stick press opens the collected castle clue
-PASS: Stick press closes the clue without reopening it
+PASS: Stick press holds Marvi's sneak action
+PASS: Right shoulder opens the collected castle clue
+PASS: Right shoulder closes the clue without reopening it
 PASS: D-pad selects a mandala tile
 PASS: Controller confirm rotates the selected mandala tile
 PASS: D-pad moves the chess target from the king's square

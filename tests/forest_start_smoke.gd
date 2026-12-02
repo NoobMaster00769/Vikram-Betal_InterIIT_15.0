@@ -121,7 +121,7 @@ func run_checks() -> void:
 	encounter._capture_betal()
 	player.global_position = encounter.shrine_point
 	await frames(60)
-	check(encounter.phase == "story_invitation" and not paused and not player.control_enabled and not encounter.cutscene.playing, "Reaching the shrine shows Betal's dialogue while game time keeps running")
+	check(encounter.phase == "story_invitation" and not paused and player.control_enabled and not encounter.cutscene.playing, "Reaching the shrine shows Betal's dialogue while game time keeps running")
 	var panel: Control = encounter.question_panel
 	check(panel.dialogue_box.visible and panel.speaker.text == "Betal" and panel.response.text == "Let me tell you a story, King Vikram.", "Betal uses the verdict dialogue box to introduce the tale")
 	check(not panel.continue_button.visible and panel.continue_button.disabled, "The invitation has no Enter prompt")
