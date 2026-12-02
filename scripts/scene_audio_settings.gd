@@ -7,6 +7,23 @@ extends Node
   scene_audio_level = value
   notify_property_list_changed()
 @export_storage var additional_sound_volumes_db: Dictionary = {}
+@export_storage var selected_preview_sound_path: String = "res://assets/audio/castle/marvi_jump.wav"
+@export_group("Audio Preview")
+## Choose a sound, then Play. Preview follows scene sliders and saved game volume.
+@export_enum("Select Sound") var preview_sound: int:
+ get:
+  return _preview_paths().find(selected_preview_sound_path)
+ set(value):
+  var paths := _preview_paths()
+  if value >= 0 and value < paths.size():
+   _stop_preview()
+   selected_preview_sound_path = paths[value]
+
+## Base level for automatically discovered sounds that have no authored preview preset yet.
+@export_range(-60.0, 24.0, 0.5) var new_sound_preview_base_db: float = 0.0
+@export_tool_button("Play at Game Volume", "Play") var play_preview_button: Callable = _play_preview
+@export_tool_button("Stop Preview", "Stop") var stop_preview_button: Callable = _stop_preview
+
 @export_group("General")
 ## Master. Volume offset; 0 keeps the current mix, -60 mutes.
 @export_range(-60.0, 24.0, 0.5) var master_volume_db: float = 0.0
@@ -126,6 +143,25 @@ var _buses: Array[StringName] = []
 var _prefix: String
 var _additional_files: Dictionary = {}
 var _editor_scan_time := 0.0
+var _preview_player: AudioStreamPlayer
+var _preview_mix_bus: StringName
+var _preview_output_bus: StringName
+var _preview_key := ""
+var _preview_base_db := 0.0
+const PREVIEW_BASE_DB := {
+ "jump": -8.0, "vikram_sword_lightning": -8.0, "dash": -18.0, "death": -6.0,
+ "grass_footsteps": -15.0, "wood_footsteps": -15.0, "stone_footsteps": -25.0,
+ "guard_footsteps": -3.0, "horse_footsteps": -13.0, "skeleton_footsteps": -12.0,
+ "special_footsteps": -8.0, "horse_jump_neigh": -10.0, "horse_quicksand_neigh": -10.0,
+ "lever": -10.0, "barrel_smash": -8.0, "guard_knockdown": -10.0, "marvi_alert_groan": -8.0,
+ "first_guard_sword": 4.0, "second_guard_sword": 4.0, "third_guard_sword": 4.0,
+ "tantrik_staff": -8.0, "skeleton_sword": -10.0, "special_sword": -10.0,
+ "normal_summon": -8.0, "special_summon": -8.0, "special_drop": -10.0,
+ "special_vanish": -10.0, "special_charge_lightning": -10.0, "damage_punch": -10.0,
+ "heavy_impact": -8.0, "charge_repel": -24.0, "arrow_release": -12.0, "arrow_parry": -8.0,
+ "thunder": -14.0, "wind": -18.0, "lake_water": -18.0, "boss_chant": -14.0, "forest_music": -12.0
+}
+
 
 func _enter_tree() -> void:
  if Engine.is_editor_hint():
@@ -143,6 +179,8 @@ func _scan(node: Node) -> void:
   _scan(child)
 
 func _track(node: Node) -> void:
+ if node.has_meta("inspector_audio_preview"):
+  return
  if node is AudioStreamPlayer or node is AudioStreamPlayer2D or node is AudioStreamPlayer3D:
   if not _players.has(node):
    _players.append(node)
@@ -183,6 +221,7 @@ func _route(player: Node) -> void:
  _update_gain(target)
 
 func _process(_delta: float) -> void:
+ _update_preview_volume()
  if Engine.is_editor_hint():
   _editor_scan_time += _delta
   if _editor_scan_time >= 2.0:
@@ -210,6 +249,8 @@ func _update_gain(bus_name: StringName) -> void:
  AudioServer.set_bus_mute(index, master_volume_db <= -60.0 or category <= -60.0 or individual <= -60.0)
 
 func _exit_tree() -> void:
+ _stop_preview()
+ _cleanup_preview_buses()
  if Engine.is_editor_hint():
   return
  for player in _routes:
@@ -221,6 +262,11 @@ func _exit_tree() -> void:
    AudioServer.remove_bus(index)
 
 func _validate_property(property: Dictionary) -> void:
+ if property.name == "preview_sound":
+  var names := PackedStringArray()
+  for path: String in _preview_paths():
+   names.append(path.trim_prefix("res://assets/audio/").get_basename().replace("/", " - ").replace("_", " ").capitalize())
+  property.hint_string = ",".join(names)
  var level: int = PROPERTY_LEVELS.get(property.name, 0)
  if scene_audio_level != 0 and level != 0 and level != scene_audio_level:
   property.usage = property.usage & ~PROPERTY_USAGE_EDITOR
@@ -291,14 +337,142 @@ func _path_for_property(property: StringName) -> String:
  return ""
 
 func _get(property: StringName) -> Variant:
+ if property == &"preview_sound":
+  return _preview_paths().find(selected_preview_sound_path)
  var path := _path_for_property(property)
  if not path.is_empty():
   return additional_sound_volumes_db.get(path, 0.0)
  return null
 
 func _set(property: StringName, value: Variant) -> bool:
+ if property == &"preview_sound":
+  var paths := _preview_paths()
+  if int(value) >= 0 and int(value) < paths.size():
+   _stop_preview()
+   selected_preview_sound_path = paths[int(value)]
+  return true
  var path := _path_for_property(property)
  if path.is_empty():
   return false
  additional_sound_volumes_db[path] = float(value)
  return true
+
+func _preview_paths() -> Array[String]:
+ var found: Dictionary = {}
+ _collect_preview_files("res://assets/audio", found)
+ var paths: Array[String] = []
+ for path: String in found:
+  var key: String = CLIPS.get(path.get_file().get_basename(), "")
+  var level: int = PROPERTY_LEVELS.get(key + "_volume_db", _file_level(path))
+  if scene_audio_level == 0 or level == 0 or level == scene_audio_level:
+   paths.append(path)
+ paths.sort()
+ return paths
+
+func _collect_preview_files(folder: String, found: Dictionary) -> void:
+ var dir := DirAccess.open(folder)
+ if dir == null:
+  return
+ for child in dir.get_directories():
+  _collect_preview_files(folder.path_join(child), found)
+ for file in dir.get_files():
+  if file.get_extension().to_lower() in ["wav", "mp3", "ogg"]:
+   found[folder.path_join(file)] = true
+
+func _play_preview(override_key: String = "") -> void:
+ _stop_preview()
+ if not is_inside_tree() or not ResourceLoader.exists(selected_preview_sound_path):
+  push_warning("Select an imported sound in Audio Preview first.")
+  return
+ _refresh_additional_files()
+ _preview_key = override_key if not override_key.is_empty() else CLIPS.get(selected_preview_sound_path.get_file().get_basename(), _additional_key(selected_preview_sound_path))
+ _preview_base_db = PREVIEW_BASE_DB.get(_preview_key, new_sound_preview_base_db)
+ if _preview_key == "stone_footsteps" and scene_audio_level == 2:
+  _preview_base_db = 5.4
+ _preview_output_bus = StringName("InspectorPreviewOutput_%s" % get_instance_id())
+ _preview_mix_bus = StringName("InspectorPreviewMix_%s" % get_instance_id())
+ _ensure_preview_bus(_preview_output_bus, &"Master", false)
+ _ensure_preview_bus(_preview_mix_bus, _preview_output_bus, true)
+ _apply_preview_output()
+ _preview_player = AudioStreamPlayer.new()
+ _preview_player.name = "InspectorAudioPreview"
+ _preview_player.set_meta("inspector_audio_preview", true)
+ _preview_player.stream = load(selected_preview_sound_path).duplicate()
+ if _preview_player.stream is AudioStreamMP3 or _preview_player.stream is AudioStreamOggVorbis:
+  _preview_player.stream.loop = false
+ _preview_player.bus = _preview_mix_bus
+ add_child(_preview_player)
+ _update_preview_volume()
+ _preview_player.play()
+
+func _ensure_preview_bus(bus_name: StringName, send: StringName, limited: bool) -> void:
+ if AudioServer.get_bus_index(bus_name) >= 0:
+  return
+ AudioServer.add_bus()
+ var index := AudioServer.bus_count - 1
+ AudioServer.set_bus_name(index, bus_name)
+ AudioServer.set_bus_send(index, send)
+ if limited:
+  var limiter := AudioEffectLimiter.new()
+  limiter.ceiling_db = -1.0
+  AudioServer.add_bus_effect(index, limiter)
+
+func _update_preview_volume() -> void:
+ if not is_instance_valid(_preview_player):
+  return
+ var category := ambience_music_volume_db if _is_ambience(_preview_key) else sound_effects_volume_db
+ var individual: float = PREVIEW_BASE_DB.get(_preview_key, 0.0)
+ if _additional_files.has(_preview_key):
+  individual = additional_sound_volumes_db.get(selected_preview_sound_path, 0.0)
+ else:
+  individual = get(_preview_key + "_volume_db")
+ _preview_player.volume_db = _preview_base_db + master_volume_db + category + individual
+ AudioServer.set_bus_mute(AudioServer.get_bus_index(_preview_mix_bus), master_volume_db <= -60.0 or category <= -60.0 or individual <= -60.0)
+
+func _apply_preview_output() -> void:
+ # Game preferences are applied after the limiter by the game's Master bus.
+ # Mirror that output gain without changing the editor's Master bus.
+ var config := ConfigFile.new()
+ config.load("user://preferences.cfg")
+ var volume := clampf(float(config.get_value("preferences", "volume", 80.0)), 0.0, 100.0)
+ var output_index := AudioServer.get_bus_index(_preview_output_bus)
+ var master_index := AudioServer.get_bus_index(&"Master")
+ AudioServer.set_bus_volume_db(output_index, linear_to_db(maxf(volume / 100.0, 0.0001)) - AudioServer.get_bus_volume_db(master_index))
+ AudioServer.set_bus_mute(output_index, bool(config.get_value("preferences", "muted", false)) or volume <= 0.0)
+
+func _stop_preview() -> void:
+ if is_instance_valid(_preview_player):
+  _preview_player.stop()
+  _preview_player.queue_free()
+ _preview_player = null
+
+func _cleanup_preview_buses() -> void:
+ for bus_name in [_preview_mix_bus, _preview_output_bus]:
+  var index := AudioServer.get_bus_index(bus_name)
+  if index > 0:
+   AudioServer.remove_bus(index)
+
+func _play_preview_for_property(property: StringName) -> void:
+ var path := _path_for_property(property)
+ var key := str(property).trim_suffix("_volume_db")
+ if not path.is_empty():
+  selected_preview_sound_path = path
+  _play_preview()
+  return
+ if key in ["master", "sound_effects", "ambience_music", "new_sound_preview_base_db"]:
+  _play_preview()
+  return
+ var wanted := "lord_of_flames_slash_4" if key == "special_sword" else ""
+ for clip: String in CLIPS:
+  if CLIPS[clip] == key:
+   wanted = clip
+   break
+ var files: Dictionary = {}
+ _collect_preview_files("res://assets/audio", files)
+ for file: String in files:
+  if file.get_file().get_basename() == wanted:
+   selected_preview_sound_path = file
+   _play_preview(key)
+   return
+ # Generic effects/music sliders audition the selected sample.
+ _play_preview()

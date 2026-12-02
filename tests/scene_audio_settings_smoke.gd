@@ -16,6 +16,20 @@ func run():
  root.add_child(audio)
  check(is_equal_approx(AudioServer.get_bus_volume_db(AudioServer.get_bus_index(audio.bus)), -10.0), "saved scene sliders apply before first playback")
  check(audio.volume_db == 27.0, "scene mixer preserves authored sound volume")
+ settings._play_preview_for_property(&"jump_volume_db")
+ check(settings.selected_preview_sound_path.ends_with("marvi_jump.wav"), "inline Jump Play selects the correct sound")
+ settings._stop_preview()
+ settings._play_preview()
+ check(is_instance_valid(settings._preview_player) and settings._preview_player.playing, "Inspector Play starts selected sound")
+ check(is_equal_approx(settings._preview_player.volume_db, -18.0), "preview combines actual jump base level with master, effects and sound sliders")
+ settings.jump_volume_db = -14.0
+ settings._update_preview_volume()
+ check(is_equal_approx(settings._preview_player.volume_db, -23.0), "moving sound slider immediately updates preview loudness")
+ settings.jump_volume_db = -60.0
+ settings._update_preview_volume()
+ check(AudioServer.is_bus_mute(AudioServer.get_bus_index(settings._preview_mix_bus)), "mute slider silences preview exactly like game")
+ settings._stop_preview()
+ check(settings._preview_player == null, "Inspector Stop stops preview")
  settings.jump_volume_db = -60.0
  settings._process(0.0)
  check(AudioServer.is_bus_mute(AudioServer.get_bus_index(audio.bus)), "individual slider at -60 mutes the cue")
