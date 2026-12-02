@@ -117,7 +117,6 @@ func perform_takedown(guard: CharacterBody2D) -> void:
 	sprite.play(action_clip)
 
 func respawn(_play_death_rumble: bool = true) -> void:
-	preload("res://scripts/combat_audio.gd").play_death(self)
 	retry_requested.emit()
 
 func set_guard_alert_voice(active: bool) -> void:
