@@ -22,6 +22,8 @@ func run() -> void:
 	check(paused and level.tutorial.visible, "Hell opens its tutorial on entry")
 	var preview = level.tutorial.preview
 	var terrain: Array[Node] = preview.viewport.find_children("*", "TileMapLayer", true, false)
+	var trees: TileMapLayer = level.get_node("Tree Behind")
+	check(terrain.any(func(layer): return layer.tile_set == trees.tile_set and layer.tile_map_data == trees.tile_map_data), "The preview copies the Hell scene's Tree Behind layer")
 	check(terrain.any(func(layer): return layer.tile_map_data == level.get_node("Main Layer").tile_map_data and not layer.collision_enabled), "The preview renders the actual Hell terrain without running its collisions")
 	for lesson in range(3):
 		preview.show_lesson(lesson, true)

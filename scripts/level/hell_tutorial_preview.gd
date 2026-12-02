@@ -2,7 +2,7 @@ extends Control
 
 const PROMPT = preload("res://scripts/level/book_interaction_prompt.gd")
 const FONT = preload("res://assets/menu/fonts/PixelifySans.ttf")
-const SCENERY := ["Tree Outside", "Wall", "Background", "Main Layer", "Decoration"]
+const SCENERY := ["Tree Behind", "Wall", "Background", "Main Layer", "Decoration"]
 const VIEWS := [Vector2(121, 22), Vector2(345, -174), Vector2(485, 348)]
 const ZOOMS := [1.48, 1.6, 1.62]
 var viewport: SubViewport
@@ -40,7 +40,9 @@ func configure(level: Node2D) -> void:
 	add_child(image)
 
 	for path in SCENERY:
-		var source := level.get_node(path) as TileMapLayer
+		var source := level.get_node_or_null(path) as TileMapLayer
+		if source == null:
+			continue
 		_copy_tiles(source)
 		for layer in source.get_children():
 			if layer is TileMapLayer:

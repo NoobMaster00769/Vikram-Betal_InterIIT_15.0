@@ -238,7 +238,7 @@ func _choose_interaction() -> void:
 				target = player
 				caption = "Hide behind "+cover_names[i]
 		for i: int in range(levers.size()):
-			if not used[i] and player.position.distance_to(levers[i].position+Vector2(0,12))<38 and player.is_on_floor():
+			if not used[i] and player.position.distance_to(levers[i].position+Vector2(0,12))<38 and player.is_on_floor() and levers[i].can_push_from(player.global_position.x):
 				target = levers[i]
 				caption = "Release hanging barrel"
 		if _near_door():
@@ -274,6 +274,8 @@ func _push_lever(index: int) -> void:
 	if used[index] or not player.is_on_floor() or player.action_left > 0.0:
 		return
 	var lever := levers[index]
+	if not lever.can_push_from(player.global_position.x):
+		return
 	var direction := 1.0 if player.global_position.x <= lever.global_position.x else -1.0
 	used[index] = true
 	lever.get_node("LeverGlow").hide()

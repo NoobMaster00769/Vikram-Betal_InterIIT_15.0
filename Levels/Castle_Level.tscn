@@ -26109,12 +26109,16 @@ position = Vector2(470, -563)
 point_a = Vector2(470, -563)
 point_b = Vector2(660, -563)
 
-[node name="BarrelSentry" parent="Guards" unique_id=510640457 instance=ExtResource("9_pagri")]
+[node name="BarrelSentry" parent="Guards" unique_id=510640457 instance=ExtResource("10_helmet")]
 position = Vector2(368, -563)
 point_a = Vector2(368, -563)
 point_b = Vector2(368, -563)
 stationary = true
 initial_facing = -1.0
+
+[node name="Animation" parent="Guards/BarrelSentry" index="1"]
+animation = &"idle"
+flip_h = false
 
 [node name="StairPatrol" parent="Guards" unique_id=671424554 instance=ExtResource("10_helmet")]
 position = Vector2(531, -209.99998)
@@ -26151,7 +26155,9 @@ offset = Vector2(2, -5.5)
 position = Vector2(433, -575)
 scale = Vector2(0.55, 0.55)
 texture = SubResource("AtlasTexture_k1my1")
-offset = Vector2(2, -5.5)
+offset = Vector2(-2, -5.5)
+flip_h = true
+push_direction = -1
 
 [node name="Barrels" type="Node2D" parent="." unique_id=823199181]
 

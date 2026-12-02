@@ -128,7 +128,14 @@ func run_checks() -> void:
 	player.position=Vector2(580,-724)
 	await frames(5)
 	check(not helmet.can_takedown(player),"Helmet guard remains immune to hand takedowns")
-	player.position=Vector2(452,-724)
+	player.position=sentry.position+Vector2(20,-2)
+	player.velocity=Vector2.ZERO
+	await frames(5)
+	check(player.is_on_floor() and not sentry.can_takedown(player),"The helmet sentry blocks a grounded rear takedown")
+	var upper_lever: Sprite2D = level.levers[2]
+	check(upper_lever.flip_h and upper_lever.get_node("LeverGlow/Outline").flip_h, "The upper lever and outline start tilted right")
+	check(not upper_lever.can_push_from(upper_lever.global_position.x - 19.0), "The upper lever cannot be pushed from the left")
+	player.position=level.levers[2].position+Vector2(19,10)
 	player.velocity=Vector2.ZERO
 	await frames(5)
 	level._choose_interaction()
@@ -136,7 +143,7 @@ func run_checks() -> void:
 	Input.action_press("vikram_interact")
 	await frames(2)
 	Input.action_release("vikram_interact")
-	check(player.sprite.animation == &"push_start" and not level.boxes[2].released,"E starts Marvi’s two-handed push before the barrel releases")
+	check(player.sprite.animation == &"push_start" and player.facing < 0 and upper_lever.flip_h and not level.boxes[2].released,"Marvi pushes the upper lever left from its right side")
 	await frames(78)
 	var barrel: CharacterBody2D = level.boxes[2]
 	check(barrel.released and barrel.broken and sentry.resting,"Top lever drops the barrel and breaks it on the stationary guard")
@@ -149,6 +156,7 @@ func run_checks() -> void:
 	await frames(60)
 	check(not level.retrying and player.position.distance_to(player.spawn_point)<3,"Retry returns Marvi to the upper start")
 	check(not level.guards.any(func(g):return g.resting) and not level.boxes[2].released and level.boxes[2].position==expected[2] and level.levers[2].get_node("LeverGlow").visible,"Retry restores barrels, sentry, rest poses and lever glows")
+	check(upper_lever.flip_h and upper_lever.texture.region.position == Vector2.ZERO, "Retry restores the upper lever's right-leaning frame")
 	check(not barrel.get_node("BodyCollision").disabled and not barrel.get_node("Debris").visible and barrel.get_node("Animation").visible,"Retry restores intact barrel collision and visuals")
 	barrel.position = Vector2(752,-70)
 	barrel.release()
