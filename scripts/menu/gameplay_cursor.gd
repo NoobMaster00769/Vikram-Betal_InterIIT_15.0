@@ -64,8 +64,6 @@ func _is_interactive(control: Control) -> bool:
 	return false
 
 func _show_cursor() -> bool:
-	if _input_devices.controller_active:
-		return false
 	var tree := get_tree()
 	var scene := tree.current_scene
 	if scene == null or tree.paused:
@@ -81,9 +79,11 @@ func _show_cursor() -> bool:
 	for minigame in tree.get_nodes_in_group("pausable_minigame"):
 		if minigame.is_visible_in_tree():
 			return true
+	if _input_devices.controller_active:
+		return false
 	# The HUD remains usable without keeping the pointer over the game world.
 	var hovered := get_viewport().gui_get_hovered_control()
-	return hovered is BaseButton
+	return _is_interactive(hovered)
 
 func _exit_tree() -> void:
 	# Release native cursor textures while the rendering server is still alive.

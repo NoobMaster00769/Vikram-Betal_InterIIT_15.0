@@ -131,6 +131,7 @@ func _pick_up_again() -> void:
 	await flight.arrived
 	phase = "mount"
 	await player.play_betal_transition(true)
+	_start_atmosphere()
 	_resume_exploring()
 
 func _capture_betal() -> void:
@@ -240,13 +241,13 @@ func _start_story() -> void:
 	if not is_inside_tree() or phase != "story_invitation":
 		return
 	phase = "story_fade"
-	_fade_atmosphere(STORY_FADE_OUT)
 	await _fade_cover(1.0, STORY_FADE_OUT).finished
 	_release_question_pause()
 	_stop_player()
 	sequence_index = 0
 	phase = "story"
 	cutscene.play(stories[story_index].sequences[0], {}, false)
+	_fade_atmosphere(3.0)
 
 func _present_question(retry: bool = false) -> void:
 	phase = "question"
@@ -303,6 +304,7 @@ func _on_answer(choice: int) -> void:
 	hanging.show()
 	betal_at_tree = true
 	story_index += 1
+	_start_atmosphere()
 	_resume_exploring()
 
 func _stop_player() -> void:
@@ -366,6 +368,15 @@ func _fade_atmosphere(duration: float = 0.55) -> void:
 func _start_atmosphere() -> void:
 	if music_fade != null:
 		music_fade.kill()
+	var desired: String = "res://assets/audio/intro/forest_story_bed.ogg"
+	if player != null and player.carrying_betal and story_index < stories.size():
+		var story_data: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(stories[story_index].sequences[0]))
+		desired = str(story_data.settings.score.path)
+	if str(atmosphere.get_meta("story_music_path", "")) != desired:
+		atmosphere.stream = load(desired).duplicate()
+		(atmosphere.stream as AudioStreamOggVorbis).loop = true
+		atmosphere.set_meta("story_music_path", desired)
+		atmosphere.play()
 	atmosphere.volume_db = -65
 	if not atmosphere.playing:
 		atmosphere.play()

@@ -29,6 +29,8 @@ const CLOSE_FRAMES: Array[Texture2D] = [
 	preload(PACK + "Updated Paper Book/Sprites/Inventory Book/Book Open and Close/Style 2/Close/4.png")
 ]
 var closing := false
+var toggle_armed := true
+var opened_frame := -1
 var flip_left: Array[Texture2D] = []
 var flip_right: Array[Texture2D] = []
 
@@ -143,6 +145,8 @@ func _navigation_button(caption: String, bounds: Rect2, action: Callable) -> But
 	return button
 
 func open_book() -> void:
+	toggle_armed = not Input.is_action_pressed("tutorial_book")
+	opened_frame = Engine.get_process_frames()
 	if visible or closing:
 		return
 	get_node("TutorialCloseHint").show()
@@ -232,14 +236,22 @@ func _exit_tree() -> void:
 	_restore_pause()
 
 func _input(event: InputEvent) -> void:
+	if visible and event.is_action_released("tutorial_book"):
+		toggle_armed = true
+		get_viewport().set_input_as_handled()
+		return
 	if visible and _input_devices.accepts(event) and not event.is_echo():
 		if event.is_action_pressed("tutorial_book") or event.is_action_pressed("ui_cancel") or event.is_action_pressed("pause_game"):
 			get_viewport().set_input_as_handled()
+			if event.is_action_pressed("tutorial_book"):
+				if not toggle_armed or Engine.get_process_frames() <= opened_frame + 1:
+					return
+				toggle_armed = false
 			close_book()
 			return
 		if event is InputEventJoypadButton and event.pressed:
-			if event.button_index == JOY_BUTTON_LEFT_SHOULDER: flip(-1)
-			elif event.button_index == JOY_BUTTON_RIGHT_SHOULDER: flip(1)
+			if event.button_index == JOY_BUTTON_DPAD_LEFT: flip(-1)
+			elif event.button_index == JOY_BUTTON_DPAD_RIGHT: flip(1)
 			else: return
 			get_viewport().set_input_as_handled()
 			return
