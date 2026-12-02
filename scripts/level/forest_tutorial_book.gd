@@ -20,7 +20,7 @@ func _init(combat: bool = false) -> void:
 			"Space · Jump",
 			"Left click · Parry",
 			"Left Shift · Dash\nVikram can dash only when he isn’t carrying Betal.",
-			"Her charge pushes you away. Watch for the gold landing zone."
+			"Her charge pushes you away. Watch for the embers on the ground."
 		])
 	else:
 		name = "ForestTutorial"
