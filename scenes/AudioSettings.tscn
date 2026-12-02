@@ -1,0 +1,11 @@
+[gd_scene format=3 uid="uid://1xi107dbba8d"]
+
+[ext_resource type="Script" uid="uid://bf1o1sxjsgvt0" path="res://scripts/scene_audio_settings.gd" id="1"]
+
+[node name="AudioSettings" type="Node" unique_id=1171506508]
+script = ExtResource("1")
+first_guard_sword_volume_db = 3.0
+second_guard_sword_volume_db = 3.5
+third_guard_sword_volume_db = 3.0
+thunder_volume_db = 8.0
+lake_water_volume_db = 4.0

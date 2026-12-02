@@ -13,7 +13,7 @@ func _ready() -> void:
 	super._ready()
 	whoosh.volume_db = 4.0 + preload("res://scripts/combat_audio.gd").LIGHTNING_BOOST_DB
 	whoosh.bus = preload("res://scripts/combat_audio.gd").bus()
-	whoosh.attenuation = 0.0
+	whoosh.attenuation = 1.0
 	whoosh.max_distance = 2000.0
 	home = sprite.position
 	sprite.frame_changed.connect(_on_attack_frame)

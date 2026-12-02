@@ -1,0 +1,63 @@
+extends SceneTree
+var failures := 0
+func _initialize(): run.call_deferred()
+func check(ok: bool, label: String):
+ print(("PASS: " if ok else "FAIL: ") + label)
+ if not ok: failures += 1
+func run():
+ var settings = preload("res://scenes/AudioSettings.tscn").instantiate()
+ settings.jump_volume_db = -9.0
+ settings.sound_effects_volume_db = -3.0
+ settings.master_volume_db = 2.0
+ root.add_child(settings)
+ var audio := AudioStreamPlayer.new()
+ audio.stream = preload("res://assets/audio/castle/marvi_jump.wav")
+ audio.volume_db = 27.0
+ root.add_child(audio)
+ check(is_equal_approx(AudioServer.get_bus_volume_db(AudioServer.get_bus_index(audio.bus)), -10.0), "saved scene sliders apply before first playback")
+ check(audio.volume_db == 27.0, "scene mixer preserves authored sound volume")
+ settings.jump_volume_db = -60.0
+ settings._process(0.0)
+ check(AudioServer.is_bus_mute(AudioServer.get_bus_index(audio.bus)), "individual slider at -60 mutes the cue")
+ audio.stream = preload("res://assets/audio/hell/lake_water.mp3")
+ settings.lake_water_volume_db = -7.0
+ settings.ambience_music_volume_db = -2.0
+ settings._process(0.0)
+ check(str(audio.bus).ends_with("lake_water") and is_equal_approx(AudioServer.get_bus_volume_db(AudioServer.get_bus_index(audio.bus)), -7.0), "reused player switches to water slider and ambience group")
+ settings.scene_audio_level = 3
+ var visible: Dictionary = settings.get_property_list().filter(func(property): return property.name == 'third_guard_sword_volume_db')[0]
+ check((visible.usage & PROPERTY_USAGE_EDITOR) == 0, "desert Inspector hides Hell-only effects")
+ var general: Dictionary = settings.get_property_list().filter(func(property): return property.name == 'jump_volume_db')[0]
+ check((general.usage & PROPERTY_USAGE_EDITOR) != 0, "shared jump stays visible in General")
+ var fixture := "res://assets/audio/hell/inspector_test_added.wav"
+ var original := FileAccess.get_file_as_bytes("res://assets/audio/castle/marvi_jump.wav")
+ var output := FileAccess.open(fixture, FileAccess.WRITE)
+ output.store_buffer(original)
+ output.close()
+ settings.scene_audio_level = 2
+ var added := settings.get_property_list().filter(func(property): return str(property.name).contains('Inspector Test Added'))
+ check(added.size() == 1, "new audio file automatically receives descriptive Inspector slider")
+ if not added.is_empty():
+  settings.set(added[0].name, -11.0)
+  var clip := AudioStreamWAV.load_from_file(fixture)
+  clip.take_over_path(fixture)
+  audio.stream = clip
+  settings._process(0.0)
+  check(is_equal_approx(AudioServer.get_bus_volume_db(AudioServer.get_bus_index(audio.bus)), -12.0), "automatic sound slider controls new clip without a code mapping")
+ DirAccess.remove_absolute(fixture)
+ var packed := PackedScene.new()
+ check(packed.pack(settings) == OK, "scene audio settings can be packed")
+ var restored = packed.instantiate()
+ check(restored.jump_volume_db == -60.0 and restored.lake_water_volume_db == -7.0 and restored.additional_sound_volumes_db.get(fixture) == -11.0, "manual and automatic sliders survive scene serialization")
+ restored.free()
+ settings.queue_free()
+ await process_frame
+ check(audio.bus == &"Master", "scene cleanup restores persistent player routing")
+ audio.queue_free()
+ for scene_path in ["res://Levels/vikram_main_level.tscn", "res://Levels/hell_level.tscn", "res://Levels/desert_level.tscn", "res://Levels/Castle_Level.tscn", "res://scenes/levels/Level2_Marvi.tscn", "res://scenes/levels/JungleBossArena.tscn"]:
+  var scene = load(scene_path).instantiate()
+  var node = scene.get_node_or_null("AudioSettings")
+  check(node != null, scene_path.get_file() + " includes scene-owned audio Inspector controls")
+  scene.free()
+ await process_frame
+ quit(1 if failures else 0)

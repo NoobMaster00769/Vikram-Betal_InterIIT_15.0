@@ -20,6 +20,8 @@
 [ext_resource type="PackedScene" uid="uid://bousds5i3eua2" path="res://scenes/levels/DesertEnding.tscn" id="23_ending"]
 [ext_resource type="Script" uid="uid://brb3prd7gmv38" path="res://scripts/level/desert_end_lever.gd" id="24_lever"]
 
+[ext_resource type="PackedScene" path="res://scenes/AudioSettings.tscn" id="scene_audio_settings"]
+
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_pceui"]
 texture = ExtResource("1_kh2fx")
 4:0/0 = 0
@@ -3134,3 +3136,6 @@ foot_count = 3
 position = Vector2(4250, -96)
 
 [editable path="Pabuji"]
+
+[node name="AudioSettings" parent="." instance=ExtResource("scene_audio_settings")]
+scene_audio_level = 3

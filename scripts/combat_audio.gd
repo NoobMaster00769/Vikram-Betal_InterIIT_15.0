@@ -1,8 +1,8 @@
 extends RefCounted
 ## Shared peak protection for the boosted combat and lightning effects.
-const BOOST_DB := 25.0
-const LIGHTNING_BOOST_DB := 35.0
-const AMBIENCE_BOOST_DB := 18.0
+const BOOST_DB := 0.0
+const LIGHTNING_BOOST_DB := 0.0
+const AMBIENCE_BOOST_DB := 0.0
 const BUS := &"CombatEffects"
 static func bus() -> StringName:
  if AudioServer.get_bus_index(BUS) == -1:

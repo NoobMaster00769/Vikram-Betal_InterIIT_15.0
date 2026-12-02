@@ -26,6 +26,8 @@
 [ext_resource type="PackedScene" path="res://Levels/Level Sprites/blood_tree_1.tscn" id="blood_tree_1"]
 [ext_resource type="PackedScene" path="res://Levels/Level Sprites/blood_tree_2.tscn" id="blood_tree_2"]
 
+[ext_resource type="PackedScene" path="res://scenes/AudioSettings.tscn" id="scene_audio_settings"]
+
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_ca5jy"]
 texture = ExtResource("4_prd1v")
 1:0/0 = 0
@@ -11397,3 +11399,6 @@ position = Vector2(123, 80)
 guardian_name = "Yamadūta"
 
 [editable path="BridgeMotion"]
+
+[node name="AudioSettings" parent="." instance=ExtResource("scene_audio_settings")]
+scene_audio_level = 2

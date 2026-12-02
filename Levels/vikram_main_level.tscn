@@ -20,6 +20,8 @@
 [ext_resource type="PackedScene" uid="uid://cx1jo8jj4uhis" path="res://Levels/Level Sprites/Final Boss/special_summon.tscn" id="18_hyeu4"]
 [ext_resource type="Script" uid="uid://dvgit5uvovfqm" path="res://scripts/level/reactive_bridge.gd" id="19_baked_bridge"]
 
+[ext_resource type="PackedScene" path="res://scenes/AudioSettings.tscn" id="scene_audio_settings"]
+
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_jtgbg"]
 texture = ExtResource("1_wfj43")
 0:0/0 = 0
@@ -16092,3 +16094,6 @@ disabled = true
 position = Vector2(-496, -150)
 shape = SubResource("RectangleShape2D_jungle_arena_right")
 disabled = true
+
+[node name="AudioSettings" parent="." instance=ExtResource("scene_audio_settings")]
+scene_audio_level = 1
