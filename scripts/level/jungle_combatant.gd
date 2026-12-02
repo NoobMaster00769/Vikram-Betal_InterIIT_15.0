@@ -16,6 +16,7 @@ var state: String = "idle"
 var timer: float = 0.8
 var facing: float = -1.0
 var hit_done: bool = false
+var melee_sound_played: bool = false
 var hurt: float = 0.0
 var impact_pause: float = 0.0
 var stagger_resistance: float = 0.0
@@ -38,8 +39,19 @@ const BOSS_MAX_HEALTH := 20
 const WIDOW_MAX_HEALTH := 12
 const BOSS_RECOVERY := 0.8
 const WIDOW_RECOVERY := 1.0
+const DROP_SOUND := preload("res://assets/audio/combat/special_drop.wav")
+const VANISH_SOUND := preload("res://assets/audio/combat/special_vanish.wav")
+const CHARGE_SOUND := preload("res://assets/audio/combat/special_charge.wav")
+var special_audio := AudioStreamPlayer.new()
+var skeleton_steps: AudioStreamPlayer2D
+var melee_swing: AudioStreamPlayer2D
+var special_steps: AudioStreamPlayer2D
 
 func _ready() -> void:
+	if kind == "special":
+		special_audio.name = "SpecialMotionSound"
+		special_audio.volume_db = -10.0
+		add_child(special_audio)
 	add_to_group("jungle_enemies")
 	health = BOSS_MAX_HEALTH if kind == "boss" else (WIDOW_MAX_HEALTH if kind == "special" else 2)
 	max_health = health
@@ -70,6 +82,34 @@ func _ready() -> void:
 	flash.shader = preload("res://shaders/desert_hit_flash.gdshader")
 	sprite.material = flash
 	add_child(sprite)
+	if kind == "special":
+		special_steps = AudioStreamPlayer2D.new()
+		special_steps.stream = preload("res://assets/audio/combat/special_step.wav")
+		special_steps.volume_db = -8.0
+		special_steps.max_distance = 400.0
+		special_steps.attenuation = 3.0
+		add_child(special_steps)
+		sprite.frame_changed.connect(_special_step_frame)
+	if kind in ["skeleton", "archer"]:
+		skeleton_steps = AudioStreamPlayer2D.new()
+		skeleton_steps.name = "SkeletonFootsteps"
+		skeleton_steps.stream = preload("res://assets/audio/combat/skeleton_step.wav")
+		skeleton_steps.volume_db = -12.0
+		skeleton_steps.max_distance = 320.0
+		skeleton_steps.attenuation = 3.0
+		add_child(skeleton_steps)
+		if kind == "skeleton":
+			melee_swing = AudioStreamPlayer2D.new()
+			melee_swing.stream = preload("res://assets/audio/combat/skeleton_melee.wav")
+			melee_swing.volume_db = -10.0
+			add_child(melee_swing)
+		sprite.frame_changed.connect(_skeleton_step_frame)
+	if kind == "boss":
+		melee_swing = AudioStreamPlayer2D.new()
+		melee_swing.name = "TantrikStaffSwing"
+		melee_swing.stream = preload("res://assets/audio/combat/tantrik_staff_swing.wav")
+		melee_swing.volume_db = -8.0
+		add_child(melee_swing)
 	sprite.frame_changed.connect(_contact_frame)
 	sprite.animation_finished.connect(_animation_done)
 	_play("idle")
@@ -157,8 +197,8 @@ func _physics_process(delta: float) -> void:
 		# Snapshot once: movement after this moment dodges the landing.
 		landing_point = fight.ground_point(target.global_position.x)
 		state = "vanishing"
-		fight._play_impact(global_position, false)
 		_play("vanish")
+		_play_special_motion_sound(VANISH_SOUND, float(sprite.sprite_frames.get_frame_count(&"vanish")) / 14.0)
 	elif state == "spawn" and kind == "special" and timer <= 0:
 		_idle(0.5)
 	elif state == "hurt":
@@ -238,6 +278,7 @@ func _attack(clip: String) -> void:
 		knockback_x = 0
 		impact_pause = 0
 	state = "attack"
+	melee_sound_played = false
 	hit_done = false
 	velocity.x = 0
 	_play(clip)
@@ -251,6 +292,7 @@ func begin_charge() -> void:
 	hit_done = false
 	charge_repel_clock = 0
 	_play("charge")
+	_play_special_motion_sound(CHARGE_SOUND, timer)
 	_repel_nearby_player()
 
 func _repel_nearby_player() -> void:
@@ -264,9 +306,22 @@ func _repel_nearby_player() -> void:
 	target.receive_pushback(Vector2(away * 340.0, -75), 0.38)
 	charge_repel_clock = 0.5
 	fight.event_burst(target.position + Vector2(0, -22), "parry")
-	fight._play_impact(target.position, false)
+	fight._play_combat_clip(preload("res://assets/audio/combat/shield_block.wav"), target.position, -24.0)
 
 func _contact_frame() -> void:
+	if kind == "boss" and state == "attack" and sprite.frame >= 9 and not melee_sound_played and fight.active and not fight.transitioning:
+		melee_sound_played = true
+		melee_swing.play()
+	if kind == "special" and state == "attack" and sprite.frame >= 4 and not melee_sound_played and fight.active and not fight.transitioning:
+		melee_sound_played = true
+		special_audio.stop()
+		special_audio.stream = preload("res://assets/audio/hell/lord_of_flames_slash_4.wav")
+		special_audio.pitch_scale = 1.0
+		special_audio.play()
+	if kind == "skeleton" and state == "attack" and sprite.frame == 5 and not hit_done and fight.active and not fight.transitioning:
+		melee_swing.play()
+	if kind == "special" and state == "landing" and sprite.frame >= 4:
+		special_audio.stop()
 	if hit_done or not fight.active or fight.transitioning:
 		return
 	var contact := 9 if kind == "boss" else 5
@@ -286,8 +341,25 @@ func _contact_frame() -> void:
 				var away := signf(offset.x) if absf(offset.x) > 0.1 else facing
 				fight.player.take_damage(2 if kind in ["boss", "special"] else 1, Vector2(away * (330 if kind in ["boss", "special"] else 160), -100))
 		if state == "landing":
+			special_audio.stop()
 			fight.event_burst(landing_point, "slam")
 			fight.landing_warning = false
+
+func _skeleton_step_frame() -> void:
+	if state != "idle" or not fight.active or fight.transitioning or impact_pause > 0.0:
+		return
+	if sprite.animation != &"run" or not is_on_floor() or absf(velocity.x) < 1.0:
+		return
+	var half_cycle := maxi(1, sprite.sprite_frames.get_frame_count(&"run") / 2)
+	if sprite.frame == 1 or sprite.frame == 1 + half_cycle:
+		skeleton_steps.play()
+
+func _special_step_frame() -> void:
+	if state != "idle" or sprite.animation != &"walk" or not is_on_floor() or absf(velocity.x) < 1.0 or not fight.active or fight.transitioning:
+		return
+	var half_cycle := maxi(1, sprite.sprite_frames.get_frame_count(&"walk") / 2)
+	if sprite.frame == 1 or sprite.frame == 1 + half_cycle:
+		special_steps.play()
 
 func _summon_pushback() -> void:
 	var target: CharacterBody2D = fight.player
@@ -303,7 +375,7 @@ func _summon_pushback() -> void:
 	var speed := distance / SUMMON_RECOIL_TIME + 260.0 * SUMMON_RECOIL_TIME * 0.5
 	target.receive_pushback(Vector2(facing * speed, -75.0), SUMMON_RECOIL_TIME)
 	fight.event_burst(impact_at, "parry")
-	fight._play_impact(target.position, true)
+	fight._play_combat_clip(preload("res://assets/audio/combat/hammer_smash.wav"), target.position, -10.0)
 	if target.hurt_motion > 0.0:
 		state = "summon_recoil"
 		timer = target.hurt_motion + target.impact_pause
@@ -328,6 +400,8 @@ func _animation_done() -> void:
 			collision_mask = 0
 			state = "hidden"
 			timer = 0.65
+			# Hidden descent plus the four emergence frames before touchdown.
+			_play_special_motion_sound(DROP_SOUND, timer + 4.0 / 14.0)
 		"charge": pass # Hold the charge pose until the full telegraph time expires.
 		"attack", "landing":
 			special_turn = state != "landing"
@@ -344,6 +418,12 @@ func _idle(delay: float) -> void:
 	state = "idle"
 	timer = delay
 	_play("idle")
+
+func _play_special_motion_sound(clip: AudioStream, duration: float) -> void:
+	special_audio.stop()
+	special_audio.stream = clip
+	special_audio.pitch_scale = clip.get_length() / maxf(duration, 0.01)
+	special_audio.play()
 
 func is_stagger_protected() -> bool:
 	return kind == "special" and (state in ["attack", "charge", "vanishing", "landing"] or stagger_resistance > 0)
@@ -381,6 +461,16 @@ func die() -> void:
 	if state == "dead":
 		return
 	state = "dead"
+	if kind in ["skeleton", "archer"]:
+		skeleton_steps.stop()
+		fight._play_combat_clip(preload("res://assets/audio/combat/skeleton_death.wav"), global_position, -8.0)
+	elif kind == "boss":
+		melee_swing.stop()
+		fight._play_combat_clip(preload("res://assets/audio/combat/human_death.wav"), global_position, -6.0)
+	if kind == "special":
+		special_steps.stop()
+		special_audio.stop()
+		fight._play_combat_clip(preload("res://assets/audio/combat/special_death.wav"), global_position, -8.0)
 	collision_layer = 0
 	collision_mask = 0
 	velocity = Vector2.ZERO

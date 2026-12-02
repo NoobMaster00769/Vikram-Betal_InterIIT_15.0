@@ -57,6 +57,7 @@ var effects: Array[Dictionary] = []
 var struck: Array[Node] = []
 var sprite := AnimatedSprite2D.new()
 var sound := AudioStreamPlayer.new()
+var sword_impact_sound := AudioStreamPlayer.new()
 var _jump_sound := preload("res://scripts/player/jump_sound.gd").new()
 var footstep_sound := AudioStreamPlayer.new()
 var rng := RandomNumberGenerator.new()
@@ -145,6 +146,11 @@ func _ready() -> void:
 	sprite.sprite_frames = frames
 	add_child(sprite)
 	add_child(sound)
+	sword_impact_sound.name = "SwordHitSound"
+	sword_impact_sound.stream = preload("res://assets/audio/combat/vikram_sword_hit.wav")
+	sword_impact_sound.volume_db = -8.0
+	sword_impact_sound.max_polyphony = 4
+	add_child(sword_impact_sound)
 	add_child(_jump_sound)
 	_setup_footsteps()
 	sprite.frame_changed.connect(_align_feet)
@@ -299,23 +305,7 @@ func _end_dash() -> void:
 	velocity.x = clampf(velocity.x, -run_speed, run_speed)
 
 func _make_dash_cue() -> AudioStreamWAV:
-	const MIX_RATE := 24000
-	const SAMPLE_COUNT := 4320
-	var noise := RandomNumberGenerator.new()
-	noise.seed = 813
-	var samples := PackedByteArray()
-	samples.resize(SAMPLE_COUNT * 2)
-	var filtered := 0.0
-	for i in SAMPLE_COUNT:
-		var progress := float(i) / SAMPLE_COUNT
-		filtered = lerpf(filtered, noise.randf_range(-1.0, 1.0), lerpf(0.42, 0.12, progress))
-		var envelope := smoothstep(0.0, 0.14, progress) * pow(1.0 - progress, 1.5)
-		samples.encode_s16(i * 2, int(filtered * envelope * 24500))
-	var cue := AudioStreamWAV.new()
-	cue.format = AudioStreamWAV.FORMAT_16_BITS
-	cue.mix_rate = MIX_RATE
-	cue.data = samples
-	return cue
+	return preload("res://assets/audio/combat/vikram_dash.wav")
 
 func _update_skid(direction: float, previous_speed: float, was_grounded: bool) -> void:
 	if not was_grounded or not is_on_floor() or absf(direction) <= 0.1 or attack_left > 0 or invulnerability > 0.72 or betal_transition:
@@ -383,7 +373,7 @@ func _start_attack(index: int) -> void:
 	sprite.play("Attack%d" % index)
 	if is_on_floor():
 		velocity.x = 0.0
-	_play_sound("sword", -18)
+	_play_sound("sword", -8)
 	effects.append({"kind": "slash", "pos": global_position + Vector2(facing * 8, -18), "life": 0.20, "max": 0.20, "face": facing})
 
 func sword_parry_active() -> bool:
@@ -432,6 +422,7 @@ func _sword_query(sweep: Rect2 = Rect2()) -> void:
 			target.take_damage(sword_damage, Vector2((away if away != 0 else facing) * 100, -50))
 		_input_devices.pulse("hit")
 		sword_hit.emit(target)
+		sword_impact_sound.play()
 		impact.emit(1.4)
 
 func receive_pushback(impulse: Vector2, duration: float = 0.38) -> void:
@@ -662,6 +653,12 @@ func _draw() -> void:
 func _play_sound(cue: String, volume: float) -> void:
 	if cue == "jump":
 		_jump_sound.play()
+		return
+	if cue == "sword":
+		sound.stream = preload("res://assets/audio/combat/vikram_sword_hit.wav")
+		sound.volume_db = volume
+		sound.pitch_scale = 1.0
+		sound.play()
 		return
 	sound.stream = load("res://assets/vikram/%s.wav" % cue)
 	sound.volume_db = volume

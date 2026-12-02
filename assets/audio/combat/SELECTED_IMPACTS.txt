@@ -1,0 +1,9 @@
+Punch, Hammer smash, Shield block
+Source: https://spritepilot.com/free-game-assets/sound-effects/combat
+License: CC0
+Processing: leading/trailing silence trimmed; mono 24kHz PCM.
+Punch: player/enemy damage. Hammer: tantrik pushback, special arrival, victory beats. Shield: quiet charge repulsion.
+
+Tantrik staff: second whoosh (4.445–6.125s) from Magic - Blast or Whoosh by Vrymaa.
+https://freesound.org/people/Vrymaa/sounds/802725/
+License: CC0. Trimmed, fades, mono 24kHz PCM.

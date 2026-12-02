@@ -73,8 +73,21 @@ var walls: StaticBody2D
 var rng := RandomNumberGenerator.new()
 var impact_sound: AudioStreamWAV
 var damage_flash: float = 0.0
+var fight_chant := AudioStreamPlayer.new()
+const SPECIAL_SUMMON_SOUND := preload("res://assets/audio/combat/special_summon.wav")
+const NORMAL_SUMMON_SOUND := preload("res://assets/audio/combat/normal_summon.wav")
+var summon_sound := AudioStreamPlayer.new()
 
 func _ready() -> void:
+	fight_chant.name = "FinalBossChant"
+	var chant := preload("res://assets/audio/combat/final_boss_chant.mp3").duplicate() as AudioStreamMP3
+	chant.loop = true
+	fight_chant.stream = chant
+	fight_chant.volume_db = -14.0
+	add_child(fight_chant)
+	summon_sound.name = "SummoningSpell"
+	summon_sound.volume_db = -8.0
+	add_child(summon_sound)
 	level = get_parent()
 	player = level.player
 	z_index = 15
@@ -110,6 +123,7 @@ func start() -> void:
 		return
 	started = true
 	active = true
+	fight_chant.play()
 	player.collision_mask = 5
 	player_health = PLAYER_MAX_HEALTH
 	player.sword_damage = PLAYER_SWORD_DAMAGE
@@ -169,6 +183,7 @@ func summon_pair() -> void:
 	var side := -1.0 if player.position.x < boss.position.x else 1.0
 	var staff := ground_point(boss.position.x + side * 26.0)
 	event_burst(staff, "summon")
+	_play_summoning_spell(NORMAL_SUMMON_SOUND)
 	guard_wave_active = true
 	archers_in_volley.clear()
 	archer_windup_left = 0.0
@@ -278,7 +293,7 @@ func _physics_process(delta: float) -> void:
 		player.sprite.play("Hit")
 		attack_sweep(player.position + Vector2(0, -24), boss.facing, true)
 		event_burst(player.position + Vector2(0, -22), "heavy_hit")
-		_play_impact(player.position, true)
+		_play_combat_clip(preload("res://assets/audio/combat/hammer_smash.wav"), player.position, -8.0)
 		shake = 6.0
 	if transition_push_started and not transition_push_finished:
 		var progress := clampf((transition_elapsed - PHASE_STRIKE_TIME) / PHASE_PUSH_DURATION, 0, 1)
@@ -296,6 +311,7 @@ func _physics_process(delta: float) -> void:
 			boss.sprite.speed_scale = 0.8
 	if transition_elapsed >= PHASE_RITUAL_TIME and not transition_ritual_started:
 		transition_ritual_started = true
+		_play_summoning_spell(SPECIAL_SUMMON_SOUND)
 		transition_spawn_point = free_spawn(screen_spawn(0.5).x)
 		event_burst(boss.position + Vector2(boss.facing * 26, 0), "ritual")
 		event_burst(transition_spawn_point, "ritual")
@@ -317,7 +333,7 @@ func _physics_process(delta: float) -> void:
 		special.sprite.speed_scale = 1
 		entrance_name.show()
 		event_burst(special.position, "arrival")
-		_play_impact(special.position, true)
+		_play_combat_clip(preload("res://assets/audio/combat/hammer_smash.wav"), special.position, -8.0)
 		shake = 6.0
 	if transition_elapsed >= PHASE_FINISH_TIME:
 		transitioning = false
@@ -355,6 +371,7 @@ func separation(actor: CharacterBody2D) -> float:
 	return clampf(push, -1, 1)
 
 func fire_arrow(at: Vector2, target: Vector2) -> void:
+	_play_combat_clip(preload("res://assets/audio/combat/arrow_release.wav"), at, -12.0)
 	var arrow := ARROW.new()
 	arrow.fight = self
 	arrow.position = at
@@ -368,7 +385,7 @@ func _player_damaged(amount: int) -> void:
 	player.impact_pause = 0.045 if amount >= 2 else 0.025
 	damage_flash = 0.22
 	event_burst(player.global_position + Vector2(0, -24), "heavy_hit" if amount >= 2 else "hit")
-	_play_impact(player.global_position, amount >= 2)
+	_play_combat_clip(preload("res://assets/audio/combat/punch.wav"), player.global_position, -10.0)
 	if player_health <= 0:
 		get_node("/root/InputDevices").pulse("death")
 		finish(false)
@@ -381,6 +398,8 @@ func finish(won: bool) -> void:
 	if not active:
 		return
 	active = false
+	fight_chant.stop()
+	summon_sound.stop()
 	transitioning = false
 	entrance_cover.hide()
 	entrance_name.hide()
@@ -390,6 +409,7 @@ func finish(won: bool) -> void:
 	player.control_enabled = false
 	player.velocity = Vector2.ZERO
 	if not won:
+		_play_combat_clip(preload("res://assets/audio/combat/human_death.wav"), player.global_position, -6.0)
 		player.sprite.play("Idle")
 	for actor: Node in get_tree().get_nodes_in_group("jungle_enemies"):
 		if actor.state != "dead":
@@ -405,7 +425,7 @@ func finish(won: bool) -> void:
 		death_origin = boss.position
 		player.impact_pause = 0.12
 		event_burst(death_origin + Vector2(0, -32), "heavy_hit")
-		_play_impact(death_origin, true)
+		_play_combat_clip(preload("res://assets/audio/combat/hammer_smash.wav"), death_origin, -6.0)
 		shake = 6.5
 		boss_defeated.emit()
 		return
@@ -419,7 +439,7 @@ func _update_victory(delta: float) -> void:
 	if victory_elapsed >= 0.85 and not victory_release:
 		victory_release = true
 		event_burst(death_origin, "victory")
-		_play_impact(death_origin, true)
+		_play_combat_clip(preload("res://assets/audio/combat/hammer_smash.wav"), death_origin, -6.0)
 	if is_instance_valid(boss) and boss_death_finished:
 		boss.sprite.modulate.a = 1.0 - smoothstep(1.7, 2.3, victory_elapsed)
 		if victory_elapsed >= 2.3:
@@ -465,6 +485,11 @@ func _resume_forest() -> void:
 	level.camera.limit_right = int(level.right_edge)
 	hud.hide()
 
+func _play_summoning_spell(clip: AudioStream) -> void:
+	summon_sound.stop()
+	summon_sound.stream = clip
+	summon_sound.play()
+
 func _process(delta: float) -> void:
 	clock += delta
 	for i: int in range(sweeps.size() - 1, -1, -1):
@@ -494,7 +519,7 @@ func confirmed_hit(actor: CharacterBody2D, at: Vector2, heavy: bool, amount: int
 	actor.impact_pause = 0.0 if actor.is_stagger_protected() else (0.045 if heavy else 0.025)
 	player.impact_pause = maxf(player.impact_pause, 0.035 if heavy else 0.02)
 	event_burst(at, "heavy_hit" if heavy else "hit")
-	_play_impact(at, heavy)
+	_play_combat_clip(preload("res://assets/audio/combat/punch.wav"), at, -13.0)
 	var number := Label.new()
 	number.text = "-%d" % amount
 	number.position = at + Vector2(-4, -8)
@@ -538,6 +563,18 @@ func _play_impact(at: Vector2, heavy: bool) -> void:
 	add_child(sound)
 	sound.finished.connect(sound.queue_free)
 	sound.play()
+
+func play_arrow_parry(at: Vector2) -> void:
+	_play_combat_clip(preload("res://assets/audio/combat/arrow_parry.wav"), at, -8.0)
+
+func _play_combat_clip(clip: AudioStream, at: Vector2, loudness: float) -> void:
+	var effect := AudioStreamPlayer2D.new()
+	effect.stream = clip
+	effect.position = at
+	effect.volume_db = loudness
+	add_child(effect)
+	effect.finished.connect(effect.queue_free)
+	effect.play()
 
 func event_burst(at: Vector2, cue: String) -> void:
 	if get_child_count() > 55:
