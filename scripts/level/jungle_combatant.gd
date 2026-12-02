@@ -217,6 +217,7 @@ func _physics_process(delta: float) -> void:
 		var reach := 60.0 if kind == "boss" else (48.0 if kind == "special" else 30.0)
 		if kind == "boss" and fight.phase == 1 and summon_clock <= 0 and fight.basic_count() == 0 and fight.wave_rest_left <= 0:
 			state = "summon_strike"
+			fight._play_combat_clip(preload("res://assets/audio/combat/tantrik_charge_boom.wav"), global_position, -8.0)
 			hit_done = false
 			_play("attack")
 		elif kind == "boss" and fight.has_living_summons():
@@ -368,6 +369,7 @@ func _special_step_frame() -> void:
 		special_steps.play()
 
 func _summon_pushback() -> void:
+	fight._play_combat_clip(preload("res://assets/audio/combat/tantrik_staff_ground_slam.wav"), global_position, -8.0)
 	var target: CharacterBody2D = fight.player
 	var offset: Vector2 = target.global_position - global_position
 	var distance := minf(SUMMON_MAX_PUSH, SUMMON_SPACING - absf(offset.x))
@@ -381,7 +383,6 @@ func _summon_pushback() -> void:
 	var speed := distance / SUMMON_RECOIL_TIME + 260.0 * SUMMON_RECOIL_TIME * 0.5
 	target.receive_pushback(Vector2(facing * speed, -75.0), SUMMON_RECOIL_TIME)
 	fight.event_burst(impact_at, "parry")
-	fight._play_combat_clip(preload("res://assets/audio/combat/hammer_smash.wav"), target.position, -10.0)
 	if target.hurt_motion > 0.0:
 		state = "summon_recoil"
 		timer = target.hurt_motion + target.impact_pause

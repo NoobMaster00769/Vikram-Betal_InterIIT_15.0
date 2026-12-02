@@ -1,0 +1,2 @@
+Ground slam: Shockwave by qubodup (CC0), https://freesound.org/people/qubodup/sounds/814053/ . First audible 0.72s, filtered and faded; no sub boom layer.
+Basic staff attack (tantrik_staff_swing.wav): boom.wav by Snapper4298 (CC0), https://freesound.org/people/Snapper4298/sounds/157245/ . Playback rate 0.82, subtle early reflections, fade to 1.45s.

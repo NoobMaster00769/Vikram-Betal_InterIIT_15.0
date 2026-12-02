@@ -48,6 +48,9 @@ extends Node
 ## Other music. Volume offset; 0 keeps the current mix, -60 mutes.
 @export_range(-60.0, 24.0, 0.5) var other_music_volume_db: float = 0.0
 @export_group("Vikram Level")
+@export_range(-60.0, 24.0, 0.5) var tantrik_charge_boom_volume_db: float = 0.0
+## Ground-contact magical shockwave only.
+@export_range(-60.0, 24.0, 0.5) var tantrik_staff_ground_slam_volume_db: float = 0.0
 ## Dash. Volume offset; 0 keeps the current mix, -60 mutes.
 @export_range(-60.0, 24.0, 0.5) var dash_volume_db: float = 0.0
 ## Wind. Volume offset; 0 keeps the current mix, -60 mutes.
@@ -115,9 +118,11 @@ extends Node
 @export_range(-60.0, 24.0, 0.5) var guard_knockdown_volume_db: float = 0.0
 ## Marvi alert groan. Volume offset; 0 keeps the current mix, -60 mutes.
 @export_range(-60.0, 24.0, 0.5) var marvi_alert_groan_volume_db: float = 0.0
-const PROPERTY_LEVELS := {"master_volume_db": 0, "sound_effects_volume_db": 0, "ambience_music_volume_db": 0, "jump_volume_db": 0, "vikram_sword_lightning_volume_db": 0, "death_volume_db": 0, "grass_footsteps_volume_db": 0, "wood_footsteps_volume_db": 0, "stone_footsteps_volume_db": 0, "other_effects_volume_db": 0, "other_music_volume_db": 0, "dash_volume_db": 1, "wind_volume_db": 1, "forest_music_volume_db": 1, "boss_chant_volume_db": 1, "skeleton_footsteps_volume_db": 1, "special_footsteps_volume_db": 1, "special_sword_volume_db": 1, "tantrik_staff_volume_db": 1, "skeleton_sword_volume_db": 1, "normal_summon_volume_db": 1, "special_summon_volume_db": 1, "special_drop_volume_db": 1, "special_vanish_volume_db": 1, "special_charge_lightning_volume_db": 1, "damage_punch_volume_db": 1, "heavy_impact_volume_db": 1, "charge_repel_volume_db": 1, "arrow_release_volume_db": 1, "arrow_parry_volume_db": 1, "first_guard_sword_volume_db": 2, "second_guard_sword_volume_db": 2, "third_guard_sword_volume_db": 2, "thunder_volume_db": 2, "lake_water_volume_db": 2, "horse_footsteps_volume_db": 3, "horse_jump_neigh_volume_db": 3, "horse_quicksand_neigh_volume_db": 3, "guard_footsteps_volume_db": 4, "lever_volume_db": 4, "barrel_smash_volume_db": 4, "guard_knockdown_volume_db": 4, "marvi_alert_groan_volume_db": 4}
+const PROPERTY_LEVELS := {"tantrik_charge_boom_volume_db": 1,"tantrik_staff_ground_slam_volume_db": 1,"master_volume_db": 0, "sound_effects_volume_db": 0, "ambience_music_volume_db": 0, "jump_volume_db": 0, "vikram_sword_lightning_volume_db": 0, "death_volume_db": 0, "grass_footsteps_volume_db": 0, "wood_footsteps_volume_db": 0, "stone_footsteps_volume_db": 0, "other_effects_volume_db": 0, "other_music_volume_db": 0, "dash_volume_db": 1, "wind_volume_db": 1, "forest_music_volume_db": 1, "boss_chant_volume_db": 1, "skeleton_footsteps_volume_db": 1, "special_footsteps_volume_db": 1, "special_sword_volume_db": 1, "tantrik_staff_volume_db": 1, "skeleton_sword_volume_db": 1, "normal_summon_volume_db": 1, "special_summon_volume_db": 1, "special_drop_volume_db": 1, "special_vanish_volume_db": 1, "special_charge_lightning_volume_db": 1, "damage_punch_volume_db": 1, "heavy_impact_volume_db": 1, "charge_repel_volume_db": 1, "arrow_release_volume_db": 1, "arrow_parry_volume_db": 1, "first_guard_sword_volume_db": 2, "second_guard_sword_volume_db": 2, "third_guard_sword_volume_db": 2, "thunder_volume_db": 2, "lake_water_volume_db": 2, "horse_footsteps_volume_db": 3, "horse_jump_neigh_volume_db": 3, "horse_quicksand_neigh_volume_db": 3, "guard_footsteps_volume_db": 4, "lever_volume_db": 4, "barrel_smash_volume_db": 4, "guard_knockdown_volume_db": 4, "marvi_alert_groan_volume_db": 4}
 
 const CLIPS := {
+ "tantrik_charge_boom": "tantrik_charge_boom",
+ "tantrik_staff_ground_slam": "tantrik_staff_ground_slam",
  "marvi_jump": "jump", "vikram_sword_hit": "vikram_sword_lightning", "vikram_dash": "dash",
  "human_death": "death", "skeleton_death": "death", "special_death": "death",
  "step_grass": "grass_footsteps", "step_wood": "wood_footsteps", "step_stone": "stone_footsteps",
@@ -149,6 +154,8 @@ var _preview_output_bus: StringName
 var _preview_key := ""
 var _preview_base_db := 0.0
 const PREVIEW_BASE_DB := {
+ "tantrik_charge_boom": -8.0,
+ "tantrik_staff_ground_slam": -8.0,
  "jump": -8.0, "vikram_sword_lightning": -8.0, "dash": -18.0, "death": -6.0,
  "grass_footsteps": -15.0, "wood_footsteps": -15.0, "stone_footsteps": -25.0,
  "guard_footsteps": -3.0, "horse_footsteps": -13.0, "skeleton_footsteps": -12.0,
