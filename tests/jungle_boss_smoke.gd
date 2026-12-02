@@ -41,8 +41,25 @@ func run_checks() -> void:
 	check(p.is_on_floor() and absf(p.position.y + 4) < 0.2, "Changed top ground row has matching collision")
 	check(p.collision_mask == 5 and b.collision_mask == 7, "Actors collide with terrain and one another")
 	p.invulnerability = 100
+	p.position = f.ground_point(b.position.x - 70.0)
+	b.summon_clock = 0.0
+	var summon_origin := p.position.x
+	var summon_hp: int = f.player_health
+	await frames(2)
+	check(b.state == "summon_strike" and f.basic_count() == 0, "The boss winds up before the guard wave")
+	for frame in 150:
+		if p.hurt_motion > 0:
+			break
+		await frames(1)
+	check(p.hurt_motion > 0 and f.basic_count() == 0, "The strike pushes Vikram before anything spawns")
+	for frame in 30:
+		if f.basic_count() > 0:
+			break
+		await frames(1)
+	check(f.basic_count() > 0, "The wave appears as the shove ends")
+	check(summon_origin - p.position.x >= 100.0 and summon_origin - p.position.x < 170.0, "Summon recoil creates space with a shorter shove than the Widow transition")
+	check(f.player_health == summon_hp, "The summon shove costs no health")
 	b.set_physics_process(false)
-	f.summon_pair()
 	check(f.basic_count() == 4, "Wave contains four goons")
 	var melee_count := 0
 	var ranged_count := 0
@@ -54,6 +71,8 @@ func run_checks() -> void:
 	for actor: Node in get_nodes_in_group("jungle_enemies"):
 		if actor.kind in ["skeleton", "archer"]:
 			formation_ok = formation_ok and actor.position.x > p.position.x + 40 and actor.position.x < b.position.x - 25 and absf(actor.position.x - b.position.x) <= 148
+			if actor.kind == "archer":
+				check(absf(actor.position.x - p.position.x) <= actor.ARCHER_RANGE, "Vikram lands within bow range")
 	check(formation_ok, "All goons spawn near the staff, on Vikram's side of the summoner")
 	check(b.sprite.scale.x >= 1.3, "Boss art is visibly larger than Vikram")
 	f.summon_pair()

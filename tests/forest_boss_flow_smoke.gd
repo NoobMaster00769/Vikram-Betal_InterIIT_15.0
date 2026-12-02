@@ -199,6 +199,8 @@ func run_checks() -> void:
 	check(not tutorial.book.paper_sound.playing and tutorial.has_node("TutorialFlightChime"), "Book flight uses a soft chime without paper noise")
 	await frames(55)
 	check(arena.boss_fight.active and arena.player.control_enabled, "The boss fight begins after its introduction finishes")
+	var arena_air: Node = arena.get_node("TreeAtmosphere")
+	check(arena_air._guidance_direction() > 0.0, "After the boss intro the wind leads inward from the arena entrance")
 	check(arena.boss_fight.hud.visible and arena.tutorial_hud.tome.visible, "Combat and the guide HUD appear together")
 	arena.tutorial_hud.tome.pressed.emit()
 	check(paused and arena.tutorial_hud.book.visible and arena.tutorial_hud.book.page == 5, "The arena reopens the last combat lesson")

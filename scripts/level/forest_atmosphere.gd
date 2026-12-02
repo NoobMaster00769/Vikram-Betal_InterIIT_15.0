@@ -9,13 +9,21 @@ const WIND_SPEED := 28.0
 
 func _guidance_direction() -> float:
 	var level: Node2D = get_parent()
-	var target: Node2D = level.get_node_or_null("BetalTreeAnchor")
-	if target == null or level.player == null:
+	if level.player == null:
 		return 1.0
-	var target_x: float = target.global_position.x
-	var encounter: Node = level.get_node_or_null("BetalTreeEncounter")
-	if level.player.carrying_betal and encounter != null:
-		target_x = encounter.shrine_point.x
+	var target_x: float
+	if level.boss_fight != null and level.boss_fight.started:
+		target_x = level.to_global(Vector2((level.boss_fight.arena_left + level.boss_fight.arena_right) * 0.5, 0)).x
+	elif level.return_to_boss_armed:
+		target_x = level.get_node("BossReturnGate").global_position.x
+	else:
+		var tree := level.get_node_or_null("BetalTreeAnchor") as Node2D
+		if tree == null:
+			return 1.0
+		target_x = tree.global_position.x
+		var encounter := level.get_node_or_null("BetalTreeEncounter")
+		if level.player.carrying_betal and encounter != null:
+			target_x = encounter.shrine_point.x
 	var distance: float = target_x - level.player.global_position.x
 	# Hold the breeze at the destination instead of flipping on tiny movements.
 	return wind_direction if absf(distance) < 12.0 else signf(distance)

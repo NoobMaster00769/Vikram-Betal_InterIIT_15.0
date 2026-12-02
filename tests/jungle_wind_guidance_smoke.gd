@@ -68,6 +68,14 @@ func run_checks() -> void:
 	for i: int in range(12):
 		air._process(0.1)
 	check(air.wind_direction > 0.0, "Next tree visit restores guidance toward Betal")
+	level.arm_boss_return()
+	var gate: Marker2D = level.get_node("BossReturnGate")
+	player.global_position.x = gate.global_position.x + 50.0
+	for i: int in range(12):
+		air._process(0.1)
+	check(air.wind_direction < 0.0, "After Betal's reveal the wind leads to the boss route")
+	player.global_position.x = gate.global_position.x - 50.0
+	check(air._guidance_direction() > 0.0, "The boss route remains the wind target when approached from the other side")
 	before = air.wind_offset
 	var before_clock: float = air.clock
 	preferences.values["reduced_motion"] = true

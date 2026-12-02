@@ -33,6 +33,7 @@ const MUTED := Color("655143")
 const GOLD := Color("845126")
 const GREEN := Color("385b4b")
 const RED := Color("913d32")
+const LANE_INKS := [Color("476653"), Color("8c4338"), Color("885723"), Color("665172")]
 const MIX_RATE := 24000
 const SCREEN := Vector2(1920, 1080)
 const TRACK := Rect2(0, 0, 560, 405)
@@ -605,19 +606,20 @@ func _play_instrument(sound: String) -> void:
 		hit_audio[sound].play()
 
 func _draw_tracks() -> void:
-	for index in range(1, LETTERS.size()):
-		var x := COLUMN * index
-		lane_canvas.draw_line(Vector2(x, 4), Vector2(x, HIT_Y + 30), Color(RULE, 0.28), 1.5, true)
 	for index in LETTERS.size():
 		var center := COLUMN * (index + 0.5)
+		var accent: Color = LANE_INKS[index]
+		_draw_lane_ornament(center, accent)
 		var flare := flash_left[index] / HIT_FLASH_TIME
 		if flare > 0.0:
-			var wash := Rect2(center - COLUMN * 0.5 + 4.0, 4.0, COLUMN - 8.0, HIT_Y - 4.0)
+			var wash := Rect2(center - 55.0, HIT_Y - 30.0, 110.0, 30.0)
 			var light_ink := RED if flash_color[index] == RED else Color("ffebbd")
-			lane_canvas.draw_rect(wash, Color(light_ink, (0.16 if light_ink == RED else 0.54) * flare * flare))
+			lane_canvas.draw_rect(wash, Color(light_ink, (0.16 if light_ink == RED else 0.36) * flare * flare))
 		var press := press_left[index] / PRESS_TIME
 		var strike := Vector2(center, HIT_Y)
 		lane_canvas.draw_line(strike - Vector2(53, 0), strike + Vector2(53, 0), GOLD, 2.5, true)
+		for side in [-1.0, 1.0]:
+			_draw_flower(strike + Vector2(side * 55, 0), 6.0, accent)
 		if press > 0.0 or flare > 0.0:
 			var light := maxf(press, flare * flare)
 			lane_canvas.draw_line(strike - Vector2(42, 0), strike + Vector2(42, 0), Color("ffe4ab", light), 4 + 2 * flare, true)
@@ -632,13 +634,47 @@ func _draw_tracks() -> void:
 		var flare := flash_left[index] / HIT_FLASH_TIME
 		if flare > 0.0:
 			var rise := 0.0 if reduced_motion else 20.0 * (1.0 - flare)
-			if not reduced_motion and flash_text[index] == "Perfect!":
-				var sweep := 23.0 + 37.0 * (1.0 - flare)
-				for side in [-1.0, 1.0]:
-					var spark := Vector2(center + side * sweep, HIT_Y - 7.0 - rise * 0.65)
-					lane_canvas.draw_line(spark + Vector2(-4 * side, 3), spark + Vector2(4 * side, -3), Color(GOLD, flare), 2, true)
+			if not reduced_motion and flash_text[index] in ["Perfect!", "Good"]:
+				var petals := 6 if flash_text[index] == "Perfect!" else 4
+				for petal in petals:
+					var angle := PI + PI * (petal + 1) / (petals + 1)
+					var ray := Vector2.from_angle(angle)
+					var spark := Vector2(center, HIT_Y) + ray * (22.0 + 44.0 * (1.0 - flare))
+					_draw_petal(spark, ray, 6.0, Color(GOLD.lerp(LANE_INKS[index], 0.4), flare))
 			_center_text(flash_text[index], Vector2(center, HIT_Y - 20 - rise), 23, Color(tint, minf(1.0, flare * 2.5)))
 
+func _draw_lane_ornament(center: float, accent: Color) -> void:
+	var frame := PackedVector2Array([
+		Vector2(center - 62, HIT_Y + 33), Vector2(center - 62, 26),
+		Vector2(center - 51, 15), Vector2(center - 20, 15), Vector2(center, 3),
+		Vector2(center + 20, 15), Vector2(center + 51, 15),
+		Vector2(center + 62, 26), Vector2(center + 62, HIT_Y + 33),
+	])
+	lane_canvas.draw_colored_polygon(frame, Color(accent, 0.064))
+	lane_canvas.draw_polyline(frame, Color(accent, 0.55), 1.5, true)
+	lane_canvas.draw_line(frame[0], frame[-1], Color(accent, 0.55), 1.5, true)
+	for side: float in [-1.0, 1.0]:
+		var rail := center + side * 57.0
+		lane_canvas.draw_line(Vector2(rail, 31), Vector2(rail, HIT_Y - 12), Color(accent, 0.22), 1.0, true)
+		for y in range(45, 335, 24):
+			var tip := Vector2(rail, y)
+			_draw_petal(tip, Vector2(-side, -1).normalized(), 5.5, Color(accent, 0.36))
+			_draw_petal(tip, Vector2(side, -1).normalized(), 4.5, Color(accent, 0.25))
+	# Keep the floral crest outside the note's entry path.
+	_draw_flower(Vector2(center - 36, 24), 7.0, Color(accent, 0.62))
+	_draw_flower(Vector2(center + 36, 24), 7.0, Color(accent, 0.62))
+
+func _draw_flower(at: Vector2, radius: float, ink: Color) -> void:
+	for petal in 6:
+		_draw_petal(at, Vector2.from_angle(petal * TAU / 6.0), radius, ink)
+	lane_canvas.draw_circle(at, 1.7, GOLD, true, -1.0, true)
+
+func _draw_petal(at: Vector2, direction: Vector2, length: float, ink: Color) -> void:
+	var shoulder := at + direction * length * 0.51
+	var blade := direction.orthogonal() * length * 0.29
+	lane_canvas.draw_colored_polygon(PackedVector2Array([
+		at, shoulder + blade, at + direction * length, shoulder - blade,
+	]), ink)
 
 
 func _draw_lane_icon(index: int, center: float, flare: float, press: float) -> void:
@@ -688,6 +724,15 @@ func _draw_hold_tail(x: float, y: float, duration: float) -> void:
 	lane_canvas.draw_line(Vector2(x, end), Vector2(x, y), GOLD, 2.0, true)
 
 func _draw_music_tile(center: Vector2, beats: float, ink: Color = INK) -> void:
+	var tile := PackedVector2Array([
+		center + Vector2(-22, 0), center + Vector2(-14, -16), center + Vector2(14, -16),
+		center + Vector2(22, 0), center + Vector2(14, 16), center + Vector2(-14, 16),
+	])
+	lane_canvas.draw_colored_polygon(tile, Color(Color("ffe1a7"), ink.a))
+	tile.append(tile[0])
+	lane_canvas.draw_polyline(tile, Color(GOLD, ink.a), 1.6, true)
+	for side in [-1.0, 1.0]:
+		_draw_petal(center + Vector2(side * 13, 0), Vector2(side, 0), 4.5, Color(RED, ink.a))
 	var head := center + Vector2(-4, 7)
 	lane_canvas.draw_set_transform(head, -0.35, Vector2(1.35, 1.0))
 	if beats >= 1.5:

@@ -1,6 +1,8 @@
 [gd_scene format=3 uid="uid://brdel3tmn18kj"]
 
 [ext_resource type="Script" path="res://scripts/level/paper_text_button.gd" id="paper_button"]
+[ext_resource type="Texture2D" path="res://assets/minigames/echoes/manuscript_lanes.svg" id="manuscript_lanes"]
+[ext_resource type="Shader" path="res://shaders/rhythm_manuscript_ink.gdshader" id="manuscript_ink"]
 [ext_resource type="Script" uid="uid://b1nsq0v1q4vjt" path="res://scripts/minigames/nachiketa_rhythm.gd" id="1"]
 [ext_resource type="Texture2D" uid="uid://dcjwxrj8src71" path="res://addons/Super Asset Bundle #2 - Adventure Time v1.5/Updated Paper Book/Sprites/Inventory Book/Book Open and Close/Style 2/Open/4.png" id="2_ficvl"]
 [ext_resource type="FontFile" uid="uid://46wuw56adxl3" path="res://assets/menu/fonts/PixelifySans.ttf" id="3_67vah"]
@@ -23,6 +25,9 @@
 [ext_resource type="Texture2D" path="res://assets/minigames/echoes/tanpura.png" id="tanpura"]
 [ext_resource type="AudioStream" path="res://assets/minigames/echoes/audio/raga/drone_sa.tres" id="drone_sa"]
 [ext_resource type="AudioStream" path="res://assets/minigames/echoes/audio/raga/drone_pa.tres" id="drone_pa"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_manuscript_ink"]
+shader = ExtResource("manuscript_ink")
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_yotp4"]
 atlas = ExtResource("2_ficvl")
@@ -288,12 +293,23 @@ offset_bottom = 944.0
 mouse_filter = 2
 
 [node name="PromptLane" type="Control" parent="BookCanvas/LeftPage" unique_id=2054598073]
+material = SubResource("ShaderMaterial_manuscript_ink")
 anchors_preset = 0
 offset_left = 45.0
 offset_top = 250.0
 offset_right = 605.0
 offset_bottom = 710.0
 mouse_filter = 2
+
+[node name="ManuscriptPanels" type="TextureRect" parent="BookCanvas/LeftPage/PromptLane"]
+show_behind_parent = true
+texture_filter = 2
+layout_mode = 0
+offset_right = 560.0
+offset_bottom = 460.0
+mouse_filter = 2
+texture = ExtResource("manuscript_lanes")
+expand_mode = 1
 
 [node name="Heading" type="Label" parent="BookCanvas/LeftPage" unique_id=61953822]
 layout_mode = 0

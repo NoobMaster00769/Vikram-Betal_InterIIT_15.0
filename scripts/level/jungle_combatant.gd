@@ -30,6 +30,9 @@ var aim: Vector2
 var flash: ShaderMaterial
 var radius: float = 9.0
 const ARCHER_RANGE := 248.0
+const SUMMON_SPACING := 210.0
+const SUMMON_RECOIL_TIME := 0.42
+const SUMMON_MAX_PUSH := 145.0
 const LANDING_REACH := 72.0
 const BOSS_MAX_HEALTH := 20
 const WIDOW_MAX_HEALTH := 12
@@ -162,22 +165,15 @@ func _physics_process(delta: float) -> void:
 		velocity.x = knockback_x
 		if timer <= 0:
 			_idle(0.25 if kind == "special" else 0.7)
-	elif state == "retreat":
-		facing = -1.0 if offset.x < 0 else 1.0
-		var away := -facing
-		velocity.x = away * 65.0
-		_play("walk")
-		if absf(offset.x) >= 210 or timer <= 0 or global_position.x < fight.arena_left + 26 or global_position.x > fight.arena_right - 26:
-			state = "summoning"
-			hit_done = false
-			velocity.x = 0
-			_play("summon")
+	elif state == "summon_recoil" and timer <= 0.0:
+		_spawn_guard_wave()
 	elif state == "idle":
 		facing = -1.0 if offset.x < 0 else 1.0
 		var reach := 60.0 if kind == "boss" else (48.0 if kind == "special" else 30.0)
 		if kind == "boss" and fight.phase == 1 and summon_clock <= 0 and fight.basic_count() == 0 and fight.wave_rest_left <= 0:
-			state = "retreat"
-			timer = 1.5
+			state = "summon_strike"
+			hit_done = false
+			_play("attack")
 		elif kind == "boss" and fight.has_living_summons():
 			# Hold the rear line; never walk through the screen to chase Vikram.
 			if absf(offset.x) < 190:
@@ -274,10 +270,9 @@ func _contact_frame() -> void:
 	if hit_done or not fight.active or fight.transitioning:
 		return
 	var contact := 9 if kind == "boss" else 5
-	if state == "summoning" and sprite.frame >= 7:
+	if state == "summon_strike" and sprite.frame >= contact:
 		hit_done = true
-		if fight.phase == 1:
-			fight.summon_pair()
+		_summon_pushback()
 	elif state in ["attack", "landing"] and sprite.frame >= (4 if state == "landing" else contact):
 		hit_done = true
 		if kind == "archer":
@@ -293,6 +288,32 @@ func _contact_frame() -> void:
 		if state == "landing":
 			fight.event_burst(landing_point, "slam")
 			fight.landing_warning = false
+
+func _summon_pushback() -> void:
+	var target: CharacterBody2D = fight.player
+	var offset: Vector2 = target.global_position - global_position
+	var distance := minf(SUMMON_MAX_PUSH, SUMMON_SPACING - absf(offset.x))
+	if distance <= 0.0 or absf(offset.y) >= 55.0 or offset.x * facing < -8.0:
+		fight.attack_sweep(global_position + Vector2(facing * 40, -22), facing, true)
+		_spawn_guard_wave()
+		return
+	var impact_at := target.position + Vector2(0, -22)
+	fight.attack_sweep(impact_at, facing, true)
+	# Offset Vikram's recoil braking so the space created matches the formation.
+	var speed := distance / SUMMON_RECOIL_TIME + 260.0 * SUMMON_RECOIL_TIME * 0.5
+	target.receive_pushback(Vector2(facing * speed, -75.0), SUMMON_RECOIL_TIME)
+	fight.event_burst(impact_at, "parry")
+	fight._play_impact(target.position, true)
+	if target.hurt_motion > 0.0:
+		state = "summon_recoil"
+		timer = target.hurt_motion + target.impact_pause
+	else:
+		_spawn_guard_wave()
+
+func _spawn_guard_wave() -> void:
+	state = "summoning"
+	fight.summon_pair()
+	_play("summon")
 
 func _animation_done() -> void:
 	match state:
