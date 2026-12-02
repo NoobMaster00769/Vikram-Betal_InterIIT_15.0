@@ -370,6 +370,7 @@ func _player_damaged(amount: int) -> void:
 	event_burst(player.global_position + Vector2(0, -24), "heavy_hit" if amount >= 2 else "hit")
 	_play_impact(player.global_position, amount >= 2)
 	if player_health <= 0:
+		get_node("/root/InputDevices").pulse("death")
 		finish(false)
 
 func _player_fell() -> void:
