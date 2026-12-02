@@ -76,6 +76,9 @@ var _jump_sound := preload("res://scripts/player/jump_sound.gd").new()
 var _quicksand_neigh := AudioStreamPlayer.new()
 var _neigh_cooldown := 0.0
 var _quicksand_rearing := false
+const JUMP_NEIGH_COOLDOWN := 3.0
+var _jump_neigh := AudioStreamPlayer.new()
+var _jump_neigh_cooldown := 0.0
 
 @export var run_speed: float = 145.0
 @export var jump_speed: float = 300.0
@@ -114,7 +117,7 @@ func _ready() -> void:
 		var hoof_sound := AudioStreamPlayer.new()
 		hoof_sound.name = "Hoofsteps%d" % (index + 1)
 		hoof_sound.stream = HORSE_WALK_SOUNDS[index]
-		hoof_sound.volume_db = -13.0
+		hoof_sound.volume_db = -9.0
 		add_child(hoof_sound)
 		_horse_step_players.append(hoof_sound)
 	sprite.frame_changed.connect(_on_movement_frame_changed)
@@ -123,12 +126,17 @@ func _ready() -> void:
 	_quicksand_neigh.stream = preload("res://assets/audio/movement/horse_quicksand_neigh.wav")
 	_quicksand_neigh.volume_db = -10.0
 	add_child(_quicksand_neigh)
+	_jump_neigh.stream = preload("res://assets/audio/movement/horse_jump_neigh.wav")
+	_jump_neigh.volume_db = -13.0
+	add_child(_jump_neigh)
+	jumped.connect(_play_jump_neigh)
 	sprite.animation_finished.connect(_finish_quicksand_rear)
 	var listener := AudioListener2D.new()
 	add_child(listener)
 	listener.make_current()
 
 func _physics_process(delta: float) -> void:
+	_jump_neigh_cooldown = maxf(0.0, _jump_neigh_cooldown - delta)
 	_neigh_cooldown = maxf(0.0, _neigh_cooldown - delta)
 	if dying:
 		return
@@ -411,12 +419,19 @@ func _warn_quicksand() -> void:
 	if _neigh_cooldown > 0.0:
 		return
 	_neigh_cooldown = 5.0
+	_jump_neigh.stop()
 	_quicksand_rearing = true
 	sprite.speed_scale = 1.0
 	sprite.stop()
 	sprite.play(&"raise")
 	sprite.set_frame_and_progress(0, 0.0)
 	_quicksand_neigh.play()
+
+func _play_jump_neigh() -> void:
+	if not mounted or _jump_neigh_cooldown > 0.0 or _quicksand_neigh.playing:
+		return
+	_jump_neigh_cooldown = JUMP_NEIGH_COOLDOWN
+	_jump_neigh.play()
 
 func _finish_quicksand_rear() -> void:
 	if sprite.animation == &"raise" and _quicksand_rearing:
@@ -443,6 +458,8 @@ func _touching_spikes() -> bool:
 
 func respawn() -> void:
 	_jump_sound.stop()
+	_jump_neigh.stop()
+	_jump_neigh_cooldown = 0.0
 	_quicksand_rearing = false
 	_neigh_cooldown = 0.0
 	_quicksand_neigh.stop()

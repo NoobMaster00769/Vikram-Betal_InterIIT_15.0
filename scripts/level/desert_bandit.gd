@@ -21,7 +21,7 @@ const FOOT_GROUP_FRONT := 20.0
 const FOOT_GROUP_SPACING := 14.0
 const FOOT_GROUP_REACH := 53.0
 const HORSE_STEP_SOUNDS := [preload("res://assets/audio/movement/step_horse_1.wav"), preload("res://assets/audio/movement/step_horse_2.wav")]
-const HORSE_STEP_RANGE := 520.0
+const HORSE_STEP_RANGE := 360.0
 
 @export var skin: String = "Short-Hair"
 @export var coat: String = "Deep-Brown"
@@ -108,7 +108,7 @@ func _ready() -> void:
 			step.stream = HORSE_STEP_SOUNDS[index]
 			step.volume_db = -1.0
 			step.max_distance = HORSE_STEP_RANGE
-			step.attenuation = 1.1
+			step.attenuation = 3.0
 			add_child(step)
 			_horse_step_players.append(step)
 		sprite.frame_changed.connect(_on_horse_step_frame_changed)
