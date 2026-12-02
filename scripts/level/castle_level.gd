@@ -1,4 +1,7 @@
 extends Node2D
+const LEVER_SOUND := preload("res://assets/audio/castle/lever.wav")
+const BARREL_SMASH_SOUND := preload("res://assets/audio/castle/barrel_smash.wav")
+const GUARD_KNOCKDOWN_SOUND := preload("res://assets/audio/castle/guard_knockdown.wav")
 const Prompt = preload("res://scripts/level/book_interaction_prompt.gd")
 const TUTORIAL = preload("res://scripts/level/castle_tutorial_book.gd")
 const BOOK_HUD = preload("res://scripts/level/tutorial_book_hud.gd")
@@ -197,6 +200,7 @@ func _update_hud_icons() -> void:
 	clue_button.visible = clue_page_collected and not modal_open and not finished
 
 func _physics_process(delta: float) -> void:
+	_update_guard_alert_voice()
 	elapsed += delta
 	shake = move_toward(shake,0,delta*7)
 	var aura_alpha := lerpf(0.10,1.0,0.5-0.5*cos(elapsed*TAU/AURA_PERIOD))
@@ -288,6 +292,7 @@ func _push_lever(index: int) -> void:
 	player.action_left = 0.43
 	lever_push = create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
 	lever_push.tween_method(_position_for_lever, start_x, stance_x, 2.0 / 15.0)
+	lever_push.tween_callback(play_interaction_sound.bind(LEVER_SOUND, -10.0))
 	lever_push.tween_method(lever.set_pull_frame, 0.0, float(lever.FINAL_FRAME), 0.27)
 	lever_push.tween_callback(boxes[index].release)
 
@@ -402,7 +407,6 @@ func caught() -> void:
 	player.play_caught()
 	prompt.set_available(false)
 	_notice("SPOTTED  /  Back into the shadows",2)
-	play_cue("land",-20)
 	var tween := create_tween()
 	tween.tween_interval(8.0/12.0+0.15)
 	tween.tween_property(veil,"modulate:a",1.0,0.28)
@@ -410,6 +414,7 @@ func caught() -> void:
 	tween.tween_property(veil,"modulate:a",0.0,0.35)
 
 func _reset() -> void:
+	player.reset_guard_alert_voice()
 	player.position = player.spawn_point
 	player.velocity = Vector2.ZERO
 	player.set_hidden(false)
@@ -474,3 +479,20 @@ func _draw_effects() -> void:
 	for i: int in range(45):
 		var at := Vector2(fposmod(i*79.3+sin(elapsed*.15+i)*12,840),-fposmod(i*37.7+elapsed*(2+i%3),850))
 		effects_layer.draw_rect(Rect2(at,Vector2.ONE),Color(.85,.68,.4,.08+.1*absf(sin(elapsed+i))))
+
+func play_interaction_sound(clip: AudioStream, volume: float) -> void:
+	var effect := AudioStreamPlayer.new()
+	effect.name = "CastleInteractionSound"
+	effect.stream = clip
+	effect.volume_db = volume
+	add_child(effect)
+	effect.finished.connect(effect.queue_free)
+	effect.play()
+
+func _update_guard_alert_voice() -> void:
+	var high_alert := false
+	for guard: CharacterBody2D in guards:
+		if guard.detection_stage() >= 2:
+			high_alert = true
+			break
+	player.set_guard_alert_voice(high_alert)

@@ -41,7 +41,7 @@ func _physics_process(delta: float) -> void:
 	level.burst(impact.get_position(),8,Color("8e664d"),Vector2(5,2))
 	level.burst(impact.get_position(),5,Color("a88468"),Vector2(3,2))
 	level.shake = maxf(level.shake,2.4)
-	level.play_cue("land",-10)
+	level.play_interaction_sound(level.BARREL_SMASH_SOUND, -8.0)
 
 func _settle_debris() -> void:
 	var ground := PhysicsRayQueryParameters2D.create(global_position,global_position+Vector2(0,1024),1)

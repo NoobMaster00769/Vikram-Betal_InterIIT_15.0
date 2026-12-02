@@ -1,6 +1,11 @@
 extends "res://scripts/player/vikram.gd"
-## Shares Vikram's acceleration, buffered jump, coyote time and landing effects.
+## Marvi movement, jump voice and capture voice use the shared movement controller.
 signal retry_requested
+const JUMP_VOICE := preload("res://assets/audio/castle/marvi_jump.wav")
+const CAUGHT_VOICE := preload("res://assets/audio/castle/marvi_caught_groan.wav")
+var _voice := AudioStreamPlayer.new()
+var _alert_voice := AudioStreamPlayer.new()
+var _guard_alert_active := false
 var hidden_in_cover: bool = false
 var sneaking: bool = false
 var action_left: float = 0.0
@@ -19,6 +24,11 @@ func _ready() -> void:
 	sound.free()
 	sprite = $Animation
 	sound = $Sound
+	add_child(_voice)
+	_alert_voice.name = "GuardAlertVoice"
+	_alert_voice.stream = CAUGHT_VOICE
+	_alert_voice.volume_db = -8.0
+	add_child(_alert_voice)
 	quiet_stone_footsteps = true
 	var listener := AudioListener2D.new()
 	add_child(listener)
@@ -38,7 +48,6 @@ func _physics_process(delta: float) -> void:
 		takedown_contact = true
 		_input_devices.pulse("hit")
 		takedown_target.knock_down()
-		_play_sound("land",-25)
 	if action_left <= 0:
 		takedown_target = null
 	control_enabled = not hidden_in_cover and action_left <= 0
@@ -85,6 +94,11 @@ func perform_interaction(direction: float) -> void:
 	sprite.play(action_clip)
 
 func play_caught() -> void:
+	if caught_animation:
+		return
+	# Preserve the alert's playback position when detection becomes capture.
+	set_guard_alert_voice(true)
+	_voice.stop()
 	set_hidden(false)
 	_input_devices.pulse("hurt")
 	caught_animation = true
@@ -107,8 +121,32 @@ func perform_takedown(guard: CharacterBody2D) -> void:
 func respawn() -> void:
 	retry_requested.emit()
 
+func set_guard_alert_voice(active: bool) -> void:
+	if caught_animation or active == _guard_alert_active:
+		return
+	_guard_alert_active = active
+	if active:
+		_alert_voice.play()
+	else:
+		_alert_voice.stop()
+
+func reset_guard_alert_voice() -> void:
+	_guard_alert_active = false
+	_alert_voice.stop()
+
 func _draw() -> void:
 	draw_set_transform(Vector2(0,-1),0,Vector2(1,0.24))
 	draw_circle(Vector2.ZERO,8,Color(0.02,0.02,0.04,0.25))
 	draw_set_transform(Vector2.ZERO)
 	super._draw()
+
+func _play_sound(cue: String, volume: float) -> void:
+	if cue == "jump":
+		_voice.stream = JUMP_VOICE
+		_voice.volume_db = -8.0
+		_voice.play()
+	elif cue == "land":
+		# Marvi uses the supplied jump clip without the old synthetic landing cue.
+		return
+	else:
+		super._play_sound(cue, volume)

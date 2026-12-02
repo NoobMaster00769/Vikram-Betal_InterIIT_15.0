@@ -20,7 +20,7 @@ const ALERT_MEMORY: float = 1.1
 const CLOSE_CATCH_DISTANCE: float = 32.0
 const CONE_STEPS: int = 24
 const STONE_STEP := preload("res://assets/audio/movement/step_stone_guard.wav")
-const STEP_RANGE := 440.0
+const STEP_RANGE := 300.0
 var _step_audio: AudioStreamPlayer2D
 var alert_left: float = 0.0
 var last_seen_x: float = 0.0
@@ -33,7 +33,7 @@ func _ready() -> void:
 	_step_audio.stream = STONE_STEP
 	_step_audio.volume_db = -3.0
 	_step_audio.max_distance = STEP_RANGE
-	_step_audio.attenuation = 1.2
+	_step_audio.attenuation = 3.0
 	_step_audio.position = Vector2(0, -10)
 	add_child(_step_audio)
 	sprite.frame_changed.connect(_on_step_frame_changed)
@@ -42,6 +42,7 @@ func _ready() -> void:
 	sprite.play("idle" if stationary else "walk")
 
 func _physics_process(delta: float) -> void:
+	_update_step_floor_volume()
 	if level.retrying:
 		return
 	if resting:
@@ -97,6 +98,7 @@ func _on_step_frame_changed() -> void:
 		return
 	if sprite.animation != &"walk" or sprite.frame not in [1, 5] or not is_on_floor() or absf(velocity.x) < 1.0:
 		return
+	_update_step_floor_volume()
 	_step_audio.play()
 
 func _update_detection(delta: float) -> void:
@@ -178,6 +180,8 @@ func knock_down() -> void:
 	if resting:
 		return
 	resting = true
+	_step_audio.stop()
+	level.play_interaction_sound(level.GUARD_KNOCKDOWN_SOUND, -10.0)
 	suspicion = 0
 	alert_left = 0
 	velocity = Vector2.ZERO
@@ -235,3 +239,9 @@ func _draw() -> void:
 			draw_rect(Rect2(at+Vector2(-1,9),Vector2(4,4)),Color("251b22"))
 			draw_rect(Rect2(at,Vector2(2,7)),ink)
 			draw_rect(Rect2(at+Vector2(0,10),Vector2(2,2)),ink)
+
+func _update_step_floor_volume() -> void:
+	if not is_instance_valid(level.player):
+		return
+	var gap := absf(global_position.y - level.player.global_position.y)
+	_step_audio.volume_db = -3.0 - 28.0 * smoothstep(40.0, 140.0, gap)
