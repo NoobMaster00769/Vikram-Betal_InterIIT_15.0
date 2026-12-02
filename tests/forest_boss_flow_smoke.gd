@@ -139,12 +139,13 @@ func run_checks() -> void:
 		await frames(1)
 	check(level.boss_transitioning and not player.control_enabled and paused and level.boss_fight == null, "Returning across the bridge pauses at the boss guide before combat")
 	var tutorial: CanvasLayer = level.tutorial_hud
-	check(tutorial.book.visible and tutorial.book.titles == ["The Ascetic", "Skeleton Guards", "Skeleton Archers", "Parry the Arrows", "Tarnished Widow"], "The boss guide gives arrow parrying its own page")
+	check(tutorial.book.visible and tutorial.book.titles == ["The Ascetic", "Skeleton Guards", "Skeleton Archers", "Parry the Arrows", "Dash", "Tarnished Widow"], "The boss guide gives parry and dash separate pages")
 	await frames(85)
 	for page: int in range(1, tutorial.book.titles.size()):
 		tutorial.book.flip(1)
 		await frames(35)
 		check(tutorial.book.page == page and tutorial.book.preview.page == page, "Combat page %d advances with its preview" % (page + 1))
+		check(tutorial.book.lesson.position.y + tutorial.book.lesson.get_combined_minimum_size().y < tutorial.book.details.position.y and tutorial.book.details.position.y + tutorial.book.details.get_combined_minimum_size().y < tutorial.book.counter.position.y, "Combat page %d has no overlapping copy" % (page + 1))
 		if page == 2:
 			var preview: Control = tutorial.book.preview
 			preview.elapsed = 1.7
@@ -157,6 +158,14 @@ func run_checks() -> void:
 			check(preview.hero.animation == &"Attack1" and preview.arrow.visible and not preview.parry_spark.visible, "The dedicated parry page shows Vikram facing the arrow and beginning his swing")
 			preview.show_lesson(page, true)
 			check(preview.hero.animation == &"Attack1" and not preview.hero.flip_h and not preview.arrow.visible and preview.parry_spark.visible, "The sword intercepts the arrow, including in the reduced-motion pose")
+		if page == 4:
+			var preview: Control = tutorial.book.preview
+			preview.elapsed = 0.98
+			preview._pose()
+			check(preview.arrow.visible and preview.arrow.position.x < preview.hero.position.x and preview.dash_ghosts[0].visible, "Dash preview shows the arrow passing through Vikram's trail")
+			preview.elapsed = preview.ARCHER_DEMO_LENGTH + 1.10
+			preview._pose()
+			check(not preview.arrow.visible and preview.landing_zone.visible and preview.enemies[3].visible and preview.hero.flip_h and preview.dash_ghosts[0].visible, "Dash preview shows Vikram avoiding the Widow's marked landing")
 	tutorial.book.flip(1)
 	check(not paused and not player.control_enabled, "Done releases the book pause while the handoff holds movement")
 	await frames(55)
@@ -183,7 +192,7 @@ func run_checks() -> void:
 	check(arena.boss_fight.active and arena.player.control_enabled, "The boss fight begins after its introduction finishes")
 	check(arena.boss_fight.hud.visible and arena.tutorial_hud.tome.visible, "Combat and the guide HUD appear together")
 	arena.tutorial_hud.tome.pressed.emit()
-	check(paused and arena.tutorial_hud.book.visible and arena.tutorial_hud.book.page == 4, "The arena reopens the last combat lesson")
+	check(paused and arena.tutorial_hud.book.visible and arena.tutorial_hud.book.page == 5, "The arena reopens the last combat lesson")
 	arena.tutorial_hud.book.close_book()
 	check(not paused and arena.boss_fight.active and arena.player.control_enabled, "Closing a reopened lesson resumes the same fight")
 	check(is_instance_valid(arena.betal_companion) and arena.betal_companion.follow_target == null, "Betal hovers beside the arena starting position during the battle")

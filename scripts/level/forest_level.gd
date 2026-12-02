@@ -170,6 +170,8 @@ func _physics_process(delta: float) -> void:
 	_check_boss_return()
 	_update_pixel_zoom()
 	var look: float = player.facing * 25
+	if player.dash_left > 0.0 and not Preferences.values.reduced_motion:
+		look += player.facing * 16.0 * smoothstep(0.0, 0.12, player.dash_left)
 	var target := Vector2(player.position.x + look, CAMERA_Y)
 	if boss_fight != null and boss_fight.started:
 		var half_view := get_viewport_rect().size.x / camera.zoom.x * 0.5

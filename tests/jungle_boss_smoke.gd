@@ -49,7 +49,8 @@ func run_checks() -> void:
 	for actor: Node in get_nodes_in_group("jungle_enemies"):
 		if actor.kind == "skeleton": melee_count += 1
 		if actor.kind == "archer": ranged_count += 1
-	check(melee_count == 3 and ranged_count == 1, "Larger waves add a melee goon without stacking archers")
+	check(melee_count == 2 and ranged_count == 2, "The first wave pairs two archers with two guards")
+	check(f.claim_archer_windup() and not f.claim_archer_windup(), "Archers cannot wind up on the same beat")
 	var formation_ok := true
 	for actor: Node in get_nodes_in_group("jungle_enemies"):
 		if actor.kind in ["skeleton", "archer"]:
@@ -68,10 +69,10 @@ func run_checks() -> void:
 	await frames(110)
 	check(b.position.x >= rear_x - 1, "Boss stays behind the living summons instead of charging Vikram")
 	b.set_physics_process(false)
-	archer.position = p.position + Vector2(250, 0)
+	archer.position = p.position + Vector2(320, 0)
 	archer._idle(0)
 	await frames(30)
-	check(archer.state == "idle", "Archer approaches instead of firing outside its short range")
+	check(archer.state == "idle", "Archer approaches outside bow range")
 	check(f.boss_bar.get_global_rect().end.x <= root.get_visible_rect().size.x, "Boss HUD stays inside the viewport")
 	skeleton.set_physics_process(false)
 	archer.set_physics_process(false)
@@ -174,7 +175,8 @@ func run_checks() -> void:
 	check(f.phase == 1, "Phase two refuses to start before two waves are cleared")
 	f.wave_rest_left = 0
 	f.summon_pair()
-	check(f.basic_count() == 4 and f.guard_waves_cleared == 1, "A second full guard wave must be fought before the Widow")
+	var second_archers := get_nodes_in_group("jungle_enemies").filter(func(actor): return actor.kind == "archer" and actor.state != "dead")
+	check(f.basic_count() == 5 and second_archers.size() == 3 and f.guard_waves_cleared == 1, "The second wave adds a third archer before the Widow")
 	for actor: Node in get_nodes_in_group("jungle_enemies"):
 		if actor.kind in ["skeleton", "archer"] and actor.state != "dead":
 			actor.die()
@@ -310,7 +312,7 @@ func run_checks() -> void:
 	for i: int in range(180):
 		if s.state == "landing": break
 		await frames(1)
-	check(s.state == "landing" and absf(s.position.x - marked.x) < 2, "Vanish lands at the old player position")
+	check(s.state == "landing" and absf(s.position.x - marked.x) < 2 and f.landing_warning, "The Widow reappears at the mark and warns before impact")
 	check(absf(s.position.x - p.position.x) > 50, "Moving after the mark dodges the landing")
 	await frames(70)
 	check(not f.landing_warning, "Landing clears its warning")
@@ -334,23 +336,45 @@ func run_checks() -> void:
 	p.sprite.frame = 3
 	f.fire_arrow(p.position + Vector2(-24, -18), p.position + Vector2(0, -18))
 	await frames(12)
-	check(f.player_health == hp - 1, "Sword parry does not protect Vikram from behind")
+	check(f.player_health == hp - 2, "A rear shot bypasses the parry and deals two damage")
 	await frames(60)
 	p.attack_left = 0
 	p.recovering = false
-	# An arrow launched too far away expires before it can hit.
+	# Sweep from an open lane to distinguish range expiry from wall collision.
+	p.global_position = f.ground_point(f.arena_left + 28.0)
+	await frames(2)
 	p.invulnerability = 0
 	hp = f.player_health
-	f.fire_arrow(p.position + Vector2(-220, -18), p.position + Vector2(0, -18))
-	await frames(75)
-	check(f.player_health == hp, "Arrows expire at their short maximum range")
+	f.fire_arrow(p.position + Vector2(305, -18), p.position + Vector2(0, -18))
+	await frames(86)
+	check(f.player_health == hp, "Arrows expire beyond their extended range")
 	# A swept arrow hits the player's body and respects the same damage gate.
 	p.invulnerability = 0
 	p.velocity = Vector2.ZERO
 	hp = f.player_health
-	f.fire_arrow(p.position + Vector2(-65, -18), p.position + Vector2(0, -18))
-	await frames(28)
-	check(f.player_health == hp - 1, "Aimed arrow hits the player through a swept collision query")
+	f.fire_arrow(p.position + Vector2(220, -18), p.position + Vector2(0, -18))
+	await frames(64)
+	check(f.player_health == hp - 2, "An aimed arrow can deal two damage from well beyond its old range")
+	await frames(70)
+	p.global_position = f.ground_point(f.arena_left + 180.0)
+	s.global_position = f.ground_point(f.arena_right - 80.0)
+	b.global_position = f.ground_point(f.arena_right - 34.0)
+	await frames(3)
+	p.invulnerability = 0
+	p.impact_pause = 0.0
+	hp = f.player_health
+	var dash_origin := p.position.x
+	p._start_dash(1.0, p.is_on_floor())
+	f.fire_arrow(p.position + Vector2(30, -18), p.position + Vector2(0, -18))
+	var passing_arrow: Node2D = f.get_child(f.get_child_count() - 1)
+	await frames(6)
+	check(f.player_health == hp and p.position.x > dash_origin + 20.0 and is_instance_valid(passing_arrow) and passing_arrow.position.x < p.position.x, "Dashing through a live arrow avoids damage and leaves it in flight")
+	s.state = "landing"
+	s.landing_point = p.global_position - Vector2(54.0, 0.0)
+	s.hit_done = false
+	s._play("vanish attack")
+	s.sprite.frame = 4
+	check(f.player_health == hp and p.dash_left > 0.0, "A timed dash protects Vikram inside the Widow's widened landing zone")
 	b.hurt = 0
 	b.take_damage(100)
 	check(not f.active and current_scene.ending_started and not f.result_label.visible , "Final blow begins the ending flow without a victory banner")

@@ -73,6 +73,39 @@ func run_checks() -> void:
 	var player: CharacterBody2D = level.player
 	check(player.is_on_floor() and player.position.x > level.left_edge and player.position.x < level.right_edge,"Menu and intro spawn Vikram on the current starting bank")
 	check(player.is_visible_in_tree() and player.sprite.is_visible_in_tree() and player.control_enabled,"Vikram is visible and controllable")
+	var shift := InputEventKey.new()
+	shift.physical_keycode = KEY_SHIFT
+	shift.pressed = true
+	shift.location = KEY_LOCATION_RIGHT
+	Input.parse_input_event(shift)
+	await frames(2)
+	check(player.dash_left == 0.0, "Right Shift does not dash")
+	shift = shift.duplicate()
+	shift.location = KEY_LOCATION_LEFT
+	player.set_carrying_betal(true)
+	Input.parse_input_event(shift)
+	await frames(4)
+	check(player.dash_left == 0.0, "Left Shift cannot dash while carrying Betal")
+	var release_shift: InputEventKey = shift.duplicate()
+	release_shift.pressed = false
+	Input.parse_input_event(release_shift)
+	player.set_carrying_betal(false)
+	var dash_start := player.position.x
+	Input.parse_input_event(shift)
+	await frames(4)
+	check(player.dash_left > 0.0 and absf(player.velocity.x) > player.run_speed * 2.0, "Left Shift starts a burst in Vikram's facing direction")
+	check(player.sprite.animation == &"Run" and player.sprite.frame == 3 and not player.sprite.is_playing() and player.effects.any(func(effect: Dictionary): return effect.kind == "dash_ghost"), "The dash holds a run pose and leaves afterimages")
+	player._start_attack(1)
+	player.take_damage(1)
+	Input.action_press("vikram_jump")
+	await frames(2)
+	Input.action_release("vikram_jump")
+	check(player.attack_left == 0.0 and player.hurt_motion == 0.0 and player.sprite.frame == 3 and is_zero_approx(player.velocity.y), "Attacks, hit reactions and jumps stay locked during the dash")
+	await frames(18)
+	check(player.dash_left == 0.0 and absf(player.position.x - dash_start) > 28.0 and player.sprite.is_playing(), "The dash covers ground and restores normal animations")
+	shift = shift.duplicate()
+	shift.pressed = false
+	Input.parse_input_event(shift)
 	var camera_rect := Rect2(level.camera.get_screen_center_position()-root.get_visible_rect().size/level.camera.zoom*0.5,root.get_visible_rect().size/level.camera.zoom)
 	check(camera_rect.has_point(player.global_position+Vector2(0,-20)),"Camera includes Vikram at spawn")
 	player.position.y = 500
