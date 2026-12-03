@@ -8,7 +8,10 @@ static func strip(folder: String, entries: Array, cell: int = 64, cell_height: i
  for entry in entries:
   var key: StringName = entry[0]
   var height: int = int(entry[4]) if entry.size() > 4 else (cell_height if cell_height > 0 else cell)
-  var sheet: Texture2D = load(folder.path_join(entry[1] + ".png"))
+  var filename: String = entry[1]
+  if filename.get_extension().is_empty():
+   filename += ".png"
+  var sheet: Texture2D = load(folder.path_join(filename))
   frames.add_animation(key)
   frames.set_animation_speed(key, float(entry[2]))
   frames.set_animation_loop(key, bool(entry[3]))
@@ -44,7 +47,7 @@ static func pabuji_mounted() -> SpriteFrames:
  return frames
 
 static func on_foot() -> SpriteFrames:
- var frames := strip("res://assets/pabuji/updated/on_foot", [["idle","Idle",6,true],["run","Run",12,true],["walk","Walk",10,true],["jump","Jump",12,false],["fall","Jump",12,false],["attack","Sword-Combo",16,false],["attack_down","Sword-Combo",17,false],["death","Death",12,false,64]],64,48)
+ var frames := strip("res://assets/pabuji/updated/on_foot", [["idle","Idle",6,true],["run","Run",12,true],["walk","Walk",10,true],["jump","JumpStanding.svg",12,false],["fall","JumpStanding.svg",12,false],["run_jump","JumpRunning.svg",12,false],["run_fall","JumpRunning.svg",12,false],["attack","Sword-Combo",16,false],["attack_down","Sword-Combo",17,false],["death","Death",12,false,64]],64,48)
  # Each click plays one complete cut, rather than a whole nine-frame combo for one hit.
  for i in 5:
   frames.remove_frame("attack",4)
@@ -53,6 +56,8 @@ static func on_foot() -> SpriteFrames:
  for i in 4:
   frames.remove_frame("jump",4)
   frames.remove_frame("fall",0)
+  frames.remove_frame("run_jump",4)
+  frames.remove_frame("run_fall",0)
  return frames
 
 static func foot_bandit(skin: String = "Short-Hair") -> SpriteFrames:
