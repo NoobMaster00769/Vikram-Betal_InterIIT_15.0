@@ -295,15 +295,16 @@ func _process(delta: float) -> void:
 func _show(which: String) -> void:
 	if busy or is_instance_valid(modal): return
 	busy = true
-	page.hide()
 	paper_sound.play()
-	await _book_animation("Book Page Flip/Style 1/Flip Right" if which == "Journey" else "Book Page Flip/Style 1/Flip Left")
-	_render(which)
+	if Preferences.values.reduced_motion:
+		_render(which)
+	else:
+		var turn := preload("res://scripts/menu/menu_page_turn.gd").new()
+		canvas.add_child(turn)
+		await turn.play(self, which)
+		turn.queue_free()
 	page.show()
-	page.modulate.a = 0.0 if not Preferences.values.reduced_motion else 1.0
-	if is_instance_valid(transition): transition.kill()
-	transition = create_tween()
-	transition.tween_property(page, "modulate:a", 1.0, 0.15)
+	page.modulate.a = 1.0
 	busy = false
 	_focus_page()
 

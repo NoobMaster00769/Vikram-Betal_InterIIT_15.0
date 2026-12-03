@@ -3,6 +3,8 @@ render_mode unshaded;
 
 uniform sampler2D front_texture : source_color, filter_linear;
 uniform sampler2D back_texture : source_color, filter_linear;
+uniform vec4 front_region = vec4(0.0, 0.0, 1.0, 1.0);
+uniform vec4 back_region = vec4(0.0, 0.0, 1.0, 1.0);
 uniform float progress : hint_range(0.0, 1.0) = 0.0;
 uniform float front_width = 595.8;
 uniform float back_width = 594.0;
@@ -35,8 +37,8 @@ void fragment() {
 	vec2 back_uv = vec2(direction > 0.0 ? 1.0 - UV.x : UV.x, UV.y);
 	front_uv.y *= leaf_fraction;
 	back_uv.y *= leaf_fraction;
-	vec4 front = texture(front_texture, front_uv);
-	vec4 back = texture(back_texture, back_uv);
+	vec4 front = texture(front_texture, front_region.xy + front_uv * front_region.zw);
+	vec4 back = texture(back_texture, back_region.xy + back_uv * back_region.zw);
 	vec4 ink = mix(front, back, reverse_face);
 	vec4 tint = is_cover ? mix(vec4(1.0), paper_tint, reverse_face) : paper_tint;
 	COLOR = ink * tint * COLOR;

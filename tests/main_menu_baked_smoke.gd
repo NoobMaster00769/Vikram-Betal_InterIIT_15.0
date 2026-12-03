@@ -52,9 +52,22 @@ func _run() -> void:
 	preferences.values.reduced_motion = false
 	menu._show("Journey")
 	await create_timer(0.16).timeout
-	check(menu.book.texture.resource_path.contains("book_turn_"), "The moving leaf uses ornamented artwork")
+	var turn: Control = menu.canvas.get_node_or_null("MenuPageTurn")
+	check(is_instance_valid(turn) and is_instance_valid(turn.sheet), "A printed leaf turns over the decorated book")
+	if is_instance_valid(turn) and is_instance_valid(turn.sheet):
+		check(turn.sheet.material.get_shader_parameter("front_texture") == turn.outgoing.get_texture(), "The leaf front shows the outgoing menu content")
+		check(turn.sheet.material.get_shader_parameter("back_texture") == turn.incoming.get_texture(), "The leaf reverse shows the destination menu content")
+		check(not turn.forward, "Returning to Journey turns the leaf to the right")
 	await create_timer(0.69).timeout
 	check(menu.book.texture == decorated_spread, "Animated page turns settle on the decorated book")
+	check(menu.page.get_parent() == menu.canvas and menu.page.visible and not menu.busy, "The live controls return to their original canvas after printing")
+	menu._baked_action("settings:Input")
+	await create_timer(0.16).timeout
+	turn = menu.canvas.get_node_or_null("MenuPageTurn")
+	check(is_instance_valid(turn) and turn.forward, "Settings turns the printed leaf to the left")
+	await create_timer(0.69).timeout
+	check(menu.page.get_node("SettingsInput").is_visible_in_tree(), "Procedurally drawn Input content survives printing")
+	check(not menu.canvas.has_node("MenuPageTurn"), "Temporary printing viewports are freed after the turn")
 	check(is_instance_valid(heading) and heading.text == "Edited in the scene" and heading.position == edited_position, "Scene edits survive page switches")
 	menu._confirm_quit()
 	check(is_instance_valid(menu.modal), "Escape confirmation still opens")
