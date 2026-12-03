@@ -1,6 +1,7 @@
 extends Control
 signal answered(choice: int)
 signal verdict_finished
+signal notice_dismissed
 const SNAPSHOT = preload("res://scripts/ui/failure_snapshot.gd")
 const BOOK_OPENING = preload("res://scripts/minigames/book_opening.gd")
 const INK: Color = Color("302735")
@@ -94,13 +95,13 @@ func _build_pages() -> void:
 	question.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_label("Consider the heart of the tale.",Rect2(450,792,425,50),25)
 	_label("—  I  —",Rect2(440,852,445,30),20)
-	_label("Your answer",Rect2(1020,270,455,90),52,true)
-	_ornament(Vector2(1045,374),395)
-	_label("What does the story teach?",Rect2(1030,404,425,55),25)
+	_label("Your answer",Rect2(1045,270,455,90),52,true)
+	_ornament(Vector2(1070,374),395)
+	_label("What does the story teach?",Rect2(1060,404,425,55),25)
 	for index: int in range(2):
 		var button: Button = Button.new()
 		button.name = "Choice%d" % (index+1)
-		button.position = Vector2(1042,480+index*190)
+		button.position = Vector2(1070,480+index*190)
 		button.size = Vector2(405,165)
 		button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
@@ -128,7 +129,7 @@ func _build_pages() -> void:
 		button.pressed.connect(choose.bind(index))
 		buttons.append(button)
 
-	_label("—  II  —",Rect2(1020,852,450,30),20)
+	_label("—  II  —",Rect2(1047,852,450,30),20)
 	note = _label("",Rect2(440,990,1040,42),24)
 	note.add_theme_color_override("font_color",Color("c9af85"))
 
@@ -171,6 +172,7 @@ func _build_dialogue_box() -> void:
 	response.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 	response.vertical_alignment = VERTICAL_ALIGNMENT_TOP
 	response.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	response.size.x = SCROLL_SIZE.x - 112
 	var footer: HBoxContainer = HBoxContainer.new()
 	footer.name = "DialogueFooter"
 	footer.alignment = BoxContainer.ALIGNMENT_END
@@ -179,12 +181,13 @@ func _build_dialogue_box() -> void:
 	continue_button = Button.new()
 	continue_button.custom_minimum_size = Vector2(160,34)
 	continue_button.alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	continue_button.text = "Continue >"
+	continue_button.text = "Enter >"
 	continue_button.add_theme_font_override("font",FONT)
 	continue_button.add_theme_font_size_override("font_size",23)
 	continue_button.add_theme_color_override("font_color",INK)
 	continue_button.add_theme_color_override("font_focus_color",Color("853c2c"))
 	continue_button.add_theme_color_override("font_hover_color",Color("853c2c"))
+	continue_button.add_theme_color_override("font_disabled_color", INK)
 	for state: String in ["normal","hover","pressed","focus","disabled"]:
 		continue_button.add_theme_stylebox_override(state,StyleBoxEmpty.new())
 	continue_button.pressed.connect(finish_verdict)
@@ -420,15 +423,32 @@ func _show_dialogue(speaker_name: String, message: String) -> void:
 	response.add_theme_font_size_override("font_size", LARGE_DIALOGUE_FONT_SIZE if large else DIALOGUE_FONT_SIZE)
 	response.text = message
 	response.show()
+	_resize_dialogue_scroll.call_deferred()
 	_open_dialogue_scroll()
+
+func _resize_dialogue_scroll() -> void:
+	var revision := dialogue_revision
+	await get_tree().create_timer(1.05, true, false, true).timeout
+	if revision != dialogue_revision or not visible or not is_instance_valid(dialogue_padding):
+		return
+	var height := maxf(LARGE_SCROLL_HEIGHT if _large_dialogue() else SCROLL_SIZE.y, response.get_minimum_size().y + 158.0)
+	dialogue_box.size.y = height
+	dialogue_padding.size.y = height
+	scroll_art.scale.y = height / SCROLL_SIZE.y
+	dialogue_box.position.y = SCROLL_REST.y - (height - SCROLL_SIZE.y)
+
+func _large_dialogue() -> bool:
+	var preferences := get_node_or_null("/root/Preferences")
+	return preferences != null and bool(preferences.values.large_subtitles)
 
 func present_notice(speaker_name: String, message: String) -> void:
 	add_to_group(SNAPSHOT.LIVE_NOTICE_GROUP)
 	_show_dialogue(speaker_name, message)
 	verdict_mode = false
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	continue_button.hide()
-	continue_button.disabled = true
+	continue_button.show()
+	continue_button.text = "Enter >"
+	continue_button.disabled = false
 
 func present_dialogue(speaker_name: String, message: String, auto_continue_seconds: float = 0.0) -> void:
 	if is_in_group(SNAPSHOT.LIVE_NOTICE_GROUP):
@@ -437,17 +457,10 @@ func present_dialogue(speaker_name: String, message: String, auto_continue_secon
 	var revision := dialogue_revision
 	verdict_mode = true
 	mouse_filter = Control.MOUSE_FILTER_STOP
-	continue_button.visible = auto_continue_seconds <= 0.0
-	continue_button.text = "..."
+	continue_button.show()
+	continue_button.text = "Enter >"
 	continue_button.disabled = true
 	note.text = "Read Betal’s words, then continue."
-	if auto_continue_seconds > 0.0:
-		note.text = ""
-		await get_tree().create_timer(auto_continue_seconds, false, false, true).timeout
-		if revision == dialogue_revision and verdict_mode and visible:
-			continue_button.disabled = false
-			finish_verdict()
-		return
 	# Do not let the answer's click or held Enter dismiss the response.
 	var ready_delay := 0.6 if _reduced_motion() else SCROLL_RISE_TIME + SCROLL_SETTLE_TIME + SCROLL_PULL_TIME
 	await get_tree().create_timer(ready_delay, true, false, true).timeout
@@ -456,9 +469,19 @@ func present_dialogue(speaker_name: String, message: String, auto_continue_secon
 	continue_button.disabled = false
 	continue_button.grab_focus()
 	continue_button.text = "Enter >"
+	if auto_continue_seconds > 0.0:
+		await get_tree().create_timer(auto_continue_seconds, false, false, true).timeout
+		if revision == dialogue_revision and verdict_mode and visible:
+			finish_verdict()
 
 func finish_verdict() -> void:
-	if not verdict_mode or continue_button.disabled:
+	if continue_button.disabled:
+		return
+	if not verdict_mode:
+		if is_in_group(SNAPSHOT.LIVE_NOTICE_GROUP):
+			continue_button.disabled = true
+			dismiss_notice()
+			notice_dismissed.emit()
 		return
 	verdict_mode = false
 	continue_button.disabled = true
@@ -470,6 +493,10 @@ func _finish_dialogue_close() -> void:
 
 func _unhandled_key_input(event: InputEvent) -> void:
 	if visible and event is InputEventKey and event.pressed and not event.echo:
+		if dialogue_box.visible and event.keycode in [KEY_ENTER, KEY_KP_ENTER]:
+			finish_verdict()
+			get_viewport().set_input_as_handled()
+			return
 		if event.keycode in [KEY_1,KEY_2]:
 			if question_page.visible:
 				choose(event.keycode-KEY_1)

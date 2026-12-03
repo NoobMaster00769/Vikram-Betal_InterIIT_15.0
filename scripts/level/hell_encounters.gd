@@ -105,6 +105,7 @@ func _ready() -> void:
 	night_cycle = NIGHT_CYCLE.new()
 	ui.add_child(night_cycle)
 	dialogue.verdict_finished.connect(_on_dialogue_finished)
+	dialogue.notice_dismissed.connect(func(): guardian_warning_visible = false)
 	prompt_anchor = Node2D.new()
 	add_child(prompt_anchor)
 	juice = JUICE.new()

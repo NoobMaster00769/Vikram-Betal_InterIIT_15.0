@@ -7,15 +7,15 @@
         "res://data/nachiketa_intro.json",
         "res://data/nachiketa_mid.json"
       ],
-      "question": "A hard truth could help you mend a mistake. A comforting lie would spare you shame. Which would you rather hear, Vikram?",
+      "question": "Was Nachiketa right to refuse Yama's pleasures, even when the truth he sought was uncertain?",
       "choices": [
-        "The truth, even if it hurts",
-        "The lie that lets me save face"
+        "He should have accepted the happiness already within reach.",
+        "His search for lasting truth mattered more than passing pleasure."
       ],
-      "correct_choice": 0,
-      "correct_response": "Well answered, Vikram. Yama offered Nachiketa a long life. The boy asked what lay beyond it.\nI return to the tree. Come find me again.",
-      "wrong_response": "Wrong, Vikram. Comfort is not lasting truth.\nYour life is forfeit! Return and try again.",
-      "retry_hint": "Think of Yama’s offer. What could Nachiketa gain that comfort alone couldn’t give him?",
+      "correct_choice": 1,
+      "correct_response": "Well answered, Vikram. Nachiketa knew Yama's pleasures would pass. He chose the truth he had come to seek.\nI return to the tree. Come find me again.",
+      "wrong_response": "Wrong, Vikram. A long life of pleasure would still end. Nachiketa sought understanding beyond it.\nYour life is forfeit! Return and try again.",
+      "retry_hint": "Think of Nachiketa's third boon. Would Yama's wealth and pleasures answer his question about death?",
       "lesson": "The pleasant can tempt us away from the good."
     },
     {
@@ -24,15 +24,15 @@
       "sequences": [
         "res://data/marvi_intro.json"
       ],
-      "question": "A ruler offers you a life free from want, but he will decide whom you marry. Would you take his offer, Vikram?",
+      "question": "Marvi could live in luxury at Umar's palace or risk returning to her people. Why did she choose to leave?",
       "choices": [
-        "Take the offer for a secure life",
-        "Refuse and keep the choice"
+        "Freedom and belonging were worth more to her than a throne.",
+        "Accepting the throne was her duty after Umar offered it."
       ],
-      "correct_choice": 1,
-      "correct_response": "Well answered, Vikram. Umar offered Marvi a throne. She chose to go home on her own terms.\nI return to the tree. Come find me again.",
-      "wrong_response": "Wrong! Power gives no right over her freedom.\nYour life is forfeit! Return and try again.",
-      "retry_hint": "Think of Umar’s offer. What would Marvi have had to give up in return for a life of luxury?",
+      "correct_choice": 0,
+      "correct_response": "Well answered, Vikram. Umar's riches could not replace Marvi's freedom or her people. She chose to return home.\nI return to the tree. Come find me again.",
+      "wrong_response": "Wrong, Vikram. Umar's offer gave him no claim over Marvi's life. She owed him neither marriage nor obedience.\nYour life is forfeit! Return and try again.",
+      "retry_hint": "Remember the well and the people Marvi was taken from. Could a throne replace the home she wanted?",
       "lesson": "A gilded offer cannot purchase another person’s freedom."
     },
     {
@@ -41,15 +41,15 @@
       "sequences": [
         "res://data/pabuji_intro.json"
       ],
-      "question": "You promised to walk a child home. A feast begins just as it grows dark, and the child is afraid to go alone. What do you do, Vikram?",
+      "question": "Both his bride and Deval had a claim on Pabuji's word. What justified leaving the wedding?",
       "choices": [
-        "Walk the child home and miss the feast",
-        "Join the feast and send the child alone"
+        "A promise made before a wedding always matters more.",
+        "Deval faced an immediate loss that Pabuji had promised to prevent."
       ],
-      "correct_choice": 0,
-      "correct_response": "Correct, Vikram. A promise must be kept.\nNow hear the truth about the Tantrik.",
-      "wrong_response": "Wrong, Vikram. A promise cannot be forgotten.\nYour life is forfeit! Return and try again.",
-      "retry_hint": "Think of Pabuji’s wedding. What did he put first when Deval’s cattle were in danger?",
+      "correct_choice": 1,
+      "correct_response": "Correct, Vikram. His wedding vows mattered, but Deval's cattle were being taken that very night. His promise of protection demanded action.\nNow hear the truth about the Tantrik.",
+      "wrong_response": "Wrong, Vikram. The age of a promise alone cannot decide its weight. Deval faced a danger that could not wait.\nYour life is forfeit! Return and try again.",
+      "retry_hint": "Think of the messenger's warning. What would happen to Deval's cattle if Pabuji waited until after the wedding?",
       "lesson": "A promise has weight when keeping it costs something."
     }
   ]

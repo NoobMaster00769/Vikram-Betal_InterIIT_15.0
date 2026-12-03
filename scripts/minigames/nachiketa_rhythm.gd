@@ -550,7 +550,7 @@ func _build_ui() -> void:
 	feedback.hide()
 	pulse.draw.connect(_draw_pulse)
 	_update_guide()
-	_show_help(true)
+	_show_help(false)
 	primary.pressed.connect(_on_primary_pressed)
 	_build_success_prompt()
 	for instrument in INSTRUMENT_PAGES:
