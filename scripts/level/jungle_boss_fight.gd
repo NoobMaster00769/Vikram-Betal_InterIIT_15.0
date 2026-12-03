@@ -30,6 +30,7 @@ const VICTORY_PORTRAIT_SECONDS := 0.65
 var boss_death_finished := false
 var victory_release := false
 var death_origin := Vector2.ZERO
+var victory_tint := 0.0
 var started: bool = false
 var phase: int = 1
 const PLAYER_MAX_HEALTH := 24
@@ -46,6 +47,7 @@ const PHASE_STRIKE_TIME := 1.0
 const PHASE_PUSH_DURATION := 0.6
 const PHASE_RITUAL_TIME := 1.95
 const PHASE_REVEAL_TIME := 2.9
+const PHASE_TINT_END := PHASE_REVEAL_TIME + 0.65
 const PHASE_ARRIVAL_TIME := 4.0
 const PHASE_CHARGE_END := PHASE_ARRIVAL_TIME + ENEMY.CHARGE_DURATION
 const VANISH_RECOVERY_GRACE := 0.20
@@ -94,6 +96,7 @@ const SPECIAL_SUMMON_SOUND := preload("res://assets/audio/combat/special_summon.
 const NORMAL_SUMMON_SOUND := preload("res://assets/audio/combat/normal_summon.wav")
 var summon_sound := AudioStreamPlayer.new()
 var entrance_fx := ENTRANCE_FX.new()
+var forest_background: Node2D
 
 func _ready() -> void:
 	# Finish the handoff after the actors and before the forest camera.
@@ -110,6 +113,7 @@ func _ready() -> void:
 	summon_sound.bus = preload("res://scripts/combat_audio.gd").bus()
 	add_child(summon_sound)
 	level = get_parent()
+	forest_background = level.get_node("ForestBackground")
 	player = level.player
 	entrance_fx.name = "AshtaketuEntrance"
 	entrance_fx.level = level
@@ -169,29 +173,6 @@ func spawn_enemy(kind: String, at: Vector2) -> CharacterBody2D:
 	actor.position = at
 	add_child(actor)
 	return actor
-
-func free_spawn(x: float) -> Vector2:
-	# Search the grounded arena for a free silhouette-sized slot.
-	var best := ground_point(x)
-	var best_score := -INF
-	for i: int in range(18):
-		var candidate := ground_point(arena_left + 36 + i * (arena_right - arena_left - 72) / 17.0)
-		var gap := absf(candidate.x - player.global_position.x) - 34.0
-		for actor: Node in get_tree().get_nodes_in_group("jungle_enemies"):
-			if actor.state != "dead":
-				gap = minf(gap, absf(candidate.x - actor.global_position.x) - 35.0)
-		var score := minf(gap, 25.0) - absf(candidate.x - x) * 0.02
-		if score > best_score:
-			best_score = score
-			best = candidate
-	return best
-
-func screen_spawn(fraction: float) -> Vector2:
-	var dx := boss.global_position.x - player.global_position.x
-	var side := 1.0 if dx >= 0 else -1.0
-	var distance := absf(dx)
-	var gap := clampf(distance * fraction, 48.0, maxf(48.0, distance - 72.0))
-	return ground_point(player.global_position.x + side * gap)
 
 func has_living_summons() -> bool:
 	return basic_count() > 0 or (is_instance_valid(special) and special.state != "dead")
@@ -264,12 +245,11 @@ func begin_phase_two() -> void:
 	transition_push_finished = false
 	var away := -1.0 if player.position.x < boss.position.x else 1.0
 	transition_push_from = player.position
-	transition_push_to = ground_point(clampf(player.position.x + away * 380.0, arena_left + 36, arena_right - 36))
+	transition_push_to = ground_point(arena_left + 44.0)
 	transition_boss_from = boss.position
-	transition_boss_to = boss.position
-	if absf(transition_push_to.x - boss.position.x) < 350:
-		# If Vikram is already near a wall, the caster also retreats to leave room.
-		transition_boss_to = ground_point(transition_push_to.x - away * 380.0)
+	transition_boss_to = ground_point(arena_right - 64.0)
+	# The scripted retreat must also work when both actors start on the same side.
+	boss.add_collision_exception_with(player)
 	restore_controls = player.control_enabled
 	player.control_enabled = false
 	player.attack_left = 0
@@ -313,6 +293,7 @@ func _physics_process(delta: float) -> void:
 	var dim_in := smoothstep(PHASE_RITUAL_TIME, PHASE_REVEAL_TIME, transition_elapsed)
 	var dim_out := 1.0 - smoothstep(4.8, PHASE_CHARGE_END, transition_elapsed)
 	entrance_cover.color.a = 0.18 * dim_in * dim_out
+	forest_background.set_ritual_tint(smoothstep(PHASE_RITUAL_TIME, PHASE_TINT_END, transition_elapsed))
 	var title_in := lerpf(0.20, 1.0, smoothstep(PHASE_ARRIVAL_TIME, 4.36, transition_elapsed))
 	var title_out := 1.0 - smoothstep(4.55, 5.25, transition_elapsed)
 	entrance_name.modulate.a = title_in * title_out
@@ -335,13 +316,14 @@ func _physics_process(delta: float) -> void:
 			transition_push_finished = true
 			player.sprite.play("Idle")
 			player.burst(12, GOLD)
+			boss.facing = -1.0
 			boss._play("summon")
 			boss.sprite.speed_scale = 0.8
 	if transition_elapsed >= PHASE_RITUAL_TIME and not transition_ritual_started:
 		transition_ritual_started = true
 		transition_camera_origin = level.camera.get_screen_center_position() - level.camera.offset
 		_play_summoning_spell(SPECIAL_SUMMON_SOUND)
-		transition_spawn_point = free_spawn(screen_spawn(0.5).x)
+		transition_spawn_point = ground_point((arena_left + arena_right) * 0.5)
 		entrance_fx.global_position = transition_spawn_point
 		event_burst(boss.position + Vector2(boss.facing * 26, 0), "ritual")
 		event_burst(transition_spawn_point, "ritual")
@@ -392,7 +374,7 @@ func _physics_process(delta: float) -> void:
 func _update_entrance_camera() -> void:
 	if not transition_ritual_started:
 		return
-	var summon_focus := Vector2(transition_spawn_point.x, level.CAMERA_Y)
+	var summon_focus := Vector2(transition_spawn_point.x, level.CAMERA_Y - 12.0)
 	transition_camera_blend = 1.0
 	if not transition_reveal_started:
 		var pan := smoothstep(PHASE_RITUAL_TIME, PHASE_REVEAL_TIME, transition_elapsed)
@@ -418,6 +400,8 @@ func _release_opening() -> void:
 
 func _clear_entrance() -> void:
 	if transitioning:
+		if is_instance_valid(boss) and is_instance_valid(player):
+			boss.remove_collision_exception_with(player)
 		shake = 0.0
 		entrance_fx.clear()
 	transitioning = false
@@ -526,6 +510,7 @@ func finish(won: bool) -> void:
 				actor.sprite.play("idle")
 	if won:
 		victory_pending = true
+		victory_tint = smoothstep(PHASE_RITUAL_TIME, PHASE_TINT_END, transition_elapsed)
 		victory_elapsed = 0
 		death_settle_elapsed = 0
 		boss_death_finished = false
@@ -546,6 +531,9 @@ func _update_victory(delta: float) -> void:
 	var before_settle := death_settle_elapsed
 	if boss_death_finished:
 		death_settle_elapsed += delta
+		if victory_tint > 0.0:
+			var fade := smoothstep(VICTORY_PORTRAIT_SECONDS, VICTORY_PORTRAIT_SECONDS + PHASE_TINT_END - PHASE_RITUAL_TIME, death_settle_elapsed)
+			forest_background.set_ritual_tint(victory_tint * (1.0 - fade))
 	if boss_death_finished and not victory_release:
 		victory_release = true
 		event_burst(death_origin, "victory")
@@ -798,7 +786,7 @@ func _build_hud() -> void:
 	result_label.add_theme_font_override("font", TITLE_FONT)
 	result_label.add_theme_font_size_override("font_size", 42)
 	entrance_name.add_theme_font_override("font", TITLE_FONT)
-	entrance_name.add_theme_font_size_override("font_size", 46)
+	entrance_name.add_theme_font_size_override("font_size", 52)
 	result_label.hide()
 	_layout_hud()
 	hud.hide()
@@ -808,8 +796,8 @@ func _layout_hud() -> void:
 	var w := hud_size.x
 	var h := hud_size.y
 	entrance_cover.size = hud_size
-	entrance_name.position = Vector2(0, h * 0.28)
-	entrance_name.size = Vector2(w, 55)
+	entrance_name.position = Vector2(0, h * 0.47)
+	entrance_name.size = Vector2(w, 62)
 	var margin := 32.0
 	var boss_width := minf(600, w * 0.55)
 	var boss_x := (w - boss_width) * 0.5

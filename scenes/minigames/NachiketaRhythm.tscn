@@ -755,10 +755,10 @@ theme_override_styles/separator = SubResource("StyleBoxLine_InstrumentRule")
 [node name="Title1" type="Label" parent="BookCanvas/HeritagePage"]
 custom_minimum_size = Vector2(0, 40)
 layout_mode = 2
-theme_override_colors/font_color = Color(0.188235, 0.152941, 0.207843, 1)
+theme_override_colors/font_color = Color(0.219608, 0.356863, 0.294118, 1)
 theme_override_fonts/font = ExtResource("4_3pndl")
-theme_override_font_sizes/font_size = 34
-text = "What is a raga?"
+theme_override_font_sizes/font_size = 38
+text = "Why this trial?"
 horizontal_alignment = 1
 vertical_alignment = 1
 autowrap_mode = 3
@@ -769,9 +769,9 @@ layout_mode = 2
 theme_override_colors/font_color = Color(0.188235, 0.152941, 0.207843, 1)
 theme_override_fonts/font = ExtResource("3_67vah")
 theme_override_font_sizes/font_size = 26
-text = "A raga gives a melody its character through
-its notes and characteristic phrases. Musicians
-use these patterns to compose and improvise."
+text = "Even a longer melody ends. When Yama offers
+Nachiketa a longer life, the boy still wants to
+know what happens when it ends."
 horizontal_alignment = 1
 vertical_alignment = 1
 autowrap_mode = 3
@@ -787,7 +787,7 @@ layout_mode = 2
 theme_override_colors/font_color = Color(0.188235, 0.152941, 0.207843, 1)
 theme_override_fonts/font = ExtResource("4_3pndl")
 theme_override_font_sizes/font_size = 34
-text = "Music for a moment"
+text = "What is a raga?"
 horizontal_alignment = 1
 vertical_alignment = 1
 autowrap_mode = 3
@@ -798,8 +798,9 @@ layout_mode = 2
 theme_override_colors/font_color = Color(0.188235, 0.152941, 0.207843, 1)
 theme_override_fonts/font = ExtResource("3_67vah")
 theme_override_font_sizes/font_size = 26
-text = "In Hindustani music, some ragas are traditionally
-played at a particular hour or in a particular season."
+text = "A raga shapes a melody through its notes and
+phrases. In Hindustani music, some ragas are
+associated with a particular hour or season."
 horizontal_alignment = 1
 vertical_alignment = 1
 autowrap_mode = 3

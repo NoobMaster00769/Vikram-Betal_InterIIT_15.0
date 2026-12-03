@@ -25,6 +25,7 @@ func _ready() -> void:
 		sway.set_shader_parameter("strength", [0.0, 0.0010, 0.0018, 0.0025][index])
 		sway.set_shader_parameter("phase", float(index) * 0.7)
 		sway.set_shader_parameter("motion_scale", 0.0 if Engine.is_editor_hint() else 1.0)
+		sway.set_shader_parameter("ritual_tint", 0.0)
 		sprite.material = sway
 		sway_materials.append(sway)
 	var camera := get_viewport().get_camera_2d()
@@ -47,6 +48,10 @@ func align_to_camera(camera: Camera2D) -> void:
 	var extent := get_viewport_rect().size / camera.zoom
 	var center := camera.get_screen_center_position()
 	align_to_view(extent, center)
+
+func set_ritual_tint(amount: float) -> void:
+	for sway: ShaderMaterial in sway_materials:
+		sway.set_shader_parameter("ritual_tint", amount)
 
 func align_to_view(extent: Vector2, center: Vector2) -> void:
 	var left := center.x - extent.x * 0.5

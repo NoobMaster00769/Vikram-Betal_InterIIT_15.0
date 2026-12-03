@@ -17,6 +17,12 @@ var flash_left := 0.0
 static func add_to_layer(layer: TileMapLayer, source_id: int) -> void:
  var source := layer.tile_set.get_source(source_id) as TileSetAtlasSource
  var silhouette_image := source.texture.get_image().get_region(ART_REGION)
+ var authored_sword := layer.get_node_or_null("ArenaSword") as Sprite2D
+ if authored_sword != null:
+  var monument := new()
+  monument.silhouette = silhouette_image
+  monument.position = authored_sword.position + Vector2(0, ART_REGION.size.y * 0.5)
+  layer.add_child(monument)
  for anchor in layer.get_used_cells_by_id(source_id, Vector2i(20, 22), 0):
   var adjacent := anchor + Vector2i.RIGHT
   # The left edge of a discarded stamp can remain behind other scenery.

@@ -238,6 +238,12 @@ func _physics_process(delta: float) -> void:
 				var cell := frames.get_frame_texture(art.animation, art.frame).get_size() * art.scale
 				var required := (art.global_position - center).abs() * 2.0 + cell + Vector2(24, 24)
 				var extent := get_viewport_rect().size / camera.zoom
+				# Center on the summon without showing the cut end of the left platform.
+				var half_width := minf(center.x - camera.limit_left, camera.limit_right - center.x)
+				if half_width > 0.0:
+					var centered_zoom := extent.x / (2.0 * half_width)
+					var reveal_weight := smoothstep(0.0, 0.06, boss_fight.transition_camera_push) * blend
+					zoom_factor = lerpf(zoom_factor, maxf(zoom_factor, centered_zoom), reveal_weight)
 				zoom_factor = clampf(zoom_factor, 1.0, maxf(1.0, minf(extent.x / required.x, extent.y / required.y)))
 			camera.zoom *= zoom_factor
 			pixel_scale *= zoom_factor

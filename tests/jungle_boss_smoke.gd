@@ -443,11 +443,13 @@ func run_checks() -> void:
 	await frames(60)
 	check(f.entrance_cover.color.a == 0, "Knockback and landing remain completely visible")
 	check(f.transition_push_finished and absf(p.position.x - b.position.x) >= 350 and not is_instance_valid(f.special), "Phase attack pushes Vikram farther back before Ashtaketu appears")
+	check(absf(p.position.x - (f.arena_left + 44.0)) < 2.0 and absf(b.position.x - (f.arena_right - 64.0)) < 2.0, "The phase strike stages Vikram left and the summoner right")
 	check(f.player_health == transition_hp and p.position.x > f.arena_left and p.position.x < f.arena_right, "Transition knockback stays inside the arena without unavoidable damage")
 	await frames(35)
 	check(f.transition_ritual_started and f.entrance_cover.color.a > 0 and f.entrance_cover.color.a < 0.18 and not is_instance_valid(f.special), "The summoning buildup fades in gently before the reveal")
 	await frames(45)
 	check(is_instance_valid(f.special) and f.special.state == "entrance" and f.special.collision_layer == 0, "Ashtaketu emerges gradually before becoming an active combatant")
+	check(is_equal_approx(f.special.position.x, (f.arena_left + f.arena_right) * 0.5), "Ashtaketu emerges at the exact arena midpoint")
 	check(f.special.sprite.animation == &"vanish" and f.special.art_offset == Vector2.ZERO, "Ashtaketu materializes using her authored animation without sliding out of the floor")
 	await frames(80)
 	check(f.entrance_name.visible and f.entrance_name.modulate.a > 0.9, "The phase title appears after Ashtaketu arrives")
@@ -463,6 +465,7 @@ func run_checks() -> void:
 		return
 	check(not f.transitioning and p.control_enabled and f.landing_warning and f.special.collision_layer == 0 and not f.special.sprite.visible,
 		"Full vanish hides Ashtaketu, shows the warning and restores control together")
+	check(is_equal_approx(level.get_node("ForestBackground").sway_materials[0].get_shader_parameter("ritual_tint"), 1.0), "The red forest persists after the summon vanishes")
 	check(is_equal_approx(f.special.timer, f.special.HIDDEN_DURATION) and f.special.landing_point == locked_target,
 		"The locked target receives the full hidden warning interval")
 	check_handoff_view(level, "The test arena returns to wide combat framing on the handoff tick")
@@ -652,12 +655,18 @@ func run_checks() -> void:
 	b.take_damage(100)
 	check(not f.active and f.victory_pending and not current_scene.ending_started and not f.result_label.visible , "Final blow begins an unobscured death presentation")
 	check(s.state == "dead", "Victory clears the special summon")
+	var scenery_material: ShaderMaterial = level.get_node("ForestBackground").sway_materials[0]
+	check(scenery_material.get_shader_parameter("ritual_tint") == 1.0, "The forest stays red through the final blow")
 	await frames(75)
 	check(not current_scene.ending_started and is_instance_valid(b), "Death animation remains visible before the ending")
+	var saw_forest_fade := false
 	for i in 60:
 		if current_scene.ending_started:
 			break
+		var tint: float = scenery_material.get_shader_parameter("ritual_tint")
+		saw_forest_fade = saw_forest_fade or (tint > 0.0 and tint < 1.0)
 		await frames(10)
+	check(saw_forest_fade and scenery_material.get_shader_parameter("ritual_tint") == 0.0, "Victory gradually restores the green forest before the ending")
 	await frames(50)
 	check(is_instance_valid(current_scene.ending_player) and current_scene.ending_player.playing and not f.result_label.visible, "Victory fades into the cutscene after the death aftermath")
 	await frames(105)

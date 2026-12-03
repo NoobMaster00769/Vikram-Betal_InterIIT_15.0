@@ -85,8 +85,14 @@ func run() -> void:
 	check(is_equal_approx((game.notes[0].time - game.elapsed) * game.note_speed, game.HIT_Y - game.NOTE_ENTRY_Y), "The first note starts at the top of the lane")
 	game._process(-game.elapsed)
 	check(game.timeline.playing and game.elapsed == 0.0, "Backing starts at audio time zero after the visual lead-in")
-	game._advance(float(game.notes[0].time) + game.hit_window + 0.01)
+	var first_note_time := float(game.notes[0].time)
+	game._advance(first_note_time - game.hit_window - 0.06)
+	game._judge(0)
+	check(game.correct == 0 and game.flash_text[0] == "Too early" and game.judgments[0] == game.Judgment.PENDING, "An early press gives direction and leaves the note playable")
+	game._advance(first_note_time + game.hit_window + 0.06)
 	check(game.judgments[0] == game.Judgment.MISS and not game.lead.playing and game.timeline.playing, "Misses leave a lead gap while the backing continues")
+	game._judge(0)
+	check(game.correct == 0 and game.flash_text[0] == "Too late", "A late press gives direction without awarding a hit")
 	game._start_round()
 	game._process(-game.elapsed)
 	await create_timer(0.25).timeout
@@ -103,7 +109,7 @@ func run() -> void:
 	press(KEY_A)
 	await process_frame
 	await process_frame
-	check(game.correct == 1 and game.flash_text[1] == "Off beat", "An off-beat press shows feedback without a hit")
+	check(game.correct == 1 and game.flash_text[1] == "No note", "A press with no nearby note gives neutral feedback without a hit")
 	press(KEY_A, false)
 	game._advance(float(game.notes[1].time) + 0.12)
 	game._judge(game.notes[1].lane)
@@ -123,6 +129,7 @@ func run() -> void:
 	press(letter_keys[hold.lane], false)
 	await process_frame
 	check(game.judgments[hold_index] == game.Judgment.MISS, "Early release cuts the held note and records a miss")
+	check(game.flash_text[hold.lane] == "Hold longer", "Early release tells the player to hold the note longer")
 	game.timeline.finished.emit()
 	check(game.phase == game.Phase.COMPLETE and game.primary.text == "Retry" and game.primary.get_global_rect() == action_rect, "A failed stage reuses the existing Retry slot")
 	game.primary.pressed.emit()

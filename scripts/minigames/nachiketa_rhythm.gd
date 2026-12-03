@@ -290,7 +290,7 @@ func _judge(lane: int) -> void:
 	if closest < 0:
 		if elapsed - last_wrong_note >= 0.16:
 			last_wrong_note = elapsed
-			_miss(-1, lane, "Off beat")
+			_feedback(lane, _missed_press_text(lane), RED, HIT_FLASH_TIME)
 		return
 	var perfect := best_delta <= perfect_window
 	if notes[closest].hold:
@@ -299,6 +299,22 @@ func _judge(lane: int) -> void:
 		_record_hit(closest, perfect)
 	if closest not in pending_hits: pending_hits.append(closest)
 	_play_due_hits()
+
+func _missed_press_text(lane: int) -> String:
+	# Avoid giving timing advice for a distant note or for one already scored.
+	var closest := -1
+	var offset := hit_window + beat_seconds * 0.5
+	for index: int in lane_notes[lane]:
+		var delta := elapsed - float(notes[index].time)
+		if absf(delta) < absf(offset):
+			closest = index
+			offset = delta
+	if closest >= 0:
+		if offset < 0.0 and judgments[closest] == Judgment.PENDING:
+			return "Too early"
+		if offset > 0.0 and judgments[closest] == Judgment.MISS:
+			return "Too late"
+	return "No note"
 
 func _finish_hold(lane: int, success: bool) -> void:
 	var hold: Dictionary = active_holds[lane]
@@ -310,13 +326,11 @@ func _finish_hold(lane: int, success: bool) -> void:
 		if hold.voice_id >= 0 and lead.playing:
 			var voices := lead.get_stream_playback() as AudioStreamPlaybackPolyphonic
 			voices.stop_stream(hold.voice_id)
-		_miss(hold.index)
+		_miss(hold.index, "Hold longer", HIT_FLASH_TIME)
 
-func _miss(index: int, lane: int = -1, message: String = "Miss") -> void:
-	if index >= 0:
-		judgments[index] = Judgment.MISS
-		lane = notes[index].lane
-	_feedback(lane, message, RED, MISS_FADE_TIME)
+func _miss(index: int, message: String = "Miss", duration: float = MISS_FADE_TIME) -> void:
+	judgments[index] = Judgment.MISS
+	_feedback(notes[index].lane, message, RED, duration)
 
 func _record_hit(index: int, perfect: bool) -> void:
 	_input_devices.pulse("note", 1.0 if perfect else 0.65)
