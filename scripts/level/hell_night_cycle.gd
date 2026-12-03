@@ -4,7 +4,7 @@ signal cycle_finished
 const BACKGROUND = preload("res://scenes/levels/HellBackground.tscn")
 const SKIP_RING = preload("res://scripts/intro/skip_ring.gd")
 const NIGHT_MUSIC := preload("res://assets/audio/hell/the_long_dark_nightfall.ogg")
-const MUSIC_DB := -12.0
+const MUSIC_DB := -3.0
 const SILENT_DB := -60.0
 const SKIP_HOLD: float = 0.6
 const LEFT_CLICK_INPUT: int = -1
@@ -26,6 +26,8 @@ var sun: CelestialBody
 var palettes: Array[ShaderMaterial] = []
 var cycle_tween: Tween
 var music: AudioStreamPlayer
+var thunder_volume_before: float
+var thunder_ducked := false
 var night_title: Label
 var skip_ring: Control
 var held_inputs: Dictionary[int, float] = {}
@@ -55,6 +57,7 @@ func _ready() -> void:
 	music = AudioStreamPlayer.new()
 	music.name = "NightfallMusic"
 	music.stream = NIGHT_MUSIC
+	music.bus = preload("res://scripts/combat_audio.gd").bus()
 	add_child(music)
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_STOP
@@ -137,6 +140,11 @@ func play_cycle(night_number: int = 1) -> void:
 	sky_view.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 	music.volume_db = SILENT_DB
 	music.play()
+	music.stream_paused = false
+	var thunder := get_node("/root/ThunderAmbience").audio as AudioStreamPlayer
+	thunder_volume_before = thunder.volume_db
+	thunder.volume_db -= 14.0
+	thunder_ducked = true
 	cycle_tween = create_tween()
 	cycle_tween.tween_property(music, "volume_db", MUSIC_DB, duration * 0.1)
 	cycle_tween.tween_method(_set_cycle, 0.0, 1.0, duration * 0.8)
@@ -195,6 +203,7 @@ func _finish_cycle() -> void:
 	if not playing:
 		return
 	music.stop()
+	_restore_thunder()
 	_set_cycle(1.0)
 	sky_view.render_target_update_mode = SubViewport.UPDATE_DISABLED
 	background.process_mode = Node.PROCESS_MODE_DISABLED
@@ -203,6 +212,16 @@ func _finish_cycle() -> void:
 	_reset_skip_hold()
 	completed_cycles += 1
 	cycle_finished.emit()
+
+func _restore_thunder() -> void:
+	if thunder_ducked:
+		var thunder := get_node_or_null("/root/ThunderAmbience")
+		if thunder != null:
+			thunder.audio.volume_db = thunder_volume_before
+		thunder_ducked = false
+
+func _exit_tree() -> void:
+	_restore_thunder()
 
 func _set_cycle(progress: float) -> void:
 	daylight = smoothstep(0.05, 0.4, progress) * (1.0 - smoothstep(0.6, 0.95, progress))

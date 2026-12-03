@@ -2,4 +2,4 @@ The Long Dark by Scott Buckley (www.scottbuckley.com.au)
 Source: https://www.scottbuckley.com.au/library/the-long-dark/
 License: Creative Commons Attribution 4.0 International
 https://creativecommons.org/licenses/by/4.0/
-Changes: first six seconds excerpted. Fades are applied in-game.
+Changes: first six seconds excerpted and gain raised. Fades are applied in-game.
