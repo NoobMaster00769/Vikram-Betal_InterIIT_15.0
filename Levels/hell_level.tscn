@@ -11348,12 +11348,11 @@ respawn_y = 540.0
 [node name="Camera2D" type="Camera2D" parent="Vikram" unique_id=1876596098]
 position = Vector2(0, -20)
 zoom = Vector2(4, 4)
+process_callback = 0
 limit_left = 0
 limit_top = -160
 limit_right = 736
 limit_bottom = 608
-process_callback = 0
-position_smoothing_enabled = false
 
 [node name="Demon 1" parent="." unique_id=840138975 instance=ExtResource("13_o78kw")]
 position = Vector2(500, -64)
@@ -11398,6 +11397,8 @@ guardian_name = "Yamadūta"
 
 [node name="AudioSettings" parent="." unique_id=458922512 instance=ExtResource("scene_audio_settings")]
 scene_audio_level = 2
-preview_sound = -1
+selected_preview_sound_path = "res://assets/audio/hell/lake_water.mp3"
+preview_sound = 20
+thunder_volume_db = 12.0
 
 [editable path="BridgeMotion"]
