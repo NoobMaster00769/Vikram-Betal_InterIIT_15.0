@@ -218,9 +218,11 @@ func advance_retry(delta: float, destination_ready: bool, subject: Vector2) -> v
 			reveal.compose_respawn(1.0, smoothstep(FOCUS_SWITCH, FOCUS_RESTORED, _zoom_time), subject)
 		if _zoom_time >= ZOOM_DURATION:
 			retry_phase = RetryPhase.BRUSH
+			reveal.sound_brush_progress(0.0)
 	elif retry_phase == RetryPhase.BRUSH:
 		_phase_time += delta
 		retry_progress = minf(_phase_time / BRUSH_DURATION, 1.0)
+		reveal.sound_brush_progress(retry_progress)
 		reveal.compose_respawn(1.0 - retry_progress, 1.0, subject)
 		if retry_progress >= 1.0:
 			retry_phase = RetryPhase.MATCHED

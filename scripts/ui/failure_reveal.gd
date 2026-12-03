@@ -5,6 +5,17 @@ const RESPAWN := preload("res://shaders/failure_respawn.gdshader")
 const Snapshot := preload("res://scripts/ui/failure_snapshot.gd")
 const BANDS := 14
 const DURATION := 1.2
+const PENCIL := preload("res://assets/audio/book/pencil.wav")
+const BRUSH_SOUNDS := [
+	preload("res://assets/audio/book/stroke_1.wav"),
+	preload("res://assets/audio/book/stroke_2.wav"),
+	preload("res://assets/audio/book/stroke_3.wav"),
+	preload("res://assets/audio/book/sweep.wav"),
+]
+# Match the stroke starts in failure_respawn.gdshader.
+const BRUSH_CUES := [0.0, 0.22, 0.45, 0.65]
+var _brush_cue := 0
+var _drawing_sound: AudioStreamPlayer
 
 var frame: Snapshot.Frame
 var _elapsed := 0.0
@@ -52,6 +63,7 @@ func _start_drawing(reduced_motion: bool) -> void:
 	_elapsed = 0.0
 	_drawing = _drawing_material != null and not reduced_motion
 	if _drawing:
+		_drawing_sound = _play_sound(PENCIL, -13.0)
 		_render(0.0)
 	else:
 		finish()
@@ -99,6 +111,23 @@ func compose_respawn(ink: float, focus: float, subject: Vector2) -> void:
 	_respawn.set_shader_parameter("reveal", ink)
 	_respawn.set_shader_parameter("destination_subject", subject)
 
+func sound_brush_progress(progress: float) -> void:
+	if _brush_cue >= BRUSH_CUES.size() or progress < BRUSH_CUES[_brush_cue]:
+		return
+	while _brush_cue + 1 < BRUSH_CUES.size() and progress >= BRUSH_CUES[_brush_cue + 1]:
+		_brush_cue += 1
+	_play_sound(BRUSH_SOUNDS[_brush_cue], -13.0)
+	_brush_cue += 1
+
+func _play_sound(stream: AudioStream, volume: float) -> AudioStreamPlayer:
+	var sound := AudioStreamPlayer.new()
+	sound.stream = stream
+	sound.volume_db = volume
+	add_child(sound)
+	sound.finished.connect(sound.queue_free)
+	sound.play()
+	return sound
+
 func set_spawn_framing(amount: float) -> void:
 	_respawn.set_shader_parameter("screen_mapping", amount)
 
@@ -118,6 +147,9 @@ func _set_death_source(material: ShaderMaterial) -> void:
 
 func finish() -> void:
 	_drawing = false
+	if is_instance_valid(_drawing_sound):
+		_drawing_sound.queue_free()
+		_drawing_sound = null
 	if _drawing_material != null:
 		_render(1.0)
 	set_process(false)

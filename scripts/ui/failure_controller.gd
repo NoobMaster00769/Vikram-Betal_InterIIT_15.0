@@ -11,6 +11,9 @@ const PAGE := preload("res://scenes/ui/FailurePage.tscn")
 const NAVIGATION := preload("res://scripts/menu/journey_navigation.gd")
 const DEATH_HOLD_SECONDS := 1.0
 const DEATH_SCENE_SECONDS := 2.0
+const DEATH_MUSIC := preload("res://assets/audio/intro/forest_story_bed.ogg")
+var _death_music: AudioStreamPlayer
+var _death_music_fade: Tween
 const CAPTURE_LIMIT_MS := 400
 const RECOVERY_LIMIT_MS := 6000
 
@@ -206,6 +209,13 @@ func _start_death(id: int, attempt: int) -> void:
 	_death_started = true
 	_death_hold_left = DEATH_SCENE_SECONDS if active.play_death.is_valid() else DEATH_HOLD_SECONDS
 	if active.play_death.is_valid():
+		_death_music = AudioStreamPlayer.new()
+		_death_music.stream = DEATH_MUSIC
+		_death_music.volume_db = -55.0
+		add_child(_death_music, false, Node.INTERNAL_MODE_BACK)
+		_death_music.play()
+		_death_music_fade = create_tween()
+		_death_music_fade.tween_property(_death_music, "volume_db", -20.0, 0.9)
 		active.play_death.call()
 
 func play_death_sprite(sprite: AnimatedSprite2D, animation: StringName) -> void:
@@ -256,6 +266,11 @@ func _choose() -> void:
 	if stage != Stage.INTERACTIVE:
 		return
 	active.outcome = &"retry"
+	if is_instance_valid(_death_music):
+		_death_music_fade.kill()
+		_death_music_fade = create_tween()
+		_death_music_fade.tween_property(_death_music, "volume_db", -55.0, 0.45)
+		_death_music_fade.tween_callback(_death_music.stop)
 	active.recovery_msec = Time.get_ticks_msec()
 	_page.begin_retry()
 	_set_stage(Stage.RESOLVING)
@@ -416,6 +431,11 @@ func _recovery_error(reason: String) -> void:
 	_page.show_recovery_error()
 
 func _cleanup(outcome: StringName) -> void:
+	if is_instance_valid(_death_music):
+		_death_music_fade.kill()
+		remove_child(_death_music)
+		_death_music.queue_free()
+		_death_music = null
 	active.outcome = outcome
 	_set_stage(Stage.CLEANUP)
 	_disconnect_capture()
