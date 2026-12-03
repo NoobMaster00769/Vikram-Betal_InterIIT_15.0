@@ -3,6 +3,9 @@ signal cycle_finished
 ## A dedicated sky camera keeps the paused gameplay camera and world untouched.
 const BACKGROUND = preload("res://scenes/levels/HellBackground.tscn")
 const SKIP_RING = preload("res://scripts/intro/skip_ring.gd")
+const NIGHT_MUSIC := preload("res://assets/audio/hell/the_long_dark_nightfall.ogg")
+const MUSIC_DB := -12.0
+const SILENT_DB := -60.0
 const SKIP_HOLD: float = 0.6
 const LEFT_CLICK_INPUT: int = -1
 const NIGHT_DARK: Array[Color] = [Color(0.24, 0.045, 0.08), Color(0.16, 0.025, 0.055), Color(0.07, 0.012, 0.03), Color(0.045, 0.008, 0.02), Color(0.3, 0.045, 0.055)]
@@ -22,6 +25,7 @@ var moon: CelestialBody
 var sun: CelestialBody
 var palettes: Array[ShaderMaterial] = []
 var cycle_tween: Tween
+var music: AudioStreamPlayer
 var night_title: Label
 var skip_ring: Control
 var held_inputs: Dictionary[int, float] = {}
@@ -48,6 +52,10 @@ func _ready() -> void:
 	add_to_group("cursor_overlay")
 	name = "GuardianNightCycle"
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	music = AudioStreamPlayer.new()
+	music.name = "NightfallMusic"
+	music.stream = NIGHT_MUSIC
+	add_child(music)
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	var container := SubViewportContainer.new()
@@ -127,10 +135,12 @@ func play_cycle(night_number: int = 1) -> void:
 	_set_cycle(0.0)
 	show()
 	sky_view.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	music.volume_db = SILENT_DB
+	music.play()
 	cycle_tween = create_tween()
-	cycle_tween.tween_interval(duration * 0.1)
+	cycle_tween.tween_property(music, "volume_db", MUSIC_DB, duration * 0.1)
 	cycle_tween.tween_method(_set_cycle, 0.0, 1.0, duration * 0.8)
-	cycle_tween.tween_interval(duration * 0.1)
+	cycle_tween.tween_property(music, "volume_db", SILENT_DB, duration * 0.1)
 	cycle_tween.tween_callback(_finish_cycle)
 	await cycle_finished
 
@@ -184,6 +194,7 @@ func _notification(what: int) -> void:
 func _finish_cycle() -> void:
 	if not playing:
 		return
+	music.stop()
 	_set_cycle(1.0)
 	sky_view.render_target_update_mode = SubViewport.UPDATE_DISABLED
 	background.process_mode = Node.PROCESS_MODE_DISABLED
