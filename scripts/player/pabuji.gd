@@ -87,6 +87,7 @@ var control_enabled: bool = true
 var spawn_point: Vector2
 var coyote_time: float = 0.0
 var jump_buffer: float = 0.0
+var _running_foot_jump := false
 var fall_limit: float = 700.0
 var jump_count: int = 0
 var dying: bool = false
@@ -263,6 +264,7 @@ func _physics_process(delta: float) -> void:
 		jump_buffer = 0.0
 		if not mounted or _has_mounted_jump_clearance():
 			jumped_this_frame = true
+			_running_foot_jump = not mounted and (absf(velocity.x) > 8.0 or absf(direction) > 0.1)
 			velocity.y = -jump_speed
 			coyote_time = 0.0
 			jump_count += 1
@@ -284,6 +286,8 @@ func _physics_process(delta: float) -> void:
 	if _touching_spikes():
 		die.call_deferred()
 	var grounded := is_on_floor() and (not mounted or GROUND.has_support(self))
+	if grounded:
+		_running_foot_jump = false
 	if not was_grounded and grounded:
 		if fall_speed > 0.0:
 			_jump_sound.play()
@@ -311,7 +315,10 @@ func _physics_process(delta: float) -> void:
 				sprite.set_frame_and_progress(4 if _upper_body.shape == _mounted_jump_shape else 0, 0.0)
 				sprite.pause()
 			else:
-				sprite.play("jump" if velocity.y < 0.0 else "fall")
+				if _running_foot_jump:
+					sprite.play(&"run_jump" if velocity.y < 0.0 else &"run_fall")
+				else:
+					sprite.play(&"jump" if velocity.y < 0.0 else &"fall")
 		else:
 			var running := absf(velocity.x) > 5.0
 			var resume_gallop := mounted and running and sprite.animation in [&"attack", &"down"]
