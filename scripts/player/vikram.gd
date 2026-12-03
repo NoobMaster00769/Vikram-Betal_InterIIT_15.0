@@ -10,6 +10,25 @@ const SKID_PLANT_WINDOW := 0.05
 const SKID_CONTACT_X := 10.0
 const DASH_DURATION := 0.39
 const DASH_FRAME_TIMES := [0.06, 0.04, 0.04, 0.04, 0.04, 0.05, 0.06, 0.06]
+# Blade centerlines in 162 px attack cells, relative to the feet. Cyan arcs
+# and lightning are drawn into the sheets but are not part of the blade.
+const MONUMENT_BLADE_PATHS := [
+	[[], [Vector2(-39, -23), Vector2(-57, -16), Vector2(-62, -18)],
+		[Vector2(-38, -23), Vector2(-56, -16), Vector2(-61, -18)],
+		[Vector2(-22, -33), Vector2(-47, -14), Vector2(-55, -16)],
+		[Vector2(4, -43), Vector2(27, -41), Vector2(46, -29)],
+		[Vector2(8, -40), Vector2(-1, -46)],
+		[Vector2(-7, -12), Vector2(12, -6), Vector2(21, -7)]],
+	[[], [],
+		[Vector2(-16, -25), Vector2(-24, -48), Vector2(-32, -58)],
+		[Vector2(-36, -46), Vector2(-53, -59)],
+		[Vector2(-35, -45), Vector2(-53, -60)],
+		[Vector2(-35, -45), Vector2(-53, -60)],
+		[Vector2(-35, -45), Vector2(-53, -60)]],
+]
+const JUMP_STANDING_SHEET := preload("res://assets/vikram/rajput/JumpStanding.png")
+const JUMP_RUNNING_SHEET := preload("res://assets/vikram/rajput/JumpRunning.png")
+const JUMP_LAND_POSE_TIME := 0.055
 const DASH_INVULNERABILITY := 0.20
 const DASH_COOLDOWN := 0.42
 const GRASS_FOOTSTEP := preload("res://assets/audio/movement/step_grass.wav")
@@ -39,6 +58,7 @@ var combo_queued: bool = false
 var hit_done: bool = false
 var invulnerability: float = 0.0
 var hurt_motion: float = 0.0
+var _monument_recoil_left := 0.0
 var impact_pause: float = 0.0
 var spawn_point: Vector2
 var cinematic_run_direction := 0.0
@@ -69,6 +89,9 @@ var _dash_requested := false
 var _dash_cooldown := 0.0
 var _air_dash_spent := false
 var _dash_cue: AudioStreamWAV
+var _jump_visual: StringName = &""
+var _jump_visual_time := 0.0
+var _jump_visual_frame := 0
 
 func _ready() -> void:
 	spawn_point = global_position
@@ -118,6 +141,8 @@ func _ready() -> void:
 		else:
 			frames.add_frame(recovery, frames.get_frame_texture(&"Attack2", 5))
 		frames.add_frame(recovery, frames.get_frame_texture(&"Attack1", 0), 1.3)
+	_add_jump_sheet(frames, &"JumpStanding", JUMP_STANDING_SHEET)
+	_add_jump_sheet(frames, &"JumpRunning", JUMP_RUNNING_SHEET)
 	normal_frames = frames
 	carry_frames = SpriteFrames.new()
 	carry_frames.remove_animation("default")
@@ -133,6 +158,8 @@ func _ready() -> void:
 			frame.atlas = sheet
 			frame.region = Rect2(index*162,0,162,162)
 			carry_frames.add_frame(animation,frame)
+	_add_jump_sheet(carry_frames, &"JumpStanding", preload("res://assets/vikram/carry/JumpStanding.png"))
+	_add_jump_sheet(carry_frames, &"JumpRunning", preload("res://assets/vikram/carry/JumpRunning.png"))
 	var dismount_sheet: Texture2D = load("res://assets/vikram/carry/Dismount.png")
 	for animation: StringName in [&"Dismount", &"Mount"]:
 		carry_frames.add_animation(animation)
@@ -163,6 +190,16 @@ func _ready() -> void:
 	if dash_enabled:
 		_dash_cue = _make_dash_cue()
 
+func _add_jump_sheet(frames: SpriteFrames, animation: StringName, sheet: Texture2D) -> void:
+	frames.add_animation(animation)
+	frames.set_animation_loop(animation, false)
+	for index in range(12):
+		var frame := AtlasTexture.new()
+		frame.atlas = sheet
+		frame.region = Rect2(index * 162, 0, 162, 162)
+		frame.filter_clip = true
+		frames.add_frame(animation, frame)
+
 func _unhandled_input(event: InputEvent) -> void:
 	if dash_enabled and control_enabled and event.is_action_pressed("player_dash") and not event.is_echo():
 		_dash_requested = true
@@ -179,6 +216,8 @@ func _physics_process(delta: float) -> void:
 		return
 	invulnerability = maxf(0, invulnerability - delta)
 	if not control_enabled:
+		_monument_recoil_left = 0.0
+		_jump_visual = &""
 		_clear_skid()
 		if cinematic_run_direction != 0.0:
 			facing = signf(cinematic_run_direction)
@@ -215,6 +254,11 @@ func _physics_process(delta: float) -> void:
 		elif recovering or sprite.frame >= 2:
 			combo_queued = true
 	if jump_buffer > 0 and coyote > 0 and attack_left <= 0 and hurt_motion <= 0:
+		if sprite.sprite_frames == normal_frames or sprite.sprite_frames == carry_frames:
+			# Commit to the takeoff style until landing, even if movement input changes in the air.
+			_jump_visual = &"JumpRunning" if absf(velocity.x) > 8.0 or absf(direction) > 0.1 else &"JumpStanding"
+			_jump_visual_frame = 1
+			_jump_visual_time = 0.0
 		_input_devices.pulse("jump")
 		velocity.y = -jump_speed
 		jump_buffer = 0.0
@@ -229,6 +273,9 @@ func _physics_process(delta: float) -> void:
 	if hurt_motion > 0:
 		hurt_motion = maxf(0.0, hurt_motion - delta)
 		velocity.x = move_toward(velocity.x, 0.0, 260.0 * delta)
+	elif _monument_recoil_left > 0.0:
+		_monument_recoil_left = maxf(0.0, _monument_recoil_left - delta)
+		velocity.x = move_toward(velocity.x, 0.0, 550.0 * delta)
 	elif attack_left > 0:
 		# Plant the feet through the swing, queued combo, and recovery.
 		velocity.x = 0.0
@@ -255,12 +302,14 @@ func _physics_process(delta: float) -> void:
 	if _skid_direction == 0.0 and is_on_floor() and absf(velocity.x) > 70 and dust_clock <= 0:
 		dust_clock = 0.13
 		burst(2, Color("8d977f"))
+	_advance_jump_visual(delta)
 	_update_animation()
 	if _check_fall_boundary():
 		return
 
 func _start_dash(direction: float, grounded: bool) -> void:
 	if not dash_enabled: return
+	_jump_visual = &""
 	_input_devices.pulse("dash")
 	if absf(direction) > 0.1:
 		facing = signf(direction)
@@ -347,6 +396,31 @@ func _clear_skid() -> void:
 func _update_sprite_facing() -> void:
 	sprite.flip_h = facing < 0
 
+func _advance_jump_visual(delta: float) -> void:
+	if _jump_visual == &"":
+		return
+	if betal_transition or hurt_motion > 0.0 or invulnerability > 0.72 or attack_left > 0.0:
+		_jump_visual = &""
+		return
+	if is_on_floor():
+		if _jump_visual_frame < 10:
+			_jump_visual_frame = 10
+			_jump_visual_time = 0.0
+		elif _jump_visual_time >= JUMP_LAND_POSE_TIME:
+			_jump_visual_time = 0.0
+			_jump_visual_frame += 1
+			if _jump_visual_frame >= 12:
+				_jump_visual = &""
+	elif velocity.y < 0.0:
+		var rise_time := jump_speed / gravity
+		_jump_visual_frame = mini(5, 1 + floori(_jump_visual_time / (rise_time / 5.0)))
+	else:
+		if _jump_visual_frame < 6:
+			_jump_visual_time = 0.0
+		var fall_time := jump_speed / (gravity * 1.2)
+		_jump_visual_frame = mini(9, 6 + floori(_jump_visual_time / (fall_time / 4.0)))
+	_jump_visual_time += delta
+
 func _update_animation() -> void:
 	if betal_transition or dash_left > 0.0:
 		return
@@ -356,6 +430,13 @@ func _update_animation() -> void:
 		animation = "Hit"
 	elif attack_left > 0:
 		animation = ("Recover%d" if recovering else "Attack%d") % attack_index
+	elif _jump_visual != &"":
+		# Physics selects the frame, so the apex and landing do not depend on clip playback time.
+		if sprite.animation != _jump_visual:
+			sprite.play(_jump_visual)
+		sprite.speed_scale = 0.0
+		sprite.set_frame_and_progress(_jump_visual_frame, 0.0)
+		return
 	elif not is_on_floor():
 		animation = "Jump" if velocity.y < 0 else "Fall"
 	elif _skid_direction != 0.0:
@@ -391,11 +472,11 @@ func _start_attack(index: int) -> void:
 	if is_on_floor():
 		velocity.x = 0.0
 	_play_sound("sword", -8)
-	# Check the whole swing before drawing the arc, including the backswing.
-	var reach := Rect2(global_position + Vector2(-80, -80), Vector2(160, 82))
+	# Suppress the generic arc when the sword is already lined up for a clang.
 	for deflector in get_tree().get_nodes_in_group(&"sword_deflectors"):
-		if deflector.intersects_sword_reach(reach):
-			return
+		for blade: Array in MONUMENT_BLADE_PATHS[index - 1]:
+			if deflector.blade_contact(global_position, facing, blade) != null:
+				return
 	effects.append({"kind": "slash", "pos": global_position + Vector2(facing * 8, -18), "life": 0.20, "max": 0.20, "face": facing})
 
 func sword_parry_active() -> bool:
@@ -421,6 +502,27 @@ func sword_sweep_rect() -> Rect2:
 		sweep.position.x = -sweep.end.x
 	return sweep
 
+func _check_monument_contact() -> void:
+	var blade: Array = MONUMENT_BLADE_PATHS[attack_index - 1][sprite.frame]
+	if blade.is_empty():
+		return
+	var blade_origin := sprite.global_position + Vector2(0, 101)
+	for deflector in get_tree().get_nodes_in_group(&"sword_deflectors"):
+		if deflector in struck:
+			continue
+		var point: Variant = deflector.blade_contact(blade_origin, facing, blade)
+		if point == null:
+			continue
+		struck.append(deflector)
+		var side := signf(deflector.global_position.x - global_position.x)
+		if side == 0.0:
+			side = facing
+		_clear_slash_effects()
+		deflector.deflect_sword(point, side)
+		_input_devices.pulse("hit")
+		velocity = Vector2(-side * 88.0, -24.0)
+		_monument_recoil_left = 0.16
+
 func _sword_query(sweep: Rect2 = Rect2()) -> void:
 	if carrying_betal:
 		return
@@ -439,15 +541,6 @@ func _sword_query(sweep: Rect2 = Rect2()) -> void:
 		if target in struck:
 			continue
 		struck.append(target)
-		if target.has_method("deflect_sword"):
-			var side := signf((target as Node2D).global_position.x - global_position.x)
-			if side == 0.0:
-				side = facing
-			_clear_slash_effects()
-			target.deflect_sword(Rect2(global_position + sweep.position, sweep.size), side)
-			_input_devices.pulse("hit")
-			receive_pushback.call_deferred(Vector2(-side * 88.0, -24.0), 0.16)
-			continue
 		if target.has_method("take_damage"):
 			var away := signf((target as Node2D).global_position.x - global_position.x)
 			target.take_damage(sword_damage, Vector2((away if away != 0 else facing) * 100, -50))
@@ -509,6 +602,7 @@ func respawn(play_death_rumble: bool = true) -> void:
 	_dash_requested = false
 	_dash_cooldown = 0.0
 	_air_dash_spent = false
+	_jump_visual = &""
 	_clear_skid()
 	fell.emit()
 	global_position = spawn_point
@@ -535,6 +629,7 @@ func _align_feet() -> void:
 		var contact_frame := 1 if attack_index == 1 else 2
 		if sprite.frame >= contact_frame:
 			hit_done = true
+			_check_monument_contact()
 			_sword_query(sword_sweep_rect())
 
 func _setup_footsteps() -> void:
@@ -624,6 +719,7 @@ func set_carrying_betal(enabled: bool) -> void:
 	struck.clear()
 	_clear_slash_effects()
 	sprite.play("Idle")
+	_jump_visual = &""
 	carrying_betal = enabled
 	sprite.sprite_frames = carry_frames if enabled else normal_frames
 	_align_feet()

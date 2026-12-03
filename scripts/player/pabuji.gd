@@ -195,12 +195,14 @@ func _physics_process(delta: float) -> void:
 				if not _spear_thrust_started:
 					_spear_thrust_started = true
 					var tip: Vector2 = _spear_art.tip_world(facing)
-					get_parent().juice.spear_thrust(tip)
+					var ground_distance := global_position.y - tip.y if is_on_floor() else INF
+					get_parent().juice.spear_thrust(tip, sprite, facing, _aim_spear_down, ground_distance)
 				if not attack_hit:
 					attack_hit = _strike()
 		elif not attack_hit and sprite.frame >= 2:
 			attack_hit = true
-			get_parent().juice.sword_swing(self)
+			var trail := &"sword_follow_up" if sprite.animation == &"attack_down" else &"sword_first"
+			get_parent().juice.sword_swing(global_position, sprite, facing, trail)
 			_strike()
 	var supported := not mounted or GROUND.has_support(self)
 	if mounted and is_on_floor() and not supported and velocity.y >= 0.0 and hurt_left <= 0.0 and _ledge_release_left <= 0.0:

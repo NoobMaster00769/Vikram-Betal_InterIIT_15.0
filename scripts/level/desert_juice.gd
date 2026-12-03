@@ -6,6 +6,36 @@ const MOUNTED_EFFECTS := {
 	&"gallop-dust": [preload("res://assets/pabuji/mounted_feedback/gallop-dust.png"), 18.0, Vector2(20, 19)],
 	&"brake-dust": [preload("res://assets/pabuji/mounted_feedback/brake-dust.png"), 18.0, Vector2(20, 19)],
 }
+# Native-pixel silhouettes from the approved attack previews, drawn facing right.
+const WEAPON_TRAILS := {
+	&"sword_first": [
+		[Vector2(14, -15), Vector2(28, -13), Vector2(41, -7), Vector2(49, 4), Vector2(41, 0), Vector2(32, -7), Vector2(16, -10)],
+		[Vector2(20, -13), Vector2(33, -10), Vector2(43, -5), Vector2(48, 2), Vector2(40, -2), Vector2(30, -8)],
+		Vector2(47, 5),
+	],
+	&"sword_follow_up": [
+		[Vector2(15, 10), Vector2(26, 9), Vector2(41, 3), Vector2(49, -8), Vector2(43, -4), Vector2(34, 1), Vector2(19, 6)],
+		[Vector2(21, 8), Vector2(34, 4), Vector2(44, -1), Vector2(48, -7), Vector2(43, -4), Vector2(32, 2)],
+		Vector2(46, -8),
+	],
+	&"bandit_foot": [
+		[Vector2(12, -12), Vector2(27, -10), Vector2(38, -4), Vector2(45, 5), Vector2(37, 1), Vector2(28, -6), Vector2(17, -9)],
+		[Vector2(34, -5), Vector2(43, 3)],
+	],
+	&"bandit_mounted": [
+		[Vector2(12, -12), Vector2(27, -10), Vector2(38, -4), Vector2(42, 5), Vector2(37, 1), Vector2(28, -6), Vector2(17, -9)],
+		[Vector2(34, -5), Vector2(40, 3)],
+	],
+	&"spear_forward": [
+		[Vector2(-32, 5), Vector2(-13, 0), Vector2(3, -1), Vector2(-12, 3)],
+		[Vector2(-20, -2), Vector2(-8, -3), Vector2(2, -1), Vector2(-10, -1)],
+		Vector2(4, -1),
+	],
+	&"spear_down": [
+		[Vector2(9, -23), Vector2(7, -11), Vector2(1, 3), Vector2(3, -11)],
+		[Vector2(5, -12), Vector2(3, -3), Vector2(0, 2), Vector2(1, -5)],
+	],
+}
 var mounted_shake_left := 0.0
 var mounted_shake_x := 0.0
 var hurt_shake_left := 0.0
@@ -195,11 +225,52 @@ func enemy_impact(at: Vector2, direction: float, heavy: bool = false, play_audio
 func enemy_defeated(at: Vector2, direction: float) -> void:
 	enemy_impact(at, direction, true, false, true)
 
-func sword_swing(actor: CharacterBody2D) -> void:
-	_play_sound("swing",actor.global_position,-20.0)
+func sword_swing(at: Vector2, sprite: AnimatedSprite2D, direction: float, style: StringName) -> void:
+	_play_sound("swing", at, -20.0)
+	var center := sprite.global_position
+	if style == &"bandit_mounted":
+		center.y += 6.0
+	_weapon_trail(style, center, sprite, direction)
 
-func spear_thrust(tip: Vector2) -> void:
-	_play_sound("swing",tip,-20.0)
+func spear_thrust(tip: Vector2, sprite: AnimatedSprite2D, direction: float, downward: bool, ground_distance: float) -> void:
+	_play_sound("swing", tip, -20.0)
+	_weapon_trail(&"spear_down" if downward else &"spear_forward", tip, sprite, direction,
+		ground_distance if downward else INF)
+
+func _weapon_trail(style: StringName, at: Vector2, sprite: AnimatedSprite2D, direction: float, ground_distance: float = INF) -> void:
+	if combat_effects.size() >= 24:
+		return
+	var muted := style in [&"bandit_foot", &"bandit_mounted"]
+	combat_effects.append({"kind": "weapon_trail", "style": style, "at": at, "facing": direction,
+		"source": sprite, "source_at": sprite.global_position, "muted": muted,
+		"ground_distance": ground_distance, "age": 0.0, "life": 0.09 if muted else 0.13})
+	queue_redraw()
+
+func _draw_weapon_trail(effect: Dictionary) -> void:
+	var source: AnimatedSprite2D = effect.source if is_instance_valid(effect.source) else null
+	if source == null or not source.is_visible_in_tree():
+		return
+	var at: Vector2 = to_local(effect.at + source.global_position - effect.source_at).round()
+	draw_set_transform(at, 0.0, Vector2(effect.facing, 1.0))
+	var strength: float = 1.0 - effect.age / effect.life
+	var art: Array = WEAPON_TRAILS[effect.style]
+	if effect.muted:
+		var bronze := Color("#7b543e").lerp(Color("#dca972"), strength)
+		draw_colored_polygon(PackedVector2Array(art[0]), bronze)
+		if effect.age < 0.045:
+			draw_line(art[1][0], art[1][1], Color("#e2ba8a"), 1.0, false)
+	else:
+		var gold := Color("#8f5c41").lerp(Color("#fdcd78"), strength)
+		draw_colored_polygon(PackedVector2Array(art[0]), gold)
+		draw_colored_polygon(PackedVector2Array(art[1]), Color("#fff2cb"))
+		if art.size() == 3:
+			draw_rect(Rect2(art[2], Vector2.ONE), Color("#fff2cb") if effect.style == &"spear_forward" else gold)
+		if effect.ground_distance < 7.0 and not reduced_motion():
+			var span: float = 4.0 + effect.age * 130.0
+			for ray in [Vector2(-1, -0.25), Vector2(-0.62, -0.48), Vector2(0.75, -0.34), Vector2(1, -0.16)]:
+				var origin := Vector2(0, effect.ground_distance - 1.0)
+				draw_line((origin + ray * span).round(), (origin + ray * (span - 3.0)).round(), gold, 1.0, false)
+	draw_set_transform(Vector2.ZERO)
 
 func sword_ready(at: Vector2) -> void:
 	_play_sound("sword_ready", at, -17.0)
@@ -264,6 +335,9 @@ func _draw_hay(effect: Dictionary) -> void:
 
 func _draw() -> void:
 	for effect in combat_effects:
+		if effect.kind == "weapon_trail":
+			_draw_weapon_trail(effect)
+			continue
 		if effect.kind == "hay":
 			_draw_hay(effect)
 			continue

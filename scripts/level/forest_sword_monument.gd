@@ -1,57 +1,53 @@
-extends Area2D
+extends Node2D
 
 const CLANG := preload("res://assets/audio/combat/monument_clang.wav")
-const SILHOUETTE := [Rect2(-10, -80, 20, 80), Rect2(-29, -46, 58, 15)]
+const ART_ORIGIN := Vector2i(-40, -96)
+const ART_REGION := Rect2i(19 * 16, 17 * 16, 80, 96)
 const FLASH_TIME := 0.15
 const COMBAT_AUDIO = preload("res://scripts/combat_audio.gd")
 const SPARK_COLOR := Color("#9ed6ff")
 const CORE_COLOR := Color("#effaff")
 const EMBER_COLOR := Color("#527b9b")
 
+var silhouette: Image
 var facing := 1.0
 var contact := Vector2.ZERO
 var flash_left := 0.0
 
-static func add_to_layer(layer: TileMapLayer) -> void:
- for anchor in layer.get_used_cells_by_id(2, Vector2i(20, 22), 0):
+static func add_to_layer(layer: TileMapLayer, source_id: int) -> void:
+ var source := layer.tile_set.get_source(source_id) as TileSetAtlasSource
+ var silhouette_image := source.texture.get_image().get_region(ART_REGION)
+ for anchor in layer.get_used_cells_by_id(source_id, Vector2i(20, 22), 0):
+  var adjacent := anchor + Vector2i.RIGHT
+  # The left edge of a discarded stamp can remain behind other scenery.
+  if layer.get_cell_source_id(adjacent) != source_id or layer.get_cell_atlas_coords(adjacent) != Vector2i(21, 22):
+   continue
   var monument := new()
+  monument.silhouette = silhouette_image
   monument.position = layer.map_to_local(anchor) + Vector2(16, 8)
   layer.add_child(monument)
 
 func _ready() -> void:
  name = "SwordMonumentImpact"
  add_to_group(&"sword_deflectors")
- collision_layer = 4
- collision_mask = 0
- monitoring = false
  z_index = 6
- for bounds in SILHOUETTE:
-  var box := RectangleShape2D.new()
-  box.size = bounds.size
-  var collider := CollisionShape2D.new()
-  collider.shape = box
-  collider.position = bounds.get_center()
-  add_child(collider)
  set_process(false)
 
-func intersects_sword_reach(world_reach: Rect2) -> bool:
- var reach := Rect2(to_local(world_reach.position), world_reach.size)
- for bounds in SILHOUETTE:
-  if bounds.intersects(reach):
-   return true
- return false
+func blade_contact(origin: Vector2, direction: float, blade: Array) -> Variant:
+ for i in range(blade.size() - 1):
+  var start: Vector2 = blade[i]
+  var finish: Vector2 = blade[i + 1]
+  var steps := maxi(1, ceili(start.distance_to(finish)))
+  for step in range(steps + 1):
+   var point := start.lerp(finish, float(step) / steps)
+   var local_point := to_local(origin + Vector2(point.x * direction, point.y))
+   var pixel := Vector2i(local_point.floor()) - ART_ORIGIN
+   if Rect2i(Vector2i.ZERO, silhouette.get_size()).has_point(pixel) and silhouette.get_pixelv(pixel).a >= 0.5:
+    return local_point
+ return null
 
-func deflect_sword(world_sweep: Rect2, direction: float) -> void:
- var sweep := Rect2(to_local(world_sweep.position), world_sweep.size)
- var leading_edge := INF
- for bounds in SILHOUETTE:
-  var overlap: Rect2 = bounds.intersection(sweep)
-  if not overlap.has_area():
-   continue
-  var edge := overlap.position.x if direction > 0 else overlap.end.x
-  if edge * direction < leading_edge:
-   leading_edge = edge * direction
-   contact = Vector2(edge, overlap.get_center().y)
+func deflect_sword(local_contact: Vector2, direction: float) -> void:
+ contact = local_contact
  facing = direction
  flash_left = FLASH_TIME
  COMBAT_AUDIO.play_prop_impact(self, CLANG, contact, -7.0)

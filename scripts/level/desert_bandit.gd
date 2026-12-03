@@ -219,7 +219,7 @@ func _step_mounted(delta: float, offset: Vector2, active: bool) -> void:
 			_update_charge_cue()
 			if sprite.frame >= MOUNTED_CONTACT_FRAME:
 				charge_phase = Charge.PASS
-				get_parent().juice.sword_swing(self)
+				get_parent().juice.sword_swing(global_position, sprite, facing, &"bandit_mounted")
 		if charge_phase == Charge.PASS and not hit_done and swing > 0.0 and sprite.frame <= MOUNTED_CONTACT_FRAME + 1:
 			var ahead := offset.x * facing
 			if active and absf(offset.y) < 36.0 and ahead >= -8.0 and ahead <= 42.0 and _has_clear_strike():
@@ -287,7 +287,7 @@ func _step_foot(_delta: float, offset: Vector2, active: bool) -> void:
 		swing = maxf(0.0, swing - _delta)
 		if not hit_done and sprite.frame >= 2:
 			hit_done = true
-			get_parent().juice.sword_swing(self)
+			get_parent().juice.sword_swing(global_position, sprite, facing, &"bandit_foot")
 			if active and absf(offset.x) < swing_reach and absf(offset.y) < 40 and offset.x * facing > -8 and _has_clear_strike():
 				target.take_damage(10, facing)
 	elif active:

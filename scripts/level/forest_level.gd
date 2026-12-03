@@ -84,7 +84,9 @@ func _ready() -> void:
 		elif boss_story_entry:
 			_reveal_boss_arena()
 		return
-	preload("res://scripts/level/forest_sword_monument.gd").add_to_layer($"BG L2")
+	var monument := preload("res://scripts/level/forest_sword_monument.gd")
+	monument.add_to_layer($"BG L1", 0)
+	monument.add_to_layer($"Main Layer", 1)
 	var breakable := preload("res://scripts/level/forest_breakable.gd")
 	breakable.replace_tiles($"BG L1", 1, Vector2i(8, 11), Vector2i(3, 3), true)
 	breakable.replace_tiles($"BG L1", 1, Vector2i(27, 7), Vector2i(2, 3), false)
