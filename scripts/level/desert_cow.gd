@@ -12,6 +12,9 @@ var walking_out: bool = false
 var freed: bool = false
 var escape_target_x: float
 var escape_gate_x: float
+var _escape_start_x: float
+var _escape_speed: float
+const WALK_CYCLE_DISTANCE := 9.0
 
 func _ready() -> void:
  texture_filter = TEXTURE_FILTER_NEAREST
@@ -40,7 +43,11 @@ func _process(delta: float) -> void:
  if Engine.is_editor_hint() or sprite == null:
   return
  if walking_out:
-  position.x = move_toward(position.x,escape_target_x,88.0*delta)
+  position.x = move_toward(position.x, escape_target_x, _escape_speed * delta)
+  # Advance the existing walk frames by distance, so slower cows take slower steps.
+  var frame_count := sprite.sprite_frames.get_frame_count(&"walk")
+  var stride_frame := absf(position.x - _escape_start_x) * frame_count / WALK_CYCLE_DISTANCE
+  sprite.set_frame_and_progress(posmod(floori(stride_frame), frame_count), fposmod(stride_frame, 1.0))
   if position.x < escape_gate_x and z_index < 12:
    z_index += 13
   if is_equal_approx(position.x, escape_target_x):
@@ -57,12 +64,15 @@ func _process(delta: float) -> void:
   cycle = 4.5+phase*0.3 if grazing else 2.0+phase*0.4
   sprite.play("eat" if grazing else "idle")
 
-func release_to(target_x: float, gate_x: float) -> void:
+func release_to(target_x: float, gate_x: float, walk_speed: float) -> void:
  if freed or walking_out:
   return
  escape_target_x = target_x
  escape_gate_x = gate_x
+ _escape_start_x = position.x
+ _escape_speed = walk_speed
  grazing = false
  walking_out = true
  sprite.flip_h = true
  sprite.play("walk")
+ sprite.pause()

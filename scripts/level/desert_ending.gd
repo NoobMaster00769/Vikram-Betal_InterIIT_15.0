@@ -183,7 +183,10 @@ func _free_cows() -> void:
   release.tween_interval(i * 0.045)
   # Spread the herd across uneven stopping points beyond the gate.
   var exit_x := gate_x - 46.0 - (cows.size() - 1 - i) * 15.0 + randf_range(-4.0, 4.0)
-  release.tween_callback(cow.release_to.bind(exit_x, gate_x))
+  # Slightly faster leaders keep the cows from passing through each other.
+  var herd_rank := float(i) / maxi(cows.size() - 1, 1)
+  var walk_speed := lerpf(27.0, 18.0, herd_rank)
+  release.tween_callback(cow.release_to.bind(exit_x, gate_x, walk_speed))
 
 func _on_cow_escaped() -> void:
  cows_remaining -= 1
