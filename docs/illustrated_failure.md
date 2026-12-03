@@ -6,6 +6,12 @@ The book holds the illustration and its frame at a 30° counterclockwise tilt. O
 
 The book samples a crop from the native death texture. An ordered viewport back-buffer copy samples the recovered world after grading and before the page. The restored camera, ink outlines, and color all use the same gameplay coordinates throughout the reveal.
 
+## Mughal-inspired borders
+
+The portrait uses a fine ring of pointed petals, beads, and swept leaves. The page margins carry separate floral scrolls and rosettes, with open space around the title and Retry. Use antique gold, ochre, brown, and near-black only. Build the silhouettes from curves and dots. Leave the inner edges free of straight rules and rectangular outlines.
+
+Place the portrait ornament in the existing rotating frame and the page ornament on the open parchment. Fade the page ornament before the paper swaps to the live-world sample. The portrait ornament follows the frame fade. Use the same plain parchment texture in the death page and the Retry shader so the old printed lines stay out of the reveal. In reduced motion and failures without a portrait, keep the page ornament visible with the failure message. The opening and victory books share the same floral page corners. The menu, pause book, tutorials, and trials use the ornamented open-book texture.
+
 ## Failure and recovery
 
 | Gameplay event | Illustration | Retry |

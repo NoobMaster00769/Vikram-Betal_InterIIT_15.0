@@ -22,7 +22,7 @@ func wait_phase(encounter: Node, desired: String) -> bool:
 	return false
 
 func run_checks() -> void:
-	check(ProjectSettings.get_setting("application/run/main_scene") == "res://scenes/menu/MainMenu.tscn", "Normal Play starts at the menu instead of the boss test")
+	check(ProjectSettings.get_setting("application/run/main_scene") == "res://scenes/menu/Startup.tscn", "Normal Play starts at the startup splash")
 	change_scene_to_file("res://Levels/vikram_main_level.tscn")
 	await scene_changed
 	await frames(1)

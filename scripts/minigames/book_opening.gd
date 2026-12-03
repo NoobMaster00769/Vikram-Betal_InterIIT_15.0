@@ -4,7 +4,7 @@ const FRAMES: Array[Texture2D] = [
 	preload("res://addons/Super Asset Bundle #2 - Adventure Time v1.5/Updated Paper Book/Sprites/Inventory Book/Book Open and Close/Style 2/Open/1.png"),
 	preload("res://addons/Super Asset Bundle #2 - Adventure Time v1.5/Updated Paper Book/Sprites/Inventory Book/Book Open and Close/Style 2/Open/2.png"),
 	preload("res://addons/Super Asset Bundle #2 - Adventure Time v1.5/Updated Paper Book/Sprites/Inventory Book/Book Open and Close/Style 2/Open/3.png"),
-	preload("res://addons/Super Asset Bundle #2 - Adventure Time v1.5/Updated Paper Book/Sprites/Inventory Book/Book Open and Close/Style 2/Open/4.png")
+	preload("res://assets/ui/failure/ornamented_book.png")
 ]
 const LEVEL_TINT := Color(0.055, 0.078, 0.137, 0.91)
 var show_level_behind := false

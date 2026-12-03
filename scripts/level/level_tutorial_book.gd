@@ -23,7 +23,7 @@ var frame: Control
 const PAGE_FLIP := PACK + "Updated Paper Book/Sprites/Inventory Book/Book Page Flip/Style 2/"
 const FRAME_TIME := 0.06
 const CLOSE_FRAMES: Array[Texture2D] = [
-	preload(PACK + "Updated Paper Book/Sprites/Inventory Book/Book Open and Close/Style 2/Close/1.png"),
+	preload("res://assets/ui/failure/ornamented_book.png"),
 	preload(PACK + "Updated Paper Book/Sprites/Inventory Book/Book Open and Close/Style 2/Close/2.png"),
 	preload(PACK + "Updated Paper Book/Sprites/Inventory Book/Book Open and Close/Style 2/Close/3.png"),
 	preload(PACK + "Updated Paper Book/Sprites/Inventory Book/Book Open and Close/Style 2/Close/4.png")

@@ -10,7 +10,7 @@
 [ext_resource type="Texture2D" uid="uid://bpwcmct1etdqt" path="res://addons/Super Asset Bundle #2 - Adventure Time v1.5/Updated Paper Book/Sprites/Content/5 Holders/21.png" id="8_whx4l"]
 [ext_resource type="FontFile" uid="uid://d3ic5kesj5fju" path="res://assets/menu/fonts/GrenzeGotisch.ttf" id="9_jfl25"]
 [ext_resource type="FontFile" uid="uid://46wuw56adxl3" path="res://assets/menu/fonts/PixelifySans.ttf" id="10_2aa1e"]
-[ext_resource type="Texture2D" uid="uid://dcjwxrj8src71" path="res://addons/Super Asset Bundle #2 - Adventure Time v1.5/Updated Paper Book/Sprites/Inventory Book/Book Open and Close/Style 2/Open/4.png" id="11_h5eu7"]
+[ext_resource type="Texture2D" path="res://assets/ui/failure/ornamented_book.png" id="11_h5eu7"]
 [ext_resource type="Shader" uid="uid://cchutuwvoohq4" path="res://shaders/menu_ink.gdshader" id="12_3hocj"]
 [ext_resource type="Texture2D" uid="uid://b026bnngec57h" path="res://assets/intro/s04_tree.png" id="13_lp4m4"]
 [ext_resource type="Texture2D" uid="uid://dybd70ys1spx0" path="res://assets/intro/s04_vikram.png" id="14_w7y08"]

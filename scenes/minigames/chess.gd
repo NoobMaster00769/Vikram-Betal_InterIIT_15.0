@@ -15,7 +15,7 @@ signal close_requested ## The host level can resume when the book closes.
 enum CloseBehavior { RESUME_LEVEL, KEEP_LEVEL_PAUSED, RETURN_TO_MENU }
 
 @export_group("Book Presentation")
-@export var book_texture: Texture2D = preload("res://addons/Super Asset Bundle #2 - Adventure Time v1.5/Updated Paper Book/Sprites/Inventory Book/Book Open and Close/Style 2/Open/4.png")
+@export var book_texture: Texture2D = preload("res://assets/ui/failure/ornamented_book.png")
 @export var use_book_background := true
 
 @export_group("Level Integration")

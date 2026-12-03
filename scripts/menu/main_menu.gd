@@ -24,6 +24,7 @@ var select_sound: AudioStreamPlayer
 var _last_sound_button: WeakRef
 var frame_cache: Dictionary = {}
 const PACK := "res://addons/Super Asset Bundle #2 - Adventure Time v1.5/"
+const ORNAMENTED_BOOK := preload("res://assets/ui/failure/ornamented_book.png")
 const ANIM := PACK + "Updated Paper Book/Sprites/Inventory Book/"
 var transition: Tween
 var modal: Control
@@ -54,7 +55,7 @@ func _ready() -> void:
 	_paper(canvas, Rect2(690, 70, 540, 98))
 	_label(canvas, "Kathā Reborn", Rect2(690, 63, 540, 100), 65, INK, true, true)
 	_label(canvas, "T A L E S   B E Y O N D   T H E   N I G H T", Rect2(530, 176, 860, 34), 20, Color("b8a080"), true)
-	book = _image(canvas, ANIM + "Book Open and Close/Style 2/Open/4.png", Rect2(153.6, -105.8, 1612.8, 1296), Color(0.79, 0.75, 0.7))
+	book = _image(canvas, ORNAMENTED_BOOK.resource_path, Rect2(153.6, -105.8, 1612.8, 1296), Color(0.79, 0.75, 0.7))
 	book.name = "AnimatedBook"
 	page = Control.new()
 	page.name = "BookContent"
@@ -844,7 +845,10 @@ func _book_animation(path: String, count: int) -> void:
 	if not frame_cache.has(path):
 		var frames: Array[Texture2D] = []
 		for i in range(1, count + 1):
-			frames.append(load(ANIM + path + "/" + str(i) + ".png"))
+			if (path.ends_with("/Open") and i == count) or (path.ends_with("/Close") and i == 1):
+				frames.append(ORNAMENTED_BOOK)
+			else:
+				frames.append(load(ANIM + path + "/" + str(i) + ".png"))
 		frame_cache[path] = frames
 	if Preferences.values.reduced_motion:
 		book.texture = frame_cache[path][-1]

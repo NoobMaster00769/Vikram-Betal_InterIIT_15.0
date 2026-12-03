@@ -36,6 +36,7 @@ var left_edge: float
 var right_edge: float
 var camera_position: Vector2
 const CAMERA_Y := -78.0
+const ARENA_CAMERA_MARGIN := 52.0
 var pixel_scale: float = 4.0
 var bridges: Array[Node2D] = []
 
@@ -201,7 +202,8 @@ func _update_pixel_zoom() -> void:
 	var desired_pixels := 4.0 * stretch
 	if boss_fight != null and boss_fight.started:
 		# Frame the complete arena so the summoner and Ashtaketu stay visible together.
-		desired_pixels = minf(desired_pixels, get_viewport_rect().size.x * stretch / (boss_fight.arena_right - boss_fight.arena_left + 64.0))
+		var arena_width: float = boss_fight.arena_right - boss_fight.arena_left + 2.0 * ARENA_CAMERA_MARGIN
+		desired_pixels = minf(desired_pixels, get_viewport_rect().size.x * stretch / arena_width)
 		pixel_scale = desired_pixels
 		camera.zoom = Vector2.ONE * pixel_scale / maxf(stretch, 0.01)
 		return
@@ -217,18 +219,35 @@ func _physics_process(delta: float) -> void:
 		look += player.facing * 16.0 * smoothstep(0.0, 0.12, player.dash_left)
 	var target := Vector2(player.position.x + look, CAMERA_Y)
 	if boss_fight != null and boss_fight.started:
-		var half_view := get_viewport_rect().size.x / camera.zoom.x * 0.5
-		target.x = maxf((boss_fight.arena_left + boss_fight.arena_right) * 0.5 + 48.0, left_edge + 8.0 + half_view)
+		target.x = (boss_fight.arena_left + boss_fight.arena_right) * 0.5
 	camera_position.x = lerpf(camera_position.x, target.x, 1.0 - exp(-delta * 7.0))
 	camera_position.y = CAMERA_Y
-	camera.position = Vector2(roundf(camera_position.x * pixel_scale) / pixel_scale, CAMERA_Y)
+	var center := camera_position
+	var reduced: bool = Preferences.values.reduced_motion
+	camera.offset = Vector2.ZERO
+	if boss_fight != null and not reduced:
+		var blend: float = boss_fight.transition_camera_blend
+		if blend > 0.0:
+			center = center.lerp(boss_fight.transition_camera_focus, blend)
+			var zoom_factor: float = 1.0 + boss_fight.transition_camera_push * blend
+			if zoom_factor > 1.0 and is_instance_valid(boss_fight.special):
+				# Keep the complete authored sprite cell inside the shot, with a margin for shake.
+				var actor: CharacterBody2D = boss_fight.special
+				var art: AnimatedSprite2D = actor.sprite
+				var frames := art.sprite_frames
+				var cell := frames.get_frame_texture(art.animation, art.frame).get_size() * art.scale
+				var required := (art.global_position - center).abs() * 2.0 + cell + Vector2(24, 24)
+				var extent := get_viewport_rect().size / camera.zoom
+				zoom_factor = clampf(zoom_factor, 1.0, maxf(1.0, minf(extent.x / required.x, extent.y / required.y)))
+			camera.zoom *= zoom_factor
+			pixel_scale *= zoom_factor
+		camera.offset = boss_fight.camera_shake_offset().snapped(Vector2.ONE / pixel_scale)
+	camera.position = center.snapped(Vector2.ONE / pixel_scale)
 	camera.force_update_scroll()
+	$ForestBackground.align_to_camera(camera)
 
 func _process(_delta: float) -> void:
-	# Pixel alignment may update every rendered frame; camera travel must not
-	# drift between the fixed player steps and create a vibrating silhouette.
 	player.snap_visual_to_pixels(pixel_scale)
-	$ForestBackground.align_to_camera(camera)
 
 func arm_boss_return() -> void:
 	if return_to_boss_armed or boss_transitioning:
@@ -353,6 +372,7 @@ func snap_recovery_camera() -> void:
 
 func sync_respawn_camera() -> void:
 	_update_pixel_zoom()
+	camera.offset = Vector2.ZERO
 	camera.position = camera_position.snapped(Vector2.ONE / pixel_scale)
 	camera.reset_smoothing()
 	camera.force_update_scroll()

@@ -1,6 +1,6 @@
 extends Node2D
 ## A continuous cover rotation and page curls that end on the authored menu art.
-const PAPER: Texture2D = preload("res://addons/Super Asset Bundle #2 - Adventure Time v1.5/Updated Paper Book/Sprites/Inventory Book/Book Open and Close/Style 2/Open/4.png")
+const PAPER: Texture2D = preload("res://assets/ui/failure/ornamented_book.png")
 const COVER := preload("res://assets/menu/splash/chronicle_cover.svg")
 const TURN := preload("res://shaders/startup_page_turn.gdshader")
 const SERIF := preload("res://assets/menu/fonts/GrenzeGotisch.ttf")

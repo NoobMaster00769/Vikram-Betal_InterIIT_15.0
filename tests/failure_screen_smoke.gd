@@ -51,7 +51,12 @@ func interactive(kind: StringName) -> Control:
 		return null
 	await frames()
 	check(failure.active.kind == kind and paused, str(kind) + " opens as a paused modal")
-	return failure.get_child(0)
+	var page: Control = failure.get_child(0)
+	check(page.page_ornament.is_visible_in_tree() and page.border.self_modulate.a == 0.0
+		and not page.border.get_node("Inner").visible, "Failure page uses the ornaments over plain parchment")
+	check(page.border.get_node("PortraitOrnament").is_visible_in_tree() == (page.reveal.frame != null),
+		"Portrait ornament appears only with a captured illustration")
+	return page
 
 func proof(page: Control, filename: String, snapshot_required: bool = true) -> void:
 	if not render:
