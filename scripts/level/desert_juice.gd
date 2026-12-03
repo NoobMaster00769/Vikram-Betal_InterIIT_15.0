@@ -49,12 +49,17 @@ var pose_tween: Tween
 var combat_effects: Array[Dictionary] = []
 var sound_bank: Dictionary = {}
 var sound_index: int = 0
+var base_camera_zoom := Vector2.ONE
+var gallop_strength := 0.0
+var speed_trail_timer := 0.0
+var speed_trails: Array[Dictionary] = []
 
 func _ready() -> void:
 	z_index = 9
 	texture_filter = TEXTURE_FILTER_NEAREST
 	player = get_parent().player
 	camera = get_parent().camera
+	base_camera_zoom = camera.zoom
 	player.jumped.connect(_on_jump)
 	player.landed.connect(_on_land)
 	player.died.connect(_on_death)
@@ -69,6 +74,7 @@ func reduced_motion() -> bool:
 	return preferences != null and bool(preferences.values.get("reduced_motion", false))
 
 func _process(delta: float) -> void:
+	_update_gallop_feedback(delta)
 	for i in range(combat_effects.size()-1,-1,-1):
 		combat_effects[i].age += delta
 		if combat_effects[i].age >= combat_effects[i].life:
@@ -86,6 +92,31 @@ func _process(delta: float) -> void:
 		if not reduced_motion():
 			camera.offset = Vector2(hurt_shake_direction * (2.0 if hurt_shake_left > 0.065 else -1.0), 0.0)
 		hurt_shake_left = maxf(0.0, hurt_shake_left - delta)
+
+func _update_gallop_feedback(delta: float) -> void:
+	var target := 0.0
+	var level := get_parent()
+	if not reduced_motion() and player.mounted and player.control_enabled and not player.dying and not level.recovering and not level.ending.active and not level.completed and player.mount_left <= 0.0 and player.dismount_left <= 0.0 and player.horse_stop_left <= 0.0 and player.hurt_left <= 0.0 and player.water_zones.is_empty():
+		# Real travel prevents walls and blocked gallops from triggering speed FX.
+		target = smoothstep(0.45, 0.95, absf(player.get_real_velocity().x) / maxf(player.run_speed, 1.0))
+	gallop_strength = lerpf(gallop_strength, target, 1.0 - exp(-delta * (3.5 if target > gallop_strength else 6.0)))
+	if reduced_motion():
+		gallop_strength = 0.0
+		speed_trails.clear()
+	camera.zoom = base_camera_zoom * lerpf(1.0, 0.85, gallop_strength)
+	for i in range(speed_trails.size() - 1, -1, -1):
+		var trail: Dictionary = speed_trails[i]
+		trail.age += delta
+		trail.at.x -= trail.facing * delta * 95.0
+		if trail.age >= trail.life:
+			speed_trails.remove_at(i)
+	speed_trail_timer = maxf(0.0, speed_trail_timer - delta)
+	if target > 0.2 and gallop_strength > 0.15 and speed_trail_timer <= 0.0 and speed_trails.size() < 18:
+		speed_trail_timer = lerpf(0.10, 0.045, gallop_strength)
+		var direction := signf(player.get_real_velocity().x)
+		speed_trails.append({"at": player.global_position + Vector2(randf_range(-55.0, 5.0) * direction, randf_range(-55.0, -8.0)),
+			"facing": direction, "age": 0.0, "life": randf_range(0.18, 0.30),
+			"length": randf_range(15.0, 36.0), "strength": gallop_strength})
 
 func _physics_process(delta: float) -> void:
 	hoof_timer = maxf(0.0, hoof_timer - delta)
@@ -156,6 +187,10 @@ func emit_dust(at: Vector2, amount: int, speed: float, direction: Vector2 = Vect
 	dust.finished.connect(dust.queue_free)
 
 func clear_feedback() -> void:
+	gallop_strength = 0.0
+	speed_trail_timer = 0.0
+	speed_trails.clear()
+	camera.zoom = base_camera_zoom
 	combat_effects.clear()
 	queue_redraw()
 	shake = 0.0
@@ -334,6 +369,12 @@ func _draw_hay(effect: Dictionary) -> void:
 		draw_line(to_local(point).round(), to_local(end).round(), color, 1.0, false)
 
 func _draw() -> void:
+	for trail in speed_trails:
+		var progress: float = trail.age / trail.life
+		var alpha: float = sin(progress * PI) * trail.strength * 0.42
+		var head: Vector2 = to_local(trail.at).round()
+		var tail := head - Vector2(trail.facing * trail.length * (1.0 + progress * 0.5), 0.0)
+		draw_line(tail.round(), head, Color(1.0, 0.91, 0.72, alpha), 1.0, false)
 	for effect in combat_effects:
 		if effect.kind == "weapon_trail":
 			_draw_weapon_trail(effect)

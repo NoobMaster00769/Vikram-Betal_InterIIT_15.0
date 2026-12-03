@@ -3,177 +3,177 @@
   "renderer_type": "ending",
   "pause_game": true,
   "settings": {
-    "end_mode": "fade_black",
-    "transition_seconds": 0.6,
-    "overscan": 1,
-    "stepped_fps": 12,
-    "skip_hold": 0.6,
-    "bar_height": 0,
-    "grain_opacity": 0.06,
-    "tints": {
-      "far": "#1D2636",
-      "mid": "#0A0508",
-      "subject": "#000000",
-      "fg": "#000000"
-    },
-    "subtitles": {
-      "font_size": 44,
-      "characters_per_second": 38,
-      "fade": 0.3,
-      "speaker_colors": {
-        "tantrik": "#E8A0A0",
-        "vikram": "#E8DCC3",
-        "betal": "#3FD0C9",
-        "caption": "#E8DCC3"
-      }
-    },
-    "score": {
-      "path": "res://assets/audio/mixed/ending_and_credits.ogg",
-      "volume_db": -1.0,
-      "fade_in": 1.5,
-      "bus": "Master",
-      "fade_out": 1.8,
-      "crossfade": 1.2,
-      "title": "At Rest",
-      "artist": "Kevin MacLeod",
-      "source_url": "https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100748",
-      "license_url": "https://creativecommons.org/licenses/by/4.0/",
-      "source_tracks": [
+	"end_mode": "fade_black",
+	"transition_seconds": 0.6,
+	"overscan": 1,
+	"stepped_fps": 12,
+	"skip_hold": 0.6,
+	"bar_height": 0,
+	"grain_opacity": 0.06,
+	"tints": {
+	  "far": "#1D2636",
+	  "mid": "#0A0508",
+	  "subject": "#000000",
+	  "fg": "#000000"
+	},
+	"subtitles": {
+	  "font_size": 44,
+	  "characters_per_second": 38,
+	  "fade": 0.3,
+	  "speaker_colors": {
+		"tantrik": "#E8A0A0",
+		"vikram": "#E8DCC3",
+		"betal": "#3FD0C9",
+		"caption": "#E8DCC3"
+	  }
+	},
+	"score": {
+	  "path": "res://assets/audio/mixed/ending_and_credits.ogg",
+	  "volume_db": -1.0,
+	  "fade_in": 1.5,
+	  "bus": "Master",
+	  "fade_out": 1.8,
+	  "crossfade": 1.2,
+	  "title": "At Rest",
+	  "artist": "Kevin MacLeod",
+	  "source_url": "https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100748",
+	  "license_url": "https://creativecommons.org/licenses/by/4.0/",
+	  "source_tracks": [
         "At Rest"
-      ]
-    }
+	  ]
+	}
   },
   "scenes": [
-    {
-      "id": "C1",
-      "duration": 53,
-      "fade_in": 0.45,
-      "finish_fade": 0.6,
-      "enter": {
-        "mode": "dip",
-        "duration": 0.125
-      },
-      "grade": {
-        "from": "#FFFFFF",
-        "to": "#FFFFFF"
-      },
-      "vignette": {
-        "from": 0.6,
-        "to": 0.6
-      },
-      "camera": {
-        "zoom": [
-          1,
-          1
-        ],
-        "pivot": [
-          0.5,
-          0.5
-        ]
-      },
-      "layers": [
-        {
-          "id": "d_dawn_sky",
-          "path": "res://assets/finale/d_dawn_sky.png",
-          "type": "opaque",
-          "depth": "backdrop",
-          "z": 0,
-          "brightness": 0.12
-        }
-      ],
-      "audio": [
-        {
-          "t": 0,
-          "name": "credits_music",
-          "path": null,
-          "type": "bgm",
-          "loop": true,
-          "action": "play",
-          "bus": "Master"
-        }
-      ],
-      "events": [],
-      "subtitles": [],
-      "cues": [
-        {
-          "t": 52.5,
-          "name": "credits_complete",
-          "data": {},
-          "required_on_skip": true
-        }
-      ],
-      "credits": {
-        "t": 0,
-        "start_y": 1100,
-        "speed": 80,
-        "blocks": [
-          {
-            "text": "KATH\u0100 REBORN",
-            "font_size": 76,
-            "height": 150,
-            "gap": 110,
-            "color": "#FFD36B"
-          },
-          {
-            "text": "TALES BEYOND THE NIGHT",
-            "font_size": 34,
-            "height": 80,
-            "gap": 140
-          },
-          {
-            "text": "THE TALES\nNachiketa \u2014 A choice\nMarvi \u2014 A homeland\nPabuji \u2014 A promise",
-            "font_size": 42,
-            "height": 280,
-            "gap": 150
-          },
-          {
-            "text": "MADE WITH\nGodot Engine",
-            "font_size": 42,
-            "height": 150,
-            "gap": 150
-          },
-          {
-            "id": "music_credit_tales",
-            "text": "MUSIC \u2014 THE TALES\nNachiketa \u2014 Thunderbird / Long Note Two\nMarvi \u2014 Sovereign\nPabuji \u2014 Eastern Thought\nKevin MacLeod (incompetech.com)",
-            "font_size": 30,
-            "height": 235,
-            "gap": 70
-          },
-          {
-            "id": "music_credit_cinematics",
-            "text": "MUSIC \u2014 THE JOURNEY\nMain Menu \u2014 Darkest Child\nRitual / Night of Chaos\nLightless Dawn / Intrepid / At Rest\nFive Armies / Exotic Battle / The Descent\nKevin MacLeod (incompetech.com)\nHell nightfall \u2014 The Long Dark (excerpt)\nScott Buckley (scottbuckley.com.au) \u2014 CC BY 4.0",
-            "font_size": 30,
-            "height": 320,
-            "gap": 70
-          },
-          {
-            "id": "music_credit_license",
-            "text": "Licensed under Creative Commons: By Attribution 4.0\nhttps://creativecommons.org/licenses/by/4.0/\nMusic excerpted, normalized and crossfaded for Kath\u0101 Reborn",
-            "font_size": 26,
-            "height": 150,
-            "gap": 90
-          },
-          {
-            "text": "WITH THANKS\nTo the storytellers who keep these tales alive",
-            "font_size": 40,
-            "height": 170,
-            "gap": 150
-          },
-          {
-            "text": "AND TO YOU\nThank you for playing",
-            "font_size": 48,
-            "height": 170,
-            "gap": 200
-          },
-          {
-            "text": "Every ending carries another story.",
-            "font_size": 36,
-            "height": 120,
-            "gap": 0
-          }
-        ]
-      },
-      "score_time": 48.1049
-    }
+	{
+	  "id": "C1",
+	  "duration": 53,
+	  "fade_in": 0.45,
+	  "finish_fade": 0.6,
+	  "enter": {
+		"mode": "dip",
+		"duration": 0.125
+	  },
+	  "grade": {
+		"from": "#FFFFFF",
+		"to": "#FFFFFF"
+	  },
+	  "vignette": {
+		"from": 0.6,
+		"to": 0.6
+	  },
+	  "camera": {
+		"zoom": [
+		  1,
+		  1
+		],
+		"pivot": [
+		  0.5,
+		  0.5
+		]
+	  },
+	  "layers": [
+		{
+		  "id": "d_dawn_sky",
+		  "path": "res://assets/finale/d_dawn_sky.png",
+		  "type": "opaque",
+		  "depth": "backdrop",
+		  "z": 0,
+		  "brightness": 0.12
+		}
+	  ],
+	  "audio": [
+		{
+		  "t": 0,
+		  "name": "credits_music",
+		  "path": null,
+		  "type": "bgm",
+		  "loop": true,
+		  "action": "play",
+		  "bus": "Master"
+		}
+	  ],
+	  "events": [],
+	  "subtitles": [],
+	  "cues": [
+		{
+		  "t": 52.5,
+		  "name": "credits_complete",
+		  "data": {},
+		  "required_on_skip": true
+		}
+	  ],
+	  "credits": {
+		"t": 0,
+		"start_y": 1100,
+		"speed": 80,
+		"blocks": [
+		  {
+			"text": "KATH\u0100 REBORN",
+			"font_size": 76,
+			"height": 150,
+			"gap": 110,
+			"color": "#FFD36B"
+		  },
+		  {
+			"text": "TALES BEYOND THE NIGHT",
+			"font_size": 34,
+			"height": 80,
+			"gap": 140
+		  },
+		  {
+			"text": "THE TALES\nNachiketa \u2014 A choice\nMarvi \u2014 A homeland\nPabuji \u2014 A promise",
+			"font_size": 42,
+			"height": 280,
+			"gap": 150
+		  },
+		  {
+			"text": "MADE WITH\nGodot Engine",
+			"font_size": 42,
+			"height": 150,
+			"gap": 150
+		  },
+		  {
+			"id": "music_credit_tales",
+			"text": "MUSIC \u2014 THE TALES\nNachiketa \u2014 Thunderbird / Long Note Two\nMarvi \u2014 Sovereign\nPabuji \u2014 Eastern Thought\nKevin MacLeod (incompetech.com)",
+			"font_size": 30,
+			"height": 235,
+			"gap": 70
+		  },
+		  {
+			"id": "music_credit_cinematics",
+			"text": "MUSIC \u2014 THE JOURNEY\nMain Menu \u2014 Darkest Child\nRitual / Night of Chaos\nLightless Dawn / Intrepid / At Rest\nFive Armies / Exotic Battle / The Descent\nKevin MacLeod (incompetech.com)\nHell nightfall \u2014 The Long Dark (excerpt)\nScott Buckley (scottbuckley.com.au) \u2014 CC BY 4.0",
+			"font_size": 30,
+			"height": 320,
+			"gap": 70
+		  },
+		  {
+			"id": "music_credit_license",
+			"text": "Licensed under Creative Commons: By Attribution 4.0\nhttps://creativecommons.org/licenses/by/4.0/\nMusic excerpted, normalized and crossfaded for Kath\u0101 Reborn",
+			"font_size": 26,
+			"height": 150,
+			"gap": 90
+		  },
+		  {
+			"text": "WITH THANKS\nTo the storytellers who keep these tales alive",
+			"font_size": 40,
+			"height": 170,
+			"gap": 150
+		  },
+		  {
+			"text": "AND TO YOU\nThank you for playing",
+			"font_size": 48,
+			"height": 170,
+			"gap": 200
+		  },
+		  {
+			"text": "Every ending carries another story.",
+			"font_size": 36,
+			"height": 120,
+			"gap": 0
+		  }
+		]
+	  },
+	  "score_time": 48.1049
+	}
   ]
 }
