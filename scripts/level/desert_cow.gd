@@ -1,6 +1,6 @@
 @tool
 extends Node2D
-signal escaped
+signal cleared_gate
 ## Uses the stock 48x32 idle and grazing rows, with staggered grazing cycles.
 @export_enum("Brown","Spotted") var coat: String = "Brown"
 @export var face_left: bool = false
@@ -12,6 +12,7 @@ var walking_out: bool = false
 var freed: bool = false
 var escape_target_x: float
 var escape_gate_x: float
+var passed_gate: bool = false
 var _escape_start_x: float
 var _escape_speed: float
 const WALK_CYCLE_DISTANCE := 9.0
@@ -48,15 +49,17 @@ func _process(delta: float) -> void:
   var frame_count := sprite.sprite_frames.get_frame_count(&"walk")
   var stride_frame := absf(position.x - _escape_start_x) * frame_count / WALK_CYCLE_DISTANCE
   sprite.set_frame_and_progress(posmod(floori(stride_frame), frame_count), fposmod(stride_frame, 1.0))
-  if position.x < escape_gate_x and z_index < 12:
-   z_index += 13
+  if position.x < escape_gate_x and not passed_gate:
+   passed_gate = true
+   if z_index < 12:
+    z_index += 13
+   cleared_gate.emit()
   if is_equal_approx(position.x, escape_target_x):
    walking_out = false
    freed = true
    cycle = 1.5+phase
    sprite.flip_h = face_left
    sprite.play("idle")
-   escaped.emit()
   return
  cycle -= delta
  if cycle <= 0:

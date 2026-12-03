@@ -25,15 +25,16 @@ func return_from_desert(level: Node2D) -> void:
 
 func _return_to_forest() -> void:
  var tree := get_tree()
- if is_instance_valid(desert):
-  tree.root.remove_child(desert)
-  desert.queue_free()
  var forest: Node2D = suspended_forest
  var fresh := forest == null
  if fresh:
   forest = load(FOREST_PATH).instantiate()
  tree.root.add_child(forest)
  tree.current_scene = forest
+ if is_instance_valid(desert):
+  desert.ending.carry_rescue_bells(forest)
+  tree.root.remove_child(desert)
+  desert.queue_free()
  if fresh:
   return_encounter = forest.get_node("BetalTreeEncounter")
   return_encounter.question_checkpoint = return_encounter.shrine_point

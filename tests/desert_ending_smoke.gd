@@ -85,12 +85,14 @@ func run() -> void:
 			all_grounded = all_grounded and ending.cows.all(func(cow): return is_zero_approx(cow.position.y))
 	check(ending.cows.any(func(cow): return cow.walking_out and cow.sprite.animation == &"walk") and not level.completed, "The rescue camera holds as the cows walk out")
 	var camera_position: Vector2 = level.camera.position
-	for tick in 320:
+	for tick in 300:
 		await frames(1)
 		all_grounded = all_grounded and ending.cows.all(func(cow): return is_zero_approx(cow.position.y))
+		if level.completed:
+			break
 	check(all_grounded, "The herd settles before its first step and stays grounded through the exit")
-	check(level.completed and ending.completed and is_equal_approx(ending.cage.rotation_degrees, 90.0) and ending.escaped_cows == 9, "All nine cows leave the open cage before the level completes")
-	check(ending.cows.all(func(cow): return cow.freed and cow.position.x < ending.cage_window.position.x) and level.camera.position == camera_position, "Every cow exits the cage and the rescue camera stays on the herd")
+	check(level.completed and ending.completed and is_equal_approx(ending.cage.rotation_degrees, 90.0) and ending.cows_through_gate == 2, "Rescue completes when the first two cows clear the open gate")
+	check(ending.cows.any(func(cow): return cow.walking_out) and level.camera.position == camera_position, "The herd keeps moving after completion while the camera holds")
 	check(lever.art.frame == 14 and not lever.art.is_playing(), "Lever holds the fully pulled pose")
 	check(completion_events[0] == 1 and not lever.try_pull(player), "Ending is one-shot and cannot replay")
 	await capture("desert_ending_after")

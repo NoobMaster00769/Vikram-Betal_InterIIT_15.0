@@ -68,7 +68,10 @@ func run_checks() -> void:
 		encounter._present_question()
 		encounter._on_answer(int(encounter.stories[tale].correct_choice))
 		if tale < 2:
-			await frames(45)
+			for frame: int in range(120):
+				if not encounter.question_panel.continue_button.disabled:
+					break
+				await frames(1)
 			encounter.question_panel.finish_verdict()
 			check(await wait_phase(encounter, "exploring"), "Correct answer %d returns Betal to the tree" % (tale + 1))
 			check(encounter.betal_at_tree and not player.carrying_betal and not level.return_to_boss_armed, "Earlier answers cannot unlock the boss return")

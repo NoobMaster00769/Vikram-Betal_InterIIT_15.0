@@ -9,6 +9,9 @@ const FONT: Font = preload("res://assets/menu/fonts/PixelifySans.ttf")
 const TITLE_FONT: Font = preload("res://assets/menu/fonts/GrenzeGotisch.ttf")
 const SCROLL_REST := Vector2(104, 756)
 const SCROLL_SIZE := Vector2(1060, 240)
+const LARGE_SCROLL_HEIGHT := 300.0
+const DIALOGUE_FONT_SIZE := 28
+const LARGE_DIALOGUE_FONT_SIZE := 38
 const SCROLL_RISE_TIME := 0.26
 const SCROLL_SETTLE_TIME := 0.07
 const SCROLL_PULL_TIME := 0.65
@@ -162,7 +165,7 @@ func _build_dialogue_box() -> void:
 	speaker.custom_minimum_size.y = 40
 	speaker.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 	speaker.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	response = _label("", Rect2(), 28)
+	response = _label("", Rect2(), DIALOGUE_FONT_SIZE)
 	response.reparent(column, false)
 	response.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	response.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
@@ -253,8 +256,9 @@ func _set_scroll_width(width: float) -> void:
 func _open_dialogue_scroll() -> void:
 	scroll_sound.stop()
 	var open_width := SCROLL_SIZE.x - 36.0
+	var rest := SCROLL_REST - Vector2(0, dialogue_box.size.y - SCROLL_SIZE.y)
 	if _reduced_motion():
-		dialogue_box.position = SCROLL_REST
+		dialogue_box.position = rest
 		_set_scroll_width(open_width)
 		_play_scroll_sound(SCROLL_OPEN_SOUND, -13.0)
 		dialogue_padding.show()
@@ -263,7 +267,7 @@ func _open_dialogue_scroll() -> void:
 	dialogue_box.position = Vector2(SCROLL_REST.x, _scroll_exit_y())
 	_set_scroll_width(0.0)
 	entrance = _scroll_tween()
-	entrance.tween_property(dialogue_box, "position:y", SCROLL_REST.y, SCROLL_RISE_TIME).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	entrance.tween_property(dialogue_box, "position:y", rest.y, SCROLL_RISE_TIME).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 	entrance.tween_interval(SCROLL_SETTLE_TIME)
 	entrance.tween_callback(_play_scroll_sound.bind(SCROLL_OPEN_SOUND, -13.0))
 	entrance.tween_method(_set_scroll_width, 0.0, open_width, SCROLL_PULL_TIME).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
@@ -407,6 +411,13 @@ func _show_dialogue(speaker_name: String, message: String) -> void:
 	dialogue_box.show()
 	for button: Button in buttons:
 		button.hide()
+	var preferences := get_node_or_null("/root/Preferences")
+	var large: bool = preferences != null and bool(preferences.values.large_subtitles)
+	var scroll_height := LARGE_SCROLL_HEIGHT if large else SCROLL_SIZE.y
+	dialogue_box.size.y = scroll_height
+	dialogue_padding.size.y = scroll_height
+	scroll_art.scale.y = scroll_height / SCROLL_SIZE.y
+	response.add_theme_font_size_override("font_size", LARGE_DIALOGUE_FONT_SIZE if large else DIALOGUE_FONT_SIZE)
 	response.text = message
 	response.show()
 	_open_dialogue_scroll()

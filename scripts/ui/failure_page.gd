@@ -48,9 +48,9 @@ var _story_ornaments := false
 @onready var border: Panel = $View/Canvas/Art/Frame
 @onready var page_ornament: TextureRect = $View/Canvas/Book/PageOrnament
 @onready var reveal: Control = $View/Canvas/Art/Illustration
-@onready var title: Label = $View/Canvas/Title
-@onready var message: Label = $View/Canvas/Message
-@onready var retry: Button = $View/Canvas/Retry
+@onready var title: Label = $View/Canvas/Copy/Title
+@onready var message: Label = $View/Canvas/Copy/Message
+@onready var retry: Button = $View/Canvas/Copy/Retry
 
 func _ready() -> void:
 	var authored: Variant = JSON.parse_string(FileAccess.get_file_as_string(MESSAGE_PATH))
@@ -282,7 +282,7 @@ func advance_dissolve(delta: float) -> float:
 	return progress
 
 func show_recovery_error() -> void:
-	title.text = "The Tale Couldnâ€™t Resume"
+	title.text = "The Tale Couldn’t Resume"
 	message.text = "Open the pause book to leave this attempt."
 	retry.text = "Pause Options"
 	retry_phase = RetryPhase.NONE

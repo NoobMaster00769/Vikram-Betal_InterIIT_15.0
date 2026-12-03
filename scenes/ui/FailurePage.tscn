@@ -151,24 +151,27 @@ mouse_filter = 2
 visible = false
 mouse_filter = 2
 
-[node name="Title" type="Label" parent="View/Canvas"]
+[node name="Copy" type="VBoxContainer" parent="View/Canvas"]
 offset_left = 1017.0
 offset_top = 299.0
 offset_right = 1499.0
-offset_bottom = 464.0
+offset_bottom = 710.0
+mouse_filter = 2
+theme_override_constants/separation = 22
+alignment = 1
+
+[node name="Title" type="Label" parent="View/Canvas/Copy"]
+layout_mode = 2
 theme_override_colors/font_color = Color(0.24, 0.117, 0.072, 1)
 theme_override_fonts/font = ExtResource("5_title")
-theme_override_constants/line_spacing = -14
+theme_override_constants/line_spacing = -5
 theme_override_font_sizes/font_size = 60
 horizontal_alignment = 1
 vertical_alignment = 1
 autowrap_mode = 3
 
-[node name="Message" type="Label" parent="View/Canvas"]
-offset_left = 1046.0
-offset_top = 476.0
-offset_right = 1470.0
-offset_bottom = 626.0
+[node name="Message" type="Label" parent="View/Canvas/Copy"]
+layout_mode = 2
 theme_override_colors/font_color = Color(0.29, 0.155, 0.103, 1)
 theme_override_fonts/font = ExtResource("6_text")
 theme_override_constants/line_spacing = -4
@@ -177,11 +180,10 @@ horizontal_alignment = 1
 vertical_alignment = 1
 autowrap_mode = 3
 
-[node name="Retry" type="Button" parent="View/Canvas"]
-offset_left = 1088.0
-offset_top = 638.0
-offset_right = 1428.0
-offset_bottom = 690.0
+[node name="Retry" type="Button" parent="View/Canvas/Copy"]
+custom_minimum_size = Vector2(340, 52)
+layout_mode = 2
+size_flags_horizontal = 4
 disabled = true
 text = "Retry"
 script = ExtResource("3_button")

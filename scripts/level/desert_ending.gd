@@ -17,10 +17,10 @@ var cage_window: Control
 var cage: TextureRect
 var hinge_pin: TextureRect
 var sequence: Tween
-var cows_remaining: int = 0
-var escaped_cows: int = 0
+var cows_through_gate: int = 0
 var cows: Array[Node] = []
 var gate_sound: AudioStreamPlayer
+var rescue_bells: AudioStreamPlayer
 var moo_sound: AudioStreamPlayer2D
 var vocal_cows: Array[Node] = []
 var moo_delay := 1.5
@@ -32,7 +32,6 @@ func _ready() -> void:
  for child in get_children():
   if child.has_method("release_to"):
    cows.append(child)
- cows_remaining = cows.size()
  cage_window = Control.new()
  cage_window.name = "CageRiseWindow"
  # The lower beam starts at texture row 50, three pixels above the floor.
@@ -59,6 +58,13 @@ func _ready() -> void:
   gate_sound.volume_db = -10.0
   gate_sound.bus = preload("res://scripts/combat_audio.gd").bus()
   add_child(gate_sound)
+  rescue_bells = AudioStreamPlayer.new()
+  rescue_bells.name = "CattleRescueBells"
+  rescue_bells.stream = preload("res://assets/audio/desert/rescue_bells.wav")
+  rescue_bells.volume_db = -15.0
+  rescue_bells.bus = gate_sound.bus
+  rescue_bells.finished.connect(rescue_bells.queue_free)
+  add_child(rescue_bells)
   moo_sound = AudioStreamPlayer2D.new()
   moo_sound.name = "CattleMoo"
   moo_sound.process_mode = Node.PROCESS_MODE_PAUSABLE
@@ -71,7 +77,7 @@ func _ready() -> void:
   if not cows.is_empty():
    vocal_cows.append(cows[0])
    if cows.size() > 1:
-	vocal_cows.append(cows[-1])
+    vocal_cows.append(cows[-1])
 
 func _process(delta: float) -> void:
  if Engine.is_editor_hint() or completed or vocal_cows.is_empty() or get_tree().paused:
@@ -170,7 +176,7 @@ func _settle() -> void:
  level.juice.emit_dust(position+Vector2(86,0),9,32)
 
 func _free_cows() -> void:
- if cows_remaining == 0:
+ if cows.is_empty():
   _complete()
   return
  # Give the lead cows a small head start so the group streams out together.
@@ -178,7 +184,7 @@ func _free_cows() -> void:
  var gate_x := cage_window.position.x
  for i in cows.size():
   var cow = cows[i]
-  cow.escaped.connect(_on_cow_escaped, CONNECT_ONE_SHOT)
+  cow.cleared_gate.connect(_on_cow_cleared_gate, CONNECT_ONE_SHOT)
   var release := create_tween()
   release.tween_interval(i * 0.045)
   # Spread the herd across uneven stopping points beyond the gate.
@@ -188,13 +194,19 @@ func _free_cows() -> void:
   var walk_speed := lerpf(27.0, 18.0, herd_rank)
   release.tween_callback(cow.release_to.bind(exit_x, gate_x, walk_speed))
 
-func _on_cow_escaped() -> void:
- cows_remaining -= 1
- escaped_cows += 1
- if cows_remaining == 0:
-  sequence = create_tween()
-  sequence.tween_interval(0.3)
-  sequence.tween_callback(_complete)
+func _on_cow_cleared_gate() -> void:
+ cows_through_gate += 1
+ if cows_through_gate == mini(2, cows.size()):
+  rescue_bells.play()
+  _complete()
+
+func carry_rescue_bells(destination: Node) -> void:
+ if not is_instance_valid(rescue_bells) or not rescue_bells.playing:
+  return
+ var playback_position := rescue_bells.get_playback_position()
+ rescue_bells.reparent(destination)
+ if not rescue_bells.playing:
+  rescue_bells.play(playback_position)
 
 func _complete() -> void:
  if completed:

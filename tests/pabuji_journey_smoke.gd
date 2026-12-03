@@ -14,6 +14,13 @@ func check(ok: bool, message: String) -> void:
 	if not ok:
 		failures += 1
 
+func continue_dialogue(panel: Control) -> void:
+	for tick in 120:
+		if not panel.continue_button.disabled:
+			break
+		await frames(1)
+	panel.finish_verdict()
+
 func run() -> void:
 	var intro = load("res://scenes/intro/PabujiIntro.tscn").instantiate()
 	check(intro.next_scene_path == "res://Levels/desert_level.tscn", "Standalone Pabuji intro leads directly to the desert")
@@ -75,14 +82,22 @@ func run() -> void:
 	check(current_scene == forest and forest.is_inside_tree(), "Freeing the cows returns to the retained forest")
 	check(encounter.story_index == 2 and encounter.pabuji_desert_completed and encounter.pabuji_completed, "Desert completion resumes the third tale without replaying its intro")
 	check(encounter.phase == "question_invitation" and not forest.player.control_enabled and forest.player.carrying_betal, "Betal invites the third question with the original player restored")
-	await create_timer(0.7).timeout
-	encounter.question_panel.finish_verdict()
-	await frames(2)
+	var bells := forest.get_node_or_null("CattleRescueBells") as AudioStreamPlayer
+	check(bells != null and bells.playing, "Cattle bells carry over into Betal's dialogue")
+	await continue_dialogue(encounter.question_panel)
+	await frames(45)
 	check(encounter.phase == "question" and encounter.stories[2].id == "pabuji", "Continuing opens Pabuji's original third question")
 	encounter._on_answer(1-int(encounter.stories[2].correct_choice))
-	await create_timer(0.7).timeout
-	encounter.question_panel.finish_verdict()
-	for i in range(240):
+	await continue_dialogue(encounter.question_panel)
+	var recovery := root.get_node("FailureController")
+	for i in range(480):
+		if recovery.stage == recovery.Stage.INTERACTIVE:
+			recovery._page.retry.pressed.emit()
+			break
+		if encounter.phase == "question":
+			break
+		await frames(1)
+	for i in range(300):
 		if encounter.phase == "question":
 			break
 		await frames(1)
@@ -104,9 +119,8 @@ func run() -> void:
 	await frames(4)
 	var fresh_encounter = current_scene.get_node("BetalTreeEncounter")
 	check(fresh_encounter.story_index == 2 and fresh_encounter.phase == "question_invitation", "Standalone desert return opens the third question in a fresh forest")
-	await create_timer(0.7).timeout
-	fresh_encounter.question_panel.finish_verdict()
-	await frames(2)
+	await continue_dialogue(fresh_encounter.question_panel)
+	await frames(45)
 	paused = false
 	var final_forest = current_scene
 	root.remove_child(final_forest)
