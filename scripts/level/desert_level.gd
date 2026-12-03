@@ -90,6 +90,8 @@ func _build_combat() -> void:
 			if marker.has_method("spawn_enemies"):
 				bandits.append_array(marker.spawn_enemies(self))
 	_build_tutorial(hud_layer)
+	for item: Control in [health_hud, _dismount_prompt, _mount_prompt, tutorial_button]:
+		item.add_to_group("failure_capture_exclusion")
 
 func _build_tutorial(layer: CanvasLayer) -> void:
 	_tutorial_hud = layer
@@ -231,8 +233,26 @@ func _build_quicksand_notice(layer: CanvasLayer) -> void:
 	_quicksand_retry.add_theme_color_override("font_disabled_color", Color("80684f"))
 	column.add_child(_quicksand_retry)
 
-func recover_player(rider: CharacterBody2D, quicksand_failure: bool = false) -> void:
+func recover_player(rider: CharacterBody2D, quicksand_failure: bool = false, fell_off_trail: bool = false) -> bool:
 	recovering = true
+	var kind := &"desert_combat"
+	if quicksand_failure:
+		kind = &"desert_quicksand" if rider.horse_trapped else &"desert_rescue"
+	elif fell_off_trail:
+		kind = &"desert_fall"
+	var subject: Node2D = rider
+	if quicksand_failure and is_instance_valid(rider.trapped_horse) and rider.trapped_horse.visible:
+		var snapshot := FailureController.Snapshot
+		if snapshot.readable(get_viewport(), snapshot.subject_point(rider.trapped_horse)):
+			subject = rider.trapped_horse
+	var book_pose := -1 if quicksand_failure else maxi(0, rider.sprite.sprite_frames.get_frame_count(&"death") - 2)
+	var result := FailureController.request(self, kind, subject, &"Pabuji",
+		_retry_desert.bind(rider), Callable(), fell_off_trail, _play_failure.bind(rider, quicksand_failure), book_pose)
+	if result == FailureController.Result.ACCEPTED:
+		var outcome: StringName = await FailureController.active.completed
+		return outcome == &"retry"
+	if result == FailureController.Result.ALREADY_HANDLED:
+		return false
 	if quicksand_failure:
 		_rescue_failure_note.text = "The bandits escaped with the cattle."
 		if rider.horse_trapped:
@@ -263,17 +283,36 @@ func recover_player(rider: CharacterBody2D, quicksand_failure: bool = false) -> 
 		var fade_out := create_tween()
 		fade_out.tween_property(death_cover, "color:a", 1.0, 0.22).set_trans(Tween.TRANS_SINE)
 		await fade_out.finished
+	_reset_rider(rider)
+	await get_tree().create_timer(0.1).timeout
+	var fade_in := create_tween()
+	fade_in.tween_property(death_cover, "color:a", 0.0, 0.48 if quicksand_failure else 0.28).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	await fade_in.finished
+	recovering = false
+	return true
+
+func _play_failure(rider: CharacterBody2D, quicksand_failure: bool) -> void:
+	if quicksand_failure and rider.horse_trapped and is_instance_valid(rider.trapped_horse) and rider.trapped_horse.visible:
+		var horse: AnimatedSprite2D = rider.trapped_horse
+		FailureController.play_death_drop(horse, horse, &"idle", 28.0)
+	else:
+		FailureController.play_death_sprite(rider.sprite, &"idle" if quicksand_failure else &"death")
+
+func _retry_desert(rider: CharacterBody2D) -> bool:
+	_reset_rider(rider)
+	rider.finish_death_recovery()
+	recovering = false
+	_update_mount_prompts()
+	_update_book_icons()
+	return true
+
+func _reset_rider(rider: CharacterBody2D) -> void:
 	rider.respawn()
 	rider.sprite.modulate = Color.WHITE
 	rider.sprite.play("idle")
 	camera.position = (rider.position + Vector2(75, -75)).round()
 	camera.reset_smoothing()
 	camera.force_update_scroll()
-	await get_tree().create_timer(0.1).timeout
-	var fade_in := create_tween()
-	fade_in.tween_property(death_cover, "color:a", 0.0, 0.48 if quicksand_failure else 0.28).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-	await fade_in.finished
-	recovering = false
 
 func _unhandled_key_input(event: InputEvent) -> void:
 	if completed and not return_to_betal_on_completion and event.is_action_pressed("puzzle_retry") and not event.is_echo():

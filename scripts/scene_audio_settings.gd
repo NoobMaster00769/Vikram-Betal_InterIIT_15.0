@@ -288,7 +288,8 @@ func _process(_delta: float) -> void:
 func _update_gain(bus_name: StringName) -> void:
  var key := str(bus_name).trim_prefix(_prefix)
  var category := ambience_music_volume_db if _is_ambience(key) else sound_effects_volume_db
- var individual: float = additional_sound_volumes_db.get(_additional_files.get(key, ""), 0.0) if _additional_files.has(key) else get(key + "_volume_db")
+ var volume: Variant = additional_sound_volumes_db.get(_additional_files[key], 0.0) if _additional_files.has(key) else get(key + "_volume_db")
+ var individual := float(volume) if volume != null else 0.0
  var index := AudioServer.get_bus_index(bus_name)
  AudioServer.set_bus_volume_db(index, master_volume_db + category + individual)
  AudioServer.set_bus_mute(index, master_volume_db <= -60.0 or category <= -60.0 or individual <= -60.0)
@@ -345,9 +346,13 @@ func _collect_audio_files(folder: String, found: Dictionary) -> void:
   return
  for child in dir.get_directories():
   _collect_audio_files(folder.path_join(child), found)
- for file in dir.get_files():
-  if file.get_extension().to_lower() in ["wav", "ogg", "mp3"] and not CLIPS.has(file.get_basename()):
-   var path := folder.path_join(file)
+ for entry in dir.get_files():
+  # Packed audio appears under its import mapping instead of a raw audio file.
+  var file := entry.trim_suffix(".import").trim_suffix(".remap")
+  if file.get_extension().to_lower() not in ["wav", "ogg", "mp3"] or CLIPS.has(file.get_basename()):
+   continue
+  var path := folder.path_join(file)
+  if entry == file or ResourceLoader.exists(path):
    found[_additional_key(path)] = path
 
 func _file_level(path: String) -> int:

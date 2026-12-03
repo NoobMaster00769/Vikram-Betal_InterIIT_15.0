@@ -113,7 +113,7 @@ func _update_detection(delta: float) -> void:
 	# Close catches obey exactly the same cone and walls as ordinary vision.
 	if visible_player and absf(offset.y) < 20 and absf(offset.x) <= CLOSE_CATCH_DISTANCE and not takedown_in_progress:
 		suspicion = 1
-		level.caught()
+		level.caught(self)
 		return
 	if visible_player:
 		var closeness := 1.0-clampf(offset.length()/view_range,0,1)
@@ -123,7 +123,7 @@ func _update_detection(delta: float) -> void:
 	elif alert_left <= 0:
 		suspicion = maxf(0,suspicion-delta*0.5)
 	if suspicion >= 1:
-		level.caught()
+		level.caught(self)
 
 func _floor_ahead(direction: float) -> bool:
 	var at := global_position+Vector2(direction*14,0)

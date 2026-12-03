@@ -89,6 +89,7 @@ func _physics_process(_delta: float) -> void:
 	if in_range and prompt == null:
 		prompt = PROMPT.new()
 		ui.add_child(prompt)
+		prompt.add_to_group("failure_capture_exclusion")
 	if prompt != null:
 		prompt.set_caption("Take Betal" if completed else "Hear Betal")
 		prompt.set_available(in_range)
@@ -252,12 +253,13 @@ func _start_story() -> void:
 	cutscene.play(stories[story_index].sequences[0], {}, false)
 	_fade_atmosphere(3.0)
 
-func _present_question(retry: bool = false) -> void:
+func _present_question(retry: bool = false, seamless: bool = false) -> void:
 	phase = "question"
 	_prepare_question_panel()
 	question_panel.present(stories[story_index],retry)
-	cover.color.a = 1
-	_fade_cover(0.0,.4)
+	if not seamless:
+		cover.color.a = 1
+		_fade_cover(0.0,.4)
 	_start_atmosphere()
 
 func _prepare_question_panel(pause_game: bool = false) -> void:
@@ -265,6 +267,7 @@ func _prepare_question_panel(pause_game: bool = false) -> void:
 		question_panel = QUESTION.new()
 		ui.add_child(question_panel)
 		question_panel.answered.connect(_on_answer)
+		question_panel.add_to_group("failure_capture_exclusion")
 	if pause_game:
 		previous_pause = get_tree().paused
 		question_pause_owned = true
@@ -288,13 +291,12 @@ func _on_answer(choice: int) -> void:
 		get_parent().add_child(judgment)
 		judgment.play(player)
 		await judgment.finished
+		var result := FailureController.request(get_parent(), &"betal_judgment",
+			player, &"Vikram", _retry_judgment.bind(judgment))
+		if result != FailureController.Result.EXISTING_FLOW:
+			return
 		await _fade_cover(1.0,.35).finished
-		judgment.queue_free()
-		player.respawn(false)
-		player.global_position = question_checkpoint
-		player.invulnerability = 0
-		player.sprite.play("Idle")
-		_present_question(true)
+		_retry_judgment(judgment)
 		return
 	phase = "dismount"
 	await player.play_betal_transition(false)
@@ -309,6 +311,26 @@ func _on_answer(choice: int) -> void:
 	story_index += 1
 	_start_atmosphere()
 	_resume_exploring()
+
+func _retry_judgment(judgment: Node2D) -> bool:
+	judgment.hide()
+	judgment.queue_free()
+	player.sprite.visible = judgment.previous_visible
+	player.respawn(false)
+	player.global_position = question_checkpoint
+	player.invulnerability = 0
+	player.sprite.play("Idle")
+	if FailureController.owns_gameplay():
+		get_parent().snap_recovery_camera()
+		cover.hide()
+		FailureController.active.completed.connect(_finish_judgment_retry, CONNECT_ONE_SHOT)
+	else:
+		_present_question(true)
+	return true
+
+func _finish_judgment_retry(outcome: StringName) -> void:
+	if outcome == &"retry":
+		_present_question(true, true)
 
 func _stop_player() -> void:
 	player.control_enabled = false

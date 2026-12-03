@@ -6,3 +6,4 @@
 script = ExtResource("1")
 next_scene_path = "res://Levels/vikram_main_level.tscn"
 sequence_path = "res://data/intro_opening.json"
+open_storybook_at_destination = true

@@ -23,6 +23,7 @@ config/icon="res://icon.svg"
 
 Preferences="*res://scripts/menu/preferences.gd"
 InputDevices="*res://scripts/menu/input_devices.gd"
+FailureController="*res://scripts/ui/failure_controller.gd"
 PauseMenu="*res://scripts/menu/pause_menu.gd"
 GameplayCursor="*res://scripts/menu/gameplay_cursor.gd"
 AncientRagaMusic="*res://scripts/menu/ancient_raga_music.gd"
@@ -45,6 +46,11 @@ project/assembly_name="VikramBetal"
 [editor_plugins]
 
 enabled=PackedStringArray("res://addons/godot_ai/plugin.cfg", "res://addons/audio_inspector/plugin.cfg")
+
+[gameplay]
+
+illustrated_failure/enabled=true
+illustrated_failure/ink=true
 
 [input]
 

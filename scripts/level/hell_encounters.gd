@@ -97,6 +97,7 @@ func _ready() -> void:
 	add_child(ui)
 	prompt = PROMPT.new()
 	ui.add_child(prompt)
+	prompt.add_to_group("failure_capture_exclusion")
 	dialogue = DIALOGUE.new()
 	ui.add_child(dialogue)
 	night_cycle = NIGHT_CYCLE.new()
@@ -133,6 +134,7 @@ func _ready() -> void:
 	slots.offset_left = -120
 	tutorial_button = BOOK_HUD.make_tome_button("Underworld guide", _open_tutorial)
 	tutorial_button.name = "OpenHellTutorial"
+	tutorial_button.add_to_group("failure_capture_exclusion")
 	BOOK_HUD.add_slot(slots, tutorial_button)
 	tutorial = TUTORIAL.new()
 	ui.add_child(tutorial)
@@ -163,6 +165,7 @@ func _setup_boat() -> void:
 	add_child(boat_anchor)
 	boat_prompt = PROMPT.new()
 	ui.add_child(boat_prompt)
+	boat_prompt.add_to_group("failure_capture_exclusion")
 	boat_rest_position = boat.global_position
 
 func _setup_exit_door() -> void:
@@ -312,6 +315,8 @@ func _check_liquid(contact: Vector2, delta: float) -> bool:
 func _die_and_respawn(contact: Vector2 = Vector2.INF, splash_on_death: bool = true) -> void:
 	if busy:
 		return
+	if FailureController.owns_gameplay() or (FailureController.enabled and get_tree().paused):
+		return
 	busy = true
 	phase = "death"
 	get_node("/root/InputDevices").pulse("death")
@@ -356,12 +361,46 @@ func _die_and_respawn(contact: Vector2 = Vector2.INF, splash_on_death: bool = tr
 		mask.shader = SINK
 		mask.set_shader_parameter("surface_y", contact.y)
 		player.sprite.material = mask
+	var kind := &"hell_fall"
+	if contact.is_finite():
+		kind = &"hell_water" if atmosphere.is_muddy(contact) else &"hell_lava"
+	var result := FailureController.request(self, kind, player, &"Nachiketa",
+		_retry_hazard.bind(old_material, camera, camera_local, restore_physics),
+		Callable(), false, _play_hazard_death.bind(contact, camera, camera_world))
+	if result != FailureController.Result.EXISTING_FLOW:
+		return
+	if contact.is_finite():
 		var sinking := create_tween()
 		sinking.tween_property(player, "global_position", contact + Vector2(0, 55), 0.55).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 		await sinking.finished
 		await get_tree().create_timer(0.85, false).timeout
 	player.sprite.hide()
 	await create_tween().tween_property(death_cover, "color:a", 1.0, 0.14).finished
+	_restore_hazard_checkpoint(old_material, camera, camera_local)
+	await create_tween().tween_property(death_cover, "color:a", 0.0, 0.18).finished
+	_finish_hazard_retry(restore_physics)
+
+func present_player_fall() -> bool:
+	if not FailureController.enabled or self != get_tree().current_scene:
+		return false
+	_die_and_respawn()
+	return true
+
+func _play_hazard_death(contact: Vector2, camera: Camera2D, camera_world: Vector2) -> void:
+	if contact.is_finite():
+		FailureController.play_death_drop(player, player.sprite, &"Death", 55.0)
+	else:
+		camera.set_as_top_level(true)
+		camera.global_position = camera_world
+		camera.force_update_scroll()
+		FailureController.play_death_drop(player, player.sprite, &"Fall", 180.0)
+
+func _retry_hazard(old_material: Material, camera: Camera2D, camera_local: Vector2, restore_physics: bool) -> bool:
+	_restore_hazard_checkpoint(old_material, camera, camera_local)
+	_finish_hazard_retry(restore_physics)
+	return true
+
+func _restore_hazard_checkpoint(old_material: Material, camera: Camera2D, camera_local: Vector2) -> void:
 	player.spawn_point = checkpoint_position
 	player.respawn()
 	safe_position = checkpoint_position
@@ -374,7 +413,8 @@ func _die_and_respawn(contact: Vector2 = Vector2.INF, splash_on_death: bool = tr
 	camera.position = camera_local
 	camera.reset_smoothing()
 	camera.force_update_scroll()
-	await create_tween().tween_property(death_cover, "color:a", 0.0, 0.18).finished
+
+func _finish_hazard_retry(restore_physics: bool) -> void:
 	player.control_enabled = true
 	player.set_physics_process(restore_physics)
 	last_liquid_check = player.global_position

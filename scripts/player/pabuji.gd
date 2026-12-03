@@ -318,7 +318,7 @@ func _physics_process(delta: float) -> void:
 				sprite.set_frame_and_progress(2, 0.0)
 	GROUND.pose(self,sprite,mounted,-23.0,delta)
 	if global_position.y > fall_limit:
-		die()
+		die(false, true)
 
 func _on_movement_frame_changed() -> void:
 	if sprite.animation != &"run" or sprite.frame not in [1, 5]:
@@ -506,11 +506,11 @@ func respawn() -> void:
 	sprite.position = Vector2(0, -32)
 	fell.emit()
 
-func die(quicksand_failure: bool = false) -> void:
-	if dying or not control_enabled:
+func die(quicksand_failure: bool = false, fell_off_trail: bool = false) -> void:
+	if dying or not control_enabled or FailureController.owns_gameplay() or (FailureController.enabled and get_tree().paused):
 		return
-	_input_devices.pulse("death")
 	dying = true
+	_input_devices.pulse("death")
 	_quicksand_rescue_left = 0.0
 	control_enabled = false
 	velocity = Vector2.ZERO
@@ -529,10 +529,15 @@ func die(quicksand_failure: bool = false) -> void:
 		sprite.play(&"death")
 		died.emit()
 	if get_parent().has_method("recover_player"):
-		await get_parent().recover_player(self, quicksand_failure)
+		var recovered: bool = await get_parent().recover_player(self, quicksand_failure, fell_off_trail)
+		if not recovered or not dying:
+			return
 	else:
 		await get_tree().create_timer(0.35).timeout
 		respawn()
+	finish_death_recovery()
+
+func finish_death_recovery() -> void:
 	sprite.modulate = Color.WHITE
 	sprite.play("idle")
 	dying = false

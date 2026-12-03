@@ -1,5 +1,6 @@
 extends Node2D
 signal boss_defeated
+signal victory_portrait_ready(boss_actor: Node2D)
 signal boss_lost
 ## Jungle arena director. The authored level remains the source of terrain/art.
 const ENEMY = preload("res://scripts/level/jungle_combatant.gd")
@@ -24,6 +25,7 @@ const VICTORY_MINIMUM_SECONDS := 4.75
 const DEATH_HOLD_SECONDS := 1.75
 const DEATH_FADE_SECONDS := 1.25
 const VICTORY_AFTERMATH_SECONDS := 0.75
+const VICTORY_PORTRAIT_SECONDS := 0.65
 var boss_death_finished := false
 var victory_release := false
 var death_origin := Vector2.ZERO
@@ -109,6 +111,8 @@ func _ready() -> void:
 		if art != null:
 			art.hide()
 	_build_hud()
+	for item: Control in [player_card, boss_card, result_card, player_bar, boss_bar, result_label, entrance_cover, entrance_name]:
+		item.add_to_group("failure_capture_exclusion")
 	boss = spawn_enemy("boss", ground_point(arena_right - 68))
 	player.damaged.connect(_player_damaged)
 	player.fell.connect(_player_fell)
@@ -396,8 +400,32 @@ func _player_damaged(amount: int) -> void:
 	event_burst(player.global_position + Vector2(0, -24), "heavy_hit" if amount >= 2 else "hit")
 	_play_combat_clip(preload("res://assets/audio/combat/punch.wav"), player.global_position, -10.0)
 	if player_health <= 0:
-		get_node("/root/InputDevices").pulse("death")
-		finish(false)
+		if not present_loss(&"boss_defeat"):
+			get_node("/root/InputDevices").pulse("death")
+			finish(false)
+
+func present_loss(kind: StringName) -> bool:
+	if not active:
+		return FailureController.owns_gameplay()
+	var result := FailureController.request(level, kind, player, &"Vikram",
+		level.retry_boss_on_failure_page, _prepare_loss, kind == &"boss_fall", _play_loss.bind(kind))
+	if result == FailureController.Result.ACCEPTED:
+		active = false
+		player.control_enabled = false
+		player.velocity = Vector2.ZERO
+	return result != FailureController.Result.EXISTING_FLOW
+
+func _prepare_loss() -> void:
+	entrance_cover.hide()
+	entrance_name.hide()
+	get_node("/root/InputDevices").pulse("death")
+	preload("res://scripts/combat_audio.gd").play_death(self)
+
+func _play_loss(kind: StringName) -> void:
+	if kind == &"boss_fall":
+		level.play_failure_fall()
+	else:
+		FailureController.play_death_sprite(player.sprite, &"Death")
 
 func _player_fell() -> void:
 	if active:
@@ -445,6 +473,7 @@ func _update_victory(delta: float) -> void:
 	victory_elapsed += delta
 	if victory_elapsed >= 0.45:
 		player.sprite.play("Idle")
+	var before_settle := death_settle_elapsed
 	if boss_death_finished:
 		death_settle_elapsed += delta
 	if boss_death_finished and not victory_release:
@@ -453,6 +482,8 @@ func _update_victory(delta: float) -> void:
 		_play_victory_chime()
 		shake = 3.0
 	if is_instance_valid(boss) and boss_death_finished:
+		if before_settle < VICTORY_PORTRAIT_SECONDS and death_settle_elapsed >= VICTORY_PORTRAIT_SECONDS:
+			victory_portrait_ready.emit(boss)
 		boss.sprite.modulate.a = 1.0 - smoothstep(DEATH_HOLD_SECONDS, DEATH_HOLD_SECONDS + DEATH_FADE_SECONDS, death_settle_elapsed)
 		if death_settle_elapsed >= DEATH_HOLD_SECONDS + DEATH_FADE_SECONDS:
 			boss.queue_free()

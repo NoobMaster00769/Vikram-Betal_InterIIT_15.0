@@ -81,6 +81,7 @@ static func fly_tome(host: Node, layer: CanvasLayer, button: Button, landed: Cal
 
 static func fly_to_slot(host: Node, proxy: Sprite2D, button: Button, icon_scale: float, landed: Callable, finished_flight: Callable) -> void:
 	proxy.z_index = 1
+	proxy.add_to_group("failure_capture_exclusion")
 	var start := proxy.position
 	var flight := host.create_tween().set_parallel().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
 	flight.tween_method(func(progress: float):

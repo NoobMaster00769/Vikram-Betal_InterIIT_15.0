@@ -844,6 +844,8 @@ func _book_animation(path: String, count: int) -> void:
 		book.texture = frame_cache[path][-1]
 		return
 	for frame in frame_cache[path]:
+		if not is_inside_tree():
+			return
 		book.texture = frame
 		await get_tree().create_timer(0.065).timeout
 

@@ -8,6 +8,7 @@ var cutscene_player: CanvasLayer
 var playing: bool = false
 var completed: bool = false
 var ending_started: bool = false
+var before_credits: Callable
 @export_file("*.json") var defeat_json: String = "res://data/boss_defeat.json"
 @export_file("*.json") var credits_json: String = "res://data/credits.json"
 
@@ -24,7 +25,10 @@ func on_third_answer_correct() -> void:
 func _on_sequence_finished(sequence_id: String) -> void:
 	if ending_started:
 		if sequence_id == "boss_defeat":
-			cutscene_player.play(credits_json)
+			if before_credits.is_valid():
+				await before_credits.call()
+			if is_instance_valid(cutscene_player) and is_inside_tree():
+				cutscene_player.play(credits_json)
 		elif sequence_id == "credits" and playing:
 			playing = false
 			game_complete.emit()

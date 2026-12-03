@@ -3,6 +3,8 @@ extends Node2D
 const PLAYER = preload("res://scenes/player/Vikram.tscn")
 const TUTORIAL_HUD = preload("res://scripts/level/forest_tutorial_hud.gd")
 const HEALTH_BAR = preload("res://scripts/level/jungle_health_bar.gd")
+const STORY_BOOK := preload("res://scripts/ui/story_book_transition.gd")
+const SNAPSHOT := preload("res://scripts/ui/failure_snapshot.gd")
 @export_file("*.tscn") var pabuji_next_level_scene: String = ""
 @export var boss_test_mode: bool = false
 @export var boss_story_entry: bool = false
@@ -15,12 +17,16 @@ var flow_cover: ColorRect
 var ending_started: bool = false
 var ending_player: CanvasLayer
 var ending_flow: Node
+var _storybook_opening := false
+var _victory_photo: SNAPSHOT.Frame
 signal game_complete
 signal boss_transition_started
 var boss_fight: Node2D
 var tutorial_hud: CanvasLayer
 var boss_guide_page := 0
 var boss_retry_entry := false
+var boss_retry_covered := false
+var boss_retry_ready := false
 var boss_retrying := false
 var travel_health_bar: Control
 var player: CharacterBody2D
@@ -59,10 +65,7 @@ func _ready() -> void:
 	camera.make_current()
 	camera.force_update_scroll()
 	$ForestBackground.align_to_camera(camera)
-	# Prevent a mouse/key held to skip the intro from triggering an attack or jump.
-	for action: StringName in InputMap.get_actions():
-		if String(action).begins_with("vikram_"):
-			Input.action_release(action)
+	_release_spawn_actions()
 	# The preview actors belong to the arena, not to the three forest journeys.
 	for title: String in ["Final Boss", "Skeleton Summon", "Skeleton Archer", "Special Summon"]:
 		var art := get_node_or_null(title) as CanvasItem
@@ -73,6 +76,7 @@ func _ready() -> void:
 		boss_fight.name = "JungleBossFight"
 		add_child(boss_fight)
 		boss_fight.boss_defeated.connect(_on_boss_defeated)
+		boss_fight.victory_portrait_ready.connect(_take_victory_portrait)
 		boss_fight.boss_lost.connect(_on_boss_lost)
 		_add_betal_companion(false)
 		if boss_retry_entry:
@@ -93,7 +97,27 @@ func _ready() -> void:
 	tutorial_hud = TUTORIAL_HUD.new()
 	add_child(tutorial_hud)
 	tutorial_hud.set_chapter(false)
-	_open_starting_guide.call_deferred()
+	if _storybook_opening and DisplayServer.get_name() != "headless":
+		_play_storybook_opening()
+	else:
+		_open_starting_guide.call_deferred()
+
+func prepare_storybook_opening() -> void:
+	_storybook_opening = true
+
+func _play_storybook_opening() -> void:
+	var transition := STORY_BOOK.new()
+	transition.name = "OpeningStoryBook"
+	add_child(transition)
+	await transition.reveal_spawn(player)
+	_release_spawn_actions()
+	_open_starting_guide()
+
+func _release_spawn_actions() -> void:
+	# Skip inputs should never become a jump, attack, or dash on the starting bank.
+	for action: StringName in InputMap.get_actions():
+		if String(action).begins_with("vikram_") or action in [&"player_dash", &"ui_accept"]:
+			Input.action_release(action)
 
 func _open_starting_guide() -> void:
 	# Standalone tale returns may reconstruct this scene and resume a question.
@@ -113,6 +137,7 @@ func _build_travel_health_hud() -> void:
 	travel_health_bar.max_value = 24
 	travel_health_bar.value = 24
 	health_hud.add_child(travel_health_bar)
+	travel_health_bar.add_to_group("failure_capture_exclusion")
 	_layout_travel_health_hud()
 	get_viewport().size_changed.connect(_layout_travel_health_hud)
 
@@ -224,9 +249,9 @@ func _check_boss_return() -> void:
 	if crossed_left and absf(player.position.y - gate.position.y) < 110:
 		_enter_boss_arena()
 
-func _make_flow_cover(alpha: float) -> ColorRect:
+func _make_flow_cover(alpha: float, layer_name: StringName = &"BossHandoffFade") -> ColorRect:
 	var layer := CanvasLayer.new()
-	layer.name = "BossHandoffFade"
+	layer.name = layer_name
 	layer.layer = 150
 	add_child(layer)
 	var cover := ColorRect.new()
@@ -280,6 +305,67 @@ func _reveal_boss_arena() -> void:
 	finale.queue_free()
 	flow_cover.get_parent().queue_free()
 
+func observe_player_fall() -> void:
+	if not boss_transitioning and not ending_started and not boss_retrying:
+		FailureController.observe_fall(self, player)
+
+func present_player_fall() -> bool:
+	if ending_started or boss_transitioning or boss_retrying:
+		return false
+	if boss_fight != null:
+		return boss_fight.present_loss(&"boss_fall")
+	var result := FailureController.request(self, &"cemetery_fall", player, &"Vikram",
+		_retry_cemetery, _prepare_cemetery_fall, true, play_failure_fall)
+	if result == FailureController.Result.ACCEPTED:
+		player.control_enabled = false
+		player.velocity = Vector2.ZERO
+	return result != FailureController.Result.EXISTING_FLOW
+
+func blocks_pause_for_judgment() -> bool:
+	var encounter := get_node_or_null("BetalTreeEncounter")
+	return encounter != null and encounter.phase == "wrong_answer"
+
+func _prepare_cemetery_fall() -> void:
+	preload("res://scripts/combat_audio.gd").play_death(player)
+	get_node("/root/InputDevices").pulse("death")
+
+func play_failure_fall() -> void:
+	FailureController.play_death_drop(player, player.sprite, &"Fall", 180.0)
+
+func _retry_cemetery() -> bool:
+	player.respawn(false)
+	player.sprite.play("Idle")
+	player.control_enabled = true
+	snap_recovery_camera()
+	return true
+
+func snap_recovery_camera() -> void:
+	camera_position = Vector2(player.position.x + player.facing * 25, CAMERA_Y)
+	sync_respawn_camera()
+
+func sync_respawn_camera() -> void:
+	_update_pixel_zoom()
+	camera.position = camera_position.snapped(Vector2.ONE / pixel_scale)
+	camera.reset_smoothing()
+	camera.force_update_scroll()
+	player.snap_visual_to_pixels(pixel_scale)
+	$ForestBackground.align_to_camera(camera)
+
+func retry_boss_on_failure_page() -> bool:
+	if boss_retrying or ending_started:
+		return false
+	boss_retrying = true
+	var arena := _build_retry_arena()
+	arena.boss_retry_covered = true
+	return FailureController.replace_scene(arena)
+
+func _build_retry_arena() -> Node2D:
+	var arena: Node2D = load(scene_file_path if not scene_file_path.is_empty() else BOSS_ARENA).instantiate()
+	arena.boss_retry_entry = true
+	if tutorial_hud != null:
+		arena.boss_guide_page = tutorial_hud.book.page
+	return arena
+
 func _on_boss_lost() -> void:
 	if boss_retrying or ending_started:
 		return
@@ -288,11 +374,7 @@ func _on_boss_lost() -> void:
 	var fade := create_tween()
 	fade.tween_property(flow_cover, "color:a", 1.0, 0.45)
 	await fade.finished
-	var arena: Node2D = load(scene_file_path if not scene_file_path.is_empty() else BOSS_ARENA).instantiate()
-	arena.boss_retry_entry = true
-	if tutorial_hud != null:
-		arena.boss_guide_page = tutorial_hud.book.page
-	get_tree().change_scene_to_node(arena)
+	get_tree().change_scene_to_node(_build_retry_arena())
 
 func _reveal_boss_retry() -> void:
 	boss_fight.active = false
@@ -302,13 +384,50 @@ func _reveal_boss_retry() -> void:
 	add_child(tutorial_hud)
 	tutorial_hud.set_chapter(true, boss_guide_page)
 	tutorial_hud.tome.show()
+	if boss_retry_covered:
+		_finish_boss_retry()
+		return
 	flow_cover = _make_flow_cover(1)
 	var fade := create_tween()
 	fade.tween_property(flow_cover, "color:a", 0.0, 0.45)
 	await fade.finished
 	flow_cover.get_parent().queue_free()
+	_finish_boss_retry()
+
+func _finish_boss_retry() -> void:
 	player.control_enabled = true
 	boss_fight.active = true
+	boss_retry_ready = true
+
+func _take_victory_portrait(defeated_boss: Node2D) -> void:
+	boss_fight.hud.hide()
+	if tutorial_hud != null:
+		tutorial_hud.hide()
+	if DisplayServer.get_name() == "headless":
+		return
+	await RenderingServer.frame_post_draw
+	if ending_started or not is_instance_valid(defeated_boss):
+		return
+	var viewport := get_viewport()
+	var victor := SNAPSHOT.subject_point(player)
+	var defeated := SNAPSHOT.subject_point(defeated_boss)
+	var subject := (victor + defeated) * 0.5
+	var view_size := viewport.get_visible_rect().size
+	var gap := (victor - defeated).abs()
+	var needed_height := maxf((gap.x + view_size.x * 0.18) * 0.75, gap.y + view_size.y * 0.30)
+	var coverage := clampf(needed_height / maxf(view_size.y, 1.0), 0.50, 0.79)
+	_victory_photo = SNAPSHOT.read(viewport, SNAPSHOT.crop_for(viewport, subject, coverage), subject)
+	if _victory_photo != null and not Preferences.values.reduced_motion:
+		_play_portrait_flash.call_deferred()
+
+func _play_portrait_flash() -> void:
+	if ending_started:
+		return
+	var flash := _make_flow_cover(0.0, &"VictoryPortraitFlash")
+	flash.color = Color(1.0, 0.89, 0.72, 0.18)
+	var fade := create_tween()
+	fade.tween_property(flash, "color:a", 0.0, 0.18)
+	fade.tween_callback(flash.get_parent().queue_free)
 
 func _on_boss_defeated() -> void:
 	if ending_started: return
@@ -328,10 +447,18 @@ func _on_boss_defeated() -> void:
 	ending_flow = preload("res://scripts/finale/finale_flow.gd").new()
 	ending_flow.name = "EndingFlow"
 	ending_flow.cutscene_player = ending_player
+	ending_flow.before_credits = _close_victory_book
 	add_child(ending_flow)
 	ending_flow.game_complete.connect(_on_game_complete)
 	ending_flow.on_boss_defeated()
 	flow_cover.hide()
+
+func _close_victory_book() -> void:
+	var transition := STORY_BOOK.new()
+	transition.name = "ClosingStoryBook"
+	add_child(transition)
+	await transition.close_on_victory(_victory_photo)
+	_victory_photo = null
 
 func _on_game_complete() -> void:
 	flow_cover.show()

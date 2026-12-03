@@ -6,6 +6,7 @@ signal intro_finished
 @export_file("*.json") var sequence_path: String = "res://data/intro_sequence.json"
 @export var loop_capture: bool = false
 @export var autoplay: bool = true
+@export var open_storybook_at_destination := false
 
 const LayerBuilder = preload("res://scripts/intro/layer_builder.gd")
 const SubtitlePlayer = preload("res://scripts/intro/subtitle_player.gd")
@@ -418,6 +419,15 @@ func _complete_intro() -> void:
 		await get_tree().process_frame
 	if next_scene_requested and prepared_next_scene == null and ResourceLoader.load_threaded_get_status(next_scene_path) == ResourceLoader.THREAD_LOAD_LOADED:
 		prepared_next_scene = ResourceLoader.load_threaded_get(next_scene_path) as PackedScene
+	if open_storybook_at_destination:
+		var packed := prepared_next_scene if prepared_next_scene != null else load(next_scene_path) as PackedScene
+		if packed != null:
+			var destination := packed.instantiate()
+			if destination.has_method("prepare_storybook_opening"):
+				destination.prepare_storybook_opening()
+			if get_tree().change_scene_to_node(destination) != OK:
+				destination.free()
+			return
 	if prepared_next_scene != null:
 		get_tree().change_scene_to_packed(prepared_next_scene)
 	else:

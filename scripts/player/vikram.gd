@@ -94,7 +94,7 @@ func _ready() -> void:
 	sprite.offset.x = -81
 	var frames := SpriteFrames.new()
 	frames.remove_animation("default")
-	for entry: Array in [["Idle", 10, 9.0, true], ["Run", 8, 13.0, true], ["Dash", 8, 8.0 / DASH_DURATION, false], ["Jump", 3, 10.0, false], ["Fall", 3, 10.0, false], ["Attack1", 7, 16.0, false], ["Attack2", 7, 17.0, false], ["Hit", 3, 12.0, false]]:
+	for entry: Array in [["Idle", 10, 9.0, true], ["Run", 8, 13.0, true], ["Dash", 8, 8.0 / DASH_DURATION, false], ["Jump", 3, 10.0, false], ["Fall", 3, 10.0, false], ["Attack1", 7, 16.0, false], ["Attack2", 7, 17.0, false], ["Hit", 3, 12.0, false], ["Death", 7, 10.0, false]]:
 		var animation := StringName(entry[0])
 		frames.add_animation(animation)
 		frames.set_animation_speed(animation, 1.0 if animation == &"Dash" else entry[2])
@@ -256,8 +256,8 @@ func _physics_process(delta: float) -> void:
 		dust_clock = 0.13
 		burst(2, Color("8d977f"))
 	_update_animation()
-	if global_position.y > respawn_y:
-		respawn()
+	if _check_fall_boundary():
+		return
 
 func _start_dash(direction: float, grounded: bool) -> void:
 	if not dash_enabled: return
@@ -294,11 +294,20 @@ func _move_dash(delta: float) -> void:
 	var apex := 0.65 if absf(velocity.y) < 35 and Input.is_action_pressed("vikram_jump") else 1.0
 	velocity.y = minf(velocity.y + gravity * fall_multiplier * apex * delta, 470)
 	move_and_slide()
-	if global_position.y > respawn_y:
-		respawn()
+	if _check_fall_boundary():
 		return
 	# The last recovery pose must finish; a separate physics timer must not cut it.
 	dash_left = maxf(0.001, dash_left - delta)
+
+func _check_fall_boundary() -> bool:
+	var level := get_parent()
+	if global_position.y <= respawn_y:
+		if level.has_method("observe_player_fall"):
+			level.observe_player_fall()
+		return false
+	if not level.has_method("present_player_fall") or not level.present_player_fall():
+		respawn()
+	return true
 
 func _dash_is_invulnerable() -> bool:
 	return dash_left > 0.0 and DASH_DURATION - dash_left < DASH_INVULNERABILITY
@@ -465,7 +474,7 @@ func receive_pushback(impulse: Vector2, duration: float = 0.38) -> void:
 	impact.emit(1.8)
 
 func take_damage(amount: int = 1, knockback: Vector2 = Vector2.ZERO, heavy_recoil: bool = true) -> void:
-	if invulnerability > 0 or _dash_is_invulnerable():
+	if invulnerability > 0 or _dash_is_invulnerable() or _failure_locked():
 		return
 	_end_dash()
 	invulnerability = 1.0
@@ -484,7 +493,14 @@ func take_damage(amount: int = 1, knockback: Vector2 = Vector2.ZERO, heavy_recoi
 	damaged.emit(amount)
 	impact.emit(2.0)
 
+func _failure_locked() -> bool:
+	var failure := get_node_or_null("/root/FailureController")
+	return failure != null and failure.owns_gameplay()
+
 func respawn(play_death_rumble: bool = true) -> void:
+	var failure := get_node_or_null("/root/FailureController")
+	if failure != null:
+		failure.discard_fall(self)
 	if play_death_rumble and not has_method("begin_guardian_block"):
 		preload("res://scripts/combat_audio.gd").play_death(self)
 	if play_death_rumble and not has_method("begin_guardian_block"):

@@ -20,6 +20,7 @@ func _ready() -> void:
 
 	tome = HUD.make_tome_button("Vikram’s guide", _reopen)
 	tome.name = "OpenForestTutorial"
+	tome.add_to_group("failure_capture_exclusion")
 	HUD.add_slot(slots, tome)
 
 func set_chapter(combat: bool, reopen_page: int = 0) -> void:

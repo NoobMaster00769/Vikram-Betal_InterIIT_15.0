@@ -70,7 +70,7 @@ func _ready() -> void:
 		used.append(false)
 		trap_auras.append(levers[i].get_node("LeverGlow"))
 		trap_auras.append(boxes[i].get_node("BarrelGlow"))
-	player.retry_requested.connect(caught)
+	player.retry_requested.connect(_scripted_retry)
 	player.impact.connect(func(strength: float): shake = maxf(shake,strength*0.3))
 	$Hide.z_index = 6
 	$Hide.collision_enabled = false
@@ -173,6 +173,8 @@ func _ui() -> void:
 	BOOK_HUD.add_slot(slots, clue_button)
 	BOOK_HUD.add_key_hint(clue_button, "Tab", "PasskeyShortcutHint")
 	BOOK_HUD.add_slot(slots, tutorial_button)
+	for item: Control in [prompt, status, clue_button, tutorial_button]:
+		item.add_to_group("failure_capture_exclusion")
 	veil = ColorRect.new()
 	veil.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	veil.color = Color("17131b")
@@ -399,8 +401,20 @@ func _return_to_jungle() -> void:
 		get_tree().root.add_child(journey)
 	journey.return_from_castle(self)
 
-func caught() -> void:
-	if retrying or modal_open or finished:
+func caught(guard: Node2D = null) -> void:
+	_begin_capture(&"castle_capture", guard)
+
+func present_player_fall() -> bool:
+	if not FailureController.enabled or self != get_tree().current_scene:
+		return false
+	_begin_capture(&"castle_fall")
+	return true
+
+func _scripted_retry() -> void:
+	_begin_capture(&"")
+
+func _begin_capture(kind: StringName, guard: Node2D = null) -> void:
+	if retrying or modal_open or finished or FailureController.owns_gameplay() or get_tree().paused:
 		return
 	retrying = true
 	if is_instance_valid(lever_push):
@@ -408,12 +422,46 @@ func caught() -> void:
 	player.control_enabled = false
 	player.play_caught()
 	prompt.set_available(false)
+	if kind != &"":
+		var is_fall := kind == &"castle_fall"
+		var book_pose := 4 if is_instance_valid(guard) else -1
+		var result := FailureController.request(self, kind, player, &"Marvi",
+			_retry_castle, _prepare_capture_pose.bind(guard), is_fall, _play_capture.bind(is_fall), book_pose)
+		if result != FailureController.Result.EXISTING_FLOW:
+			return
 	_notice("SPOTTED  /  Back into the shadows",2)
 	var tween := create_tween()
 	tween.tween_interval(8.0/12.0+0.15)
 	tween.tween_property(veil,"modulate:a",1.0,0.28)
 	tween.tween_callback(_reset)
 	tween.tween_property(veil,"modulate:a",0.0,0.35)
+
+func _prepare_capture_pose(guard: Node2D) -> void:
+	if is_instance_valid(guard):
+		player.sprite.flip_h = guard.global_position.x < player.global_position.x
+
+func _play_capture(is_fall: bool) -> void:
+	if is_fall:
+		FailureController.play_death_drop(player, player.sprite, &"fall", 180.0)
+	else:
+		FailureController.play_death_sprite(player.sprite, &"caught")
+
+func _retry_castle() -> bool:
+	_reset()
+	player.sprite.play("idle")
+	shake = 0.0
+	camera_position.x = player.position.x + player.facing * 25.0
+	sync_respawn_camera()
+	_choose_interaction()
+	return true
+
+func sync_respawn_camera() -> void:
+	var stretch := maxf(get_viewport().get_stretch_transform().get_scale().x, 0.01)
+	var pixel_scale := maxf(1.0, roundf(3.0 * stretch))
+	camera.zoom = Vector2.ONE * pixel_scale / stretch
+	camera.position = camera_position.snapped(Vector2.ONE / pixel_scale)
+	camera.reset_smoothing()
+	camera.force_update_scroll()
 
 func _reset() -> void:
 	player.reset_guard_alert_voice()

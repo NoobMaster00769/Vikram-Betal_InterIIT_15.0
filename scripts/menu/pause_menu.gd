@@ -1,6 +1,7 @@
 extends CanvasLayer
 ## One pause owner across every playable tale. Story overlays keep their own input.
-const MENU_PATH := "res://scenes/menu/MainMenu.tscn"
+const NAVIGATION := preload("res://scripts/menu/journey_navigation.gd")
+const MENU_PATH := NAVIGATION.MENU_PATH
 const BOOK := preload(MENU_PATH)
 const PLAYABLE := [
 	"res://vikram_main_level.tscn", "res://Levels/vikram_main_level.tscn",
@@ -22,7 +23,7 @@ func _ready() -> void:
 	add_child(return_sound)
 
 func _input(event: InputEvent) -> void:
-	if is_instance_valid(menu) or not (event.is_action_pressed("pause_game") or (event is InputEventKey and event.is_action_pressed("ui_cancel"))) or event.is_echo():
+	if FailureController.owns_gameplay() or is_instance_valid(menu) or not (event.is_action_pressed("pause_game") or (event is InputEventKey and event.is_action_pressed("ui_cancel"))) or event.is_echo():
 		return
 	for game in get_tree().get_nodes_in_group("pausable_minigame"):
 		if game.is_visible_in_tree() and game.can_process():
@@ -31,7 +32,7 @@ func _input(event: InputEvent) -> void:
 			return
 
 func _unhandled_input(event: InputEvent) -> void:
-	if is_instance_valid(menu) or not (event.is_action_pressed("pause_game") or (event is InputEventKey and event.is_action_pressed("ui_cancel"))) or event.is_echo():
+	if FailureController.owns_gameplay() or is_instance_valid(menu) or not (event.is_action_pressed("pause_game") or (event is InputEventKey and event.is_action_pressed("ui_cancel"))) or event.is_echo():
 		return
 	var scene := get_tree().current_scene
 	# Do not steal Escape from puzzles, questions, or cinematics that own a pause.
@@ -41,7 +42,10 @@ func _unhandled_input(event: InputEvent) -> void:
 	open()
 
 func open(game: Control = null) -> void:
-	if is_instance_valid(menu) or (get_tree().paused and game == null):
+	if FailureController.owns_gameplay() or is_instance_valid(menu) or (get_tree().paused and game == null):
+		return
+	var current := get_tree().current_scene
+	if FailureController.enabled and current != null and current.has_method("blocks_pause_for_judgment") and current.blocks_pause_for_judgment():
 		return
 	_input_devices.stop_haptics()
 	previous_pause = get_tree().paused
@@ -95,7 +99,7 @@ func _return_to_menu() -> void:
 func _leave_journey() -> void:
 	if not is_instance_valid(menu):
 		return
-	var result := get_tree().change_scene_to_file(MENU_PATH)
+	var result := NAVIGATION.return_to_menu(get_tree())
 	if result != OK:
 		push_error("Could not return to the main menu: " + error_string(result))
 		return
@@ -104,15 +108,6 @@ func _leave_journey() -> void:
 	return_sound.volume_db = -8.0
 	preload("res://scripts/combat_audio.gd").refresh_route(return_sound)
 	return_sound.play()
-	# Tale coordinators own detached forest scenes and must release them too.
-	for node in get_tree().root.get_children():
-		var script := node.get_script() as Script
-		if script != null and script.resource_path in [
-			"res://scripts/level/marvi_journey.gd",
-			"res://scripts/level/pabuji_journey.gd",
-			"res://scripts/level/nachiketa_journey.gd",
-		]:
-			node.queue_free()
 	resume()
 	get_tree().paused = false
 

@@ -1,0 +1,16 @@
+{
+  "generic": {"title": "The Tale Pauses", "message": "Take a breath. The story can continue."},
+  "cemetery_fall": {"title": "Into the Hollow", "message": "Vikram lost his footing among the graves."},
+  "boss_defeat": {"title": "The Arena Falls Silent", "message": "Vikram fell in the fight against the summoner."},
+  "boss_fall": {"title": "Beyond the Arena", "message": "Vikram fell from the arena platform."},
+  "hell_fall": {"title": "Below the Crossing", "message": "Nachiketa fell from the lower path."},
+  "hell_lava": {"title": "The Burning Crossing", "message": "Nachiketa was overcome by the heat."},
+  "hell_water": {"title": "Beneath the Waters", "message": "Nachiketa slipped beneath the water."},
+  "desert_fall": {"title": "Beyond the Trail", "message": "Pabuji fell from the desert trail."},
+  "desert_combat": {"title": "The Dust Settles", "message": "Pabuji fell before he could bring the herd to safety."},
+  "desert_quicksand": {"title": "Held by the Sands", "message": "The horse was trapped and the bandits escaped with the herd."},
+  "desert_rescue": {"title": "The Herd Slipped Away", "message": "The bandits escaped with the herd."},
+  "castle_capture": {"title": "Spotted in the Shadows", "message": "A guard caught Marvi. Try a new route from the entrance."},
+  "castle_fall": {"title": "A Fall in the Palace", "message": "Marvi lost her footing in the palace."},
+  "betal_judgment": {"title": "Betal’s Judgment", "message": "Betal waits for Vikram to answer again.", "retry": "Retry Question"}
+}

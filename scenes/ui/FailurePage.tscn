@@ -1,0 +1,164 @@
+[gd_scene load_steps=10 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/failure_page.gd" id="1_page"]
+[ext_resource type="Script" path="res://scripts/ui/failure_reveal.gd" id="2_reveal"]
+[ext_resource type="Script" path="res://scripts/level/paper_text_button.gd" id="3_button"]
+[ext_resource type="Texture2D" path="res://addons/Super Asset Bundle #2 - Adventure Time v1.5/Updated Paper Book/Sprites/Inventory Book/Book Open and Close/Style 2/Open/4.png" id="4_book"]
+[ext_resource type="FontFile" path="res://assets/menu/fonts/GrenzeGotisch.ttf" id="5_title"]
+[ext_resource type="FontFile" path="res://assets/menu/fonts/PixelifySans.ttf" id="6_text"]
+[ext_resource type="Texture2D" path="res://assets/castle/tutorial_tome.png" id="7_tome"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_frame"]
+bg_color = Color(0.28, 0.16, 0.08, 0)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.34, 0.19, 0.089, 0.58)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_inner"]
+bg_color = Color(0.28, 0.16, 0.08, 0)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.34, 0.19, 0.089, 0.49)
+
+[node name="FailurePage" type="Control" groups=["cursor_overlay"]]
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_page")
+
+[node name="DestinationCopy" type="BackBufferCopy" parent="."]
+copy_mode = 0
+
+[node name="Backdrop" type="ColorRect" parent="."]
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+color = Color(0.07, 0.045, 0.04, 1)
+
+[node name="View" type="Control" parent="."]
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+
+[node name="Canvas" type="Control" parent="View"]
+offset_right = 1920.0
+offset_bottom = 1080.0
+mouse_filter = 2
+
+[node name="Book" type="TextureRect" parent="View/Canvas"]
+modulate = Color(0.79, 0.75, 0.7, 1)
+texture_filter = 1
+offset_left = 153.6
+offset_top = -105.8
+offset_right = 1766.4
+offset_bottom = 1190.2
+mouse_filter = 2
+texture = ExtResource("4_book")
+expand_mode = 1
+
+[node name="TomeCover" type="TextureRect" parent="View/Canvas"]
+visible = false
+texture_filter = 1
+offset_left = 580.0
+offset_top = 160.0
+offset_right = 1340.0
+offset_bottom = 920.0
+pivot_offset = Vector2(380, 380)
+mouse_filter = 2
+texture = ExtResource("7_tome")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Art" type="Control" parent="View/Canvas"]
+offset_left = 422.0
+offset_top = 343.0
+offset_right = 908.0
+offset_bottom = 713.5
+rotation = -0.5235988
+scale = Vector2(0.85, 0.85)
+pivot_offset = Vector2(243, 185.25)
+mouse_filter = 2
+
+[node name="Frame" type="Panel" parent="View/Canvas/Art"]
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_frame")
+
+[node name="Inner" type="Panel" parent="View/Canvas/Art/Frame"]
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 6.0
+offset_top = 6.0
+offset_right = -6.0
+offset_bottom = -6.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_inner")
+
+[node name="Illustration" type="Control" parent="View/Canvas/Art"]
+clip_contents = true
+offset_left = 11.0
+offset_top = 11.0
+offset_right = 475.0
+offset_bottom = 359.0
+mouse_filter = 2
+script = ExtResource("2_reveal")
+
+[node name="Print" type="ColorRect" parent="View/Canvas/Art/Illustration"]
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+
+[node name="QuillArea" type="Control" parent="View/Canvas/Art"]
+clip_contents = true
+offset_left = -11.0
+offset_top = -107.0
+offset_right = 504.0
+offset_bottom = 379.0
+mouse_filter = 2
+
+[node name="Quill" type="Control" parent="View/Canvas/Art/QuillArea"]
+visible = false
+mouse_filter = 2
+
+[node name="Title" type="Label" parent="View/Canvas"]
+offset_left = 1017.0
+offset_top = 299.0
+offset_right = 1499.0
+offset_bottom = 464.0
+theme_override_colors/font_color = Color(0.24, 0.117, 0.072, 1)
+theme_override_fonts/font = ExtResource("5_title")
+theme_override_constants/line_spacing = -14
+theme_override_font_sizes/font_size = 60
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="Message" type="Label" parent="View/Canvas"]
+offset_left = 1046.0
+offset_top = 476.0
+offset_right = 1470.0
+offset_bottom = 626.0
+theme_override_colors/font_color = Color(0.29, 0.155, 0.103, 1)
+theme_override_fonts/font = ExtResource("6_text")
+theme_override_constants/line_spacing = -4
+theme_override_font_sizes/font_size = 31
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="Retry" type="Button" parent="View/Canvas"]
+offset_left = 1088.0
+offset_top = 638.0
+offset_right = 1428.0
+offset_bottom = 690.0
+disabled = true
+text = "Retry"
+script = ExtResource("3_button")
+
+[connection signal="draw" from="View/Canvas/Art/QuillArea/Quill" to="View/Canvas/Art/Illustration" method="_on_quill_draw"]

@@ -74,6 +74,7 @@ func _ready() -> void:
 	_notice.add_theme_constant_override("outline_size", 8)
 	_notice.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_notice.hide()
+	_notice.add_to_group("failure_capture_exclusion")
 	overlay.add_child(_notice)
 
 func _add_key(action: String, code: Key) -> void:
@@ -241,10 +242,18 @@ func _connection_changed(device: int, connected: bool) -> void:
 					break
 			var scene := get_tree().current_scene
 			if scene != null and scene.scene_file_path in pause.PLAYABLE: pause.open()
-		show_notice("Controller disconnected · Journey paused where possible. Reconnect or use keyboard.")
+		if FailureController.owns_gameplay():
+			show_notice("Controller disconnected. Reconnect or use keyboard.")
+		else:
+			show_notice("Controller disconnected · Journey paused where possible. Reconnect or use keyboard.")
 	elif connected:
 		show_notice("Controller connected · " + Input.get_joy_name(device))
 	controllers_changed.emit()
+
+func dismiss_notice() -> void:
+	_notice_time = 0.0
+	if _notice != null:
+		_notice.hide()
 
 func _window_unfocused() -> void:
 	stop_haptics()
