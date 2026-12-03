@@ -5,6 +5,7 @@ const TUTORIAL_HUD = preload("res://scripts/level/forest_tutorial_hud.gd")
 const HEALTH_BAR = preload("res://scripts/level/jungle_health_bar.gd")
 const STORY_BOOK := preload("res://scripts/ui/story_book_transition.gd")
 const SNAPSHOT := preload("res://scripts/ui/failure_snapshot.gd")
+const STARTING_GUIDE_DELAY := 2.0
 @export_file("*.tscn") var pabuji_next_level_scene: String = ""
 @export var boss_test_mode: bool = false
 @export var boss_story_entry: bool = false
@@ -123,6 +124,11 @@ func _release_spawn_actions() -> void:
 
 func _open_starting_guide() -> void:
 	# Standalone tale returns may reconstruct this scene and resume a question.
+	if not tutorial_hud.encounter.busy:
+		# Give the player two seconds to see the jungle before opening the guide.
+		await get_tree().create_timer(STARTING_GUIDE_DELAY, false).timeout
+		if not is_inside_tree():
+			return
 	if not tutorial_hud.encounter.busy:
 		tutorial_hud.introduce_chapter()
 	else:

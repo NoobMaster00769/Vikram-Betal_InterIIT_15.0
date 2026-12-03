@@ -3,6 +3,7 @@ extends Control
 signal resume_requested
 signal main_menu_requested
 @export var pause_mode := false
+@export var play_startup_splash := false
 const INTRO_PATH := "res://scenes/intro/IntroSequence.tscn"
 const INK := Color("302735")
 const MUTED := Color("655143")
@@ -26,6 +27,7 @@ const PACK := "res://addons/Super Asset Bundle #2 - Adventure Time v1.5/"
 const ANIM := PACK + "Updated Paper Book/Sprites/Inventory Book/"
 var transition: Tween
 var modal: Control
+var cinematic_book: Node2D
 
 func _ready() -> void:
 	_input_devices.device_changed.connect(_sync_menu_highlights)
@@ -135,6 +137,14 @@ func _ready_baked() -> void:
 	_render("Journey")
 	page.hide()
 	for tab in tabs: tab.hide()
+	if play_startup_splash and not pause_mode:
+		var splash := preload("res://scripts/menu/startup_splash.gd").new()
+		canvas.add_child(splash)
+		splash.start(self)
+		await splash.finished
+		busy = false
+		_focus_page()
+		return
 	if pause_mode:
 		paper_sound.play()
 	await _book_animation("Book Open and Close/Style 2/Open", 4)
@@ -558,26 +568,22 @@ func _resume_tale() -> void:
 func _begin() -> void:
 	if busy: return
 	busy = true
-	page.hide()
-	for tab in tabs: tab.hide()
-	paper_sound.play()
-	await _book_animation("Book Open and Close/Style 2/Close", 4)
-	var fade := ColorRect.new()
-	fade.size = Vector2(1920, 1080)
-	fade.color = Color(0, 0, 0, 0)
-	canvas.add_child(fade)
-	var tween := create_tween()
-	tween.tween_property(fade, "color:a", 1.0, 0.35)
-	await tween.finished
+	if is_instance_valid(transition):
+		transition.kill()
+	page.modulate.a = 1.0
+	var departure := preload("res://scripts/menu/book_departure.gd").new()
+	canvas.add_child(departure)
+	departure.start(self)
+	await departure.finished
 	while ResourceLoader.load_threaded_get_status(INTRO_PATH) == ResourceLoader.THREAD_LOAD_IN_PROGRESS:
 		await get_tree().process_frame
 	var intro := ResourceLoader.load_threaded_get(INTRO_PATH) as PackedScene
 	if intro == null:
 		push_error("Could not load the opening cinematic.")
-		fade.queue_free()
-		page.show()
-		for tab in tabs: tab.show()
+		departure.restore_menu()
+		departure.queue_free()
 		busy = false
+		_focus_page()
 		return
 	# Scene replacement leaves an empty frame. Keep a root-level black cover
 	# until the incoming scene has completed ready and drawn its first frame.

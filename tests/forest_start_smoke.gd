@@ -51,8 +51,23 @@ func run_checks() -> void:
 		return
 	var level: Node2D = current_scene
 	var guide: CanvasLayer = level.tutorial_hud
-	check(paused and guide.book.visible, "Entering the forest automatically opens the story guide")
+	check(not paused and not guide.book.visible and level.player.control_enabled, "Entering the forest shows the jungle before opening the guide")
+	await create_timer(1.8).timeout
+	check(not guide.book.visible, "The starting guide stays closed during the two-second delay")
+	for i in range(60):
+		if guide.book.visible:
+			break
+		await frames(1)
+	check(paused and guide.book.visible, "The jungle story guide opens automatically after two seconds")
 	await frames(85)
+	if "--tutorial-only" in OS.get_cmdline_user_args():
+		guide.book.close_book()
+		await guide.book.closed
+		current_scene.queue_free()
+		await process_frame
+		print("FOREST TUTORIAL DELAY: %d failure(s)" % failures)
+		quit(1 if failures else 0)
+		return
 	guide.book.flip(1)
 	await frames(35)
 	check(guide.book.page == 1 and guide.book.titles[0] == "Follow the Wind", "The first page explains wind guidance before finding Betal")
