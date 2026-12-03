@@ -22,26 +22,32 @@ func run() -> void:
 	var opening = game.get_node_or_null("BookOpening")
 	if opening != null:
 		opening.finish()
-	check(game.get_node("BookCanvas/BookSpread").visible and game.get_node("BookCanvas/HowToPlay").is_visible_in_tree() and not game.get_node("BookCanvas/RightPage").is_visible_in_tree(), "The original book opens on How to Play")
+	check(game.get_node("BookCanvas/BookSpread").visible and game.get_node("BookCanvas/HowToPlay").is_visible_in_tree() and not game.get_node("BookCanvas/HeritagePage").is_visible_in_tree(), "The original book opens on How to Play")
 	game.get_node("BookCanvas/HelpTab").pressed.emit()
 	check(game.get_node("BookCanvas/HowToPlay").is_visible_in_tree(), "Original How to Play tab opens")
 	await process_frame
 	await process_frame
-	for instrument in ["Bansuri", "Sitar", "Tabla", "Tanpura"]:
-		var image: TextureRect = game.guide.get_node(instrument + "/Artwork")
-		check(image.size.x >= 220 and image.get_global_rect().position.x == game.guide.get_global_rect().position.x, "%s guide illustration is larger and left aligned" % instrument)
-	game.get_node("BookCanvas/InstrumentsTab").pressed.emit()
-	check(game.page_flip != null and game.paper_audio.playing and not game.guide.visible, "Rhythms starts an animated turn with the paper sound")
+	var instruments: Control = game.get_node("BookCanvas/HowToPlay/Instruments")
+	var heritage: Control = game.get_node("BookCanvas/HeritagePage")
+	check(instruments.is_visible_in_tree(), "Instrument previews appear on How to Play")
+	instruments.get_node("Bansuri/Row/Sounds/SaButton").pressed.emit()
+	check(game.hit_audio["sa"].playing, "The relocated instrument button still previews its sound")
+	var clip: Control = game.note_canvas.get_parent()
+	check(clip.clip_contents and clip.position.y > game.NOTE_ENTRY_Y and clip.position.y + game.note_canvas.position.y == 0.0, "The dome clips notes without shifting the timing coordinates")
+	game.get_node("BookCanvas/HeritageTab").pressed.emit()
+	check(game.page_flip != null and game.paper_audio.playing and not game.guide.visible, "Raga starts an animated turn with the paper sound")
 	check(not game.lane_canvas.is_visible_in_tree(), "The lanes are hidden during the page turn")
 	while game.page_turn != null:
 		await process_frame
-	check(game.get_node("BookCanvas/RightPage").is_visible_in_tree(), "The turn reveals Rhythms while the tree is paused")
+	check(game.get_node("BookCanvas/HeritagePage").is_visible_in_tree(), "The turn reveals the cultural note while the tree is paused")
 	check(game.lane_canvas.is_visible_in_tree(), "The lanes return after the turn")
-	game.get_node("BookCanvas/RightPage/Bansuri/Row/Sounds/SaButton").pressed.emit()
-	check(game.hit_audio["sa"].playing, "Original instrument button still previews its sound")
+	check(not instruments.is_visible_in_tree(), "The cultural note replaces the instrument previews on the second page")
+	game.get_node("BookCanvas/HelpTab").pressed.emit()
+	check(game.page_flip != null and game.paper_audio.playing, "How to Play starts the reverse turn with sound")
+	while game.page_turn != null:
+		await process_frame
 	await process_frame
-	await process_frame
-	var instruments: Control = game.get_node("BookCanvas/RightPage")
+	check(game.guide.visible and instruments.is_visible_in_tree() and not heritage.visible, "The reverse turn restores How to Play")
 	var last_bottom: float = instruments.get_node("Heading").get_global_rect().end.y
 	check(not game.canvas.has_node("CorrectCount") and not game.canvas.has_node("CorrectBar"), "The score header and progress bar are absent")
 	for instrument in ["Bansuri", "Sitar", "Tabla"]:
@@ -50,21 +56,17 @@ func run() -> void:
 		var sounds: Control = section.get_node("Row/Sounds")
 		check(last_bottom < section.get_global_rect().position.y and not art.get_global_rect().intersects(sounds.get_global_rect()), "%s artwork and sounds have separate space" % instrument)
 		last_bottom = section.get_global_rect().end.y
-	game.get_node("BookCanvas/HelpTab").pressed.emit()
-	check(game.page_flip != null and game.paper_audio.playing, "How to Play starts the reverse turn with sound")
-	while game.page_turn != null:
-		await process_frame
-	check(game.guide.visible and not instruments.visible, "The reverse turn restores How to Play")
+	check(last_bottom <= (game.canvas.get_global_transform() * Vector2(0, 930)).y, "The instrument guide fits the right page")
 	game.reduced_motion = true
-	game.get_node("BookCanvas/InstrumentsTab").pressed.emit()
-	check(instruments.visible and game.page_turn == null and game.paper_audio.playing, "Reduced motion switches tabs immediately with sound")
+	game.get_node("BookCanvas/HeritageTab").pressed.emit()
+	check(heritage.visible and game.page_turn == null and game.paper_audio.playing, "Reduced motion switches tabs immediately with sound")
 	game.get_node("BookCanvas/HelpTab").pressed.emit()
 	game.reduced_motion = false
 	var action_rect: Rect2 = game.primary.get_global_rect()
 	check(game.primary.position == Vector2(225, 730) and game.primary.text == "Start" and game.primary.get_theme_stylebox("normal") is StyleBoxEmpty, "Start uses the Undo text style in the lower action slot")
 	check(game.lane_canvas.position.y + game.lane_canvas.size.y < game.primary.position.y and game.HIT_Y > 320.0, "The longer falling lanes and icons fit above the action")
 	check(not game.canvas.has_node("CloseButton"), "The book has no on-page Close action")
-	for tab_name in ["HelpTab", "InstrumentsTab"]:
+	for tab_name in ["HelpTab", "HeritageTab"]:
 		var tab: Button = game.canvas.get_node(tab_name)
 		var paper: TextureRect = tab.get_node("Paper")
 		var style := tab.get_theme_stylebox("normal")

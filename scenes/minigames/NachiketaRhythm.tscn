@@ -22,7 +22,6 @@
 [ext_resource type="AudioStream" path="res://assets/minigames/echoes/audio/raga/ni.tres" id="audio_ni"]
 [ext_resource type="Texture2D" uid="uid://6ole53k1i8qy" path="res://addons/Super Asset Bundle #2 - Adventure Time v1.5/Paper Pack/Sprites/Content/Bookmarks/1.png" id="bookmark"]
 
-[ext_resource type="Texture2D" path="res://assets/minigames/echoes/tanpura.png" id="tanpura"]
 [ext_resource type="AudioStream" path="res://assets/minigames/echoes/audio/raga/drone_sa.tres" id="drone_sa"]
 [ext_resource type="AudioStream" path="res://assets/minigames/echoes/audio/raga/drone_pa.tres" id="drone_pa"]
 
@@ -311,6 +310,19 @@ mouse_filter = 2
 texture = ExtResource("manuscript_lanes")
 expand_mode = 1
 
+[node name="NoteClip" type="Control" parent="BookCanvas/LeftPage/PromptLane"]
+use_parent_material = true
+clip_contents = true
+offset_top = 37.0
+offset_right = 560.0
+offset_bottom = 460.0
+mouse_filter = 2
+
+[node name="Notes" type="Control" parent="BookCanvas/LeftPage/PromptLane/NoteClip"]
+use_parent_material = true
+offset_top = -37.0
+mouse_filter = 2
+
 [node name="Heading" type="Label" parent="BookCanvas/LeftPage" unique_id=61953822]
 layout_mode = 0
 offset_top = 39.0
@@ -365,309 +377,6 @@ position = Vector2(298, 0)
 color = Color(0.6117647, 0.45490196, 0.32941177, 1)
 polygon = PackedVector2Array(-6, 0, 0, -5, 6, 0, 0, 5)
 
-[node name="RightPage" type="VBoxContainer" parent="BookCanvas" unique_id=1939789696]
-layout_mode = 0
-offset_left = 1090.0
-offset_top = 220.0
-offset_right = 1740.0
-offset_bottom = 1034.0
-scale = Vector2(0.89, 0.89)
-mouse_filter = 2
-theme_override_constants/separation = 14
-
-[node name="Heading" type="Label" parent="BookCanvas/RightPage" unique_id=2013339973]
-custom_minimum_size = Vector2(650, 76)
-layout_mode = 2
-theme_override_colors/font_color = Color(0.1882353, 0.15294118, 0.20784314, 1)
-theme_override_fonts/font = ExtResource("4_3pndl")
-theme_override_font_sizes/font_size = 52
-text = "India's living rhythms"
-horizontal_alignment = 1
-vertical_alignment = 1
-
-[node name="Bansuri" type="VBoxContainer" parent="BookCanvas/RightPage" unique_id=826279443]
-layout_mode = 2
-mouse_filter = 2
-theme_override_constants/separation = 5
-
-[node name="Title" type="Label" parent="BookCanvas/RightPage/Bansuri" unique_id=1063483093]
-custom_minimum_size = Vector2(0, 42)
-layout_mode = 2
-theme_override_colors/font_color = Color(0.1882353, 0.15294118, 0.20784314, 1)
-theme_override_fonts/font = ExtResource("4_3pndl")
-theme_override_font_sizes/font_size = 34
-text = "I.  Bansuri"
-horizontal_alignment = 1
-vertical_alignment = 1
-
-[node name="Row" type="HBoxContainer" parent="BookCanvas/RightPage/Bansuri" unique_id=22612683]
-layout_mode = 2
-mouse_filter = 2
-theme_override_constants/separation = 14
-
-[node name="Artwork" type="TextureRect" parent="BookCanvas/RightPage/Bansuri/Row" unique_id=905478452]
-texture_filter = 2
-custom_minimum_size = Vector2(315, 145)
-layout_mode = 2
-mouse_filter = 2
-texture = ExtResource("5_jjufd")
-expand_mode = 1
-stretch_mode = 5
-
-[node name="Sounds" type="HBoxContainer" parent="BookCanvas/RightPage/Bansuri/Row" unique_id=1136052082]
-layout_mode = 2
-size_flags_horizontal = 3
-size_flags_vertical = 4
-mouse_filter = 2
-theme_override_constants/separation = 7
-alignment = 1
-
-[node name="SaButton" type="Button" parent="BookCanvas/RightPage/Bansuri/Row/Sounds" unique_id=72830543]
-custom_minimum_size = Vector2(70, 76)
-layout_mode = 2
-tooltip_text = "Bansuri — Sa"
-mouse_default_cursor_shape = 2
-theme_override_colors/font_color = Color(0.24313726, 0.38431373, 0.38039216, 1)
-theme_override_colors/font_focus_color = Color(0.5686275, 0.23921569, 0.19607843, 1)
-theme_override_colors/font_hover_color = Color(0.5686275, 0.23921569, 0.19607843, 1)
-theme_override_colors/font_disabled_color = Color(0.39607844, 0.31764707, 0.2627451, 1)
-theme_override_fonts/font = ExtResource("3_67vah")
-theme_override_font_sizes/font_size = 24
-theme_override_styles/normal = SubResource("StyleBoxFlat_e36yv")
-theme_override_styles/pressed = SubResource("StyleBoxFlat_uanxo")
-theme_override_styles/hover = SubResource("StyleBoxFlat_cygi1")
-theme_override_styles/disabled = SubResource("StyleBoxFlat_dtx6s")
-theme_override_styles/focus = SubResource("StyleBoxFlat_54b87")
-text = "Sa"
-
-[node name="ReButton" type="Button" parent="BookCanvas/RightPage/Bansuri/Row/Sounds" unique_id=860562211]
-custom_minimum_size = Vector2(70, 76)
-layout_mode = 2
-tooltip_text = "Bansuri — Re"
-mouse_default_cursor_shape = 2
-theme_override_colors/font_color = Color(0.24313726, 0.38431373, 0.38039216, 1)
-theme_override_colors/font_focus_color = Color(0.5686275, 0.23921569, 0.19607843, 1)
-theme_override_colors/font_hover_color = Color(0.5686275, 0.23921569, 0.19607843, 1)
-theme_override_colors/font_disabled_color = Color(0.39607844, 0.31764707, 0.2627451, 1)
-theme_override_fonts/font = ExtResource("3_67vah")
-theme_override_font_sizes/font_size = 24
-theme_override_styles/normal = SubResource("StyleBoxFlat_2g0dx")
-theme_override_styles/pressed = SubResource("StyleBoxFlat_004mh")
-theme_override_styles/hover = SubResource("StyleBoxFlat_gihv1")
-theme_override_styles/disabled = SubResource("StyleBoxFlat_lmd1m")
-theme_override_styles/focus = SubResource("StyleBoxFlat_hkllt")
-text = "Re"
-
-[node name="DhaButton" type="Button" parent="BookCanvas/RightPage/Bansuri/Row/Sounds" unique_id=1799238528]
-custom_minimum_size = Vector2(70, 76)
-layout_mode = 2
-tooltip_text = "Bansuri — Dha"
-mouse_default_cursor_shape = 2
-theme_override_colors/font_color = Color(0.24313726, 0.38431373, 0.38039216, 1)
-theme_override_colors/font_focus_color = Color(0.5686275, 0.23921569, 0.19607843, 1)
-theme_override_colors/font_hover_color = Color(0.5686275, 0.23921569, 0.19607843, 1)
-theme_override_colors/font_disabled_color = Color(0.39607844, 0.31764707, 0.2627451, 1)
-theme_override_fonts/font = ExtResource("3_67vah")
-theme_override_font_sizes/font_size = 24
-theme_override_styles/normal = SubResource("StyleBoxFlat_e36yv")
-theme_override_styles/pressed = SubResource("StyleBoxFlat_uanxo")
-theme_override_styles/hover = SubResource("StyleBoxFlat_cygi1")
-theme_override_styles/disabled = SubResource("StyleBoxFlat_dtx6s")
-theme_override_styles/focus = SubResource("StyleBoxFlat_54b87")
-text = "Dha"
-
-[node name="NiButton" type="Button" parent="BookCanvas/RightPage/Bansuri/Row/Sounds" unique_id=1693769421]
-custom_minimum_size = Vector2(70, 76)
-layout_mode = 2
-tooltip_text = "Bansuri — Ni"
-mouse_default_cursor_shape = 2
-theme_override_colors/font_color = Color(0.24313726, 0.38431373, 0.38039216, 1)
-theme_override_colors/font_focus_color = Color(0.5686275, 0.23921569, 0.19607843, 1)
-theme_override_colors/font_hover_color = Color(0.5686275, 0.23921569, 0.19607843, 1)
-theme_override_colors/font_disabled_color = Color(0.39607844, 0.31764707, 0.2627451, 1)
-theme_override_fonts/font = ExtResource("3_67vah")
-theme_override_font_sizes/font_size = 24
-theme_override_styles/normal = SubResource("StyleBoxFlat_2g0dx")
-theme_override_styles/pressed = SubResource("StyleBoxFlat_004mh")
-theme_override_styles/hover = SubResource("StyleBoxFlat_gihv1")
-theme_override_styles/disabled = SubResource("StyleBoxFlat_lmd1m")
-theme_override_styles/focus = SubResource("StyleBoxFlat_hkllt")
-text = "Ni"
-
-[node name="BansuriRule" type="HSeparator" parent="BookCanvas/RightPage" unique_id=877235103]
-layout_mode = 2
-mouse_filter = 2
-theme_override_styles/separator = SubResource("StyleBoxLine_InstrumentRule")
-
-[node name="Sitar" type="VBoxContainer" parent="BookCanvas/RightPage" unique_id=1930879420]
-layout_mode = 2
-mouse_filter = 2
-theme_override_constants/separation = 5
-
-[node name="Title" type="Label" parent="BookCanvas/RightPage/Sitar" unique_id=1245677934]
-custom_minimum_size = Vector2(0, 42)
-layout_mode = 2
-theme_override_colors/font_color = Color(0.1882353, 0.15294118, 0.20784314, 1)
-theme_override_fonts/font = ExtResource("4_3pndl")
-theme_override_font_sizes/font_size = 34
-text = "II.  Sitar"
-horizontal_alignment = 1
-vertical_alignment = 1
-
-[node name="Row" type="HBoxContainer" parent="BookCanvas/RightPage/Sitar" unique_id=788126271]
-layout_mode = 2
-mouse_filter = 2
-theme_override_constants/separation = 14
-
-[node name="Artwork" type="TextureRect" parent="BookCanvas/RightPage/Sitar/Row" unique_id=1766674428]
-texture_filter = 2
-custom_minimum_size = Vector2(315, 145)
-layout_mode = 2
-mouse_filter = 2
-texture = ExtResource("6_avc2w")
-expand_mode = 1
-stretch_mode = 5
-
-[node name="Sounds" type="HBoxContainer" parent="BookCanvas/RightPage/Sitar/Row" unique_id=480193954]
-layout_mode = 2
-size_flags_horizontal = 3
-size_flags_vertical = 4
-mouse_filter = 2
-theme_override_constants/separation = 7
-alignment = 1
-
-[node name="GaButton" type="Button" parent="BookCanvas/RightPage/Sitar/Row/Sounds" unique_id=825170293]
-custom_minimum_size = Vector2(70, 76)
-layout_mode = 2
-tooltip_text = "Sitar — Ga"
-mouse_default_cursor_shape = 2
-theme_override_colors/font_color = Color(0.54901963, 0.28627452, 0.21568628, 1)
-theme_override_colors/font_focus_color = Color(0.5686275, 0.23921569, 0.19607843, 1)
-theme_override_colors/font_hover_color = Color(0.5686275, 0.23921569, 0.19607843, 1)
-theme_override_colors/font_disabled_color = Color(0.39607844, 0.31764707, 0.2627451, 1)
-theme_override_fonts/font = ExtResource("3_67vah")
-theme_override_font_sizes/font_size = 24
-theme_override_styles/normal = SubResource("StyleBoxFlat_87303")
-theme_override_styles/pressed = SubResource("StyleBoxFlat_l3c36")
-theme_override_styles/hover = SubResource("StyleBoxFlat_funm5")
-theme_override_styles/disabled = SubResource("StyleBoxFlat_nl716")
-theme_override_styles/focus = SubResource("StyleBoxFlat_hj7t0")
-text = "Ga"
-
-[node name="MaButton" type="Button" parent="BookCanvas/RightPage/Sitar/Row/Sounds" unique_id=1668617507]
-custom_minimum_size = Vector2(70, 76)
-layout_mode = 2
-tooltip_text = "Sitar — Ma"
-mouse_default_cursor_shape = 2
-theme_override_colors/font_color = Color(0.54901963, 0.28627452, 0.21568628, 1)
-theme_override_colors/font_focus_color = Color(0.5686275, 0.23921569, 0.19607843, 1)
-theme_override_colors/font_hover_color = Color(0.5686275, 0.23921569, 0.19607843, 1)
-theme_override_colors/font_disabled_color = Color(0.39607844, 0.31764707, 0.2627451, 1)
-theme_override_fonts/font = ExtResource("3_67vah")
-theme_override_font_sizes/font_size = 24
-theme_override_styles/normal = SubResource("StyleBoxFlat_87303")
-theme_override_styles/pressed = SubResource("StyleBoxFlat_l3c36")
-theme_override_styles/hover = SubResource("StyleBoxFlat_funm5")
-theme_override_styles/disabled = SubResource("StyleBoxFlat_nl716")
-theme_override_styles/focus = SubResource("StyleBoxFlat_hj7t0")
-text = "Ma"
-
-[node name="PaButton" type="Button" parent="BookCanvas/RightPage/Sitar/Row/Sounds" unique_id=168305783]
-custom_minimum_size = Vector2(70, 76)
-layout_mode = 2
-tooltip_text = "Sitar — Pa"
-mouse_default_cursor_shape = 2
-theme_override_colors/font_color = Color(0.54901963, 0.28627452, 0.21568628, 1)
-theme_override_colors/font_focus_color = Color(0.5686275, 0.23921569, 0.19607843, 1)
-theme_override_colors/font_hover_color = Color(0.5686275, 0.23921569, 0.19607843, 1)
-theme_override_colors/font_disabled_color = Color(0.39607844, 0.31764707, 0.2627451, 1)
-theme_override_fonts/font = ExtResource("3_67vah")
-theme_override_font_sizes/font_size = 24
-theme_override_styles/normal = SubResource("StyleBoxFlat_ns0v2")
-theme_override_styles/pressed = SubResource("StyleBoxFlat_licl3")
-theme_override_styles/hover = SubResource("StyleBoxFlat_pnaow")
-theme_override_styles/disabled = SubResource("StyleBoxFlat_f14e1")
-theme_override_styles/focus = SubResource("StyleBoxFlat_ylb30")
-text = "Pa"
-
-[node name="SitarRule" type="HSeparator" parent="BookCanvas/RightPage" unique_id=1545023521]
-layout_mode = 2
-mouse_filter = 2
-theme_override_styles/separator = SubResource("StyleBoxLine_InstrumentRule")
-
-[node name="Tabla" type="VBoxContainer" parent="BookCanvas/RightPage" unique_id=499356737]
-layout_mode = 2
-mouse_filter = 2
-theme_override_constants/separation = 5
-
-[node name="Title" type="Label" parent="BookCanvas/RightPage/Tabla" unique_id=795013042]
-custom_minimum_size = Vector2(0, 42)
-layout_mode = 2
-theme_override_colors/font_color = Color(0.1882353, 0.15294118, 0.20784314, 1)
-theme_override_fonts/font = ExtResource("4_3pndl")
-theme_override_font_sizes/font_size = 34
-text = "III.  Tabla"
-horizontal_alignment = 1
-vertical_alignment = 1
-
-[node name="Row" type="HBoxContainer" parent="BookCanvas/RightPage/Tabla" unique_id=65923953]
-layout_mode = 2
-mouse_filter = 2
-theme_override_constants/separation = 14
-
-[node name="Artwork" type="TextureRect" parent="BookCanvas/RightPage/Tabla/Row" unique_id=1785299827]
-texture_filter = 2
-custom_minimum_size = Vector2(315, 145)
-layout_mode = 2
-mouse_filter = 2
-texture = ExtResource("7_xh0m6")
-expand_mode = 1
-stretch_mode = 5
-
-[node name="Sounds" type="HBoxContainer" parent="BookCanvas/RightPage/Tabla/Row" unique_id=1290530572]
-layout_mode = 2
-size_flags_horizontal = 3
-size_flags_vertical = 4
-mouse_filter = 2
-theme_override_constants/separation = 7
-alignment = 1
-
-[node name="DhinButton" type="Button" parent="BookCanvas/RightPage/Tabla/Row/Sounds" unique_id=1029771750]
-custom_minimum_size = Vector2(70, 76)
-layout_mode = 2
-tooltip_text = "Tabla — Dhin"
-mouse_default_cursor_shape = 2
-theme_override_colors/font_color = Color(0.44313726, 0.33333334, 0.18039216, 1)
-theme_override_colors/font_focus_color = Color(0.5686275, 0.23921569, 0.19607843, 1)
-theme_override_colors/font_hover_color = Color(0.5686275, 0.23921569, 0.19607843, 1)
-theme_override_colors/font_disabled_color = Color(0.39607844, 0.31764707, 0.2627451, 1)
-theme_override_fonts/font = ExtResource("3_67vah")
-theme_override_font_sizes/font_size = 24
-theme_override_styles/normal = SubResource("StyleBoxFlat_nc253")
-theme_override_styles/pressed = SubResource("StyleBoxFlat_xxvjq")
-theme_override_styles/hover = SubResource("StyleBoxFlat_ij24w")
-theme_override_styles/disabled = SubResource("StyleBoxFlat_wd6gc")
-theme_override_styles/focus = SubResource("StyleBoxFlat_sofwc")
-text = "Dhin"
-
-[node name="NaButton" type="Button" parent="BookCanvas/RightPage/Tabla/Row/Sounds" unique_id=1923529706]
-custom_minimum_size = Vector2(70, 76)
-layout_mode = 2
-tooltip_text = "Tabla — Na"
-mouse_default_cursor_shape = 2
-theme_override_colors/font_color = Color(0.44313726, 0.33333334, 0.18039216, 1)
-theme_override_colors/font_focus_color = Color(0.5686275, 0.23921569, 0.19607843, 1)
-theme_override_colors/font_hover_color = Color(0.5686275, 0.23921569, 0.19607843, 1)
-theme_override_colors/font_disabled_color = Color(0.39607844, 0.31764707, 0.2627451, 1)
-theme_override_fonts/font = ExtResource("3_67vah")
-theme_override_font_sizes/font_size = 24
-theme_override_styles/normal = SubResource("StyleBoxFlat_dlyx0")
-theme_override_styles/pressed = SubResource("StyleBoxFlat_rin2m")
-theme_override_styles/hover = SubResource("StyleBoxFlat_ieeff")
-theme_override_styles/disabled = SubResource("StyleBoxFlat_uf5y5")
-theme_override_styles/focus = SubResource("StyleBoxFlat_n2nb8")
-text = "Na"
-
 [node name="HowToPlay" type="VBoxContainer" parent="BookCanvas" unique_id=1788690576]
 layout_mode = 0
 offset_left = 1090.0
@@ -714,108 +423,6 @@ layout_mode = 2
 mouse_filter = 2
 theme_override_styles/separator = SubResource("StyleBoxLine_InstrumentRule")
 
-[node name="SoundTitle" type="Label" parent="BookCanvas/HowToPlay" unique_id=735524031]
-custom_minimum_size = Vector2(0, 54)
-layout_mode = 2
-theme_override_colors/font_color = Color(0.188235, 0.152941, 0.207843, 1)
-theme_override_fonts/font = ExtResource("4_3pndl")
-theme_override_font_sizes/font_size = 37
-text = "Raga & Pulse Guide"
-horizontal_alignment = 1
-vertical_alignment = 1
-
-[node name="Bansuri" type="HBoxContainer" parent="BookCanvas/HowToPlay" unique_id=952678502]
-layout_mode = 2
-mouse_filter = 2
-theme_override_constants/separation = 16
-
-[node name="Artwork" type="TextureRect" parent="BookCanvas/HowToPlay/Bansuri" unique_id=515850749]
-texture_filter = 2
-custom_minimum_size = Vector2(220, 70)
-layout_mode = 2
-mouse_filter = 2
-texture = ExtResource("5_jjufd")
-expand_mode = 1
-stretch_mode = 5
-
-[node name="Sounds" type="Label" parent="BookCanvas/HowToPlay/Bansuri" unique_id=604894959]
-custom_minimum_size = Vector2(250, 44)
-layout_mode = 2
-theme_override_colors/font_color = Color(0.188235, 0.152941, 0.207843, 1)
-theme_override_fonts/font = ExtResource("3_67vah")
-theme_override_font_sizes/font_size = 25
-text = "W  ·  Bansuri"
-vertical_alignment = 1
-
-[node name="Sitar" type="HBoxContainer" parent="BookCanvas/HowToPlay" unique_id=994661833]
-layout_mode = 2
-mouse_filter = 2
-theme_override_constants/separation = 16
-
-[node name="Artwork" type="TextureRect" parent="BookCanvas/HowToPlay/Sitar" unique_id=1430916239]
-texture_filter = 2
-custom_minimum_size = Vector2(220, 70)
-layout_mode = 2
-mouse_filter = 2
-texture = ExtResource("6_avc2w")
-expand_mode = 1
-stretch_mode = 5
-
-[node name="Sounds" type="Label" parent="BookCanvas/HowToPlay/Sitar" unique_id=1644866269]
-custom_minimum_size = Vector2(250, 44)
-layout_mode = 2
-theme_override_colors/font_color = Color(0.188235, 0.152941, 0.207843, 1)
-theme_override_fonts/font = ExtResource("3_67vah")
-theme_override_font_sizes/font_size = 25
-text = "A  ·  Sitar"
-vertical_alignment = 1
-
-[node name="Tabla" type="HBoxContainer" parent="BookCanvas/HowToPlay" unique_id=1996754947]
-layout_mode = 2
-mouse_filter = 2
-theme_override_constants/separation = 16
-
-[node name="Artwork" type="TextureRect" parent="BookCanvas/HowToPlay/Tabla" unique_id=760147354]
-texture_filter = 2
-custom_minimum_size = Vector2(220, 70)
-layout_mode = 2
-mouse_filter = 2
-texture = ExtResource("7_xh0m6")
-expand_mode = 1
-stretch_mode = 5
-
-[node name="Sounds" type="Label" parent="BookCanvas/HowToPlay/Tabla" unique_id=1079099096]
-custom_minimum_size = Vector2(250, 44)
-layout_mode = 2
-theme_override_colors/font_color = Color(0.188235, 0.152941, 0.207843, 1)
-theme_override_fonts/font = ExtResource("3_67vah")
-theme_override_font_sizes/font_size = 25
-text = "S  ·  Tabla"
-vertical_alignment = 1
-
-[node name="Tanpura" type="HBoxContainer" parent="BookCanvas/HowToPlay"]
-layout_mode = 2
-mouse_filter = 2
-theme_override_constants/separation = 16
-
-[node name="Artwork" type="TextureRect" parent="BookCanvas/HowToPlay/Tanpura"]
-texture_filter = 2
-custom_minimum_size = Vector2(220, 70)
-layout_mode = 2
-mouse_filter = 2
-texture = ExtResource("tanpura")
-expand_mode = 1
-stretch_mode = 5
-
-[node name="Sounds" type="Label" parent="BookCanvas/HowToPlay/Tanpura"]
-custom_minimum_size = Vector2(250, 44)
-layout_mode = 2
-theme_override_colors/font_color = Color(0.188235, 0.152941, 0.207843, 1)
-theme_override_fonts/font = ExtResource("3_67vah")
-theme_override_font_sizes/font_size = 25
-text = "D  ·  Tanpura"
-vertical_alignment = 1
-
 [node name="ClosingNote" type="Label" parent="BookCanvas/HowToPlay" unique_id=29866327]
 custom_minimum_size = Vector2(0, 50)
 layout_mode = 2
@@ -824,6 +431,412 @@ theme_override_fonts/font = ExtResource("3_67vah")
 theme_override_font_sizes/font_size = 25
 horizontal_alignment = 1
 vertical_alignment = 1
+
+[node name="Instruments" type="VBoxContainer" parent="BookCanvas/HowToPlay" unique_id=1939789696]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 5
+
+[node name="Heading" type="Label" parent="BookCanvas/HowToPlay/Instruments" unique_id=2013339973]
+custom_minimum_size = Vector2(650, 46)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.1882353, 0.15294118, 0.20784314, 1)
+theme_override_fonts/font = ExtResource("4_3pndl")
+theme_override_font_sizes/font_size = 40
+text = "India's living rhythms"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Bansuri" type="VBoxContainer" parent="BookCanvas/HowToPlay/Instruments" unique_id=826279443]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 5
+
+[node name="Title" type="Label" parent="BookCanvas/HowToPlay/Instruments/Bansuri" unique_id=1063483093]
+custom_minimum_size = Vector2(0, 30)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.1882353, 0.15294118, 0.20784314, 1)
+theme_override_fonts/font = ExtResource("4_3pndl")
+theme_override_font_sizes/font_size = 34
+text = "I.  Bansuri"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Row" type="HBoxContainer" parent="BookCanvas/HowToPlay/Instruments/Bansuri" unique_id=22612683]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 14
+
+[node name="Artwork" type="TextureRect" parent="BookCanvas/HowToPlay/Instruments/Bansuri/Row" unique_id=905478452]
+texture_filter = 2
+custom_minimum_size = Vector2(315, 68)
+layout_mode = 2
+mouse_filter = 2
+texture = ExtResource("5_jjufd")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Sounds" type="HBoxContainer" parent="BookCanvas/HowToPlay/Instruments/Bansuri/Row" unique_id=1136052082]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+mouse_filter = 2
+theme_override_constants/separation = 7
+alignment = 1
+
+[node name="SaButton" type="Button" parent="BookCanvas/HowToPlay/Instruments/Bansuri/Row/Sounds" unique_id=72830543]
+custom_minimum_size = Vector2(70, 64)
+layout_mode = 2
+tooltip_text = "Bansuri — Sa"
+mouse_default_cursor_shape = 2
+theme_override_colors/font_color = Color(0.24313726, 0.38431373, 0.38039216, 1)
+theme_override_colors/font_focus_color = Color(0.5686275, 0.23921569, 0.19607843, 1)
+theme_override_colors/font_hover_color = Color(0.5686275, 0.23921569, 0.19607843, 1)
+theme_override_colors/font_disabled_color = Color(0.39607844, 0.31764707, 0.2627451, 1)
+theme_override_fonts/font = ExtResource("3_67vah")
+theme_override_font_sizes/font_size = 24
+theme_override_styles/normal = SubResource("StyleBoxFlat_e36yv")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_uanxo")
+theme_override_styles/hover = SubResource("StyleBoxFlat_cygi1")
+theme_override_styles/disabled = SubResource("StyleBoxFlat_dtx6s")
+theme_override_styles/focus = SubResource("StyleBoxFlat_54b87")
+text = "Sa"
+
+[node name="ReButton" type="Button" parent="BookCanvas/HowToPlay/Instruments/Bansuri/Row/Sounds" unique_id=860562211]
+custom_minimum_size = Vector2(70, 64)
+layout_mode = 2
+tooltip_text = "Bansuri — Re"
+mouse_default_cursor_shape = 2
+theme_override_colors/font_color = Color(0.24313726, 0.38431373, 0.38039216, 1)
+theme_override_colors/font_focus_color = Color(0.5686275, 0.23921569, 0.19607843, 1)
+theme_override_colors/font_hover_color = Color(0.5686275, 0.23921569, 0.19607843, 1)
+theme_override_colors/font_disabled_color = Color(0.39607844, 0.31764707, 0.2627451, 1)
+theme_override_fonts/font = ExtResource("3_67vah")
+theme_override_font_sizes/font_size = 24
+theme_override_styles/normal = SubResource("StyleBoxFlat_2g0dx")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_004mh")
+theme_override_styles/hover = SubResource("StyleBoxFlat_gihv1")
+theme_override_styles/disabled = SubResource("StyleBoxFlat_lmd1m")
+theme_override_styles/focus = SubResource("StyleBoxFlat_hkllt")
+text = "Re"
+
+[node name="DhaButton" type="Button" parent="BookCanvas/HowToPlay/Instruments/Bansuri/Row/Sounds" unique_id=1799238528]
+custom_minimum_size = Vector2(70, 64)
+layout_mode = 2
+tooltip_text = "Bansuri — Dha"
+mouse_default_cursor_shape = 2
+theme_override_colors/font_color = Color(0.24313726, 0.38431373, 0.38039216, 1)
+theme_override_colors/font_focus_color = Color(0.5686275, 0.23921569, 0.19607843, 1)
+theme_override_colors/font_hover_color = Color(0.5686275, 0.23921569, 0.19607843, 1)
+theme_override_colors/font_disabled_color = Color(0.39607844, 0.31764707, 0.2627451, 1)
+theme_override_fonts/font = ExtResource("3_67vah")
+theme_override_font_sizes/font_size = 24
+theme_override_styles/normal = SubResource("StyleBoxFlat_e36yv")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_uanxo")
+theme_override_styles/hover = SubResource("StyleBoxFlat_cygi1")
+theme_override_styles/disabled = SubResource("StyleBoxFlat_dtx6s")
+theme_override_styles/focus = SubResource("StyleBoxFlat_54b87")
+text = "Dha"
+
+[node name="NiButton" type="Button" parent="BookCanvas/HowToPlay/Instruments/Bansuri/Row/Sounds" unique_id=1693769421]
+custom_minimum_size = Vector2(70, 64)
+layout_mode = 2
+tooltip_text = "Bansuri — Ni"
+mouse_default_cursor_shape = 2
+theme_override_colors/font_color = Color(0.24313726, 0.38431373, 0.38039216, 1)
+theme_override_colors/font_focus_color = Color(0.5686275, 0.23921569, 0.19607843, 1)
+theme_override_colors/font_hover_color = Color(0.5686275, 0.23921569, 0.19607843, 1)
+theme_override_colors/font_disabled_color = Color(0.39607844, 0.31764707, 0.2627451, 1)
+theme_override_fonts/font = ExtResource("3_67vah")
+theme_override_font_sizes/font_size = 24
+theme_override_styles/normal = SubResource("StyleBoxFlat_2g0dx")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_004mh")
+theme_override_styles/hover = SubResource("StyleBoxFlat_gihv1")
+theme_override_styles/disabled = SubResource("StyleBoxFlat_lmd1m")
+theme_override_styles/focus = SubResource("StyleBoxFlat_hkllt")
+text = "Ni"
+
+[node name="BansuriRule" type="HSeparator" parent="BookCanvas/HowToPlay/Instruments" unique_id=877235103]
+layout_mode = 2
+mouse_filter = 2
+theme_override_styles/separator = SubResource("StyleBoxLine_InstrumentRule")
+
+[node name="Sitar" type="VBoxContainer" parent="BookCanvas/HowToPlay/Instruments" unique_id=1930879420]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 5
+
+[node name="Title" type="Label" parent="BookCanvas/HowToPlay/Instruments/Sitar" unique_id=1245677934]
+custom_minimum_size = Vector2(0, 30)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.1882353, 0.15294118, 0.20784314, 1)
+theme_override_fonts/font = ExtResource("4_3pndl")
+theme_override_font_sizes/font_size = 34
+text = "II.  Sitar"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Row" type="HBoxContainer" parent="BookCanvas/HowToPlay/Instruments/Sitar" unique_id=788126271]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 14
+
+[node name="Artwork" type="TextureRect" parent="BookCanvas/HowToPlay/Instruments/Sitar/Row" unique_id=1766674428]
+texture_filter = 2
+custom_minimum_size = Vector2(315, 68)
+layout_mode = 2
+mouse_filter = 2
+texture = ExtResource("6_avc2w")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Sounds" type="HBoxContainer" parent="BookCanvas/HowToPlay/Instruments/Sitar/Row" unique_id=480193954]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+mouse_filter = 2
+theme_override_constants/separation = 7
+alignment = 1
+
+[node name="GaButton" type="Button" parent="BookCanvas/HowToPlay/Instruments/Sitar/Row/Sounds" unique_id=825170293]
+custom_minimum_size = Vector2(70, 64)
+layout_mode = 2
+tooltip_text = "Sitar — Ga"
+mouse_default_cursor_shape = 2
+theme_override_colors/font_color = Color(0.54901963, 0.28627452, 0.21568628, 1)
+theme_override_colors/font_focus_color = Color(0.5686275, 0.23921569, 0.19607843, 1)
+theme_override_colors/font_hover_color = Color(0.5686275, 0.23921569, 0.19607843, 1)
+theme_override_colors/font_disabled_color = Color(0.39607844, 0.31764707, 0.2627451, 1)
+theme_override_fonts/font = ExtResource("3_67vah")
+theme_override_font_sizes/font_size = 24
+theme_override_styles/normal = SubResource("StyleBoxFlat_87303")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_l3c36")
+theme_override_styles/hover = SubResource("StyleBoxFlat_funm5")
+theme_override_styles/disabled = SubResource("StyleBoxFlat_nl716")
+theme_override_styles/focus = SubResource("StyleBoxFlat_hj7t0")
+text = "Ga"
+
+[node name="MaButton" type="Button" parent="BookCanvas/HowToPlay/Instruments/Sitar/Row/Sounds" unique_id=1668617507]
+custom_minimum_size = Vector2(70, 64)
+layout_mode = 2
+tooltip_text = "Sitar — Ma"
+mouse_default_cursor_shape = 2
+theme_override_colors/font_color = Color(0.54901963, 0.28627452, 0.21568628, 1)
+theme_override_colors/font_focus_color = Color(0.5686275, 0.23921569, 0.19607843, 1)
+theme_override_colors/font_hover_color = Color(0.5686275, 0.23921569, 0.19607843, 1)
+theme_override_colors/font_disabled_color = Color(0.39607844, 0.31764707, 0.2627451, 1)
+theme_override_fonts/font = ExtResource("3_67vah")
+theme_override_font_sizes/font_size = 24
+theme_override_styles/normal = SubResource("StyleBoxFlat_87303")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_l3c36")
+theme_override_styles/hover = SubResource("StyleBoxFlat_funm5")
+theme_override_styles/disabled = SubResource("StyleBoxFlat_nl716")
+theme_override_styles/focus = SubResource("StyleBoxFlat_hj7t0")
+text = "Ma"
+
+[node name="PaButton" type="Button" parent="BookCanvas/HowToPlay/Instruments/Sitar/Row/Sounds" unique_id=168305783]
+custom_minimum_size = Vector2(70, 64)
+layout_mode = 2
+tooltip_text = "Sitar — Pa"
+mouse_default_cursor_shape = 2
+theme_override_colors/font_color = Color(0.54901963, 0.28627452, 0.21568628, 1)
+theme_override_colors/font_focus_color = Color(0.5686275, 0.23921569, 0.19607843, 1)
+theme_override_colors/font_hover_color = Color(0.5686275, 0.23921569, 0.19607843, 1)
+theme_override_colors/font_disabled_color = Color(0.39607844, 0.31764707, 0.2627451, 1)
+theme_override_fonts/font = ExtResource("3_67vah")
+theme_override_font_sizes/font_size = 24
+theme_override_styles/normal = SubResource("StyleBoxFlat_ns0v2")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_licl3")
+theme_override_styles/hover = SubResource("StyleBoxFlat_pnaow")
+theme_override_styles/disabled = SubResource("StyleBoxFlat_f14e1")
+theme_override_styles/focus = SubResource("StyleBoxFlat_ylb30")
+text = "Pa"
+
+[node name="SitarRule" type="HSeparator" parent="BookCanvas/HowToPlay/Instruments" unique_id=1545023521]
+layout_mode = 2
+mouse_filter = 2
+theme_override_styles/separator = SubResource("StyleBoxLine_InstrumentRule")
+
+[node name="Tabla" type="VBoxContainer" parent="BookCanvas/HowToPlay/Instruments" unique_id=499356737]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 5
+
+[node name="Title" type="Label" parent="BookCanvas/HowToPlay/Instruments/Tabla" unique_id=795013042]
+custom_minimum_size = Vector2(0, 30)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.1882353, 0.15294118, 0.20784314, 1)
+theme_override_fonts/font = ExtResource("4_3pndl")
+theme_override_font_sizes/font_size = 34
+text = "III.  Tabla"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Row" type="HBoxContainer" parent="BookCanvas/HowToPlay/Instruments/Tabla" unique_id=65923953]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 14
+
+[node name="Artwork" type="TextureRect" parent="BookCanvas/HowToPlay/Instruments/Tabla/Row" unique_id=1785299827]
+texture_filter = 2
+custom_minimum_size = Vector2(315, 68)
+layout_mode = 2
+mouse_filter = 2
+texture = ExtResource("7_xh0m6")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Sounds" type="HBoxContainer" parent="BookCanvas/HowToPlay/Instruments/Tabla/Row" unique_id=1290530572]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+mouse_filter = 2
+theme_override_constants/separation = 7
+alignment = 1
+
+[node name="DhinButton" type="Button" parent="BookCanvas/HowToPlay/Instruments/Tabla/Row/Sounds" unique_id=1029771750]
+custom_minimum_size = Vector2(70, 64)
+layout_mode = 2
+tooltip_text = "Tabla — Dhin"
+mouse_default_cursor_shape = 2
+theme_override_colors/font_color = Color(0.44313726, 0.33333334, 0.18039216, 1)
+theme_override_colors/font_focus_color = Color(0.5686275, 0.23921569, 0.19607843, 1)
+theme_override_colors/font_hover_color = Color(0.5686275, 0.23921569, 0.19607843, 1)
+theme_override_colors/font_disabled_color = Color(0.39607844, 0.31764707, 0.2627451, 1)
+theme_override_fonts/font = ExtResource("3_67vah")
+theme_override_font_sizes/font_size = 24
+theme_override_styles/normal = SubResource("StyleBoxFlat_nc253")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_xxvjq")
+theme_override_styles/hover = SubResource("StyleBoxFlat_ij24w")
+theme_override_styles/disabled = SubResource("StyleBoxFlat_wd6gc")
+theme_override_styles/focus = SubResource("StyleBoxFlat_sofwc")
+text = "Dhin"
+
+[node name="NaButton" type="Button" parent="BookCanvas/HowToPlay/Instruments/Tabla/Row/Sounds" unique_id=1923529706]
+custom_minimum_size = Vector2(70, 64)
+layout_mode = 2
+tooltip_text = "Tabla — Na"
+mouse_default_cursor_shape = 2
+theme_override_colors/font_color = Color(0.44313726, 0.33333334, 0.18039216, 1)
+theme_override_colors/font_focus_color = Color(0.5686275, 0.23921569, 0.19607843, 1)
+theme_override_colors/font_hover_color = Color(0.5686275, 0.23921569, 0.19607843, 1)
+theme_override_colors/font_disabled_color = Color(0.39607844, 0.31764707, 0.2627451, 1)
+theme_override_fonts/font = ExtResource("3_67vah")
+theme_override_font_sizes/font_size = 24
+theme_override_styles/normal = SubResource("StyleBoxFlat_dlyx0")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_rin2m")
+theme_override_styles/hover = SubResource("StyleBoxFlat_ieeff")
+theme_override_styles/disabled = SubResource("StyleBoxFlat_uf5y5")
+theme_override_styles/focus = SubResource("StyleBoxFlat_n2nb8")
+text = "Na"
+
+[node name="HeritagePage" type="VBoxContainer" parent="BookCanvas"]
+visible = false
+layout_mode = 0
+offset_left = 1090.0
+offset_top = 220.0
+offset_right = 1740.0
+offset_bottom = 1034.0
+scale = Vector2(0.89, 0.89)
+mouse_filter = 2
+theme_override_constants/separation = 22
+
+[node name="Heading" type="Label" parent="BookCanvas/HeritagePage"]
+custom_minimum_size = Vector2(0, 78)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.188235, 0.152941, 0.207843, 1)
+theme_override_fonts/font = ExtResource("4_3pndl")
+theme_override_font_sizes/font_size = 52
+text = "The art of raga"
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="Rule1" type="HSeparator" parent="BookCanvas/HeritagePage"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_styles/separator = SubResource("StyleBoxLine_InstrumentRule")
+
+[node name="Title1" type="Label" parent="BookCanvas/HeritagePage"]
+custom_minimum_size = Vector2(0, 40)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.188235, 0.152941, 0.207843, 1)
+theme_override_fonts/font = ExtResource("4_3pndl")
+theme_override_font_sizes/font_size = 34
+text = "What is a raga?"
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="Body1" type="Label" parent="BookCanvas/HeritagePage"]
+custom_minimum_size = Vector2(0, 85)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.188235, 0.152941, 0.207843, 1)
+theme_override_fonts/font = ExtResource("3_67vah")
+theme_override_font_sizes/font_size = 26
+text = "A raga gives a melody its character through
+its notes and characteristic phrases. Musicians
+use these patterns to compose and improvise."
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="Rule2" type="HSeparator" parent="BookCanvas/HeritagePage"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_styles/separator = SubResource("StyleBoxLine_InstrumentRule")
+
+[node name="Title2" type="Label" parent="BookCanvas/HeritagePage"]
+custom_minimum_size = Vector2(0, 40)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.188235, 0.152941, 0.207843, 1)
+theme_override_fonts/font = ExtResource("4_3pndl")
+theme_override_font_sizes/font_size = 34
+text = "Music for a moment"
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="Body2" type="Label" parent="BookCanvas/HeritagePage"]
+custom_minimum_size = Vector2(0, 85)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.188235, 0.152941, 0.207843, 1)
+theme_override_fonts/font = ExtResource("3_67vah")
+theme_override_font_sizes/font_size = 26
+text = "In Hindustani music, some ragas are traditionally
+played at a particular hour or in a particular season."
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="Rule3" type="HSeparator" parent="BookCanvas/HeritagePage"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_styles/separator = SubResource("StyleBoxLine_InstrumentRule")
+
+[node name="Title3" type="Label" parent="BookCanvas/HeritagePage"]
+custom_minimum_size = Vector2(0, 40)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.188235, 0.152941, 0.207843, 1)
+theme_override_fonts/font = ExtResource("4_3pndl")
+theme_override_font_sizes/font_size = 34
+text = "When music became painting"
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="Body3" type="Label" parent="BookCanvas/HeritagePage"]
+custom_minimum_size = Vector2(0, 85)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.188235, 0.152941, 0.207843, 1)
+theme_override_fonts/font = ExtResource("3_67vah")
+theme_override_font_sizes/font_size = 26
+text = "Indian artists made ragamala paintings that
+showed the moods of ragas through people,
+landscapes and scenes from daily life."
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
 
 [node name="HelpTab" type="Button" parent="BookCanvas" unique_id=1477147114]
 z_index = 10
@@ -855,7 +868,7 @@ mouse_filter = 2
 texture = ExtResource("bookmark")
 expand_mode = 1
 
-[node name="InstrumentsTab" type="Button" parent="BookCanvas" unique_id=806305414]
+[node name="HeritageTab" type="Button" parent="BookCanvas" unique_id=806305414]
 z_index = 10
 layout_mode = 0
 offset_left = 1750.0
@@ -872,9 +885,9 @@ theme_override_styles/pressed = SubResource("StyleBoxEmpty_bookmark")
 theme_override_styles/hover = SubResource("StyleBoxEmpty_bookmark")
 theme_override_styles/disabled = SubResource("StyleBoxEmpty_bookmark")
 theme_override_styles/focus = SubResource("StyleBoxEmpty_bookmark")
-text = "Rhythms"
+text = "Raga"
 
-[node name="Paper" type="TextureRect" parent="BookCanvas/InstrumentsTab" unique_id=71529868]
+[node name="Paper" type="TextureRect" parent="BookCanvas/HeritageTab" unique_id=71529868]
 show_behind_parent = true
 layout_mode = 0
 offset_left = -8.0
@@ -936,4 +949,4 @@ stream = ExtResource("drone_pa")
 [node name="Lead" type="AudioStreamPlayer" parent="Audio"]
 
 [connection signal="pressed" from="BookCanvas/HelpTab" to="." method="_turn_page" binds= [true]]
-[connection signal="pressed" from="BookCanvas/InstrumentsTab" to="." method="_turn_page" binds= [false]]
+[connection signal="pressed" from="BookCanvas/HeritageTab" to="." method="_turn_page" binds= [false]]

@@ -27,6 +27,7 @@ const LETTERS := ["W", "A", "S", "D"]
 const LETTER_KEYS := [KEY_W, KEY_A, KEY_S, KEY_D]
 const ARROW_KEYS := [KEY_UP, KEY_LEFT, KEY_DOWN, KEY_RIGHT]
 const KEY_LABELS := ["W/↑", "A/←", "S/↓", "D/→"]
+const DRONE_ART := preload("res://assets/minigames/echoes/tanpura.png")
 const LANE_ART := ["Bansuri", "Sitar", "Tabla", "Tanpura"]
 const INK := Color("302735")
 const RULE := Color("a5815c")
@@ -99,6 +100,8 @@ var last_wrong_note := -1.0
 @onready var closing_note: Label = $BookCanvas/HowToPlay/ClosingNote
 @onready var canvas: Control = $BookCanvas
 @onready var lane_canvas: Control = $BookCanvas/LeftPage/PromptLane
+@onready var note_canvas: Control = $BookCanvas/LeftPage/PromptLane/NoteClip/Notes
+@onready var instruments: VBoxContainer = $BookCanvas/HowToPlay/Instruments
 @onready var timeline: AudioStreamPlayer = $Audio/Timeline
 @onready var lead: AudioStreamPlayer = $Audio/Lead
 @onready var status: Label = $BookCanvas/LeftPage/Status
@@ -429,7 +432,7 @@ func _set_round_focus(playing: bool) -> void:
 			if is_instance_valid(button): button.focus_mode = round_focus_modes[button]
 		round_focus_modes.clear()
 	$BookCanvas/HelpTab.disabled = playing
-	$BookCanvas/InstrumentsTab.disabled = playing
+	$BookCanvas/HeritageTab.disabled = playing
 
 func _input(event: InputEvent) -> void:
 	if event is InputEventJoypadMotion and _input_devices.accepts(event):
@@ -525,9 +528,11 @@ func _build_ui() -> void:
 	lane_canvas.size = Vector2(TRACK.size.x, TRACK.end.y + 55.0)
 	lane_canvas.clip_contents = true
 	lane_canvas.draw.connect(_draw_tracks)
-	for instrument in LANE_ART:
-		var artwork: TextureRect = guide.get_node(instrument + "/Artwork")
+	note_canvas.draw.connect(_draw_notes)
+	for instrument in INSTRUMENT_PAGES:
+		var artwork: TextureRect = instruments.get_node(instrument + "/Row/Artwork")
 		lane_art.append(artwork.texture)
+	lane_art.append(DRONE_ART)
 	feedback.hide()
 	pulse.draw.connect(_draw_pulse)
 	_update_guide()
@@ -535,7 +540,7 @@ func _build_ui() -> void:
 	primary.pressed.connect(_on_primary_pressed)
 	_build_success_prompt()
 	for instrument in INSTRUMENT_PAGES:
-		for child in $BookCanvas/RightPage.get_node(instrument).find_children("*", "Button", true, false):
+		for child in instruments.get_node(instrument).find_children("*", "Button", true, false):
 			if child is Button:
 				child.action_mode = BaseButton.ACTION_MODE_BUTTON_PRESS
 				child.pressed.connect(_play_instrument.bind(String(child.name).trim_suffix("Button").to_lower()))
@@ -625,7 +630,7 @@ func _turn_page(show_help: bool) -> void:
 	canvas.move_child(page_flip, spread.get_index() + 1)
 	$BookCanvas/LeftPage.hide()
 	guide.hide()
-	$BookCanvas/RightPage.hide()
+	$BookCanvas/HeritagePage.hide()
 
 	page_turn = create_tween()
 	var frames := OPENING.turn_frames(direction == "Flip Left")
@@ -652,7 +657,7 @@ func _show_help(show_help: bool, play_sound: bool = true) -> void:
 	_cancel_page_turn()
 	if play_sound and paper_audio.is_inside_tree() and guide.visible != show_help:
 		paper_audio.play()
-	$BookCanvas/RightPage.visible = not show_help
+	$BookCanvas/HeritagePage.visible = not show_help
 	$BookCanvas/HowToPlay.visible = show_help
 
 func _update_guide() -> void:
@@ -710,8 +715,7 @@ func _draw_tracks() -> void:
 		var key_dip := 0.0 if reduced_motion else press * 4.0
 		_center_text((_input_devices.rhythm_button(index) if _input_devices.controller_active else KEY_LABELS[index]), strike + Vector2(0, 26 + key_dip), 25, INK.lerp(GOLD, press))
 		_draw_lane_icon(index, center, flare, press)
-	if phase == Phase.PLAY:
-		_draw_notes()
+	note_canvas.queue_redraw()
 	for index in LETTERS.size():
 		var center := COLUMN * (index + 0.5)
 		var tint: Color = flash_color[index]
@@ -753,10 +757,11 @@ func _draw_flower(at: Vector2, radius: float, ink: Color) -> void:
 		_draw_petal(at, Vector2.from_angle(petal * TAU / 6.0), radius, ink)
 	lane_canvas.draw_circle(at, 1.7, GOLD, true, -1.0, true)
 
-func _draw_petal(at: Vector2, direction: Vector2, length: float, ink: Color) -> void:
+func _draw_petal(at: Vector2, direction: Vector2, length: float, ink: Color, target: Control = null) -> void:
 	var shoulder := at + direction * length * 0.51
 	var blade := direction.orthogonal() * length * 0.29
-	lane_canvas.draw_colored_polygon(PackedVector2Array([
+	var surface := target if target != null else lane_canvas
+	surface.draw_colored_polygon(PackedVector2Array([
 		at, shoulder + blade, at + direction * length, shoulder - blade,
 	]), ink)
 
@@ -773,6 +778,8 @@ func _draw_lane_icon(index: int, center: float, flare: float, press: float) -> v
 	lane_canvas.draw_texture_rect(art, Rect2(at - icon_size / 2.0, icon_size), false, Color.WHITE.lerp(Color("ffd783"), flare * 0.5))
 
 func _draw_notes() -> void:
+	if phase != Phase.PLAY:
+		return
 	var previous := track_cursor - 1
 	while previous >= 0:
 		var missed := notes[previous]
@@ -804,31 +811,31 @@ func _draw_notes() -> void:
 
 func _draw_hold_tail(x: float, y: float, duration: float) -> void:
 	var end := maxf(4.0, y - duration * note_speed)
-	lane_canvas.draw_line(Vector2(x, end), Vector2(x, y), Color(GOLD, 0.48), 7.0, true)
-	lane_canvas.draw_line(Vector2(x, end), Vector2(x, y), GOLD, 2.0, true)
+	note_canvas.draw_line(Vector2(x, end), Vector2(x, y), Color(GOLD, 0.48), 7.0, true)
+	note_canvas.draw_line(Vector2(x, end), Vector2(x, y), GOLD, 2.0, true)
 
 func _draw_music_tile(center: Vector2, beats: float, ink: Color = INK) -> void:
 	var tile := PackedVector2Array([
 		center + Vector2(-22, 0), center + Vector2(-14, -16), center + Vector2(14, -16),
 		center + Vector2(22, 0), center + Vector2(14, 16), center + Vector2(-14, 16),
 	])
-	lane_canvas.draw_colored_polygon(tile, Color(Color("ffe1a7"), ink.a))
+	note_canvas.draw_colored_polygon(tile, Color(Color("ffe1a7"), ink.a))
 	tile.append(tile[0])
-	lane_canvas.draw_polyline(tile, Color(GOLD, ink.a), 1.6, true)
+	note_canvas.draw_polyline(tile, Color(GOLD, ink.a), 1.6, true)
 	for side in [-1.0, 1.0]:
-		_draw_petal(center + Vector2(side * 13, 0), Vector2(side, 0), 4.5, Color(RED, ink.a))
+		_draw_petal(center + Vector2(side * 13, 0), Vector2(side, 0), 4.5, Color(RED, ink.a), note_canvas)
 	var head := center + Vector2(-4, 7)
-	lane_canvas.draw_set_transform(head, -0.35, Vector2(1.35, 1.0))
+	note_canvas.draw_set_transform(head, -0.35, Vector2(1.35, 1.0))
 	if beats >= 1.5:
-		lane_canvas.draw_circle(Vector2.ZERO, 5.5, ink, false, 2.5, true)
+		note_canvas.draw_circle(Vector2.ZERO, 5.5, ink, false, 2.5, true)
 	else:
-		lane_canvas.draw_circle(Vector2.ZERO, 5.5, ink, true, -1.0, true)
-	lane_canvas.draw_set_transform(Vector2.ZERO)
+		note_canvas.draw_circle(Vector2.ZERO, 5.5, ink, true, -1.0, true)
+	note_canvas.draw_set_transform(Vector2.ZERO)
 	var stem_bottom := head + Vector2(6, -1)
 	var stem_top := stem_bottom - Vector2(0, 20)
-	lane_canvas.draw_line(stem_bottom, stem_top, ink, 2.5, true)
+	note_canvas.draw_line(stem_bottom, stem_top, ink, 2.5, true)
 	if beats < 0.99:
-		lane_canvas.draw_polyline(PackedVector2Array([
+		note_canvas.draw_polyline(PackedVector2Array([
 			stem_top, stem_top + Vector2(7, 6), stem_top + Vector2(9, 12)
 		]), ink, 2.5, true)
 

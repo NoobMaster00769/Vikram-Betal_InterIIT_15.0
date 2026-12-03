@@ -34,16 +34,28 @@ func run():
  level._update_boat_prompt()
  level.boat_departed.connect(func(): pass)
  check(level.try_board_boat(), 'real boat interaction starts boarding')
+ var gate_spell: AudioStreamPlayer = level.exit_door.get_node("GateSpell")
+ var gate_stone: AudioStreamPlayer = level.exit_door.get_node("GateStone")
+ check(not gate_spell.playing and not gate_stone.playing, 'exit gate stays silent before opening')
+ var spell_started := false
+ var stone_started := false
  var observed := {}
  var unexpected_stop := false
  for i in 900:
   await physics_frame
   await process_frame
   observed[level.phase] = true
+  if level.phase == 'door_opening':
+   spell_started = spell_started or gate_spell.playing
+   stone_started = stone_started or gate_stone.playing
   if level.phase in ['boarding','sailing','disembarking','door_opening'] and not level.lake_ambience.playing:
    unexpected_stop = true
   if level.phase == 'departed': break
  check(observed.has('sailing') and observed.has('disembarking') and observed.has('door_opening'), 'real crossing reaches other shore and opens gate')
+ check(spell_started and stone_started, 'both gate sounds play during opening')
+ for sound in [gate_spell, gate_stone]:
+  var bus_index := AudioServer.get_bus_index(sound.bus)
+  check(bus_index >= 0 and (sound.bus == &"CombatEffects" or AudioServer.get_bus_send(bus_index) == &"CombatEffects"), 'gate sound reaches the shared effects mix')
  check(not unexpected_stop, 'lake continues throughout boarding crossing disembark and gate approach')
  check(level.door_opened and not level.lake_ambience.playing, 'entering far gate stops lake ambience')
  level._update_lake_ambience()

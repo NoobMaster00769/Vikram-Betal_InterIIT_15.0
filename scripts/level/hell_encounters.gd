@@ -188,6 +188,9 @@ func _setup_exit_door() -> void:
 	exit_door.stop()
 	exit_door.animation = "Open"
 	exit_door.frame = 0
+	var effects_bus := preload("res://scripts/combat_audio.gd").bus()
+	exit_door.get_node("GateSpell").bus = effects_bus
+	exit_door.get_node("GateStone").bus = effects_bus
 	atmosphere.add_door_glow(exit_door)
 
 func _process(delta: float) -> void:
@@ -596,9 +599,11 @@ func _open_exit_door() -> void:
 	atmosphere.brighten_door()
 	exit_door.speed_scale = 1
 	exit_door.play("Open")
+	exit_door.get_node("GateSpell").play()
 	player.sprite.play("Run")
 	var walking: Tween = create_tween()
 	walking.tween_property(player, "global_position", Vector2(exit_door.global_position.x, shore_position.y), 0.75)
+	walking.parallel().tween_callback(exit_door.get_node("GateStone").play).set_delay(0.12)
 	walking.tween_callback(func() -> void: player.sprite.play("Idle"))
 	await exit_door.animation_finished
 	if walking.is_running():

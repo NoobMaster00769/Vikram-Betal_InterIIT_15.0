@@ -2,6 +2,9 @@
 
 [ext_resource type="Texture2D" uid="uid://cfigc2vyj6u7l" path="res://assets/TileSets/Hell Tileset/Ancient Door.png" id="1_6vd10"]
 
+[ext_resource type="AudioStream" path="res://assets/audio/hell/exit_gate_spell.mp3" id="exit_spell"]
+[ext_resource type="AudioStream" path="res://assets/audio/hell/exit_gate_stone.mp3" id="exit_stone"]
+
 [sub_resource type="AtlasTexture" id="AtlasTexture_8gf8k"]
 atlas = ExtResource("1_6vd10")
 region = Rect2(0, 48, 64, 48)
@@ -350,3 +353,11 @@ animations = [{
 sprite_frames = SubResource("SpriteFrames_cxyel")
 animation = &"Open"
 frame_progress = 0.12218682
+
+[node name="GateSpell" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("exit_spell")
+volume_db = -9.0
+
+[node name="GateStone" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("exit_stone")
+volume_db = -13.0
