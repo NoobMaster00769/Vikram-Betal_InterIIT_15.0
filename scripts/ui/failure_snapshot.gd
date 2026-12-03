@@ -1,6 +1,7 @@
 extends RefCounted
 ## Coordinates here are in the viewport's canvas space until the image is read.
 const HUD_GROUP := &"failure_capture_exclusion"
+const LIVE_NOTICE_GROUP := &"failure_live_notice"
 
 class Frame extends RefCounted:
 	var texture: ImageTexture

@@ -16,8 +16,14 @@ func check(value: bool, description: String) -> void:
 func dismiss_dialogue() -> void:
 	while level.phase == "night_cycle":
 		await process_frame
-	await create_timer(0.7).timeout
+	while level.dialogue.continue_button.disabled:
+		await process_frame
 	level.dialogue.finish_verdict()
+	check(level.dialogue.scroll_sound.playing and level.dialogue.scroll_sound.stream == level.dialogue.SCROLL_CLOSE_SOUND, "Closing plays the shorter parchment cue")
+	if not level.dialogue._reduced_motion():
+		check(level.dialogue.visible and not level.dialogue.dialogue_padding.visible, "Scroll retracts with its text concealed")
+		await level.dialogue.verdict_finished
+	check(not level.dialogue.visible, "Dialogue hides when the scroll has retracted")
 	await process_frame
 
 func open_guardian() -> void:
@@ -35,15 +41,23 @@ func open_guardian() -> void:
 		var approach_side := 1.0 if level.active_index == 1 else -1.0
 		level.player.global_position = guardian_position + Vector2(65.0 * approach_side, 0)
 		level._physics_process(0.016)
+		await level.dialogue.entrance.finished
 		check(not level.dialogue.visible, "Returning to the Yamadūta dismisses the warning")
 		level.player.global_position = original_position
 		check(level.guardian_has_stunned[level.active_index] and level.player.control_enabled, "First stun enables later guardian interactions")
 	level.in_range = true
 	check(level.try_interact(), "Guardian accepts interaction")
 	check(paused and not level.player.control_enabled, "Dialogue pauses exploration")
-	await process_frame
-	await process_frame
 	var panel: Control = level.dialogue.dialogue_box
+	if not level.dialogue._reduced_motion():
+		check(level.dialogue.scroll_width == 0.0 and not level.dialogue.dialogue_padding.visible, "Dialogue enters rolled shut with its text concealed")
+		var entry: Tween = level.dialogue.entrance
+		await create_timer(0.5).timeout
+		check(level.dialogue.scroll_sound.playing and level.dialogue.scroll_sound.stream == level.dialogue.SCROLL_OPEN_SOUND, "Unrolling plays the opening parchment cue")
+		await entry.finished
+	check(level.dialogue.dialogue_padding.visible and level.dialogue.scroll_width > 0.0, "The opened scroll reveals the dialogue")
+	await process_frame
+	await process_frame
 	var title_rect: Rect2 = level.dialogue.speaker.get_global_rect()
 	var body_rect: Rect2 = level.dialogue.response.get_global_rect()
 	var continue_rect: Rect2 = level.dialogue.continue_button.get_global_rect()
@@ -122,6 +136,7 @@ func run() -> void:
 	check(level.dialogue.visible and not level.prompt.requested and not level.try_interact(), "Warning stays visible after recoil until the player approaches again")
 	level.player.position.x = 435
 	level._physics_process(0.016)
+	await level.dialogue.entrance.finished
 	check(not level.dialogue.visible and level.in_range and level.prompt.requested and level.prompt.caption.text == "Speak to Yamadūta", "Reapproaching dismisses the warning and restores the interaction prompt")
 	level.guardians[0].face_toward(550)
 	check(level.guardians[0].scale.x > 0, "Guardian turns toward player from either side")

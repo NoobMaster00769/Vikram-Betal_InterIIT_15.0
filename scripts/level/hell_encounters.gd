@@ -328,11 +328,12 @@ func _die_and_respawn(contact: Vector2 = Vector2.INF, splash_on_death: bool = tr
 		return
 	busy = true
 	phase = "death"
-	_dismiss_guardian_warning()
 	get_node("/root/InputDevices").pulse("death")
 	lava_contact_region = Rect2()
 	lava_contact_time = 0.0
 	death_count += 1
+	if guardian_warning_visible:
+		get_tree().create_timer(1.35, true, false, true).timeout.connect(_dismiss_death_warning.bind(death_count))
 	in_range = false
 	prompt.set_available(false)
 	attack_windup_left = 0
@@ -424,7 +425,12 @@ func _restore_hazard_checkpoint(old_material: Material, camera: Camera2D, camera
 	camera.reset_smoothing()
 	camera.force_update_scroll()
 
+func _dismiss_death_warning(attempt: int) -> void:
+	if phase == "death" and death_count == attempt:
+		_dismiss_guardian_warning()
+
 func _finish_hazard_retry(restore_physics: bool) -> void:
+	_dismiss_guardian_warning()
 	player.control_enabled = true
 	player.set_physics_process(restore_physics)
 	last_liquid_check = player.global_position
@@ -479,7 +485,7 @@ func _apply_guardian_hit() -> void:
 func _dismiss_guardian_warning() -> void:
 	if guardian_warning_visible:
 		guardian_warning_visible = false
-		dialogue.hide()
+		dialogue.dismiss_notice()
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("vikram_interact") and not event.is_echo() and try_interact():

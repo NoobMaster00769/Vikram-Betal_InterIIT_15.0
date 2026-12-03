@@ -267,7 +267,6 @@ func _prepare_question_panel(pause_game: bool = false) -> void:
 		question_panel = QUESTION.new()
 		ui.add_child(question_panel)
 		question_panel.answered.connect(_on_answer)
-		question_panel.add_to_group("failure_capture_exclusion")
 	if pause_game:
 		previous_pause = get_tree().paused
 		question_pause_owned = true

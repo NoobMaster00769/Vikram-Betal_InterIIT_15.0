@@ -199,6 +199,7 @@ func _show_page(frame: Snapshot.Frame, fallback: String) -> void:
 	_disconnect_capture()
 	_clear_candidate()
 	_held_frame = frame
+	_restore_live_notices()
 	_set_stage(Stage.HOLDING, fallback)
 	if not _death_started:
 		_start_death.call_deferred(active.id, active.attempt)
@@ -481,6 +482,13 @@ func _hide_hud() -> void:
 			_hidden.append(weakref(item))
 			item.hide()
 
+func _restore_live_notices() -> void:
+	for index in range(_hidden.size() - 1, -1, -1):
+		var item: Node = _hidden[index].get_ref()
+		if is_instance_valid(item) and item.is_inside_tree() and item.is_in_group(Snapshot.LIVE_NOTICE_GROUP):
+			_hidden.remove_at(index)
+			item.show()
+
 func _restore_hud() -> void:
 	for entry: WeakRef in _hidden:
 		var item: Node = entry.get_ref()
@@ -504,6 +512,8 @@ func _fade_hud(progress: float) -> void:
 			item.modulate.a = float(_hud_fades[entry]) * progress
 
 func _freeze_always_nodes(node: Node) -> void:
+	if node.is_in_group(Snapshot.LIVE_NOTICE_GROUP):
+		return
 	if node.process_mode in [Node.PROCESS_MODE_ALWAYS, Node.PROCESS_MODE_WHEN_PAUSED]:
 		_process_modes[weakref(node)] = node.process_mode
 		node.process_mode = Node.PROCESS_MODE_PAUSABLE

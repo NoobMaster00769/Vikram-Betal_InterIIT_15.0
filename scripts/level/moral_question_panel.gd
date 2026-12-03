@@ -1,11 +1,19 @@
 extends Control
 signal answered(choice: int)
 signal verdict_finished
+const SNAPSHOT = preload("res://scripts/ui/failure_snapshot.gd")
 const BOOK_OPENING = preload("res://scripts/minigames/book_opening.gd")
 const INK: Color = Color("302735")
 const MUTED: Color = Color("655143")
 const FONT: Font = preload("res://assets/menu/fonts/PixelifySans.ttf")
 const TITLE_FONT: Font = preload("res://assets/menu/fonts/GrenzeGotisch.ttf")
+const SCROLL_REST := Vector2(104, 756)
+const SCROLL_SIZE := Vector2(1060, 240)
+const SCROLL_RISE_TIME := 0.26
+const SCROLL_SETTLE_TIME := 0.07
+const SCROLL_PULL_TIME := 0.65
+const SCROLL_OPEN_SOUND = preload("res://assets/audio/book/dialogue_scroll_open.wav")
+const SCROLL_CLOSE_SOUND = preload("res://assets/audio/book/dialogue_scroll_close.wav")
 const PACK: String = "res://addons/Super Asset Bundle #2 - Adventure Time v1.5/"
 var buttons: Array[Button] = []
 var question: Label
@@ -13,12 +21,17 @@ var chapter: Label
 var note: Label
 var locked: bool = false
 var paper_sound: AudioStreamPlayer
+var scroll_sound: AudioStreamPlayer
 var select_sound: AudioStreamPlayer
 var entrance: Tween
 var book_art: TextureRect
 var page_content: Control
 var question_page: Control
 var dialogue_box: Control
+var scroll_art: Control
+var dialogue_padding: MarginContainer
+var scroll_width: float = 0.0
+var dialogue_revision: int = 0
 var response: Label
 var continue_button: Button
 var verdict_mode: bool = false
@@ -57,6 +70,12 @@ func _ready() -> void:
 	paper_sound.stream = preload("res://assets/menu/sounds/paper.wav")
 	paper_sound.volume_db = -8
 	add_child(paper_sound)
+	scroll_sound = AudioStreamPlayer.new()
+	scroll_sound.name = "DialogueScrollSound"
+	scroll_sound.stream = SCROLL_OPEN_SOUND
+	scroll_sound.volume_db = -13.0
+	scroll_sound.bus = preload("res://scripts/combat_audio.gd").bus()
+	add_child(scroll_sound)
 	select_sound = AudioStreamPlayer.new()
 	select_sound.stream = preload("res://assets/menu/sounds/select.wav")
 	select_sound.volume_db = -15
@@ -110,33 +129,33 @@ func _build_pages() -> void:
 	note.add_theme_color_override("font_color",Color("c9af85"))
 
 func _build_dialogue_box() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	add_to_group(SNAPSHOT.HUD_GROUP)
 	dialogue_box = Control.new()
 	dialogue_box.name = "BetalDialogueBox"
-	dialogue_box.position = Vector2(430,756)
-	dialogue_box.size = Vector2(1060,240)
+	dialogue_box.position = SCROLL_REST
+	dialogue_box.size = SCROLL_SIZE
+	dialogue_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(dialogue_box)
-	var paper: String = PACK+"Updated Paper Book/Sprites/Content/5 Holders/"
-	for index: int in range(3):
-		var bounds: Rect2 = [Rect2(0,0,36,240),Rect2(36,0,988,240),Rect2(1024,0,36,240)][index]
-		var piece: TextureRect = _image(dialogue_box,paper+str(19+index)+".png",bounds)
-		var cropped: AtlasTexture = AtlasTexture.new()
-		cropped.atlas = piece.texture
-		cropped.region = Rect2(0,4,32,23)
-		piece.texture = cropped
-	var padding: MarginContainer = MarginContainer.new()
-	padding.name = "DialoguePadding"
-	padding.size = dialogue_box.size
-	padding.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	scroll_art = Control.new()
+	scroll_art.name = "ScrollArt"
+	scroll_art.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	dialogue_box.add_child(scroll_art)
+	scroll_art.draw.connect(_draw_scroll)
+	dialogue_padding = MarginContainer.new()
+	dialogue_padding.name = "DialoguePadding"
+	dialogue_padding.size = SCROLL_SIZE
+	dialogue_padding.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	for side: String in ["left", "right"]:
-		padding.add_theme_constant_override("margin_" + side, 36)
-	padding.add_theme_constant_override("margin_top", 28)
-	padding.add_theme_constant_override("margin_bottom", 40)
-	dialogue_box.add_child(padding)
+		dialogue_padding.add_theme_constant_override("margin_" + side, 56)
+	dialogue_padding.add_theme_constant_override("margin_top", 28)
+	dialogue_padding.add_theme_constant_override("margin_bottom", 40)
+	dialogue_box.add_child(dialogue_padding)
 	var column: VBoxContainer = VBoxContainer.new()
 	column.name = "DialogueContent"
 	column.add_theme_constant_override("separation", 8)
 	column.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	padding.add_child(column)
+	dialogue_padding.add_child(column)
 	speaker = _label("Betal", Rect2(), 32, true)
 	speaker.reparent(column, false)
 	speaker.custom_minimum_size.y = 40
@@ -167,6 +186,117 @@ func _build_dialogue_box() -> void:
 	continue_button.pressed.connect(finish_verdict)
 	footer.add_child(continue_button)
 	dialogue_box.hide()
+
+func _draw_scroll() -> void:
+	var left := 18.0
+	var right := left + scroll_width
+	if scroll_width > 0.0:
+		scroll_art.draw_rect(Rect2(left, 16, scroll_width, 208), Color("805030"))
+		scroll_art.draw_rect(Rect2(left, 20, scroll_width, 200), Color("edbf8d"))
+		var stitch := Color("aa754b")
+		for y: float in [25.0, 215.0]:
+			scroll_art.draw_line(Vector2(left, y - 5), Vector2(right, y - 5), Color("d4a370"), 2.0)
+			scroll_art.draw_line(Vector2(left, y + 5), Vector2(right, y + 5), Color("d4a370"), 2.0)
+			var rim_y := y - 9.0 if y < 100.0 else y + 9.0
+			scroll_art.draw_rect(Rect2(left, rim_y - 4, scroll_width, 8), Color("815034"))
+			scroll_art.draw_rect(Rect2(left, rim_y - 3, scroll_width, 5), Color("c68b48"))
+			scroll_art.draw_rect(Rect2(left, rim_y - 2, scroll_width, 2), Color("f0cb80"))
+			for x: int in range(36, floori(right - 10.0), 16):
+				var at := Vector2(x, y)
+				_scroll_stitch(at, Vector2(6, 3), stitch)
+				_scroll_stitch(at + Vector2(8, 0), Vector2(2, 2), Color("f7d8a5"))
+		if scroll_width > 84.0:
+			for x: float in [left + 13.0, right - 13.0]:
+				for y: float in [40.0, 200.0]:
+					_scroll_flower(Vector2(x, y), stitch, Color("f0cd93"))
+		_draw_scroll_roller(right)
+	_draw_scroll_roller(left)
+
+func _draw_scroll_roller(center: float) -> void:
+	scroll_art.draw_rect(Rect2(center - 14, 10, 28, 220), Color("422a25"))
+	scroll_art.draw_rect(Rect2(center - 11, 10, 22, 220), Color("865132"))
+	scroll_art.draw_rect(Rect2(center - 7, 10, 8, 220), Color("a67140"))
+	scroll_art.draw_rect(Rect2(center - 5, 10, 3, 220), Color("c69055"))
+	scroll_art.draw_line(Vector2(center, 22), Vector2(center, 219), Color("70412d"), 2.0)
+	for y: int in range(36, 219, 28):
+		_scroll_flower(Vector2(center, y), Color("d6a05d"), Color("f1c781"))
+	for y: float in [13.0, 227.0]:
+		var cap := Vector2(center, y)
+		scroll_art.draw_colored_polygon(PackedVector2Array([
+			cap + Vector2(-12, -10), cap + Vector2(12, -10),
+			cap + Vector2(19, -6), cap + Vector2(21, 0),
+			cap + Vector2(19, 6), cap + Vector2(12, 10),
+			cap + Vector2(-12, 10), cap + Vector2(-19, 6),
+			cap + Vector2(-21, 0), cap + Vector2(-19, -6),
+		]), Color("513226"))
+		scroll_art.draw_rect(Rect2(center - 17, y - 6, 34, 11), Color("ad713b"))
+		scroll_art.draw_rect(Rect2(center - 19, y - 3, 38, 5), Color("d19a50"))
+		scroll_art.draw_rect(Rect2(center - 14, y - 5, 25, 2), Color("f4d48e"))
+
+func _scroll_stitch(at: Vector2, radius: Vector2, thread: Color) -> void:
+	scroll_art.draw_colored_polygon(PackedVector2Array([
+		at - Vector2(radius.x, 0), at - Vector2(0, radius.y),
+		at + Vector2(radius.x, 0), at + Vector2(0, radius.y),
+	]), thread)
+
+func _scroll_flower(at: Vector2, thread: Color, highlight: Color) -> void:
+	for side: float in [-1.0, 1.0]:
+		_scroll_stitch(at + Vector2(side * 4, 0), Vector2(4, 2), thread)
+		_scroll_stitch(at + Vector2(0, side * 5), Vector2(2, 4), thread)
+	_scroll_stitch(at, Vector2(2, 2), highlight)
+
+func _set_scroll_width(width: float) -> void:
+	scroll_width = width
+	scroll_art.queue_redraw()
+
+func _open_dialogue_scroll() -> void:
+	scroll_sound.stop()
+	var open_width := SCROLL_SIZE.x - 36.0
+	if _reduced_motion():
+		dialogue_box.position = SCROLL_REST
+		_set_scroll_width(open_width)
+		_play_scroll_sound(SCROLL_OPEN_SOUND, -13.0)
+		dialogue_padding.show()
+		return
+	dialogue_padding.hide()
+	dialogue_box.position = Vector2(SCROLL_REST.x, _scroll_exit_y())
+	_set_scroll_width(0.0)
+	entrance = _scroll_tween()
+	entrance.tween_property(dialogue_box, "position:y", SCROLL_REST.y, SCROLL_RISE_TIME).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	entrance.tween_interval(SCROLL_SETTLE_TIME)
+	entrance.tween_callback(_play_scroll_sound.bind(SCROLL_OPEN_SOUND, -13.0))
+	entrance.tween_method(_set_scroll_width, 0.0, open_width, SCROLL_PULL_TIME).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	entrance.tween_callback(dialogue_padding.show)
+
+func _play_scroll_sound(clip: AudioStream, gain: float) -> void:
+	scroll_sound.stream = clip
+	scroll_sound.volume_db = gain
+	scroll_sound.play()
+
+func _scroll_tween() -> Tween:
+	return create_tween().set_pause_mode(Tween.TWEEN_PAUSE_PROCESS).set_ignore_time_scale(true)
+
+func _scroll_exit_y() -> float:
+	return maxf(size.y, get_viewport_rect().size.y) + 8.0
+
+func _close_dialogue_scroll(on_closed: Callable) -> void:
+	if entrance != null:
+		entrance.kill()
+	dialogue_padding.hide()
+	_play_scroll_sound(SCROLL_CLOSE_SOUND, -16.0)
+	if _reduced_motion():
+		on_closed.call()
+		return
+	entrance = _scroll_tween()
+	if scroll_width > 0.0:
+		var rewind_time := 0.36 * scroll_width / (SCROLL_SIZE.x - 36.0)
+		entrance.tween_method(_set_scroll_width, scroll_width, 0.0, rewind_time).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	entrance.tween_property(dialogue_box, "position:y", _scroll_exit_y(), 0.22).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	entrance.tween_callback(on_closed)
+
+func dismiss_notice() -> void:
+	if visible and dialogue_box.visible and not verdict_mode:
+		_close_dialogue_scroll(hide)
 
 func _label(value: String, bounds: Rect2, font_size: int, heading: bool = false) -> Label:
 	var label: Label = Label.new()
@@ -206,6 +336,9 @@ func _ornament(at: Vector2, width: float) -> void:
 	)
 
 func present(story: Dictionary, retry: bool = false) -> void:
+	if is_in_group(SNAPSHOT.LIVE_NOTICE_GROUP):
+		remove_from_group(SNAPSHOT.LIVE_NOTICE_GROUP)
+	dialogue_revision += 1
 	verdict_mode = false
 	dialogue_box.hide()
 	question_page.show()
@@ -261,19 +394,21 @@ func present_verdict(story: Dictionary, correct: bool) -> void:
 	present_dialogue("Betal", str(story.correct_response if correct else story.wrong_response))
 
 func _show_dialogue(speaker_name: String, message: String) -> void:
+	dialogue_revision += 1
 	if entrance != null: entrance.kill()
 	modulate.a = 1
 	show()
 	speaker.text = speaker_name
-	paper_sound.play()
 	question_page.hide()
 	dialogue_box.show()
 	for button: Button in buttons:
 		button.hide()
 	response.text = message
 	response.show()
+	_open_dialogue_scroll()
 
 func present_notice(speaker_name: String, message: String) -> void:
+	add_to_group(SNAPSHOT.LIVE_NOTICE_GROUP)
 	_show_dialogue(speaker_name, message)
 	verdict_mode = false
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -281,7 +416,10 @@ func present_notice(speaker_name: String, message: String) -> void:
 	continue_button.disabled = true
 
 func present_dialogue(speaker_name: String, message: String, auto_continue_seconds: float = 0.0) -> void:
+	if is_in_group(SNAPSHOT.LIVE_NOTICE_GROUP):
+		remove_from_group(SNAPSHOT.LIVE_NOTICE_GROUP)
 	_show_dialogue(speaker_name, message)
+	var revision := dialogue_revision
 	verdict_mode = true
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	continue_button.visible = auto_continue_seconds <= 0.0
@@ -290,14 +428,15 @@ func present_dialogue(speaker_name: String, message: String, auto_continue_secon
 	note.text = "Read Betal’s words, then continue."
 	if auto_continue_seconds > 0.0:
 		note.text = ""
-		await get_tree().create_timer(auto_continue_seconds, false).timeout
-		if verdict_mode and visible:
+		await get_tree().create_timer(auto_continue_seconds, false, false, true).timeout
+		if revision == dialogue_revision and verdict_mode and visible:
 			continue_button.disabled = false
 			finish_verdict()
 		return
 	# Do not let the answer's click or held Enter dismiss the response.
-	await get_tree().create_timer(.6).timeout
-	if not verdict_mode or not visible:
+	var ready_delay := 0.6 if _reduced_motion() else SCROLL_RISE_TIME + SCROLL_SETTLE_TIME + SCROLL_PULL_TIME
+	await get_tree().create_timer(ready_delay, true, false, true).timeout
+	if revision != dialogue_revision or not verdict_mode or not visible:
 		return
 	continue_button.disabled = false
 	continue_button.grab_focus()
@@ -308,14 +447,16 @@ func finish_verdict() -> void:
 		return
 	verdict_mode = false
 	continue_button.disabled = true
-	paper_sound.play()
+	_close_dialogue_scroll(_finish_dialogue_close)
+
+func _finish_dialogue_close() -> void:
 	hide()
 	verdict_finished.emit()
 
 func _unhandled_key_input(event: InputEvent) -> void:
 	if visible and event is InputEventKey and event.pressed and not event.echo:
 		if event.keycode in [KEY_1,KEY_2]:
-			if not verdict_mode:
+			if question_page.visible:
 				choose(event.keycode-KEY_1)
 			get_viewport().set_input_as_handled()
 

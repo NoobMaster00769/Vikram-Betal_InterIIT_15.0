@@ -18,7 +18,7 @@ func _process(_delta: float) -> void:
 
 func _update_playback() -> void:
 	var level := get_parent()
-	var suspended: bool = get_tree().paused or not level.is_visible_in_tree() or _level_suspended()
+	var suspended: bool = _pause_suspends_music() or not level.is_visible_in_tree() or _level_suspended()
 	var tutorial: Control = level.get("tutorial")
 	if is_instance_valid(tutorial) and tutorial.is_visible_in_tree():
 		suspended = true
@@ -26,10 +26,16 @@ func _update_playback() -> void:
 		if game is Control and game.is_visible_in_tree():
 			suspended = true
 			break
+	_apply_suspension(suspended)
+
+func _apply_suspension(suspended: bool) -> void:
 	# Clear pause before starting a voice. Never start inside a paused overlay.
 	stream_paused = suspended
 	if not suspended and not playing:
 		play()
+
+func _pause_suspends_music() -> bool:
+	return get_tree().paused
 
 func _level_suspended() -> bool:
 	return false

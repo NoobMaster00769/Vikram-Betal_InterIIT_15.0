@@ -652,11 +652,6 @@ theme_override_styles/disabled = SubResource("StyleBoxFlat_f14e1")
 theme_override_styles/focus = SubResource("StyleBoxFlat_ylb30")
 text = "Pa"
 
-[node name="SitarRule" type="HSeparator" parent="BookCanvas/HowToPlay/Instruments" unique_id=1545023521]
-layout_mode = 2
-mouse_filter = 2
-theme_override_styles/separator = SubResource("StyleBoxLine_InstrumentRule")
-
 [node name="Tabla" type="VBoxContainer" parent="BookCanvas/HowToPlay/Instruments" unique_id=499356737]
 layout_mode = 2
 mouse_filter = 2
