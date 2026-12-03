@@ -52,12 +52,22 @@ func _run() -> void:
 	check(splash.title_card.modulate.a > 0.95 and splash.experience_card.modulate.a > 0.95, "Title and device recommendation have a readable hold")
 	splash._sample(6.8)
 	check(splash.book_rig.visible and splash.book_rig.cover.visible and not splash.experience_card.modulate.a > 0.01, "The closed cover has its own hold after the device recommendation")
+	splash._sample(9.18)
+	var back_page: SubViewport = splash.book_rig.page_viewports[0]
+	check(splash.book_rig.left_paper.texture == back_page.get_texture()
+		and str(back_page.get_meta("story_art")).contains("finale/d_vikram_weary"),
+		"The backward page turn exposes Vikram's victory first")
 	splash._sample(9.95)
 	var airborne := 0
 	for sheet: MeshInstance2D in splash.book_rig.sheets:
 		airborne += int(sheet.visible)
 	check(airborne >= 3, "Several illustrated leaves are airborne during the fast riffle")
 	check(splash.book_rig.left_paper.texture != splash.book_rig.left_texture and splash.book_rig.right_paper.texture != splash.book_rig.right_texture, "Both exposed stationary pages carry story illustrations")
+	splash._sample(11.15)
+	var last_story: SubViewport = splash.book_rig.page_viewports[31]
+	check(splash.book_rig.right_paper.texture == last_story.get_texture()
+		and str(last_story.get_meta("story_art")).contains("s06c_yama_buffalo"),
+		"Yamraj is the last story illustration before the menu")
 	splash._sample(11.36)
 	check(splash.book_rig.position.is_equal_approx(Vector2.ZERO) and splash.book_rig.scale.is_equal_approx(Vector2.ONE), "The book lands exactly on the authored menu geometry")
 	check(menu.page.visible and menu.page.modulate.a == 1.0, "The final printed menu becomes the identical live menu without losing its ink")

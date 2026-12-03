@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1100" height="868" viewBox="0 0 550 434">
+ <defs>
+  <g id="petal" stroke-linecap="round" stroke-linejoin="round">
+   <path d="M-16 -2 C-10 -4 -4 -9 0 -23 C4 -9 10 -4 16 -2 C11 -2 6 1 0 1 C-6 1 -11 -2 -16 -2Z" fill="#d6ac61" fill-opacity=".24" stroke="#69401f" stroke-width="1.25"/>
+   <path d="M-11 -2 Q-3 -5 0 -17 Q3 -5 11 -2 M0 -15 Q-1 -7 0 -4" fill="none" stroke="#edc779" stroke-width="1.3"/>
+   <circle cx="0" cy="-2" r="1.75" fill="#9d6b2f"/>
+   <circle cx="17.5" cy="-1" r="1.35" fill="#b98944"/>
+  </g>
+  <g id="corner" stroke-linecap="round" stroke-linejoin="round">
+   <path d="M0 5 C-10 4 -14 -7 -10 -21 C-1 -18 8 -10 6 2 C12 -6 18 -4 22 -8 C21 2 13 9 0 5Z" fill="#c39750" fill-opacity=".55" stroke="#69401f" stroke-width="1.25"/>
+   <path d="M-8 -17 Q-4 -5 2 3 Q11 5 18 -4" fill="none" stroke="#f0cd88" stroke-width="1.4"/>
+   <circle cx="1" cy="3" r="2" fill="#9d6b2f"/>
+  </g>
+ </defs>
+  <use xlink:href="#petal" transform="translate(64 40)"/>
+  <use xlink:href="#petal" transform="translate(99 40)"/>
+  <use xlink:href="#petal" transform="translate(134 40)"/>
+  <use xlink:href="#petal" transform="translate(169 40)"/>
+  <use xlink:href="#petal" transform="translate(204 40)"/>
+  <use xlink:href="#petal" transform="translate(239 40)"/>
+  <use xlink:href="#petal" transform="translate(274 40)"/>
+  <use xlink:href="#petal" transform="translate(309 40)"/>
+  <use xlink:href="#petal" transform="translate(344 40)"/>
+  <use xlink:href="#petal" transform="translate(379 40)"/>
+  <use xlink:href="#petal" transform="translate(414 40)"/>
+  <use xlink:href="#petal" transform="translate(449 40)"/>
+  <use xlink:href="#petal" transform="translate(484 40)"/>
+  <use xlink:href="#petal" transform="translate(64 394) rotate(180)"/>
+  <use xlink:href="#petal" transform="translate(99 394) rotate(180)"/>
+  <use xlink:href="#petal" transform="translate(134 394) rotate(180)"/>
+  <use xlink:href="#petal" transform="translate(169 394) rotate(180)"/>
+  <use xlink:href="#petal" transform="translate(204 394) rotate(180)"/>
+  <use xlink:href="#petal" transform="translate(239 394) rotate(180)"/>
+  <use xlink:href="#petal" transform="translate(274 394) rotate(180)"/>
+  <use xlink:href="#petal" transform="translate(309 394) rotate(180)"/>
+  <use xlink:href="#petal" transform="translate(344 394) rotate(180)"/>
+  <use xlink:href="#petal" transform="translate(379 394) rotate(180)"/>
+  <use xlink:href="#petal" transform="translate(414 394) rotate(180)"/>
+  <use xlink:href="#petal" transform="translate(449 394) rotate(180)"/>
+  <use xlink:href="#petal" transform="translate(484 394) rotate(180)"/>
+  <use xlink:href="#petal" transform="translate(40 77) rotate(-90)"/>
+  <use xlink:href="#petal" transform="translate(40 112) rotate(-90)"/>
+  <use xlink:href="#petal" transform="translate(40 147) rotate(-90)"/>
+  <use xlink:href="#petal" transform="translate(40 182) rotate(-90)"/>
+  <use xlink:href="#petal" transform="translate(40 217) rotate(-90)"/>
+  <use xlink:href="#petal" transform="translate(40 252) rotate(-90)"/>
+  <use xlink:href="#petal" transform="translate(40 287) rotate(-90)"/>
+  <use xlink:href="#petal" transform="translate(40 322) rotate(-90)"/>
+  <use xlink:href="#petal" transform="translate(40 357) rotate(-90)"/>
+  <use xlink:href="#petal" transform="translate(510 77) rotate(90)"/>
+  <use xlink:href="#petal" transform="translate(510 112) rotate(90)"/>
+  <use xlink:href="#petal" transform="translate(510 147) rotate(90)"/>
+  <use xlink:href="#petal" transform="translate(510 182) rotate(90)"/>
+  <use xlink:href="#petal" transform="translate(510 217) rotate(90)"/>
+  <use xlink:href="#petal" transform="translate(510 252) rotate(90)"/>
+  <use xlink:href="#petal" transform="translate(510 287) rotate(90)"/>
+  <use xlink:href="#petal" transform="translate(510 322) rotate(90)"/>
+  <use xlink:href="#petal" transform="translate(510 357) rotate(90)"/>
+  <use xlink:href="#corner" transform="translate(42 42) rotate(-18)"/>
+  <use xlink:href="#corner" transform="translate(508 42) scale(-1 1) rotate(-18)"/>
+  <use xlink:href="#corner" transform="translate(42 392) scale(1 -1) rotate(-18)"/>
+  <use xlink:href="#corner" transform="translate(508 392) scale(-1 -1) rotate(-18)"/>
+</svg>

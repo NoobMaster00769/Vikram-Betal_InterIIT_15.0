@@ -3,6 +3,8 @@ extends CanvasLayer
 const NAVIGATION := preload("res://scripts/menu/journey_navigation.gd")
 const MENU_PATH := NAVIGATION.MENU_PATH
 const BOOK := preload(MENU_PATH)
+const DEBUG_BOSS_ARENA := "res://scenes/levels/JungleBossTest.tscn"
+const DEBUG_BOSS_SHORTCUT := &"debug_boss_arena"
 const PLAYABLE := [
 	"res://vikram_main_level.tscn", "res://Levels/vikram_main_level.tscn",
 	"res://Levels/Castle_Level.tscn", "res://Levels/desert_level.tscn",
@@ -21,6 +23,17 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	layer = 90
 	add_child(return_sound)
+	set_process(OS.is_debug_build())
+	if OS.is_debug_build():
+		InputMap.add_action(DEBUG_BOSS_SHORTCUT)
+		var key := InputEventKey.new()
+		key.keycode = KEY_F3
+		InputMap.action_add_event(DEBUG_BOSS_SHORTCUT, key)
+
+func _process(_delta: float) -> void:
+	# Modal overlays can consume key events before they reach this autoload.
+	if Input.is_action_just_pressed(DEBUG_BOSS_SHORTCUT, true):
+		_open_debug_boss.call_deferred()
 
 func _input(event: InputEvent) -> void:
 	if FailureController.owns_gameplay() or is_instance_valid(menu) or not (event.is_action_pressed("pause_game") or (event is InputEventKey and event.is_action_pressed("ui_cancel"))) or event.is_echo():
@@ -30,6 +43,14 @@ func _input(event: InputEvent) -> void:
 			get_viewport().set_input_as_handled()
 			open(game)
 			return
+
+func _open_debug_boss() -> void:
+	var result := NAVIGATION.change_journey(get_tree(), DEBUG_BOSS_ARENA)
+	if result != OK:
+		push_error("Could not open the debug boss arena: " + error_string(result))
+		return
+	resume()
+	get_tree().paused = false
 
 func _unhandled_input(event: InputEvent) -> void:
 	if FailureController.owns_gameplay() or is_instance_valid(menu) or not (event.is_action_pressed("pause_game") or (event is InputEventKey and event.is_action_pressed("ui_cancel"))) or event.is_echo():

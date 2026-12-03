@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1792" height="1440" viewBox="0 0 896 720">
+ <defs>
+  <g id="rosette" stroke-linejoin="round">
+   <path d="M0 -10 C2 -6 4 -5 7 -7 C6 -3 7 -2 10 0 C7 2 6 3 7 7 C4 5 2 6 0 10 C-2 6 -4 5 -7 7 C-6 3 -7 2 -10 0 C-7 -2 -6 -3 -7 -7 C-4 -5 -2 -6 0 -10Z" fill="#bf8c44" fill-opacity=".3" stroke="#79502d" stroke-width=".75"/>
+   <path d="M0 -7 Q2 -2 6 0 Q2 2 0 7 Q-2 2 -6 0 Q-2 -2 0 -7Z" fill="none" stroke="#e5bc78" stroke-width=".8"/>
+   <circle r="1.5" fill="#87572c"/>
+  </g>
+  <g id="sprig" stroke-linecap="round" stroke-linejoin="round">
+   <path d="M0 0 C15 -11 26 -8 39 -2 C49 3 60 0 67 -5 M13 -6 C21 -1 18 6 13 6 C9 6 8 2 11 1 M38 -2 C44 -7 52 -8 58 -6" fill="none" stroke="#845933" stroke-width=".85"/>
+   <path d="M5 -3 C8 -10 12 -14 21 -13 C17 -7 13 -5 5 -3Z M23 -6 C29 -4 34 0 30 5 C28 8 22 7 23 2 C25 3 27 2 26 0Z M33 -5 C36 -10 44 -13 49 -10 C44 -6 39 -5 33 -5Z M47 0 Q55 7 61 2 Q56 -1 47 0Z" fill="#b17d39" fill-opacity=".55" stroke="#986330" stroke-width=".55"/>
+   <path d="M6 -4 Q13 -10 18 -11 M35 -6 Q43 -10 46 -10 M49 1 Q55 4 58 3" fill="none" stroke="#f2cb83" stroke-opacity=".9" stroke-width=".7"/>
+   <circle cx="70" cy="-6" r="1" fill="#b8894b"/>
+  </g>
+  <g id="leaf">
+   <g transform="translate(146 205) scale(0.60 0.60)">
+    <use xlink:href="#rosette"/>
+    <use xlink:href="#sprig" transform="translate(6 2)"/>
+    <use xlink:href="#sprig" transform="translate(0 6) rotate(90)"/>
+   </g>
+   <g transform="translate(420 205) scale(-0.60 0.60)">
+    <use xlink:href="#rosette"/>
+    <use xlink:href="#sprig" transform="translate(6 2)"/>
+    <use xlink:href="#sprig" transform="translate(0 6) rotate(90)"/>
+   </g>
+   <g transform="translate(146 549) scale(0.60 -0.60)">
+    <use xlink:href="#rosette"/>
+    <use xlink:href="#sprig" transform="translate(6 2)"/>
+    <use xlink:href="#sprig" transform="translate(0 6) rotate(90)"/>
+   </g>
+   <g transform="translate(420 549) scale(-0.60 -0.60)">
+    <use xlink:href="#rosette"/>
+    <use xlink:href="#sprig" transform="translate(6 2)"/>
+    <use xlink:href="#sprig" transform="translate(0 6) rotate(90)"/>
+   </g>
+  </g>
+ </defs>
+ <use xlink:href="#leaf"/>
+ <use xlink:href="#leaf" transform="translate(330 0)"/>
+</svg>

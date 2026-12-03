@@ -439,9 +439,11 @@ func _input(event: InputEvent) -> void:
 	if OS.is_debug_build() and event is InputEventKey and event.pressed and not event.echo:
 		var key: int = event.keycode
 		if key == KEY_F3 and not event.shift_pressed:
-			anchors_visible = not anchors_visible
-			markers.visible = anchors_visible
-			get_viewport().set_input_as_handled()
+			# Bare F3 is reserved for the global boss shortcut.
+			if event.ctrl_pressed:
+				anchors_visible = not anchors_visible
+				markers.visible = anchors_visible
+				get_viewport().set_input_as_handled()
 			return
 		if key >= KEY_F1 and key <= KEY_F8:
 			var target: int = key - KEY_F1

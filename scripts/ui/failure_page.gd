@@ -10,6 +10,7 @@ const GENERIC := {"title": "The Tale Pauses", "message": "Take a breath. The sto
 const PAGE_SIZE := Vector2(1920, 1080)
 const BOOK_OPENING := preload("res://scripts/minigames/book_opening.gd")
 const OPEN_FRAMES := BOOK_OPENING.FRAMES
+const STOCK_OPEN_BOOK := preload("res://addons/Super Asset Bundle #2 - Adventure Time v1.5/Updated Paper Book/Sprites/Inventory Book/Book Open and Close/Style 2/Open/4.png")
 const PAPER_SOUND := preload("res://assets/menu/sounds/paper.wav")
 const OPEN_DURATION := 0.40
 const STORY_TURN_DURATION := 0.68
@@ -22,6 +23,8 @@ const DISSOLVE_DURATION := 0.16
 const COVER_OVERSCAN := 1.015
 const CAMERA_APPROACH := 1.12
 const BOOK_PULLBACK := 0.92
+
+static var _plain_failure_frames: Dictionary[int, Texture2D] = {}
 
 var retry_phase := RetryPhase.NONE
 var retry_progress := 0.0
@@ -36,12 +39,14 @@ var _zoom_progress := 0.0
 var _phase_time := 0.0
 var _initial_drawing := 1.0
 var _spawn_preview := false
+var _story_ornaments := false
 @onready var view: Control = $View
 @onready var canvas: Control = $View/Canvas
 @onready var book: TextureRect = $View/Canvas/Book
 @onready var tome_cover: TextureRect = $View/Canvas/TomeCover
 @onready var art: Control = $View/Canvas/Art
 @onready var border: Panel = $View/Canvas/Art/Frame
+@onready var page_ornament: TextureRect = $View/Canvas/Book/PageOrnament
 @onready var reveal: Control = $View/Canvas/Art/Illustration
 @onready var title: Label = $View/Canvas/Title
 @onready var message: Label = $View/Canvas/Message
@@ -57,6 +62,9 @@ func _ready() -> void:
 
 func present(message_id: StringName, snapshot: Snapshot.Frame, reduced_motion: bool, use_ink: bool) -> void:
 	_reduced_motion = reduced_motion
+	border.self_modulate.a = 0.0
+	border.get_node("Inner").hide()
+	border.get_node("PortraitOrnament").show()
 	var copy: Dictionary = _messages.get(str(message_id), _messages.get("generic", GENERIC))
 	title.text = copy.get("title", GENERIC.title)
 	message.text = copy.get("message", GENERIC.message)
@@ -76,6 +84,7 @@ func present(message_id: StringName, snapshot: Snapshot.Frame, reduced_motion: b
 		_sequence.tween_method(_set_camera_push, 1.0, 0.0, 0.52).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 
 func play_story_opening(crop: Rect2, subject: Vector2, reduced_motion: bool) -> void:
+	_story_ornaments = true
 	_set_content_visible(false, false)
 	if reduced_motion:
 		_fold_story_book(1.0)
@@ -110,6 +119,7 @@ func play_story_opening(crop: Rect2, subject: Vector2, reduced_motion: bool) -> 
 		await get_tree().process_frame
 
 func play_story_closing(photo: Snapshot.Frame, reduced_motion: bool) -> void:
+	_story_ornaments = true
 	_fold_story_book(1.0)
 	_set_content_visible(false, photo != null)
 	if photo != null:
@@ -144,7 +154,9 @@ func _fold_story_book(progress: float) -> void:
 	book.visible = paper_visible > 0.0
 	book.modulate.a = paper_visible
 	var page_angle := clampf(inverse_lerp(0.24, 1.0, progress), 0.0, 1.0)
-	book.texture = OPEN_FRAMES[mini(int(page_angle * OPEN_FRAMES.size()), OPEN_FRAMES.size() - 1)]
+	book.texture = _failure_book_texture(mini(int(page_angle * OPEN_FRAMES.size()), OPEN_FRAMES.size() - 1))
+	page_ornament.visible = _story_ornaments and page_angle >= 0.75
+	page_ornament.modulate.a = smoothstep(0.75, 0.95, page_angle)
 
 func _play_paper() -> void:
 	var sound := AudioStreamPlayer.new()
@@ -155,8 +167,21 @@ func _play_paper() -> void:
 	sound.play()
 
 func _open_frame(progress: float) -> void:
-	book.texture = OPEN_FRAMES[mini(int(progress * OPEN_FRAMES.size()), OPEN_FRAMES.size() - 1)]
+	var frame_index := mini(int(progress * OPEN_FRAMES.size()), OPEN_FRAMES.size() - 1)
+	book.texture = _failure_book_texture(frame_index)
 	$Backdrop.modulate.a = smoothstep(0.0, 1.0, progress)
+
+static func _failure_book_texture(frame_index: int) -> Texture2D:
+	if frame_index < OPEN_FRAMES.size() - 1:
+		return OPEN_FRAMES[frame_index]
+	if not _plain_failure_frames.has(frame_index):
+		# Keep the fully open plate plain so Retry can fade the ornament separately.
+		var paper := STOCK_OPEN_BOOK.get_image()
+		var parchment := Color("eebd8a")
+		paper.fill_rect(Rect2i(136, 192, 295, 367), parchment)
+		paper.fill_rect(Rect2i(465, 192, 295, 367), parchment)
+		_plain_failure_frames[frame_index] = ImageTexture.create_from_image(paper)
+	return _plain_failure_frames[frame_index]
 
 func _open_contents(snapshot: Snapshot.Frame, reduced_motion: bool, use_ink: bool) -> void:
 	_open_frame(1.0)
@@ -167,6 +192,7 @@ func _open_contents(snapshot: Snapshot.Frame, reduced_motion: bool, use_ink: boo
 	opened.emit()
 
 func _set_content_visible(show_copy: bool, show_art: bool) -> void:
+	page_ornament.visible = show_copy or (_story_ornaments and book.visible)
 	title.visible = show_copy
 	message.visible = show_copy
 	retry.visible = show_copy
@@ -234,6 +260,7 @@ func _advance_zoom(delta: float, limit: float) -> void:
 		item.modulate.a = copy_alpha
 	_zoom_progress = smoothstep(0.0, ZOOM_DURATION, _zoom_time)
 	_fit_page()
+	page_ornament.modulate.a = 1.0 - smoothstep(0.12, FOCUS_SWITCH, _zoom_time)
 	border.modulate.a = 1.0 - smoothstep(FOCUS_SWITCH, ZOOM_DURATION, _zoom_time)
 	reveal.finish_for_retry(minf(_zoom_time / 0.18, 1.0), _initial_drawing)
 
@@ -255,7 +282,7 @@ func advance_dissolve(delta: float) -> float:
 	return progress
 
 func show_recovery_error() -> void:
-	title.text = "The Tale Couldn’t Resume"
+	title.text = "The Tale Couldnâ€™t Resume"
 	message.text = "Open the pause book to leave this attempt."
 	retry.text = "Pause Options"
 	retry_phase = RetryPhase.NONE
@@ -265,6 +292,7 @@ func show_recovery_error() -> void:
 	reveal.focus_death(1.0)
 	for item: Control in [title, message, retry]:
 		item.modulate.a = 1.0
+	page_ornament.modulate.a = 1.0
 	border.modulate.a = 1.0
 	_arming = true
 

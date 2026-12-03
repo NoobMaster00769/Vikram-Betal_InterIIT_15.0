@@ -9,6 +9,7 @@ const TITLE_FONT: Font = preload("res://assets/menu/fonts/GrenzeGotisch.ttf")
 const HEALTH_BAR = preload("res://scripts/level/jungle_health_bar.gd")
 const ARROW = preload("res://scripts/level/jungle_boss_arrow.gd")
 const LANDING_MARK = preload("res://scripts/level/widow_landing_warning.gd")
+const ENTRANCE_FX = preload("res://scripts/level/ashtaketu_entrance.gd")
 const MINT := Color("94e0bb")
 const GOLD := Color("e6bf7a")
 var player: CharacterBody2D
@@ -39,13 +40,21 @@ var transitioning := false
 var transition_elapsed := 0.0
 var transition_arrived := false
 var transition_ritual_started := false
+var transition_reveal_started := false
 var transition_spawn_point := Vector2.ZERO
 const PHASE_STRIKE_TIME := 1.0
 const PHASE_PUSH_DURATION := 0.6
 const PHASE_RITUAL_TIME := 1.95
 const PHASE_REVEAL_TIME := 2.9
 const PHASE_ARRIVAL_TIME := 4.0
-const PHASE_FINISH_TIME := 5.8
+const PHASE_CHARGE_END := PHASE_ARRIVAL_TIME + ENEMY.CHARGE_DURATION
+const VANISH_RECOVERY_GRACE := 0.20
+const CAMERA_RETURN_DURATION := 0.23
+var opening_vanish_end := 0.0
+var transition_camera_origin := Vector2.ZERO
+var transition_camera_focus := Vector2.ZERO
+var transition_camera_blend := 0.0
+var transition_camera_push := 0.0
 var transition_push_started := false
 var transition_push_finished := false
 var transition_push_from := Vector2.ZERO
@@ -66,7 +75,7 @@ var entrance_cover := ColorRect.new()
 var entrance_name: Label
 var sweeps: Array[Dictionary] = []
 var shake: float = 0.0
-var clock: float = 0.0
+var shake_clock := 0.0
 var rings: Array[Dictionary] = []
 var hud := CanvasLayer.new()
 var boss_bar := HEALTH_BAR.new()
@@ -84,8 +93,11 @@ var fight_chant := AudioStreamPlayer.new()
 const SPECIAL_SUMMON_SOUND := preload("res://assets/audio/combat/special_summon.wav")
 const NORMAL_SUMMON_SOUND := preload("res://assets/audio/combat/normal_summon.wav")
 var summon_sound := AudioStreamPlayer.new()
+var entrance_fx := ENTRANCE_FX.new()
 
 func _ready() -> void:
+	# Finish the handoff after the actors and before the forest camera.
+	process_physics_priority = 10
 	fight_chant.name = "FinalBossChant"
 	var chant := preload("res://assets/audio/combat/final_boss_chant.mp3").duplicate() as AudioStreamMP3
 	chant.loop = true
@@ -99,6 +111,9 @@ func _ready() -> void:
 	add_child(summon_sound)
 	level = get_parent()
 	player = level.player
+	entrance_fx.name = "AshtaketuEntrance"
+	entrance_fx.level = level
+	add_child(entrance_fx)
 	z_index = 15
 	rng.randomize()
 	impact_sound = _make_impact_sound()
@@ -141,8 +156,8 @@ func start() -> void:
 	# Enable the scene's saved arena walls without replacing editor changes.
 	for collision: CollisionShape2D in walls.get_children():
 		collision.set_deferred("disabled",false)
-	# Keep the cut end of the ground outside the camera, with room ahead.
-	level.camera.limit_left = int(level.left_edge + 8)
+	# Keep the cut end of the platform outside the shot, including during shake.
+	level.camera.limit_left = ceili(level.left_edge) + 8
 	level.camera.limit_right = int(arena_right + 128)
 	hud.show()
 	event_burst(boss.global_position, "summon")
@@ -264,7 +279,6 @@ func begin_phase_two() -> void:
 	player.hurt_motion = 0
 	player.jump_buffer = 0
 	player.sprite.play("Idle")
-	player.invulnerability = maxf(player.invulnerability, PHASE_FINISH_TIME + 0.5)
 	boss.state = "phase_transition"
 	boss.knockback_x = 0
 	boss.hurt = 0
@@ -286,6 +300,8 @@ func begin_phase_two() -> void:
 	shake = 0
 
 func _physics_process(delta: float) -> void:
+	shake_clock += delta
+	shake = move_toward(shake, 0, delta * 8)
 	if victory_pending:
 		_update_victory(delta)
 	wave_rest_left = maxf(0, wave_rest_left - delta)
@@ -295,10 +311,10 @@ func _physics_process(delta: float) -> void:
 	transition_elapsed += delta
 	# Keep the strike and shove unobscured. Fade the atmosphere only for the ritual.
 	var dim_in := smoothstep(PHASE_RITUAL_TIME, PHASE_REVEAL_TIME, transition_elapsed)
-	var dim_out := 1.0 - smoothstep(4.8, PHASE_FINISH_TIME, transition_elapsed)
+	var dim_out := 1.0 - smoothstep(4.8, PHASE_CHARGE_END, transition_elapsed)
 	entrance_cover.color.a = 0.18 * dim_in * dim_out
-	var title_in := smoothstep(PHASE_ARRIVAL_TIME, 4.4, transition_elapsed)
-	var title_out := 1.0 - smoothstep(5.0, PHASE_FINISH_TIME, transition_elapsed)
+	var title_in := lerpf(0.20, 1.0, smoothstep(PHASE_ARRIVAL_TIME, 4.36, transition_elapsed))
+	var title_out := 1.0 - smoothstep(4.55, 5.25, transition_elapsed)
 	entrance_name.modulate.a = title_in * title_out
 	if transition_elapsed >= PHASE_STRIKE_TIME and not transition_push_started:
 		transition_push_started = true
@@ -323,43 +339,101 @@ func _physics_process(delta: float) -> void:
 			boss.sprite.speed_scale = 0.8
 	if transition_elapsed >= PHASE_RITUAL_TIME and not transition_ritual_started:
 		transition_ritual_started = true
+		transition_camera_origin = level.camera.get_screen_center_position() - level.camera.offset
 		_play_summoning_spell(SPECIAL_SUMMON_SOUND)
 		transition_spawn_point = free_spawn(screen_spawn(0.5).x)
+		entrance_fx.global_position = transition_spawn_point
 		event_burst(boss.position + Vector2(boss.facing * 26, 0), "ritual")
 		event_burst(transition_spawn_point, "ritual")
 		_play_impact(boss.position, false)
-	if transition_elapsed >= PHASE_REVEAL_TIME and not is_instance_valid(special):
+	if transition_elapsed >= PHASE_REVEAL_TIME and not transition_reveal_started:
+		transition_reveal_started = true
 		special = spawn_enemy("special", transition_spawn_point)
+		special.facing = -1.0 if player.global_position.x < special.global_position.x else 1.0
+		entrance_fx.prepare_silhouette(special)
 		special.state = "entrance"
 		special.collision_layer = 0
 		special.collision_mask = 0
 		special.art_offset = Vector2.ZERO
 		special.sprite.modulate.a = 0
-		special.sprite.play_backwards("vanish")
-		special.sprite.speed_scale = 0.85
-		var arrival := create_tween()
-		arrival.tween_property(special.sprite, "modulate:a", 1.0, 0.65).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-	if transition_elapsed >= PHASE_ARRIVAL_TIME and not transition_arrived:
+		if special.sprite.sprite_frames.has_animation(&"vanish"):
+			special.sprite.play_backwards("vanish")
+			special.sprite.speed_scale = 0.85
+	if is_instance_valid(special) and special.state == "entrance":
+		special.sprite.modulate.a = smoothstep(PHASE_REVEAL_TIME, PHASE_REVEAL_TIME + 0.65, transition_elapsed)
+	if transition_elapsed >= PHASE_ARRIVAL_TIME and not transition_arrived and is_instance_valid(special):
 		transition_arrived = true
-		special._play("idle")
 		special.sprite.speed_scale = 1
+		special.begin_charge()
 		entrance_name.show()
-		event_burst(special.position, "arrival")
-		_play_combat_clip(preload("res://assets/audio/combat/hammer_smash.wav"), special.position, -8.0)
 		shake = 6.0
-	if transition_elapsed >= PHASE_FINISH_TIME:
-		transitioning = false
-		entrance_cover.hide()
-		entrance_name.hide()
-		if is_instance_valid(special):
-			special.art_offset = Vector2.ZERO
+	elif transition_arrived and is_instance_valid(special) and special.state == "charge":
+		special.advance_opening_charge(delta)
+		if special.state == "vanishing":
+			opening_vanish_end = transition_elapsed + special.vanish_duration()
+	_update_entrance_camera()
+	if transition_ritual_started:
+		entrance_fx.update_cue(transition_elapsed, PHASE_ARRIVAL_TIME, opening_vanish_end)
+	if is_instance_valid(special) and opening_vanish_end > 0.0:
+		if special.opening_vanish_finished or transition_elapsed >= opening_vanish_end + VANISH_RECOVERY_GRACE:
+			if special.state != "dead":
+				special.enter_hidden()
+				landing_warning = true
+			_release_opening()
+	elif transition_elapsed >= PHASE_CHARGE_END + VANISH_RECOVERY_GRACE:
+		# Also recover if the summon disappears or cannot start its vanish.
+		if is_instance_valid(special) and special.state != "dead":
+			special.sprite.show()
 			special.collision_layer = 4
 			special.collision_mask = 7
 			special._idle(1.1)
-		boss._idle(1.5)
-		boss.sprite.speed_scale = 1
-		player.control_enabled = restore_controls
-		player.invulnerability = maxf(player.invulnerability, 0.75)
+		_release_opening()
+
+func _update_entrance_camera() -> void:
+	if not transition_ritual_started:
+		return
+	var summon_focus := Vector2(transition_spawn_point.x, level.CAMERA_Y)
+	transition_camera_blend = 1.0
+	if not transition_reveal_started:
+		var pan := smoothstep(PHASE_RITUAL_TIME, PHASE_REVEAL_TIME, transition_elapsed)
+		transition_camera_focus = transition_camera_origin.lerp(summon_focus, pan)
+	elif is_instance_valid(special) and opening_vanish_end == 0.0:
+		var reveal := smoothstep(PHASE_REVEAL_TIME, PHASE_ARRIVAL_TIME, transition_elapsed)
+		var torso: Vector2 = special.global_position + Vector2(0, -52)
+		transition_camera_focus = summon_focus.lerp(torso + Vector2(0, -28), reveal)
+		transition_camera_push = 0.06 * reveal
+	if opening_vanish_end > 0.0:
+		# Hold the last visible focus while normal combat framing takes over.
+		transition_camera_blend = 1.0 - smoothstep(opening_vanish_end - CAMERA_RETURN_DURATION, opening_vanish_end, transition_elapsed)
+
+func camera_shake_offset() -> Vector2:
+	return Vector2(sin(shake_clock * 71), cos(shake_clock * 53)) * shake
+
+func _release_opening() -> void:
+	_clear_entrance()
+	boss._idle(1.5)
+	boss.sprite.speed_scale = 1
+	player.control_enabled = restore_controls
+	queue_redraw()
+
+func _clear_entrance() -> void:
+	if transitioning:
+		shake = 0.0
+		entrance_fx.clear()
+	transitioning = false
+	transition_camera_blend = 0.0
+	transition_camera_push = 0.0
+	entrance_cover.hide()
+	entrance_name.hide()
+
+func _cancel_entrance() -> void:
+	if transitioning:
+		summon_sound.stop()
+		if is_instance_valid(special):
+			special.special_audio.stop()
+		_clear_entrance()
+		level.sync_respawn_camera()
+	landing_warning = false
 
 func attack_sweep(at: Vector2, facing: float, heavy: bool) -> void:
 	sweeps.append({"at": at, "face": facing, "age": 0.0, "life": 0.18, "heavy": heavy})
@@ -416,8 +490,7 @@ func present_loss(kind: StringName) -> bool:
 	return result != FailureController.Result.EXISTING_FLOW
 
 func _prepare_loss() -> void:
-	entrance_cover.hide()
-	entrance_name.hide()
+	_cancel_entrance()
 	get_node("/root/InputDevices").pulse("death")
 	preload("res://scripts/combat_audio.gd").play_death(self)
 
@@ -437,10 +510,7 @@ func finish(won: bool) -> void:
 	active = false
 	fight_chant.stop()
 	summon_sound.stop()
-	transitioning = false
-	entrance_cover.hide()
-	entrance_name.hide()
-	landing_warning = false
+	_cancel_entrance()
 	player.attack_left = 0
 	player.combo_queued = false
 	player.control_enabled = false
@@ -536,7 +606,6 @@ func _play_summoning_spell(clip: AudioStream) -> void:
 	summon_sound.play()
 
 func _process(delta: float) -> void:
-	clock += delta
 	for i: int in range(sweeps.size() - 1, -1, -1):
 		sweeps[i].age += delta
 		if sweeps[i].age >= sweeps[i].life:
@@ -550,10 +619,6 @@ func _process(delta: float) -> void:
 	if started:
 		boss_bar.value = boss.health if is_instance_valid(boss) else 0
 		player_bar.value = player_health
-	shake = move_toward(shake, 0, delta * 8)
-	var preferences := get_node_or_null("/root/Preferences")
-	var reduced: bool = preferences != null and bool(preferences.values.get("reduced_motion", false))
-	level.camera.offset = Vector2.ZERO if reduced else Vector2(sin(clock * 71), cos(clock * 53)) * shake
 	for i: int in range(rings.size() - 1, -1, -1):
 		rings[i].age += delta
 		if rings[i].age >= rings[i].life:
@@ -654,7 +719,7 @@ func event_burst(at: Vector2, cue: String) -> void:
 
 func _draw() -> void:
 	if landing_warning and is_instance_valid(special):
-		LANDING_MARK.draw_on(self, to_local(special.landing_point), special.LANDING_REACH)
+		LANDING_MARK.draw_on(self, to_local(special.landing_point), special.LANDING_REACH, level.camera.limit_left + 5.0)
 	for ring: Dictionary in rings:
 		draw_set_transform(Vector2.ZERO)
 		var progress: float = ring.age / ring.life

@@ -35,7 +35,7 @@ const PAPER := Color("dec096")
 const NAVY := Color("0e1423")
 const FONT: Font = preload("res://assets/menu/fonts/PixelifySans.ttf")
 const TITLE: Font = preload("res://assets/menu/fonts/GrenzeGotisch.ttf")
-const BOOK: Texture2D = preload("res://addons/Super Asset Bundle #2 - Adventure Time v1.5/Updated Paper Book/Sprites/Inventory Book/Book Open and Close/Style 2/Open/4.png")
+const BOOK: Texture2D = preload("res://assets/ui/failure/ornamented_book.png")
 const BOOK_REGION := Rect2(112, 172, 672, 428)
 const OPENING = preload("res://scripts/minigames/book_opening.gd")
 const CLOSING = preload("res://scripts/minigames/book_closing.gd")
@@ -300,10 +300,7 @@ func _set_reference_open(value: bool) -> void:
 	if not _reduced_motion():
 		var direction := "Flip Right" if value else "Flip Left"
 		if not _flip_frames.has(direction):
-			var frames: Array[Texture2D] = []
-			for i in range(1,10):
-				frames.append(load("res://addons/Super Asset Bundle #2 - Adventure Time v1.5/Updated Paper Book/Sprites/Inventory Book/Book Page Flip/Style 1/" + direction + "/%d.png" % i))
-			_flip_frames[direction] = frames
+			_flip_frames[direction] = OPENING.turn_frames(direction == "Flip Left")
 		_page_flip = TextureRect.new()
 		_page_flip.name = "PageTurn"
 		_page_flip.z_index = 9

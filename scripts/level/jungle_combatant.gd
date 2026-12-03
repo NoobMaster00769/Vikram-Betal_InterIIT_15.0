@@ -22,10 +22,13 @@ var impact_pause: float = 0.0
 var stagger_resistance: float = 0.0
 var charge_repel_clock: float = 0.0
 const CHARGE_REPEL_RADIUS := 76.0
+const CHARGE_DURATION := 1.6
+const HIDDEN_DURATION := 0.65
 var knockback_x: float = 0.0
 var summon_clock: float = 2.4
 var special_turn: bool = false
 var landing_point: Vector2
+var opening_vanish_finished := false
 var art_offset := Vector2.ZERO
 var aim: Vector2
 var flash: ShaderMaterial
@@ -199,11 +202,7 @@ func _physics_process(delta: float) -> void:
 			
 		return
 	if state == "charge" and timer <= 0:
-		# Snapshot once: movement after this moment dodges the landing.
-		landing_point = fight.ground_point(target.global_position.x)
-		state = "vanishing"
-		_play("vanish")
-		_play_special_motion_sound(VANISH_SOUND, float(sprite.sprite_frames.get_frame_count(&"vanish")) / 14.0)
+		_begin_vanish()
 	elif state == "spawn" and kind == "special" and timer <= 0:
 		_idle(0.5)
 	elif state == "hurt":
@@ -294,12 +293,49 @@ func begin_charge() -> void:
 	velocity.x = 0
 	impact_pause = 0
 	state = "charge"
-	timer = 1.6
+	timer = CHARGE_DURATION
 	hit_done = false
 	charge_repel_clock = 0
 	_play("charge")
 	_play_special_motion_sound(CHARGE_SOUND, timer)
 	_repel_nearby_player()
+
+func advance_opening_charge(delta: float) -> void:
+	# During the transition the director advances just this timer, after the actors.
+	timer -= delta
+	if timer <= 0.00001:
+		_begin_vanish()
+
+func vanish_duration() -> float:
+	var frames := sprite.sprite_frames
+	if not frames.has_animation(&"vanish"):
+		return 0.0
+	var duration := 0.0
+	for frame in frames.get_frame_count(&"vanish"):
+		duration += frames.get_frame_duration(&"vanish", frame)
+	return duration / frames.get_animation_speed(&"vanish")
+
+func _begin_vanish() -> void:
+	# The warning and contact both use this single grounded target.
+	landing_point = fight.ground_point(fight.player.global_position.x)
+	opening_vanish_finished = false
+	state = "vanishing"
+	var duration := vanish_duration()
+	if duration > 0.0:
+		_play("vanish")
+		_play_special_motion_sound(VANISH_SOUND, duration)
+	elif not fight.transitioning:
+		enter_hidden()
+
+func enter_hidden() -> void:
+	sprite.stop()
+	sprite.hide()
+	collision_layer = 0
+	collision_mask = 0
+	state = "hidden"
+	timer = HIDDEN_DURATION
+	# Hidden descent plus the four emergence frames before touchdown.
+	_play_special_motion_sound(DROP_SOUND, timer + 4.0 / 14.0)
 
 func _repel_nearby_player() -> void:
 	if kind != "special" or state != "charge" or not fight.active or fight.transitioning or charge_repel_clock > 0:
@@ -402,13 +438,12 @@ func _animation_done() -> void:
 			else:
 				queue_free()
 		"vanishing":
-			sprite.hide()
-			collision_layer = 0
-			collision_mask = 0
-			state = "hidden"
-			timer = 0.65
-			# Hidden descent plus the four emergence frames before touchdown.
-			_play_special_motion_sound(DROP_SOUND, timer + 4.0 / 14.0)
+			if sprite.animation != &"vanish":
+				return
+			if fight.transitioning:
+				opening_vanish_finished = true
+			elif fight.active:
+				enter_hidden()
 		"charge": pass # Hold the charge pose until the full telegraph time expires.
 		"attack", "landing":
 			special_turn = state != "landing"
@@ -496,5 +531,5 @@ func die() -> void:
 
 func _process(_delta: float) -> void:
 	if summon_bar != null:
-		summon_bar.visible = state not in ["dead", "hidden"]
+		summon_bar.visible = not fight.transitioning and state not in ["dead", "hidden"]
 		summon_bar.value = health

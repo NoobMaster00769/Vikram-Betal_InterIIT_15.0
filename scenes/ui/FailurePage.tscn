@@ -1,4 +1,4 @@
-[gd_scene load_steps=10 format=3]
+[gd_scene load_steps=12 format=3]
 
 [ext_resource type="Script" path="res://scripts/ui/failure_page.gd" id="1_page"]
 [ext_resource type="Script" path="res://scripts/ui/failure_reveal.gd" id="2_reveal"]
@@ -7,6 +7,9 @@
 [ext_resource type="FontFile" path="res://assets/menu/fonts/GrenzeGotisch.ttf" id="5_title"]
 [ext_resource type="FontFile" path="res://assets/menu/fonts/PixelifySans.ttf" id="6_text"]
 [ext_resource type="Texture2D" path="res://assets/castle/tutorial_tome.png" id="7_tome"]
+
+[ext_resource type="Texture2D" path="res://assets/ui/failure/page_ornament.svg" id="8_page_ornament"]
+[ext_resource type="Texture2D" path="res://assets/ui/failure/portrait_ornament.svg" id="9_portrait_ornament"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_frame"]
 bg_color = Color(0.28, 0.16, 0.08, 0)
@@ -61,6 +64,15 @@ mouse_filter = 2
 texture = ExtResource("4_book")
 expand_mode = 1
 
+[node name="PageOrnament" type="TextureRect" parent="View/Canvas/Book"]
+visible = false
+texture_filter = 2
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+texture = ExtResource("8_page_ornament")
+expand_mode = 1
+
 [node name="TomeCover" type="TextureRect" parent="View/Canvas"]
 visible = false
 texture_filter = 1
@@ -99,6 +111,19 @@ offset_right = -6.0
 offset_bottom = -6.0
 mouse_filter = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_inner")
+
+[node name="PortraitOrnament" type="TextureRect" parent="View/Canvas/Art/Frame"]
+visible = false
+texture_filter = 2
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -32.0
+offset_top = -32.0
+offset_right = 32.0
+offset_bottom = 31.5
+mouse_filter = 2
+texture = ExtResource("9_portrait_ornament")
+expand_mode = 1
 
 [node name="Illustration" type="Control" parent="View/Canvas/Art"]
 clip_contents = true

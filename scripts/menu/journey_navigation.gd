@@ -8,7 +8,10 @@ const JOURNEYS := [
 ]
 
 static func return_to_menu(tree: SceneTree) -> Error:
-	var result := tree.change_scene_to_file(MENU_PATH)
+	return change_journey(tree, MENU_PATH)
+
+static func change_journey(tree: SceneTree, scene_path: String) -> Error:
+	var result := tree.change_scene_to_file(scene_path)
 	if result != OK:
 		return result
 	# These coordinators can own a forest scene detached from the tree.

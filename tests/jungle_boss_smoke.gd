@@ -1,5 +1,7 @@
 extends SceneTree
 var failures: int = 0
+const TEST_ARENA := "res://scenes/levels/JungleBossTest.tscn"
+const STORY_ARENA := "res://scenes/levels/JungleBossArena.tscn"
 
 func _initialize() -> void:
 	call_deferred("run_checks")
@@ -14,7 +16,227 @@ func check(ok: bool, label: String) -> void:
 	if not ok:
 		failures += 1
 
+func wait_for_opening_hidden(fight: Node) -> bool:
+	for tick in 120:
+		if is_instance_valid(fight.special) and fight.special.state == "hidden":
+			return true
+		await frames(1)
+	check(false, "Opening vanish reaches the hidden state within the timeout")
+	return false
+
+func wait_for_beat(fight: Node, time: float) -> void:
+	for tick in 450:
+		if not fight.transitioning or fight.transition_elapsed >= time:
+			return
+		await frames(1)
+	check(false, "Transition reaches %.2f seconds within the timeout" % time)
+
+func start_opening(fight: Node, near_right_wall: bool) -> void:
+	var wall: float = fight.arena_right if near_right_wall else fight.arena_left
+	var inward := -1.0 if near_right_wall else 1.0
+	fight.player.position = fight.ground_point(wall + inward * 38.0)
+	fight.boss.position = fight.ground_point(wall + inward * 100.0)
+	fight.guard_waves_cleared = 2
+	fight.boss.health = 8
+	fight.begin_phase_two()
+
+func check_handoff_view(level: Node, label: String) -> void:
+	var fight: Node = level.boss_fight
+	var at: Vector2 = fight.special.landing_point
+	var view := Rect2(root.get_visible_rect().position, root.get_visible_rect().size)
+	var camera_transform: Transform2D = level.get_canvas_transform()
+	var room_to_dodge := at + Vector2(90.0 * signf((fight.arena_left + fight.arena_right) * 0.5 - at.x), 0.0)
+	check(fight.transition_camera_blend == 0.0 and level.camera.offset == Vector2.ZERO
+		and view.has_point(camera_transform * (level.player.global_position + Vector2(0, -26)))
+		and (camera_transform * Vector2(level.left_edge, at.y)).x < view.position.x
+		and view.has_point(camera_transform * Vector2(maxf(at.x - fight.special.LANDING_REACH, level.camera.limit_left + 5.0), at.y - 8.0))
+		and view.has_point(camera_transform * (at + Vector2(fight.special.LANDING_REACH, -8)))
+		and view.has_point(camera_transform * room_to_dodge), label)
+
+func press_f3() -> void:
+	var key := InputEventKey.new()
+	key.keycode = KEY_F3
+	key.physical_keycode = KEY_F3
+	key.pressed = true
+	Input.parse_input_event(key)
+	await process_frame
+	var release := key.duplicate() as InputEventKey
+	release.pressed = false
+	Input.parse_input_event(release)
+
+func check_debug_shortcut_at_startup() -> void:
+	var startup: String = ProjectSettings.get_setting("application/run/main_scene")
+	change_scene_to_file(startup)
+	await scene_changed
+	await press_f3()
+	await frames(8)
+	if OS.is_debug_build():
+		check(current_scene.scene_file_path == TEST_ARENA and current_scene.boss_fight.active
+			and current_scene.player.control_enabled, "F3 skips directly from startup to phase one in a debug game")
+	else:
+		check(current_scene.scene_file_path != TEST_ARENA, "F3 leaves the release game's normal startup in place")
+
+func check_production_opening() -> void:
+	change_scene_to_file(STORY_ARENA)
+	await scene_changed
+	var level: Node = current_scene
+	var f: Node = level.boss_fight
+	var arrival := level.get_node("CutscenePlayer")
+	arrival.renderer.finish()
+	for tick in 180:
+		if is_instance_valid(level.tutorial_hud) and level.tutorial_hud.book.visible:
+			break
+		await frames(1)
+	if not is_instance_valid(level.tutorial_hud):
+		check(false, "Production arrival reaches the combat guide")
+		return
+	level.tutorial_hud.book.close_book()
+	for tick in 180:
+		if f.active:
+			break
+		await frames(1)
+	check(f.active and level.player.control_enabled, "The production arena starts combat after the introduction")
+	var p: CharacterBody2D = level.player
+	var wide_zoom: Vector2 = level.camera.zoom
+	var wide_center: Vector2 = level.camera.get_screen_center_position()
+	var fx: Node = f.entrance_fx
+	var effect_mixer: Node = level.get_node("AudioSettings")
+	start_opening(f, true)
+	await wait_for_beat(f, 2.60)
+	check(f.transition_camera_blend > 0.0 and not level.camera.get_screen_center_position().is_equal_approx(wide_center),
+		"The pan moves from the arena toward the computed summon point")
+	var bus := AudioServer.get_bus_index(fx.thunder.bus)
+	check(fx.thunder.playing and bus >= 0 and str(fx.thunder.bus).ends_with("_thunder"), "Arena thunder starts during the pan on the scene mixer")
+	var saved_mix: float = effect_mixer.ambience_music_volume_db
+	effect_mixer.ambience_music_volume_db = -60.0
+	await frames(2)
+	check(AudioServer.is_bus_mute(bus), "The ambience mix can mute arena thunder")
+	effect_mixer.ambience_music_volume_db = saved_mix
+	var master_gain := AudioServer.get_bus_volume_db(0)
+	var master_muted := AudioServer.is_bus_mute(0)
+	var preferences: Node = root.get_node("Preferences")
+	var saved_values: Dictionary = preferences.values.duplicate()
+	preferences.values.volume = 50.0
+	preferences.values.muted = true
+	preferences.apply()
+	check(AudioServer.is_bus_mute(0) and is_equal_approx(AudioServer.get_bus_volume_db(0), linear_to_db(0.5)),
+		"Game volume and mute apply downstream of the thunder bus")
+	preferences.values = saved_values
+	AudioServer.set_bus_volume_db(0, master_gain)
+	AudioServer.set_bus_mute(0, master_muted)
+	await wait_for_beat(f, 3.85)
+	check(fx.shadow.visible and not fx.hammer.playing, "The ground shadow sweeps in before the hammer")
+	await wait_for_beat(f, 4.04)
+	check(f.special.state == "charge" and fx.hammer.playing and fx.impact_age >= 0.0 and not fx.shadow.visible
+		and level.camera.zoom.x > wide_zoom.x, "The hammer, dust and charge share the planted beat under the camera push-in")
+	var art: AnimatedSprite2D = f.special.sprite
+	var art_rect := Rect2(-art.sprite_frames.get_frame_texture(art.animation, art.frame).get_size() * 0.5,
+		art.sprite_frames.get_frame_texture(art.animation, art.frame).get_size())
+	check(root.get_visible_rect().encloses(art.get_global_transform_with_canvas() * art_rect), "The pushed-in camera contains the full Ashtaketu sprite")
+	await wait_for_beat(f, 4.13)
+	check(fx.leaves.playing and float(fx.background.sway_materials[3].get_shader_parameter("impact_bend")) > 0.0
+		and is_zero_approx(fx.background.sway_materials[2].get_shader_parameter("impact_bend")), "Near branches react first with a leaf rustle")
+	await wait_for_beat(f, 4.22)
+	check(float(fx.background.sway_materials[2].get_shader_parameter("impact_bend")) > 0.0 and not fx.background.storm_birds.visible,
+		"Middle branches react before the far birds lift")
+	await wait_for_beat(f, 4.48)
+	check(fx.wings.playing and fx.background.storm_birds.is_visible_in_tree(), "Wingbeats and birds rise behind nearer trees")
+	var pause_menu: Node = root.get_node("PauseMenu")
+	pause_menu.open()
+	var held_time: float = f.transition_elapsed
+	var held_frame: int = art.frame
+	var held_center: Vector2 = level.camera.get_screen_center_position()
+	var held_gain: float = fx.thunder.volume_db
+	await frames(24)
+	check(paused and f.transition_elapsed == held_time and art.frame == held_frame
+		and level.camera.get_screen_center_position() == held_center and fx.thunder.volume_db == held_gain and fx.thunder.stream_paused,
+		"Pausing the charge freezes the animation, timeline, camera and thunder")
+	pause_menu.resume()
+	await wait_for_beat(f, 6.20)
+	check(f.transition_camera_blend > 0.0 and f.transition_camera_blend < 1.0 and not p.control_enabled
+		and fx.thunder.volume_db < -35.0, "The camera returns and thunder fades while the forward vanish is still playing")
+	if not await wait_for_opening_hidden(f):
+		return
+	check_handoff_view(level, "The production handoff frames Vikram, the marked right-wall target and room to dodge")
+	check(f.transition_elapsed >= 6.28 and f.transition_elapsed <= 6.36 and not fx.thunder.playing
+		and not fx.background.storm_birds.visible and p.control_enabled and f.landing_warning,
+		"The authored vanish hands off near 6.31 seconds and clears the storm")
+	var hp: int = f.player_health
+	Input.action_press("vikram_left")
+	for tick in 80:
+		if not f.landing_warning:
+			break
+		await frames(1)
+	Input.action_release("vikram_left")
+	check(f.special.hit_done and not f.landing_warning and f.player_health == hp
+		and absf(p.position.x - f.special.landing_point.x) > f.special.LANDING_REACH,
+		"Moving only after the production warning safely dodges the opening slam")
+
+func check_interrupted_openings() -> void:
+	var preferences: Node = root.get_node("Preferences")
+	var saved_motion: bool = preferences.values.reduced_motion
+	preferences.values.reduced_motion = true
+	change_scene_to_file(TEST_ARENA)
+	await scene_changed
+	await frames(60)
+	var level: Node = current_scene
+	var f: Node = level.boss_fight
+	var fx: Node = f.entrance_fx
+	var wide_center: Vector2 = level.camera.get_screen_center_position()
+	var wide_zoom: Vector2 = level.camera.zoom
+	start_opening(f, false)
+	await wait_for_beat(f, 3.90)
+	check(fx.shadow.visible and level.camera.zoom == wide_zoom and level.camera.get_screen_center_position().is_equal_approx(wide_center),
+		"Reduced motion holds the wide shot and keeps the short silhouette fade")
+	await wait_for_beat(f, 4.14)
+	check(fx.hammer.playing and fx.thunder.playing and not fx.background.storm_backlight.visible
+		and is_zero_approx(fx.background.sway_materials[3].get_shader_parameter("impact_bend")),
+		"Reduced motion keeps the audio and skips the moving background effects")
+	await wait_for_beat(f, 5.80)
+	var target: Vector2 = f.special.landing_point
+	f.special.sprite.pause()
+	if not await wait_for_opening_hidden(f):
+		preferences.values.reduced_motion = saved_motion
+		return
+	check(f.transition_elapsed < 6.60 and f.landing_warning and f.player.control_enabled
+		and f.special.timer >= f.special.HIDDEN_DURATION - 1.0 / 60.0 and f.special.landing_point == target,
+		"An interrupted vanish recovers with the original target and full warning interval")
+	check_handoff_view(level, "The fallback also restores a wide shot at the left wall")
+	preferences.values.reduced_motion = saved_motion
+	change_scene_to_file(TEST_ARENA)
+	await scene_changed
+	await frames(30)
+	level = current_scene
+	f = level.boss_fight
+	start_opening(f, false)
+	await wait_for_beat(f, 5.80)
+	var old_thunder: AudioStreamPlayer = f.entrance_fx.thunder
+	var old_bus := old_thunder.bus
+	root.get_node("PauseMenu").open()
+	if OS.is_debug_build():
+		await press_f3()
+	else:
+		root.get_node("PauseMenu").resume()
+		change_scene_to_file(TEST_ARENA)
+	for tick in 90:
+		if not is_instance_valid(f):
+			break
+		await frames(1)
+	check(not is_instance_valid(f) and not is_instance_valid(old_thunder) and AudioServer.get_bus_index(old_bus) < 0,
+		"Leaving during vanish removes arena effects, audio and its mixer bus")
+	var fresh: Node = current_scene.boss_fight
+	check(not paused and fresh.active and fresh.phase == 1 and fresh.player.control_enabled
+		and fresh.transition_camera_blend == 0 and not fresh.entrance_fx.thunder.playing,
+		"F3 in a paused debug game opens a fresh, immediately playable boss fight")
+
 func run_checks() -> void:
+	if "--entrance-only" in OS.get_cmdline_user_args():
+		await check_debug_shortcut_at_startup()
+		await check_production_opening()
+		await check_interrupted_openings()
+		print("ASHTAKETU ENTRANCE CHECKS: %d failure(s)" % failures)
+		quit(1 if failures else 0)
+		return
 	change_scene_to_file("res://scenes/levels/JungleBossTest.tscn")
 	await scene_changed
 	await frames(30)
@@ -212,6 +434,7 @@ func run_checks() -> void:
 		if actor.kind in ["skeleton", "archer"] and actor.state != "dead":
 			actor.die()
 	check(f.guard_waves_cleared == 2, "The second clear unlocks the phase change")
+	p.invulnerability = 0
 	check(f.phase == 2 and f.transitioning and not is_instance_valid(f.special), "Half health begins a phase transition before revealing the special summon")
 	check(not p.control_enabled and not f.entrance_name.visible and f.entrance_cover.color.a == 0, "Transition starts with a clear view and no premature title or blackout")
 	var transition_hp: int = f.player_health
@@ -228,8 +451,27 @@ func run_checks() -> void:
 	check(f.special.sprite.animation == &"vanish" and f.special.art_offset == Vector2.ZERO, "Ashtaketu materializes using her authored animation without sliding out of the floor")
 	await frames(80)
 	check(f.entrance_name.visible and f.entrance_name.modulate.a > 0.9, "The phase title appears after Ashtaketu arrives")
-	await frames(100)
-	check(not f.transitioning and p.control_enabled and f.special.collision_layer == 4, "The heavy entrance completes and restores combat")
+	check(f.special.state == "charge" and f.special.sprite.animation == &"charge" and p.hurt_motion == 0,
+		"The planted opening charge starts without repelling the locked player")
+	while f.transitioning and f.transition_elapsed < 5.80:
+		await frames(1)
+	check(f.special.state == "vanishing" and f.transitioning and not p.control_enabled and not f.landing_warning,
+		"At 5.80 seconds Vikram is still locked and the warning is withheld")
+	var locked_target: Vector2 = f.special.landing_point
+	if not await wait_for_opening_hidden(f):
+		quit(1)
+		return
+	check(not f.transitioning and p.control_enabled and f.landing_warning and f.special.collision_layer == 0 and not f.special.sprite.visible,
+		"Full vanish hides Ashtaketu, shows the warning and restores control together")
+	check(is_equal_approx(f.special.timer, f.special.HIDDEN_DURATION) and f.special.landing_point == locked_target,
+		"The locked target receives the full hidden warning interval")
+	check_handoff_view(level, "The test arena returns to wide combat framing on the handoff tick")
+	while f.special.state in ["hidden", "landing"] and f.landing_warning:
+		await frames(1)
+	check(f.special.state == "landing" and f.special.sprite.frame >= 4 and f.player_health == transition_hp - 2,
+		"A stationary Vikram takes the opening slam on its contact frame")
+	f.player_health = transition_hp
+	await frames(90)
 	check(f.basic_count() == 0, "Ordinary summons stop at phase two")
 	f.summon_pair()
 	check(f.basic_count() == 0, "Phase two rejects late ordinary summon callbacks")
@@ -427,21 +669,42 @@ func run_checks() -> void:
 	await frames(10)
 	f = current_scene.boss_fight
 	check(f.phase == 1 and f.player_health == 24 and f.boss.health == 20, "Restart resets boss health, phase, and player health")
+	start_opening(f, false)
+	await wait_for_beat(f, 4.25)
 	f.player.invulnerability = 0
 	f.player.take_damage(24)
-	check(not f.active and not f.player.control_enabled , "Player defeat ends combat without a restart button")
-	check(not f.result_label.visible and current_scene.boss_retrying, "Defeat fades directly to retry without a result banner")
-	await scene_changed
-	check(current_scene.boss_retry_entry and current_scene.flow_cover.color.a == 1.0 and not current_scene.player.control_enabled, "Retry arena loads behind an opaque fade with movement held")
-	await frames(35)
+	check(not f.active and not f.player.control_enabled and not f.result_label.visible, "Defeat during the charge ends combat without a result banner")
+	await frames(2)
+	check(not f.transitioning and not f.entrance_fx.thunder.playing and not f.special.special_audio.playing
+		and f.transition_camera_blend == 0.0 and f.level.camera.offset == Vector2.ZERO
+		and is_zero_approx(f.entrance_fx.background.sway_materials[3].get_shader_parameter("impact_bend")),
+		"Defeat during the charge clears the storm, camera override and charge audio")
+	var failure_page: Node = root.get_node("FailureController")
+	if failure_page.enabled:
+		for tick in 420:
+			if failure_page.stage == failure_page.Stage.INTERACTIVE:
+				break
+			await frames(1)
+		if failure_page.stage != failure_page.Stage.INTERACTIVE:
+			check(false, "Defeat reaches the illustrated retry page")
+			quit(1)
+			return
+		failure_page._page.skip_illustration()
+		failure_page._page.retry.pressed.emit()
+		for tick in 480:
+			if not failure_page.owns_gameplay():
+				break
+			await frames(1)
+	else:
+		await scene_changed
+		check(current_scene.boss_retry_entry and current_scene.flow_cover.color.a == 1.0 and not current_scene.player.control_enabled,
+			"Legacy retry loads behind an opaque fade with movement held")
+		await frames(35)
 	f = current_scene.boss_fight
-	check(f.active and f.player.control_enabled and f.phase == 1 and f.player_health == 24 and f.boss.health == 20, "Automatic retry fades back into a fresh boss fight")
+	check(f.active and f.player.control_enabled and f.phase == 1 and f.player_health == 24 and f.boss.health == 20,
+		"Retry returns to a fresh phase-one fight")
 	check(current_scene.tutorial_hud.tome.visible and not current_scene.tutorial_hud.book.visible and not paused, "Retry keeps the guide available without replaying the tutorial")
-	f.player.position = f.ground_point(f.arena_left + 38)
-	f.boss.position = f.ground_point(f.arena_left + 100)
-	f.guard_waves_cleared = 2
-	f.boss.health = 8
-	f.begin_phase_two()
+	start_opening(f, false)
 	await frames(110)
 	check(absf(f.player.position.x - f.boss.position.x) >= 350, "Phase transition makes extra room even when Vikram is already against a wall")
 	check(f.player.position.x > f.arena_left and f.boss.position.x < f.arena_right, "Wall fallback keeps both actors within arena bounds")

@@ -4,7 +4,7 @@
 [ext_resource type="Texture2D" path="res://assets/minigames/echoes/manuscript_lanes.svg" id="manuscript_lanes"]
 [ext_resource type="Shader" path="res://shaders/rhythm_manuscript_ink.gdshader" id="manuscript_ink"]
 [ext_resource type="Script" uid="uid://b1nsq0v1q4vjt" path="res://scripts/minigames/nachiketa_rhythm.gd" id="1"]
-[ext_resource type="Texture2D" uid="uid://dcjwxrj8src71" path="res://addons/Super Asset Bundle #2 - Adventure Time v1.5/Updated Paper Book/Sprites/Inventory Book/Book Open and Close/Style 2/Open/4.png" id="2_ficvl"]
+[ext_resource type="Texture2D" path="res://assets/ui/failure/ornamented_book.png" id="2_ficvl"]
 [ext_resource type="FontFile" uid="uid://46wuw56adxl3" path="res://assets/menu/fonts/PixelifySans.ttf" id="3_67vah"]
 [ext_resource type="FontFile" uid="uid://d3ic5kesj5fju" path="res://assets/menu/fonts/GrenzeGotisch.ttf" id="4_3pndl"]
 [ext_resource type="Texture2D" uid="uid://dluq4qpvd82bf" path="res://assets/minigames/echoes/bansuri.png" id="5_jjufd"]

@@ -7,10 +7,10 @@
         "res://data/nachiketa_intro.json",
         "res://data/nachiketa_mid.json"
       ],
-      "question": "Yama offered pleasures and riches. What made Nachiketa’s choice of śreyas the wiser path?",
+      "question": "A hard truth could help you mend a mistake. A comforting lie would spare you shame. Which would you rather hear, Vikram?",
       "choices": [
-        "He sought lasting truth instead of the easiest immediate pleasure.",
-        "He accepted whatever would make his life most comfortable."
+        "The truth, even if it hurts",
+        "The lie that lets me save face"
       ],
       "correct_choice": 0,
       "correct_response": "Correct! Truth is worth more than pleasure.\nI return to the tree. Come find me again.",
@@ -23,10 +23,10 @@
       "sequences": [
         "res://data/marvi_intro.json"
       ],
-      "question": "Umar offered Marvi wealth and a throne. Why was her refusal worthy of respect?",
+      "question": "A ruler offers you a life free from want, but he will decide whom you marry. Would you take his offer, Vikram?",
       "choices": [
-        "A king’s generosity gives him the right to decide her future.",
-        "Neither wealth nor power can replace her freedom to choose."
+        "Take the offer for a secure life",
+        "Refuse and keep the choice"
       ],
       "correct_choice": 1,
       "correct_response": "Correct! No king can buy her freedom.\nI return to the tree. Come find me again.",
@@ -39,10 +39,10 @@
       "sequences": [
         "res://data/pabuji_intro.json"
       ],
-      "question": "Pabuji left his wedding unfinished to protect Deval’s cattle. Which choice best explains his duty?",
+      "question": "You promised to walk a child home. A feast begins just as it grows dark, and the child is afraid to go alone. What do you do, Vikram?",
       "choices": [
-        "A promise to protect the vulnerable still binds him, even at a personal cost.",
-        "His wedding means he may set every earlier promise aside."
+        "Walk the child home and miss the feast",
+        "Join the feast and send the child alone"
       ],
       "correct_choice": 0,
       "correct_response": "Correct, Vikram. A promise must be kept.\nNow hear the truth about the Tantrik.",
