@@ -32,6 +32,7 @@ func _run() -> void:
 	await settle()
 	check(menu.get_node("MenuCanvas").get_child_count() == canvas_children, "Runtime uses the baked canvas without duplicating it")
 	check(menu.page.get_child_count() == 9 and menu.page.has_node("SettingsInput"), "Eight authored spreads and controller preferences are available")
+	var decorated_spread: Texture2D = menu.book.texture
 	var settings_button: Button
 	for button: Button in journey.find_children("*", "Button", true, false):
 		if button.get_meta("menu_action", "") == "section:Settings": settings_button = button
@@ -43,12 +44,17 @@ func _run() -> void:
 		menu._baked_action("settings:" + tab)
 		await settle()
 		check(menu.page.get_node("Settings" + tab).is_visible_in_tree(), "Settings tab works: " + tab)
+		check(menu.book.texture == decorated_spread, "Settings keeps the decorated book: " + tab)
 	for tale in ["Vikram", "Nachiketa", "Marvi", "Pabuji"]:
 		menu._baked_action("controls:" + tale)
 		await settle()
 		check(menu.page.get_node("Controls" + tale).is_visible_in_tree(), "Controls spread works: " + tale)
+	preferences.values.reduced_motion = false
 	menu._show("Journey")
-	await settle()
+	await create_timer(0.16).timeout
+	check(menu.book.texture.resource_path.contains("book_turn_"), "The moving leaf uses ornamented artwork")
+	await create_timer(0.69).timeout
+	check(menu.book.texture == decorated_spread, "Animated page turns settle on the decorated book")
 	check(is_instance_valid(heading) and heading.text == "Edited in the scene" and heading.position == edited_position, "Scene edits survive page switches")
 	menu._confirm_quit()
 	check(is_instance_valid(menu.modal), "Escape confirmation still opens")

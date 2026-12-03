@@ -20,13 +20,10 @@ var next_button: Button
 var close_button: Button
 var preview: Control
 var frame: Control
-const PAGE_FLIP := PACK + "Updated Paper Book/Sprites/Inventory Book/Book Page Flip/Style 2/"
 const FRAME_TIME := 0.06
 const CLOSE_FRAMES: Array[Texture2D] = [
-	preload("res://assets/ui/failure/ornamented_book.png"),
-	preload(PACK + "Updated Paper Book/Sprites/Inventory Book/Book Open and Close/Style 2/Close/2.png"),
-	preload(PACK + "Updated Paper Book/Sprites/Inventory Book/Book Open and Close/Style 2/Close/3.png"),
-	preload(PACK + "Updated Paper Book/Sprites/Inventory Book/Book Open and Close/Style 2/Close/4.png")
+	BOOK_OPENING.FRAMES[3], BOOK_OPENING.FRAMES[2],
+	BOOK_OPENING.FRAMES[1], BOOK_OPENING.FRAMES[0],
 ]
 var closing := false
 var toggle_armed := true
@@ -42,9 +39,8 @@ func _ready() -> void:
 	var hint := _label("Press Alt to close", Rect2(740, 990, 440, 35), 24)
 	hint.name = "TutorialCloseHint"
 	hint.add_theme_color_override("font_color", Color("f2dfb8"))
-	for index in range(1, 9):
-		flip_left.append(load(PAGE_FLIP + "Flip Left/%d.png" % index))
-		flip_right.append(load(PAGE_FLIP + "Flip Right/%d.png" % index))
+	flip_left.assign(BOOK_OPENING.turn_frames(true))
+	flip_right.assign(BOOK_OPENING.turn_frames(false))
 
 func _build_pages() -> void:
 	heading = _label("", Rect2(440, 273, 445, 88), 44, true)

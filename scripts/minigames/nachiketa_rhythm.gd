@@ -22,7 +22,6 @@ const FONT = preload("res://assets/menu/fonts/PixelifySans.ttf")
 const TITLE_FONT = preload("res://assets/menu/fonts/GrenzeGotisch.ttf")
 const OPENING = preload("res://scripts/minigames/book_opening.gd")
 const CLOSING = preload("res://scripts/minigames/book_closing.gd")
-const PAGE_FLIP_PATH := "res://addons/Super Asset Bundle #2 - Adventure Time v1.5/Updated Paper Book/Sprites/Inventory Book/Book Page Flip/Style 1/"
 const INSTRUMENT_PAGES := ["Bansuri", "Sitar", "Tabla"]
 const LETTERS := ["W", "A", "S", "D"]
 const LETTER_KEYS := [KEY_W, KEY_A, KEY_S, KEY_D]
@@ -629,9 +628,10 @@ func _turn_page(show_help: bool) -> void:
 	$BookCanvas/RightPage.hide()
 
 	page_turn = create_tween()
-	for index in range(1, 10):
-		var texture := load(PAGE_FLIP_PATH + "%s/%d.png" % [direction, index]) as Texture2D
-		if index == 1:
+	var frames := OPENING.turn_frames(direction == "Flip Left")
+	for index in frames.size():
+		var texture := frames[index]
+		if index == 0:
 			frame.atlas = texture
 		else:
 			page_turn.tween_callback(frame.set_atlas.bind(texture))

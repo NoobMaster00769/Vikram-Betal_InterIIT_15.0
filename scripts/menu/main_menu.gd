@@ -24,6 +24,7 @@ var select_sound: AudioStreamPlayer
 var _last_sound_button: WeakRef
 var frame_cache: Dictionary = {}
 const PACK := "res://addons/Super Asset Bundle #2 - Adventure Time v1.5/"
+const BOOK_ART := preload("res://scripts/minigames/book_opening.gd")
 const ORNAMENTED_BOOK := preload("res://assets/ui/failure/ornamented_book.png")
 const ANIM := PACK + "Updated Paper Book/Sprites/Inventory Book/"
 var transition: Tween
@@ -85,7 +86,7 @@ func _ready() -> void:
 	_render("Journey")
 	page.hide()
 	for tab in tabs: tab.hide()
-	await _book_animation("Book Open and Close/Style 2/Open", 4)
+	await _book_animation("Book Open and Close/Style 2/Open")
 	page.show()
 	for tab in tabs: tab.show()
 	busy = false
@@ -148,7 +149,7 @@ func _ready_baked() -> void:
 		return
 	if pause_mode:
 		paper_sound.play()
-	await _book_animation("Book Open and Close/Style 2/Open", 4)
+	await _book_animation("Book Open and Close/Style 2/Open")
 	page.show()
 	for tab in tabs: tab.show()
 	busy = false
@@ -296,7 +297,7 @@ func _show(which: String) -> void:
 	busy = true
 	page.hide()
 	paper_sound.play()
-	await _book_animation("Book Page Flip/Style 1/Flip Right" if which == "Journey" else "Book Page Flip/Style 1/Flip Left", 9)
+	await _book_animation("Book Page Flip/Style 1/Flip Right" if which == "Journey" else "Book Page Flip/Style 1/Flip Left")
 	_render(which)
 	page.show()
 	page.modulate.a = 0.0 if not Preferences.values.reduced_motion else 1.0
@@ -563,7 +564,7 @@ func _resume_tale() -> void:
 	for tab in tabs:
 		tab.hide()
 	paper_sound.play()
-	await _book_animation("Book Open and Close/Style 2/Close", 4)
+	await _book_animation("Book Open and Close/Style 2/Close")
 	resume_requested.emit()
 
 func _begin() -> void:
@@ -612,7 +613,7 @@ func _quit_animated() -> void:
 	for tab in tabs:
 		tab.hide()
 	paper_sound.play()
-	await _book_animation("Book Open and Close/Style 2/Close", 4)
+	await _book_animation("Book Open and Close/Style 2/Close")
 	# Leave the closed book visible briefly before the game window disappears.
 	await get_tree().create_timer(0.2).timeout
 	get_tree().quit()
@@ -841,15 +842,15 @@ func _grab_page_focus(button: Control) -> void:
 	if is_instance_valid(button) and button.is_inside_tree() and button.is_visible_in_tree():
 		button.grab_focus()
 
-func _book_animation(path: String, count: int) -> void:
+func _book_animation(path: String) -> void:
 	if not frame_cache.has(path):
-		var frames: Array[Texture2D] = []
-		for i in range(1, count + 1):
-			if (path.ends_with("/Open") and i == count) or (path.ends_with("/Close") and i == 1):
-				frames.append(ORNAMENTED_BOOK)
-			else:
-				frames.append(load(ANIM + path + "/" + str(i) + ".png"))
-		frame_cache[path] = frames
+		if path.begins_with("Book Page Flip/"):
+			frame_cache[path] = BOOK_ART.turn_frames(path.ends_with("Flip Left"))
+		else:
+			var opening := BOOK_ART.FRAMES.duplicate()
+			if path.ends_with("/Close"):
+				opening.reverse()
+			frame_cache[path] = opening
 	if Preferences.values.reduced_motion:
 		book.texture = frame_cache[path][-1]
 		return

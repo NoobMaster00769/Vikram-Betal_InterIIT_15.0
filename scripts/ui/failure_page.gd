@@ -172,30 +172,14 @@ func _open_frame(progress: float) -> void:
 	$Backdrop.modulate.a = smoothstep(0.0, 1.0, progress)
 
 static func _failure_book_texture(frame_index: int) -> Texture2D:
-	if frame_index == 0:
-		return OPEN_FRAMES[0]
+	if frame_index < OPEN_FRAMES.size() - 1:
+		return OPEN_FRAMES[frame_index]
 	if not _plain_failure_frames.has(frame_index):
-		var base_texture := STOCK_OPEN_BOOK if frame_index == OPEN_FRAMES.size() - 1 else OPEN_FRAMES[frame_index]
-		var paper := base_texture.get_image()
-		# The stock book prints are baked into flat parchment. Keep the binding
-		# and page edges, and give the retry shader the same cleaned open texture.
-		var first_leaf: Rect2i = [
-			Rect2i(374, 162, 65, 350),
-			Rect2i(196, 136, 235, 407),
-			Rect2i(136, 192, 295, 367),
-		][frame_index - 1]
-		var second_leaf := Rect2i(paper.get_width() - first_leaf.end.x, first_leaf.position.y, first_leaf.size.x, first_leaf.size.y)
+		# Keep the fully open plate plain so Retry can fade the ornament separately.
+		var paper := STOCK_OPEN_BOOK.get_image()
 		var parchment := Color("eebd8a")
-		if frame_index == OPEN_FRAMES.size() - 1:
-			paper.fill_rect(first_leaf, parchment)
-			paper.fill_rect(second_leaf, parchment)
-		else:
-			var printed_ink := Color("ca8e61").to_rgba32()
-			for leaf: Rect2i in [first_leaf, second_leaf]:
-				for y in range(leaf.position.y, leaf.end.y):
-					for x in range(leaf.position.x, leaf.end.x):
-						if paper.get_pixel(x, y).to_rgba32() == printed_ink:
-							paper.set_pixel(x, y, parchment)
+		paper.fill_rect(Rect2i(136, 192, 295, 367), parchment)
+		paper.fill_rect(Rect2i(465, 192, 295, 367), parchment)
 		_plain_failure_frames[frame_index] = ImageTexture.create_from_image(paper)
 	return _plain_failure_frames[frame_index]
 

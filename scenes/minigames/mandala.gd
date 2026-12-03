@@ -300,10 +300,7 @@ func _set_reference_open(value: bool) -> void:
 	if not _reduced_motion():
 		var direction := "Flip Right" if value else "Flip Left"
 		if not _flip_frames.has(direction):
-			var frames: Array[Texture2D] = []
-			for i in range(1,10):
-				frames.append(load("res://addons/Super Asset Bundle #2 - Adventure Time v1.5/Updated Paper Book/Sprites/Inventory Book/Book Page Flip/Style 1/" + direction + "/%d.png" % i))
-			_flip_frames[direction] = frames
+			_flip_frames[direction] = OPENING.turn_frames(direction == "Flip Left")
 		_page_flip = TextureRect.new()
 		_page_flip.name = "PageTurn"
 		_page_flip.z_index = 9

@@ -12,22 +12,26 @@
    <circle cx="70" cy="-6" r="1" fill="#b8894b"/>
   </g>
   <g id="leaf">
-  <use xlink:href="#sprig" transform="translate(155 212)"/>
-  <use xlink:href="#sprig" transform="translate(411 212) scale(-1 1)"/>
-  <use xlink:href="#sprig" transform="translate(155 541) scale(1 -1)"/>
-  <use xlink:href="#sprig" transform="translate(411 541) scale(-1 -1)"/>
-  <use xlink:href="#sprig" transform="translate(147 219) rotate(90) scale(.83 -1)"/>
-  <use xlink:href="#sprig" transform="translate(419 219) rotate(90) scale(.83 1)"/>
-  <use xlink:href="#sprig" transform="translate(147 534) rotate(-90) scale(.83 1)"/>
-  <use xlink:href="#sprig" transform="translate(419 534) rotate(-90) scale(.83 -1)"/>
-  <use xlink:href="#rosette" transform="translate(148 210) scale(.85)"/>
-  <use xlink:href="#rosette" transform="translate(418 210) scale(.85)"/>
-  <use xlink:href="#rosette" transform="translate(148 543) scale(.85)"/>
-  <use xlink:href="#rosette" transform="translate(418 543) scale(.85)"/>
-  <use xlink:href="#rosette" transform="translate(283 209)"/>
-  <use xlink:href="#rosette" transform="translate(283 544)"/>
-  <use xlink:href="#rosette" transform="translate(147 376) scale(.55)"/>
-  <use xlink:href="#rosette" transform="translate(419 376) scale(.55)"/>
+   <g transform="translate(146 205) scale(0.60 0.60)">
+    <use xlink:href="#rosette"/>
+    <use xlink:href="#sprig" transform="translate(6 2)"/>
+    <use xlink:href="#sprig" transform="translate(0 6) rotate(90)"/>
+   </g>
+   <g transform="translate(420 205) scale(-0.60 0.60)">
+    <use xlink:href="#rosette"/>
+    <use xlink:href="#sprig" transform="translate(6 2)"/>
+    <use xlink:href="#sprig" transform="translate(0 6) rotate(90)"/>
+   </g>
+   <g transform="translate(146 549) scale(0.60 -0.60)">
+    <use xlink:href="#rosette"/>
+    <use xlink:href="#sprig" transform="translate(6 2)"/>
+    <use xlink:href="#sprig" transform="translate(0 6) rotate(90)"/>
+   </g>
+   <g transform="translate(420 549) scale(-0.60 -0.60)">
+    <use xlink:href="#rosette"/>
+    <use xlink:href="#sprig" transform="translate(6 2)"/>
+    <use xlink:href="#sprig" transform="translate(0 6) rotate(90)"/>
+   </g>
   </g>
  </defs>
  <use xlink:href="#leaf"/>

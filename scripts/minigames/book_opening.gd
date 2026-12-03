@@ -2,10 +2,27 @@ extends Control
 ## Shared 0.62-second opening. Underlying puzzle state never changes.
 const FRAMES: Array[Texture2D] = [
 	preload("res://addons/Super Asset Bundle #2 - Adventure Time v1.5/Updated Paper Book/Sprites/Inventory Book/Book Open and Close/Style 2/Open/1.png"),
-	preload("res://addons/Super Asset Bundle #2 - Adventure Time v1.5/Updated Paper Book/Sprites/Inventory Book/Book Open and Close/Style 2/Open/2.png"),
-	preload("res://addons/Super Asset Bundle #2 - Adventure Time v1.5/Updated Paper Book/Sprites/Inventory Book/Book Open and Close/Style 2/Open/3.png"),
+	preload("res://assets/ui/failure/book_open_2.png"),
+	preload("res://assets/ui/failure/book_open_3.png"),
 	preload("res://assets/ui/failure/ornamented_book.png")
 ]
+const TURN_FRAMES: Array[Texture2D] = [
+	FRAMES[3],
+	preload("res://assets/ui/failure/book_turn_2.png"),
+	preload("res://assets/ui/failure/book_turn_3.png"),
+	preload("res://assets/ui/failure/book_turn_4.png"),
+	preload("res://assets/ui/failure/book_turn_5.png"),
+	preload("res://assets/ui/failure/book_turn_6.png"),
+	preload("res://assets/ui/failure/book_turn_7.png"),
+	FRAMES[3],
+]
+
+static func turn_frames(left: bool) -> Array[Texture2D]:
+	var frames := TURN_FRAMES.duplicate()
+	if not left:
+		frames.reverse()
+	return frames
+
 const LEVEL_TINT := Color(0.055, 0.078, 0.137, 0.91)
 var show_level_behind := false
 var covered_children: Array[CanvasItem] = []
