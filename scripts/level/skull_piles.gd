@@ -104,6 +104,14 @@ func _run_direction(bounds: Rect2, before: Vector2, foot: Vector2, grounded: boo
 	return 2
 
 func _collapse(pile: Pile, direction: int, landing_x: float = INF) -> void:
+	var sound := AudioStreamPlayer2D.new()
+	sound.stream = preload("res://assets/audio/combat/skeleton_death.wav")
+	sound.bus = preload("res://scripts/combat_audio.gd").bus()
+	sound.volume_db = -10.0
+	add_child(sound)
+	sound.position = pile.origin
+	sound.finished.connect(sound.queue_free)
+	sound.play()
 	var visible_rect := pile.artwork.get_used_rect()
 	var parts: Array[Image] = []
 	for center in REFERENCE_CENTERS:

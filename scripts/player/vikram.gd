@@ -261,7 +261,7 @@ func _physics_process(delta: float) -> void:
 			_jump_visual_frame = 1
 			_jump_visual_time = 0.0
 		_input_devices.pulse("jump")
-		velocity.y = -jump_speed
+		velocity.y = -jump_speed * (0.98 if carrying_betal else 1.0)
 		jump_buffer = 0.0
 		coyote = 0.0
 		burst(7, Color("9ea38c"))

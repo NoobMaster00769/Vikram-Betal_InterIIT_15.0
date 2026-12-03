@@ -64,6 +64,7 @@ var cut_index: int = -1
 var cut_start: float = 0.0
 
 func _ready() -> void:
+	add_to_group("cursor_cutscene")
 	_input_devices.controllers_changed.connect(_reset_device_hold)
 	# Load gameplay in the background so the opening shot can draw immediately.
 	if not loop_capture and not next_scene_path.is_empty() and ResourceLoader.exists(next_scene_path):

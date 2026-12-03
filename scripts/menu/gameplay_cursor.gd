@@ -16,6 +16,13 @@ const TILT_FRAMES := [
 const HOTSPOT := Vector2(2, 2)
 var applied_arrow: Texture2D
 var applied_hover: Texture2D
+var active_cutscene: Node
+var cutscene_generation: int = -1
+var cutscene_mouse_moved := false
+
+func _input(event: InputEvent) -> void:
+	if event is InputEventMouseMotion and event.relative.length_squared() > 0.0:
+		cutscene_mouse_moved = true
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -27,7 +34,18 @@ func _ready() -> void:
 	applied_hover = QUILL
 
 func _process(delta: float) -> void:
-	var mode := Input.MOUSE_MODE_VISIBLE if _show_cursor() else Input.MOUSE_MODE_HIDDEN
+	var cinematic: Node = null
+	for node in get_tree().get_nodes_in_group("cursor_cutscene"):
+		if (node is CanvasLayer and node.visible and node.playing) or (node is Node2D and node.is_visible_in_tree()):
+			cinematic = node
+			break
+	var generation := int(cinematic.get("generation")) if cinematic is CanvasLayer else 0
+	if cinematic != active_cutscene or generation != cutscene_generation:
+		active_cutscene = cinematic
+		cutscene_generation = generation
+		cutscene_mouse_moved = false
+	var visible := cutscene_mouse_moved if cinematic != null else _show_cursor()
+	var mode := Input.MOUSE_MODE_VISIBLE if visible else Input.MOUSE_MODE_HIDDEN
 	if Input.mouse_mode != mode:
 		Input.mouse_mode = mode
 	_update_hover(delta, mode == Input.MOUSE_MODE_VISIBLE)
