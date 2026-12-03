@@ -103,8 +103,8 @@ func check_production_opening() -> void:
 	var effect_mixer: Node = level.get_node("AudioSettings")
 	start_opening(f, true)
 	await wait_for_beat(f, 2.60)
-	check(f.transition_camera_blend > 0.0 and not level.camera.get_screen_center_position().is_equal_approx(wide_center),
-		"The pan moves from the arena toward the computed summon point")
+	check(f.transition_camera_blend > 0.0 and absf(level.camera.get_screen_center_position().x - wide_center.x) < 1.0,
+		"The ritual begins without shifting the arena off center")
 	var bus := AudioServer.get_bus_index(fx.thunder.bus)
 	check(fx.thunder.playing and bus >= 0 and str(fx.thunder.bus).ends_with("_thunder"), "Arena thunder starts during the pan on the scene mixer")
 	var saved_mix: float = effect_mixer.ambience_music_volume_db
@@ -127,8 +127,8 @@ func check_production_opening() -> void:
 	await wait_for_beat(f, 3.85)
 	check(fx.shadow.visible and not fx.hammer.playing, "The ground shadow sweeps in before the hammer")
 	await wait_for_beat(f, 4.04)
-	check(f.special.state == "charge" and fx.hammer.playing and fx.impact_age >= 0.0 and not fx.shadow.visible
-		and level.camera.zoom.x > wide_zoom.x, "The hammer, dust and charge share the planted beat under the camera push-in")
+	check(f.special.state == "entrance" and fx.hammer.playing and fx.impact_age >= 0.0 and not fx.shadow.visible
+		and level.camera.zoom.x > wide_zoom.x, "The hammer and close shot land before the charge")
 	var art: AnimatedSprite2D = f.special.sprite
 	var art_rect := Rect2(-art.sprite_frames.get_frame_texture(art.animation, art.frame).get_size() * 0.5,
 		art.sprite_frames.get_frame_texture(art.animation, art.frame).get_size())
@@ -141,6 +141,9 @@ func check_production_opening() -> void:
 		"Middle branches react before the far birds lift")
 	await wait_for_beat(f, 4.48)
 	check(fx.wings.playing and fx.background.storm_birds.is_visible_in_tree(), "Wingbeats and birds rise behind nearer trees")
+	await wait_for_beat(f, f.PHASE_CHARGE_TIME + 0.24)
+	check(f.special.state == "charge" and f.transition_camera_blend < 1.0 and level.camera.zoom.x > wide_zoom.x,
+		"The charge starts as the reveal shot pulls back")
 	var pause_menu: Node = root.get_node("PauseMenu")
 	pause_menu.open()
 	var held_time: float = f.transition_elapsed
@@ -152,22 +155,22 @@ func check_production_opening() -> void:
 		and level.camera.get_screen_center_position() == held_center and fx.thunder.volume_db == held_gain and fx.thunder.stream_paused,
 		"Pausing the charge freezes the animation, timeline, camera and thunder")
 	pause_menu.resume()
-	await wait_for_beat(f, 6.20)
-	check(f.transition_camera_blend > 0.0 and f.transition_camera_blend < 1.0 and not p.control_enabled
-		and fx.thunder.volume_db < -35.0, "The camera returns and thunder fades while the forward vanish is still playing")
+	await wait_for_beat(f, f.PHASE_CHARGE_END + 0.60)
+	check(is_zero_approx(f.transition_camera_blend) and not p.control_enabled
+		and fx.thunder.volume_db < -35.0, "The camera is wide by the jump and thunder fades during the vanish")
 	if not await wait_for_opening_hidden(f):
 		return
-	check_handoff_view(level, "The production handoff frames Vikram, the marked right-wall target and room to dodge")
-	check(f.transition_elapsed >= 6.28 and f.transition_elapsed <= 6.36 and not fx.thunder.playing
+	check_handoff_view(level, "The production handoff frames Vikram, the marked left-wall target and room to dodge")
+	check(f.transition_elapsed >= f.PHASE_CHARGE_END + 0.68 and f.transition_elapsed <= f.PHASE_CHARGE_END + 0.76 and not fx.thunder.playing
 		and not fx.background.storm_birds.visible and p.control_enabled and f.landing_warning,
-		"The authored vanish hands off near 6.31 seconds and clears the storm")
+		"The authored vanish hands off after the new charge beat and clears the storm")
 	var hp: int = f.player_health
-	Input.action_press("vikram_left")
+	Input.action_press("vikram_right")
 	for tick in 80:
 		if not f.landing_warning:
 			break
 		await frames(1)
-	Input.action_release("vikram_left")
+	Input.action_release("vikram_right")
 	check(f.special.hit_done and not f.landing_warning and f.player_health == hp
 		and absf(p.position.x - f.special.landing_point.x) > f.special.LANDING_REACH,
 		"Moving only after the production warning safely dodges the opening slam")
@@ -192,13 +195,13 @@ func check_interrupted_openings() -> void:
 	check(fx.hammer.playing and fx.thunder.playing and not fx.background.storm_backlight.visible
 		and is_zero_approx(fx.background.sway_materials[3].get_shader_parameter("impact_bend")),
 		"Reduced motion keeps the audio and skips the moving background effects")
-	await wait_for_beat(f, 5.80)
+	await wait_for_beat(f, f.PHASE_CHARGE_END + 0.20)
 	var target: Vector2 = f.special.landing_point
 	f.special.sprite.pause()
 	if not await wait_for_opening_hidden(f):
 		preferences.values.reduced_motion = saved_motion
 		return
-	check(f.transition_elapsed < 6.60 and f.landing_warning and f.player.control_enabled
+	check(f.transition_elapsed < f.PHASE_CHARGE_END + 1.0 and f.landing_warning and f.player.control_enabled
 		and f.special.timer >= f.special.HIDDEN_DURATION - 1.0 / 60.0 and f.special.landing_point == target,
 		"An interrupted vanish recovers with the original target and full warning interval")
 	check_handoff_view(level, "The fallback also restores a wide shot at the left wall")
@@ -209,7 +212,7 @@ func check_interrupted_openings() -> void:
 	level = current_scene
 	f = level.boss_fight
 	start_opening(f, false)
-	await wait_for_beat(f, 5.80)
+	await wait_for_beat(f, f.PHASE_CHARGE_END + 0.20)
 	var old_thunder: AudioStreamPlayer = f.entrance_fx.thunder
 	var old_bus := old_thunder.bus
 	root.get_node("PauseMenu").open()
@@ -243,6 +246,9 @@ func run_checks() -> void:
 	var level: Node = current_scene
 	var f: Node = level.boss_fight
 	var p: CharacterBody2D = level.player
+	var sword: Sprite2D = level.get_node("BG L1/ArenaSword")
+	check(absf((sword.get_global_transform_with_canvas().origin - root.get_visible_rect().get_center()).x) < 2.0,
+		"The sword is centered in the opening wide shot")
 	var b: CharacterBody2D = f.boss
 	check(f.active and f.phase == 1, "Play boots directly into phase one")
 	check(f.player_health == 24 and p.sword_damage == 2 and b.health == 20, "Moderate difficulty increases boss health while keeping Vikram's stats")
@@ -453,12 +459,13 @@ func run_checks() -> void:
 	check(f.special.sprite.animation == &"vanish" and f.special.art_offset == Vector2.ZERO, "Ashtaketu materializes using her authored animation without sliding out of the floor")
 	await frames(80)
 	check(f.entrance_name.visible and f.entrance_name.modulate.a > 0.9, "The phase title appears after Ashtaketu arrives")
+	check(f.special.state == "entrance" and is_equal_approx(f.transition_camera_blend, 1.0), "Ashtaketu gets a close reveal beat before charging")
+	await wait_for_beat(f, f.PHASE_CHARGE_TIME + 0.24)
 	check(f.special.state == "charge" and f.special.sprite.animation == &"charge" and p.hurt_motion == 0,
-		"The planted opening charge starts without repelling the locked player")
-	while f.transitioning and f.transition_elapsed < 5.80:
-		await frames(1)
+		"The opening charge starts during the pullback without repelling the locked player")
+	await wait_for_beat(f, f.PHASE_CHARGE_END + 0.20)
 	check(f.special.state == "vanishing" and f.transitioning and not p.control_enabled and not f.landing_warning,
-		"At 5.80 seconds Vikram is still locked and the warning is withheld")
+		"Vikram stays locked through the jump and the warning is withheld")
 	var locked_target: Vector2 = f.special.landing_point
 	if not await wait_for_opening_hidden(f):
 		quit(1)
@@ -679,7 +686,7 @@ func run_checks() -> void:
 	f = current_scene.boss_fight
 	check(f.phase == 1 and f.player_health == 24 and f.boss.health == 20, "Restart resets boss health, phase, and player health")
 	start_opening(f, false)
-	await wait_for_beat(f, 4.25)
+	await wait_for_beat(f, f.PHASE_CHARGE_TIME + 0.25)
 	f.player.invulnerability = 0
 	f.player.take_damage(24)
 	check(not f.active and not f.player.control_enabled and not f.result_label.visible, "Defeat during the charge ends combat without a result banner")

@@ -49,9 +49,10 @@ const PHASE_RITUAL_TIME := 1.95
 const PHASE_REVEAL_TIME := 2.9
 const PHASE_TINT_END := PHASE_REVEAL_TIME + 0.65
 const PHASE_ARRIVAL_TIME := 4.0
-const PHASE_CHARGE_END := PHASE_ARRIVAL_TIME + ENEMY.CHARGE_DURATION
+const PHASE_CHARGE_TIME := 4.85
+const PHASE_CHARGE_END := PHASE_CHARGE_TIME + ENEMY.CHARGE_DURATION
 const VANISH_RECOVERY_GRACE := 0.20
-const CAMERA_RETURN_DURATION := 0.23
+const CAMERA_RETURN_DURATION := 0.95
 var opening_vanish_end := 0.0
 var transition_camera_origin := Vector2.ZERO
 var transition_camera_focus := Vector2.ZERO
@@ -163,6 +164,7 @@ func start() -> void:
 	# Keep the cut end of the platform outside the shot, including during shake.
 	level.camera.limit_left = ceili(level.left_edge) + 8
 	level.camera.limit_right = int(arena_right + 128)
+	level.snap_recovery_camera()
 	hud.show()
 	event_burst(boss.global_position, "summon")
 
@@ -291,11 +293,11 @@ func _physics_process(delta: float) -> void:
 	transition_elapsed += delta
 	# Keep the strike and shove unobscured. Fade the atmosphere only for the ritual.
 	var dim_in := smoothstep(PHASE_RITUAL_TIME, PHASE_REVEAL_TIME, transition_elapsed)
-	var dim_out := 1.0 - smoothstep(4.8, PHASE_CHARGE_END, transition_elapsed)
+	var dim_out := 1.0 - smoothstep(PHASE_CHARGE_TIME, PHASE_CHARGE_END, transition_elapsed)
 	entrance_cover.color.a = 0.18 * dim_in * dim_out
 	forest_background.set_ritual_tint(smoothstep(PHASE_RITUAL_TIME, PHASE_TINT_END, transition_elapsed))
 	var title_in := lerpf(0.20, 1.0, smoothstep(PHASE_ARRIVAL_TIME, 4.36, transition_elapsed))
-	var title_out := 1.0 - smoothstep(4.55, 5.25, transition_elapsed)
+	var title_out := 1.0 - smoothstep(PHASE_CHARGE_TIME, PHASE_CHARGE_TIME + 0.60, transition_elapsed)
 	entrance_name.modulate.a = title_in * title_out
 	if transition_elapsed >= PHASE_STRIKE_TIME and not transition_push_started:
 		transition_push_started = true
@@ -345,14 +347,16 @@ func _physics_process(delta: float) -> void:
 		special.sprite.modulate.a = smoothstep(PHASE_REVEAL_TIME, PHASE_REVEAL_TIME + 0.65, transition_elapsed)
 	if transition_elapsed >= PHASE_ARRIVAL_TIME and not transition_arrived and is_instance_valid(special):
 		transition_arrived = true
-		special.sprite.speed_scale = 1
-		special.begin_charge()
 		entrance_name.show()
 		shake = 6.0
-	elif transition_arrived and is_instance_valid(special) and special.state == "charge":
-		special.advance_opening_charge(delta)
-		if special.state == "vanishing":
-			opening_vanish_end = transition_elapsed + special.vanish_duration()
+	if transition_elapsed >= PHASE_CHARGE_TIME and is_instance_valid(special):
+		if special.state == "entrance":
+			special.sprite.speed_scale = 1
+			special.begin_charge()
+		elif special.state == "charge":
+			special.advance_opening_charge(delta)
+			if special.state == "vanishing":
+				opening_vanish_end = transition_elapsed + special.vanish_duration()
 	_update_entrance_camera()
 	if transition_ritual_started:
 		entrance_fx.update_cue(transition_elapsed, PHASE_ARRIVAL_TIME, opening_vanish_end)
@@ -384,9 +388,8 @@ func _update_entrance_camera() -> void:
 		var torso: Vector2 = special.global_position + Vector2(0, -52)
 		transition_camera_focus = summon_focus.lerp(torso + Vector2(0, -28), reveal)
 		transition_camera_push = 0.06 * reveal
-	if opening_vanish_end > 0.0:
-		# Hold the last visible focus while normal combat framing takes over.
-		transition_camera_blend = 1.0 - smoothstep(opening_vanish_end - CAMERA_RETURN_DURATION, opening_vanish_end, transition_elapsed)
+	# Hold the close shot on arrival, then widen during the charge before the jump.
+	transition_camera_blend = 1.0 - smoothstep(PHASE_CHARGE_TIME, PHASE_CHARGE_TIME + CAMERA_RETURN_DURATION, transition_elapsed)
 
 func camera_shake_offset() -> Vector2:
 	return Vector2(sin(shake_clock * 71), cos(shake_clock * 53)) * shake

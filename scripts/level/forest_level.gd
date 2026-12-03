@@ -203,6 +203,10 @@ func _update_pixel_zoom() -> void:
 	if boss_fight != null and boss_fight.started:
 		# Frame the complete arena so the summoner and Ashtaketu stay visible together.
 		var arena_width: float = boss_fight.arena_right - boss_fight.arena_left + 2.0 * ARENA_CAMERA_MARGIN
+		var midpoint: float = (boss_fight.arena_left + boss_fight.arena_right) * 0.5
+		var half_width := minf(midpoint - camera.limit_left, camera.limit_right - midpoint)
+		if half_width > 0.0:
+			arena_width = minf(arena_width, 2.0 * half_width)
 		desired_pixels = minf(desired_pixels, get_viewport_rect().size.x * stretch / arena_width)
 		pixel_scale = desired_pixels
 		camera.zoom = Vector2.ONE * pixel_scale / maxf(stretch, 0.01)
@@ -219,8 +223,9 @@ func _physics_process(delta: float) -> void:
 		look += player.facing * 16.0 * smoothstep(0.0, 0.12, player.dash_left)
 	var target := Vector2(player.position.x + look, CAMERA_Y)
 	if boss_fight != null and boss_fight.started:
-		target.x = (boss_fight.arena_left + boss_fight.arena_right) * 0.5
-	camera_position.x = lerpf(camera_position.x, target.x, 1.0 - exp(-delta * 7.0))
+		camera_position.x = (boss_fight.arena_left + boss_fight.arena_right) * 0.5
+	else:
+		camera_position.x = lerpf(camera_position.x, target.x, 1.0 - exp(-delta * 7.0))
 	camera_position.y = CAMERA_Y
 	var center := camera_position
 	var reduced: bool = Preferences.values.reduced_motion
@@ -238,16 +243,12 @@ func _physics_process(delta: float) -> void:
 				var cell := frames.get_frame_texture(art.animation, art.frame).get_size() * art.scale
 				var required := (art.global_position - center).abs() * 2.0 + cell + Vector2(24, 24)
 				var extent := get_viewport_rect().size / camera.zoom
-				# Center on the summon without showing the cut end of the left platform.
-				var half_width := minf(center.x - camera.limit_left, camera.limit_right - center.x)
-				if half_width > 0.0:
-					var centered_zoom := extent.x / (2.0 * half_width)
-					var reveal_weight := smoothstep(0.0, 0.06, boss_fight.transition_camera_push) * blend
-					zoom_factor = lerpf(zoom_factor, maxf(zoom_factor, centered_zoom), reveal_weight)
 				zoom_factor = clampf(zoom_factor, 1.0, maxf(1.0, minf(extent.x / required.x, extent.y / required.y)))
 			camera.zoom *= zoom_factor
 			pixel_scale *= zoom_factor
 		camera.offset = boss_fight.camera_shake_offset().snapped(Vector2.ONE / pixel_scale)
+		if boss_fight.started:
+			camera.offset.x = 0.0
 	camera.position = center.snapped(Vector2.ONE / pixel_scale)
 	camera.force_update_scroll()
 	$ForestBackground.align_to_camera(camera)
@@ -374,6 +375,8 @@ func _retry_cemetery() -> bool:
 
 func snap_recovery_camera() -> void:
 	camera_position = Vector2(player.position.x + player.facing * 25, CAMERA_Y)
+	if boss_fight != null and boss_fight.started:
+		camera_position.x = (boss_fight.arena_left + boss_fight.arena_right) * 0.5
 	sync_respawn_camera()
 
 func sync_respawn_camera() -> void:
