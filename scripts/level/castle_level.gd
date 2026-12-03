@@ -55,6 +55,7 @@ var clue_drop_left := 0.0
 var clue_release_left := CLUE_PICKUP_RELEASE_TIME
 var clue_drop_tween: Tween
 var elemental_keys: Array[int] = []
+var inventory_revision := 0
 var lock_sequence: Array[int] = []
 
 func _ready() -> void:
@@ -228,8 +229,14 @@ func _physics_process(delta: float) -> void:
 		return
 	_update_clue_pickup(delta)
 	_choose_interaction()
-	if Input.is_action_just_pressed("vikram_interact") and player.action_left<=0:
-		interact()
+	if target in levers:
+		prompt.set_caption("Hold to pull lever")
+		if prompt.hold_to_activate(delta, target, player.action_left <= 0):
+			interact()
+	else:
+		prompt.hold_to_activate(delta, null, false)
+		if Input.is_action_just_pressed("vikram_interact") and player.action_left<=0:
+			interact()
 
 func _choose_interaction() -> void:
 	target = null
@@ -335,6 +342,7 @@ func _collect_clue_page() -> void:
 	if not _can_collect_clue_page():
 		return
 	clue_in_flight = true
+	var pickup_revision := inventory_revision
 	prompt.set_available(false)
 	var paper: Sprite2D = $CluePage.paper
 	var proxy := Sprite2D.new()
@@ -344,6 +352,8 @@ func _collect_clue_page() -> void:
 	proxy.transform = proxy.get_canvas_transform().affine_inverse() * paper.get_global_transform_with_canvas()
 	$CluePage.hide()
 	BOOK_HUD.fly_to_slot(self, proxy, clue_button, clue_button.icon_scale, func():
+		if pickup_revision != inventory_revision:
+			return
 		clue_page_collected = true
 		elemental_keys.assign(Keys.Element.values())
 		_update_hud_icons()
@@ -417,6 +427,7 @@ func _begin_capture(kind: StringName, guard: Node2D = null) -> void:
 	if retrying or modal_open or finished or FailureController.owns_gameplay() or get_tree().paused:
 		return
 	retrying = true
+	_clear_carried_keys()
 	if is_instance_valid(lever_push):
 		lever_push.kill()
 	player.control_enabled = false
@@ -463,7 +474,19 @@ func sync_respawn_camera() -> void:
 	camera.reset_smoothing()
 	camera.force_update_scroll()
 
+func _clear_carried_keys() -> void:
+	inventory_revision += 1
+	elemental_keys.clear()
+	clue_page_collected = false
+	clue_seen = false
+	clue_in_flight = false
+	var flying_page := veil.get_parent().get_node_or_null("FlyingCluePage") as CanvasItem
+	if flying_page != null:
+		flying_page.hide()
+	_update_hud_icons()
+
 func _reset() -> void:
+	_clear_carried_keys()
 	player.reset_guard_alert_voice()
 	player.position = player.spawn_point
 	player.velocity = Vector2.ZERO

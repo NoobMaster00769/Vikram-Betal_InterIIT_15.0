@@ -35,6 +35,7 @@ const CUES := { # weak, strong, seconds, priority
 	"hit": [1.0, 0.9, 0.20, 3], "hurt": [0.85, 1.0, 0.32, 5],
 	"desert_hurt": [0.35, 0.55, 0.13, 5],
 	"parry": [1.0, 0.75, 0.18, 4], "death": [1.0, 1.0, 0.75, 6],
+	"key_seated": [0.25, 0.12, 0.09, 3], "lock_unlock": [0.45, 0.45, 0.3, 5],
 	"success": [0.38, 0.24, 0.18, 4], "error": [0.12, 0.32, 0.13, 3],
 	"note": [0.13, 0.02, 0.035, 1], "mount": [0.18, 0.25, 0.12, 2]}
 
@@ -446,3 +447,14 @@ func _repeat_menu_stick(delta: float) -> void:
 		step.device = active_device
 		step.pressed = pressed
 		target.push_input(step)
+
+func confine_page_tab_focus(tabs: Array) -> void:
+	for index in tabs.size():
+		var tab: Control = tabs[index]
+		var other: Control = tabs[(index + 1) % tabs.size()]
+		tab.focus_neighbor_left = tab.get_path_to(tab)
+		tab.focus_neighbor_right = tab.get_path_to(tab)
+		tab.focus_neighbor_top = tab.get_path_to(other)
+		tab.focus_neighbor_bottom = tab.get_path_to(other)
+		tab.focus_next = tab.get_path_to(other)
+		tab.focus_previous = tab.get_path_to(other)

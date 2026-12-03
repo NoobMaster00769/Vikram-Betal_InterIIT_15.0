@@ -25,6 +25,7 @@ func _init() -> void:
 	builder = StoryBuilder.new()
 
 func _ready() -> void:
+	add_to_group("cursor_cutscene")
 	var should_start: bool = autoplay
 	autoplay = false
 	super._ready()

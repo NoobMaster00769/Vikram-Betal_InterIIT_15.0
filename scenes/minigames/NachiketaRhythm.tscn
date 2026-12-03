@@ -734,7 +734,7 @@ offset_right = 1740.0
 offset_bottom = 1034.0
 scale = Vector2(0.89, 0.89)
 mouse_filter = 2
-theme_override_constants/separation = 22
+theme_override_constants/separation = 14
 
 [node name="Heading" type="Label" parent="BookCanvas/HeritagePage"]
 custom_minimum_size = Vector2(0, 78)
@@ -769,9 +769,7 @@ layout_mode = 2
 theme_override_colors/font_color = Color(0.188235, 0.152941, 0.207843, 1)
 theme_override_fonts/font = ExtResource("3_67vah")
 theme_override_font_sizes/font_size = 26
-text = "Even a longer melody ends. When Yama offers
-Nachiketa a longer life, the boy still wants to
-know what happens when it ends."
+text = "Even a longer melody ends. When Yama offers Nachiketa a longer life, the boy still wants to know what happens when it ends."
 horizontal_alignment = 1
 vertical_alignment = 1
 autowrap_mode = 3
@@ -798,9 +796,7 @@ layout_mode = 2
 theme_override_colors/font_color = Color(0.188235, 0.152941, 0.207843, 1)
 theme_override_fonts/font = ExtResource("3_67vah")
 theme_override_font_sizes/font_size = 26
-text = "A raga shapes a melody through its notes and
-phrases. In Hindustani music, some ragas are
-associated with a particular hour or season."
+text = "A raga shapes a melody through its notes and phrases. In Hindustani music, some ragas are associated with a particular hour or season."
 horizontal_alignment = 1
 vertical_alignment = 1
 autowrap_mode = 3
@@ -827,9 +823,7 @@ layout_mode = 2
 theme_override_colors/font_color = Color(0.188235, 0.152941, 0.207843, 1)
 theme_override_fonts/font = ExtResource("3_67vah")
 theme_override_font_sizes/font_size = 26
-text = "Indian artists made ragamala paintings that
-showed the moods of ragas through people,
-landscapes and scenes from daily life."
+text = "Indian artists made ragamala paintings that showed the moods of ragas through people, landscapes and scenes from daily life."
 horizontal_alignment = 1
 vertical_alignment = 1
 autowrap_mode = 3

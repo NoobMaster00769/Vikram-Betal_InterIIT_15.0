@@ -7,13 +7,13 @@ const LESSONS := [
 	"Sneak behind an unhelmeted guard for a quiet takedown.",
 	"Helmeted guards resist takedowns. Go around or use a barrel.",
 	"Hide behind wells or bundles to break line of sight.",
-	"Drop the barrel when a guard is directly underneath."
+	"Hold E at the lever to drop the barrel when a guard is directly underneath."
 ]
 const DETAILS := [
 	"",
 	"",
 	"! Noticed   !! Suspicious   !!! Spotted",
-	"Each lever works once."
+	"Hold E for 0.75 seconds until the key badge fills. Release early to cancel. Each lever works once."
 ]
 var cover_gallery: Control
 

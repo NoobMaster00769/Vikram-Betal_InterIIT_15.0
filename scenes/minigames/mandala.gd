@@ -290,11 +290,13 @@ func _build_page_tabs() -> void:
 		tab.pressed.connect(_set_reference_open.bind(reference))
 		navigation.add_child(tab)
 		page_tabs.append(tab)
+	_input_devices.confine_page_tab_focus(page_tabs)
 
 
 func _set_reference_open(value: bool) -> void:
 	if _page_turning or _closed or value == reference_open:
 		return
+	var browsing_tabs := get_viewport().gui_get_focus_owner() in page_tabs
 	_page_turning = true
 	_page_turn_audio.play()
 	if not _reduced_motion():
@@ -325,7 +327,10 @@ func _set_reference_open(value: bool) -> void:
 	_apply_reference_page(value)
 	_page_turning = false
 	if not _closed and not solved and is_instance_valid(board_area):
-		board_area.grab_focus()
+		if browsing_tabs:
+			page_tabs[1 if value else 0].grab_focus()
+		else:
+			board_area.grab_focus()
 
 
 func _apply_reference_page(value: bool) -> void:

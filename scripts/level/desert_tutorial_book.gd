@@ -12,4 +12,4 @@ func _init() -> void:
 		"A galloping thrust deals %d damage. A standing thrust deals %d." % [RIDER.SPEAR_GALLOP_DAMAGE, RIDER.SPEAR_STANDING_DAMAGE],
 		"If your horse stops at quicksand, find a safer route."
 	])
-	lesson_details.assign(["", "Allow time for the wind-up.", "Dismount on solid ground."])
+	lesson_details.assign(["", "Allow time for the wind-up.", "Dismount on solid ground. At the final lever, hold E for 0.75 seconds until the key badge fills to free the cattle."])

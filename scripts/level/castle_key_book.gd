@@ -206,7 +206,7 @@ func enter_key(index: int) -> void:
 		return
 	reject_left = 0
 	rejected_keys.clear()
-	_input_devices.pulse("select")
+	_input_devices.pulse("key_seated" if index == passkey[entered.size()] else "select")
 	entered.append(index)
 	stamp_left = STAMP_TIME if animate_feedback else 0
 	select_sound.pitch_scale = 0.86 + entered.size()*0.11
@@ -257,7 +257,7 @@ func _check_sequence() -> void:
 		_refresh_slots()
 	else:
 		locked = true
-		_input_devices.pulse("success")
+		_input_devices.pulse("lock_unlock")
 		caption.text = "Unlocked."
 		caption.add_theme_color_override("font_color",Keys.COLOURS[Keys.Element.PRITHVI])
 		stamp_left = 0

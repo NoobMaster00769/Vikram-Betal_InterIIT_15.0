@@ -125,7 +125,7 @@ func _physics_process(delta: float) -> void:
 	var x := player.global_position.x
 	var after_start := x >= points[0].x if end_support == EndSupport.FREE_LEFT else x > points[0].x + 4
 	var before_end := x <= points[-1].x if end_support == EndSupport.FREE_RIGHT else x < points[-1].x - 4
-	var loaded := player.is_on_floor() and after_start and before_end and absf(player.position.y - deck_height(x)) < 5
+	var loaded := player.is_on_floor() and after_start and before_end and absf(player.global_position.y - deck_height(x)) < 12
 	var target := max_sag * _profile(x) if loaded else 0.0
 	if loaded:
 		if not loaded_last_frame:
@@ -133,7 +133,7 @@ func _physics_process(delta: float) -> void:
 			creak_travel = 0.0
 		else:
 			creak_travel += absf(x - last_load_x)
-			if creak_travel >= 10.0 and absf(spring_velocity) > 0.15:
+			if creak_travel >= 10.0:
 				_play_creak(x, 0.25 + 0.25 * _profile(x))
 		landing_speed = 0.0
 	else:
@@ -154,7 +154,7 @@ func _play_creak(x: float, strength: float) -> void:
 	if creak_cooldown > 0.0 or creak_sound.playing:
 		return
 	creak_sound.global_position = Vector2(x, player.global_position.y)
-	creak_sound.volume_db = lerpf(-24.0, -12.0, strength)
+	creak_sound.volume_db = lerpf(-16.0, -8.0, strength)
 	creak_sound.pitch_scale = lerpf(1.08, 0.88, strength)
 	creak_sound.play()
 	creak_cooldown = 0.65

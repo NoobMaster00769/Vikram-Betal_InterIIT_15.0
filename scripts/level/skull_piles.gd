@@ -21,6 +21,8 @@ var _player: CharacterBody2D
 var _last_foot: Vector2
 var _last_grounded := false
 var _has_previous := false
+var _scattered_bounds: Array[Rect2] = []
+var _bone_cooldown := 0.0
 
 func _ready() -> void:
 	process_physics_priority = 50
@@ -57,13 +59,21 @@ func _ready() -> void:
 		entry.bounds.position += entry.origin
 
 func _physics_process(_delta: float) -> void:
+	_bone_cooldown = maxf(0.0, _bone_cooldown - _delta)
 	if not is_instance_valid(_player):
-		_player = get_parent().get_node_or_null("Vikram") as CharacterBody2D
+		_player = get_parent().get("player") as CharacterBody2D
+		if _player == null:
+			_player = get_parent().get_node_or_null("Vikram") as CharacterBody2D
 		_has_previous = false
 		if _player == null:
 			return
 	var foot := to_local(_player.global_position)
 	var grounded := _player.is_on_floor()
+	if grounded and _bone_cooldown <= 0.0 and foot.distance_to(_last_foot) > 0.2:
+		for bounds in _scattered_bounds:
+			if bounds.grow(8.0).has_point(foot):
+				_play_bones(foot)
+				break
 	if _has_previous and foot.distance_to(_last_foot) < 40.0:
 		for index in range(_piles.size() - 1, -1, -1):
 			var pile := _piles[index]
@@ -104,14 +114,8 @@ func _run_direction(bounds: Rect2, before: Vector2, foot: Vector2, grounded: boo
 	return 2
 
 func _collapse(pile: Pile, direction: int, landing_x: float = INF) -> void:
-	var sound := AudioStreamPlayer2D.new()
-	sound.stream = preload("res://assets/audio/combat/skeleton_death.wav")
-	sound.bus = preload("res://scripts/combat_audio.gd").bus()
-	sound.volume_db = -10.0
-	add_child(sound)
-	sound.position = pile.origin
-	sound.finished.connect(sound.queue_free)
-	sound.play()
+	_scattered_bounds.append(pile.bounds)
+	_play_bones(pile.origin)
 	var visible_rect := pile.artwork.get_used_rect()
 	var parts: Array[Image] = []
 	for center in REFERENCE_CENTERS:
@@ -170,3 +174,14 @@ func _collapse(pile: Pile, direction: int, landing_x: float = INF) -> void:
 		var tween := sprite.create_tween().set_parallel(true).set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
 		tween.tween_property(sprite, "position:x", sprite.position.x + side * travel, 0.42).set_delay(delay).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 		tween.tween_property(sprite, "position:y", sprite.position.y + ground_gap, 0.22).set_delay(delay).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+
+func _play_bones(at: Vector2) -> void:
+	_bone_cooldown = 0.4
+	var sound := AudioStreamPlayer2D.new()
+	sound.stream = preload("res://assets/audio/environment/rattling_bones.mp3")
+	sound.bus = preload("res://scripts/combat_audio.gd").bus()
+	sound.volume_db = -4.0
+	add_child(sound)
+	sound.position = at
+	sound.finished.connect(sound.queue_free)
+	sound.play()

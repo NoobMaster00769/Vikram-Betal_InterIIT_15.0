@@ -44,6 +44,7 @@ func play(json_path: String, start_data: Dictionary = {}, pause_game: bool = tru
 	if pause_game and bool(data.get("pause_game", true)):
 		saved_tree.paused = true
 	playing = true
+	get_node("/root/GameplayCursor").hide_for_cutscene()
 	visible = true
 	generation += 1
 	var run: int = generation

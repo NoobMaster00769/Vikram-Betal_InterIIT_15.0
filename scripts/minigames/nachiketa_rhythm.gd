@@ -553,6 +553,7 @@ func _build_ui() -> void:
 	_show_help(false)
 	primary.pressed.connect(_on_primary_pressed)
 	_build_success_prompt()
+	_input_devices.confine_page_tab_focus([$BookCanvas/HelpTab, $BookCanvas/HeritageTab])
 	for instrument in INSTRUMENT_PAGES:
 		for child in instruments.get_node(instrument).find_children("*", "Button", true, false):
 			if child is Button:

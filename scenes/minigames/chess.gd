@@ -832,6 +832,7 @@ func _build_navigation() -> void:
 	add_child(_navigation)
 	_rules_button = _paper_tab("How to play", Vector2(1764, 350), true)
 	_board_button = _paper_tab("Board", Vector2(1764, 450), false)
+	_input_devices.confine_page_tab_focus([_rules_button, _board_button])
 	_update_tabs()
 
 
@@ -901,6 +902,7 @@ func _fit_controls() -> void:
 func _turn_page() -> void:
 	if _turning or _enemy_pending or _state == State.LOST:
 		return
+	var browsing_tabs := get_viewport().gui_get_focus_owner() in [_rules_button, _board_button]
 	_turning = true
 	_page_turn_audio.play()
 	if _state == State.WON:
@@ -928,7 +930,7 @@ func _turn_page() -> void:
 		_panel.show()
 		_result_button.grab_focus()
 	else:
-		(self if _input_devices.controller_active and not _rules_open else (_rules_button if _rules_open else _board_button)).grab_focus()
+		(self if _input_devices.controller_active and not _rules_open and not browsing_tabs else (_rules_button if _rules_open else _board_button)).grab_focus()
 	queue_redraw()
 
 

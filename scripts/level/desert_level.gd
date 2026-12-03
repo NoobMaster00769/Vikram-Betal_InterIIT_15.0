@@ -143,7 +143,7 @@ func try_interact(rider: CharacterBody2D) -> bool:
 	if rider.can_dismount_at_quicksand() or rider.can_mount():
 		rider.toggle_mount()
 		return true
-	return $Lever.try_pull(rider)
+	return false
 
 func _complete_ending() -> void:
 	if completed:

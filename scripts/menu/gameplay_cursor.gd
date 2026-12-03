@@ -19,9 +19,15 @@ var applied_hover: Texture2D
 var active_cutscene: Node
 var cutscene_generation: int = -1
 var cutscene_mouse_moved := false
+var cinematic_mouse_origin := Vector2.ZERO
+
+func hide_for_cutscene() -> void:
+	cutscene_mouse_moved = false
+	cinematic_mouse_origin = get_viewport().get_mouse_position()
+	Input.mouse_mode = Input.MOUSE_MODE_HIDDEN
 
 func _input(event: InputEvent) -> void:
-	if event is InputEventMouseMotion and event.relative.length_squared() > 0.0:
+	if event is InputEventMouseMotion and event.relative.length_squared() > 0.0 and event.position.distance_to(cinematic_mouse_origin) > 2.0:
 		cutscene_mouse_moved = true
 
 func _ready() -> void:
@@ -43,7 +49,7 @@ func _process(delta: float) -> void:
 	if cinematic != active_cutscene or generation != cutscene_generation:
 		active_cutscene = cinematic
 		cutscene_generation = generation
-		cutscene_mouse_moved = false
+		hide_for_cutscene()
 	var visible := cutscene_mouse_moved if cinematic != null else _show_cursor()
 	var mode := Input.MOUSE_MODE_VISIBLE if visible else Input.MOUSE_MODE_HIDDEN
 	if Input.mouse_mode != mode:

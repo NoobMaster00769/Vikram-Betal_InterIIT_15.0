@@ -1,5 +1,8 @@
 extends Node2D
 signal arrived
+signal left_screen
+var track_departure := false
+var departure_visible := false
 var sprite: AnimatedSprite2D
 
 func _ready() -> void:
@@ -23,6 +26,7 @@ func _ready() -> void:
 	sprite.play("flight")
 
 func fly_to(from: Vector2, destination: Vector2, departure_arc: bool = true) -> void:
+	track_departure = departure_arc
 	global_position = from
 	sprite.flip_h = destination.x < from.x
 	sprite.position.x = -74 if sprite.flip_h else -88
@@ -39,3 +43,13 @@ func fly_to(from: Vector2, destination: Vector2, departure_arc: bool = true) -> 
 		arrived.emit()
 		queue_free()
 	)
+
+func _process(_delta: float) -> void:
+	if not track_departure or sprite == null:
+		return
+	var bounds: Rect2 = sprite.get_global_transform_with_canvas() * sprite.get_rect()
+	var on_screen := get_viewport_rect().intersects(bounds)
+	if departure_visible and not on_screen:
+		track_departure = false
+		left_screen.emit()
+	departure_visible = on_screen

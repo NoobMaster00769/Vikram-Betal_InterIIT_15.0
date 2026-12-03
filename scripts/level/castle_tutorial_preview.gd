@@ -1,7 +1,7 @@
 extends Control
 
 const FONT = preload("res://assets/menu/fonts/PixelifySans.ttf")
-const LEVER_ART = preload("res://assets/TileSets/Hell Tileset/Lever.png")
+const LEVER_ART = preload("res://assets/desert_ending/desert_lever_pull.png")
 const BARREL_ART = preload("res://assets/TileSets/Hell Tileset/dec_props.png")
 const FLOOR := 218.0
 var marvi: AnimatedSprite2D
@@ -112,13 +112,13 @@ func _pose() -> void:
 			marvi.position.x = lerpf(52, 108, approach)
 			guard.position.x = lerpf(358, 266, approach)
 			guard.flip_h = false
-			guard_clip = &"walk" if time < 1.8 else (&"rest" if time >= 2.65 else &"idle")
-			if time >= 1.8 and time < 2.3:
-				hero_clip = &"push_start"
-			caption.text = "Wait for the guard" if time < 1.8 else ("Barrel falling" if time < 2.65 else "Guard taken down")
-			if reduced_motion or (time >= 1.1 and time < 1.8):
-				action = "Release hanging barrel"
+			hero_clip = &"run" if time < 1.8 else (&"push_start" if time >= 2.55 and time < 3.05 else &"idle")
+			guard_clip = &"walk" if time < 1.8 else (&"rest" if time >= 3.4 else &"idle")
+			caption.text = "Wait for the guard" if time < 1.8 else ("Hold until the badge fills" if time < 2.55 else ("Barrel falling" if time < 3.4 else "Guard taken down"))
+			if reduced_motion or (time >= 1.8 and time <= 2.55):
+				action = "Hold to release barrel"
 				prompt_position = Vector2(20, 76)
+	action_prompt.set_hold_progress(clampf((time - 1.8) / 0.75, 0.0, 1.0) if page == 3 else 0.0)
 	action_prompt.position = prompt_position
 	if not action.is_empty():
 		action_prompt.set_caption(action)
@@ -154,15 +154,16 @@ func _draw() -> void:
 
 func _draw_barrel_trap() -> void:
 	var time := 3.0 if reduced_motion else elapsed
-	var lever_frame := 3 if time < 1.8 else clampi(2 - int((time - 1.8) / 0.09), 0, 2)
-	draw_texture_rect_region(LEVER_ART, Rect2(109, 157, 61, 61), Rect2(lever_frame * 32, 0, 32, 32))
-	if time < 2.08:
+	var lever_frame := clampi(roundi((time - 2.55) / 0.27 * 14.0), 0, 14)
+	var lever_cell := Vector2(lever_frame % 5, floori(lever_frame / 5.0))
+	draw_texture_rect_region(LEVER_ART, Rect2(98, 148, 84, 70), Rect2(lever_cell * Vector2(76, 64), Vector2(76, 64)))
+	if time < 2.83:
 		draw_line(Vector2(266, 12), Vector2(266, 46), Color("b49a73"), 3)
-	if time < 2.65:
-		var fall := clampf((time - 2.08) / 0.57, 0.0, 1.0)
+	if time < 3.4:
+		var fall := clampf((time - 2.83) / 0.57, 0.0, 1.0)
 		draw_texture_rect_region(BARREL_ART, Rect2(232, lerpf(42, FLOOR - 68, fall * fall), 68, 68), Rect2(512, 192, 32, 32))
 	else:
-		var scatter := clampf((time - 2.65) * 3.5, 0.0, 1.0)
+		var scatter := clampf((time - 3.4) * 3.5, 0.0, 1.0)
 		for offset in [-28, -17, 12, 27]:
 			draw_rect(Rect2(266 + offset * scatter, FLOOR - 6 - sin(scatter * PI) * 18, 10, 5), Color("a67d55"))
 

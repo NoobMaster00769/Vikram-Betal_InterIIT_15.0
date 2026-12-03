@@ -51,7 +51,7 @@ func _ready() -> void:
  add_child(ui)
  prompt = PROMPT.new()
  ui.add_child(prompt)
- prompt.set_caption("Pull lever")
+ prompt.set_caption("Hold to pull lever")
 
 func can_interact(player: CharacterBody2D) -> bool:
  if used or ending == null or ending.active or player.dying or not player.control_enabled:
@@ -66,10 +66,12 @@ func try_pull(player: CharacterBody2D) -> bool:
  prompt.set_available(false)
  return ending.activate(player)
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
  if Engine.is_editor_hint() or prompt == null:
   return
  var player = get_parent().player
  if is_instance_valid(player):
   prompt.set_available(can_interact(player))
   prompt.follow_world(anchor)
+  if prompt.hold_to_activate(delta, self, can_interact(player) and not get_tree().paused):
+   try_pull(player)

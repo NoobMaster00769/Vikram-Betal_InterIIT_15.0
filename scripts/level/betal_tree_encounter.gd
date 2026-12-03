@@ -303,6 +303,7 @@ func _on_answer(choice: int) -> void:
 	var flight: Node2D = FLIGHT.new()
 	get_parent().add_child(flight)
 	var hanging: Node2D = get_parent().get_node("HangingBetal")
+	flight.left_screen.connect(func(): player.control_enabled = previous_controls)
 	flight.fly_to(player.betal_release_point(),hanging.global_position+Vector2(0,34))
 	await flight.arrived
 	hanging.show()
