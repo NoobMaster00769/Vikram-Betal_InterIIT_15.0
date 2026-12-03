@@ -67,9 +67,11 @@ func _physics_process(_delta: float) -> void:
 	if _has_previous and foot.distance_to(_last_foot) < 40.0:
 		for index in range(_piles.size() - 1, -1, -1):
 			var pile := _piles[index]
-			var direction := _contact(pile.bounds, _last_foot, foot, grounded, _last_grounded)
+			var landing_x := _landing_x(pile.bounds, _last_foot, foot, _last_grounded)
+			var direction := _landing_direction(pile.bounds, landing_x) if is_finite(landing_x) else (
+				_run_direction(pile.bounds, _last_foot, foot, grounded))
 			if direction != 2:
-				_collapse(pile, direction)
+				_collapse(pile, direction, landing_x)
 				_piles.remove_at(index)
 	_last_foot = foot
 	_last_grounded = grounded
@@ -77,12 +79,23 @@ func _physics_process(_delta: float) -> void:
 	if _piles.is_empty():
 		set_physics_process(false)
 
-func _contact(bounds: Rect2, before: Vector2, foot: Vector2, grounded: bool, was_grounded: bool) -> int:
-	var reach := 5.0
+func _landing_x(bounds: Rect2, before: Vector2, foot: Vector2, was_grounded: bool) -> float:
 	if not was_grounded and foot.y > before.y and before.y <= bounds.position.y and foot.y >= bounds.position.y:
 		var crossing_x := lerpf(before.x, foot.x, (bounds.position.y - before.y) / (foot.y - before.y))
-		if crossing_x >= bounds.position.x - reach and crossing_x <= bounds.end.x + reach:
-			return 0
+		if crossing_x >= bounds.position.x - 5.0 and crossing_x <= bounds.end.x + 5.0:
+			return crossing_x
+	return INF
+
+func _landing_direction(bounds: Rect2, hit_x: float) -> int:
+	var third := bounds.size.x / 3.0
+	if hit_x < bounds.position.x + third:
+		return -1
+	if hit_x > bounds.end.x - third:
+		return 1
+	return 0
+
+func _run_direction(bounds: Rect2, before: Vector2, foot: Vector2, grounded: bool) -> int:
+	var reach := 5.0
 	if grounded and absf(foot.y - bounds.end.y) <= 9.0:
 		if foot.x > before.x and before.x < bounds.end.x and foot.x + reach >= bounds.position.x:
 			return 1
@@ -90,7 +103,7 @@ func _contact(bounds: Rect2, before: Vector2, foot: Vector2, grounded: bool, was
 			return -1
 	return 2
 
-func _collapse(pile: Pile, direction: int) -> void:
+func _collapse(pile: Pile, direction: int, landing_x: float = INF) -> void:
 	var visible_rect := pile.artwork.get_used_rect()
 	var parts: Array[Image] = []
 	for center in REFERENCE_CENTERS:
@@ -128,10 +141,24 @@ func _collapse(pile: Pile, direction: int) -> void:
 		var side := float(direction) if direction != 0 else (-1.0 if relative_x < 0.0 else 1.0)
 		var distance_from_hit: float = absf(relative_x) if direction == 0 else (
 			rect.get_center().x if direction > 0 else visible_rect.end.x - rect.get_center().x)
-		var travel := 10.0 + float((index * 13) % 23) if direction != 0 else (
-			10.0 + absf(relative_x) * 0.65 + float((index * 7) % 8))
+		var travel := 10.0 + float((index * 13) % 23)
+		var ground_gap: float = visible_rect.end.y - rect.end.y
+		if direction == 0:
+			# Let the outside spread while upper pieces near the center settle into the join.
+			travel = absf(relative_x) * (0.44 if ground_gap <= 2.0 else 0.24)
+			if absf(relative_x) < 5.0 and ground_gap > 2.0:
+				travel *= 0.25
+		if is_finite(landing_x):
+			distance_from_hit = absf(pile.origin.x + rect.get_center().x - landing_x)
+			if direction != 0:
+				# The near edge gives way while the far side stays piled up.
+				var distance_ratio := distance_from_hit / visible_rect.size.x
+				var strength := clampf((0.60 - distance_ratio) / 0.31, 0.0, 1.0)
+				travel = (13.0 + float((index * 7) % 10)) * strength
+				ground_gap *= strength
+				if strength == 0.0:
+					continue
 		var delay: float = distance_from_hit * 0.002
-		var ground_gap := visible_rect.end.y - rect.end.y
 		var tween := sprite.create_tween().set_parallel(true).set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
 		tween.tween_property(sprite, "position:x", sprite.position.x + side * travel, 0.42).set_delay(delay).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 		tween.tween_property(sprite, "position:y", sprite.position.y + ground_gap, 0.22).set_delay(delay).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
