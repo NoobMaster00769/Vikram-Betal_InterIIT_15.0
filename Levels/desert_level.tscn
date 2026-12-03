@@ -19,8 +19,7 @@
 [ext_resource type="Script" uid="uid://cjfk8g7p0ffeh" path="res://scripts/level/desert_bandit_spawn.gd" id="22_spawn"]
 [ext_resource type="PackedScene" uid="uid://bousds5i3eua2" path="res://scenes/levels/DesertEnding.tscn" id="23_ending"]
 [ext_resource type="Script" uid="uid://brb3prd7gmv38" path="res://scripts/level/desert_end_lever.gd" id="24_lever"]
-
-[ext_resource type="PackedScene" path="res://scenes/AudioSettings.tscn" id="scene_audio_settings"]
+[ext_resource type="PackedScene" uid="uid://1xi107dbba8d" path="res://scenes/AudioSettings.tscn" id="scene_audio_settings"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_pceui"]
 texture = ExtResource("1_kh2fx")
@@ -3135,7 +3134,9 @@ foot_count = 3
 [node name="DesertEnding" parent="." unique_id=163323248 instance=ExtResource("23_ending")]
 position = Vector2(4250, -96)
 
-[editable path="Pabuji"]
-
-[node name="AudioSettings" parent="." instance=ExtResource("scene_audio_settings")]
+[node name="AudioSettings" parent="." unique_id=263980402 instance=ExtResource("scene_audio_settings")]
 scene_audio_level = 3
+selected_preview_sound_path = "res://assets/audio/combat/special_step.wav"
+preview_sound = -1
+
+[editable path="Pabuji"]

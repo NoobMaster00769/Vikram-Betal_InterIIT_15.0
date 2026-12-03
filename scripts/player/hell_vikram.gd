@@ -1,7 +1,9 @@
 extends "res://scripts/player/vikram.gd"
 ## Hell-only appearance and noncombat movement for Nachiketa.
 const SHEETS: String = "res://assets/vikram/cream_sash/"
-const ART_SCALE: float = 0.64
+# 2/3 sprite * 3/4 actor * 4x camera = exactly 2 screen pixels per texel
+# at the authored viewport, instead of the previous uneven 1.92-pixel scale.
+const ART_SCALE: float = 2.0 / 3.0
 var cream_ready: bool = false
 var left_frames: SpriteFrames
 var guardian_knockback_left: float = 0.0
@@ -75,6 +77,7 @@ func _add_sheet(frames: SpriteFrames, sheet_dir: String, animation: String, file
 		var texture: AtlasTexture = AtlasTexture.new()
 		texture.atlas = sheet
 		texture.region = Rect2(index * 128, 0, 128, 128)
+		texture.filter_clip = true
 		frames.add_frame(animation, texture)
 
 func _update_sprite_facing() -> void:

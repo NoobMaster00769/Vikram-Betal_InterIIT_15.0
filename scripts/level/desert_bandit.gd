@@ -449,15 +449,18 @@ func take_damage(amount: int, direction: float = 0.0, spear_hit: bool = false, p
 	suppress_hit_flash = spear_hit
 	spear_flash_left = 0.0
 	if spear_hit:
-		spear_flash_strength = lerpf(0.25, 0.48, momentum)
+		spear_flash_strength = lerpf(0.45, 0.70, momentum)
 		if health > 0 and not get_parent().juice.reduced_motion():
 			spear_flash_left = 0.08
 		hit_material.set_shader_parameter("flash", spear_flash_strength if spear_flash_left > 0.0 else 0.0)
 	else:
+		hit_material.set_shader_parameter("flash", 0.0 if get_parent().juice.reduced_motion() else 0.85)
 		get_parent().juice.combat_hit(global_position + Vector2(0,-24),away,false)
 	if not get_parent().juice.reduced_motion():
 		hit_pause = pause
 	if health == 0:
+		get_parent().juice.enemy_defeated(global_position + Vector2(0, -24), away)
+		preload("res://scripts/combat_audio.gd").play_death(self)
 		_set_pass_collision(false)
 		defeated = true
 		death_settled = false

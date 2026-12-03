@@ -154,12 +154,46 @@ func mounted_brake(at: Vector2, direction: float) -> void:
 func mounted_spear_hit(at: Vector2, direction: float, momentum: float) -> void:
 	var heavy := momentum >= 0.65
 	_mounted_effect(&"spear-heavy" if heavy else &"spear-normal", at, direction)
+	enemy_impact(at, direction, heavy)
 	if not reduced_motion():
 		mounted_shake_x = -direction * (3.0 if heavy else 2.0)
 		mounted_shake_left = 0.115
-		if heavy:
-			emit_dust(at + Vector2(direction * 5.0, 27.0), 5, 32.0, Vector2(direction, -0.45))
-	_play_sound("heavy_hit" if heavy else "hit", at, -13.0 if heavy else -14.0)
+
+func enemy_impact(at: Vector2, direction: float, heavy: bool = false, play_audio: bool = true, finishing: bool = false) -> void:
+	# Match the goons' 16/32-particle impacts, with a distinct desert palette.
+	if combat_effects.size() < 24:
+		combat_effects.append({"kind": "enemy_hit", "at": at, "facing": direction,
+			"age": 0.0, "life": 0.34 if heavy else 0.24, "heavy": heavy})
+	if get_child_count() < 32:
+		var sparks := CPUParticles2D.new()
+		sparks.name = "EnemyImpactSparks"
+		sparks.position = to_local(at)
+		sparks.amount = 8 if reduced_motion() else (40 if finishing else (28 if heavy else 18))
+		sparks.lifetime = 0.55 if heavy else 0.4
+		sparks.one_shot = true
+		sparks.explosiveness = 1.0
+		sparks.direction = Vector2(direction, -0.55).normalized()
+		sparks.spread = 70.0
+		sparks.initial_velocity_min = 8.0 if reduced_motion() else 24.0
+		sparks.initial_velocity_max = 18.0 if reduced_motion() else (100.0 if heavy else 65.0)
+		sparks.gravity = Vector2(0, 85)
+		sparks.scale_amount_min = 0.8
+		sparks.scale_amount_max = 1.8
+		var fade := Gradient.new()
+		fade.colors = PackedColorArray([Color("fff0c2"), Color("e8ae57"), Color(0.72, 0.39, 0.14, 0)])
+		sparks.color_ramp = fade
+		add_child(sparks)
+		sparks.finished.connect(sparks.queue_free)
+		sparks.emitting = true
+	if not reduced_motion():
+		emit_dust(to_local(at) + Vector2(0, 20), 14 if heavy else 9, 55.0 if heavy else 38.0, Vector2(direction, -0.5))
+		add_shake(2.8 if heavy else 1.8)
+	if play_audio:
+		_play_sound("heavy_hit" if heavy else "hit", at, -13.0 if heavy else -14.0)
+	queue_redraw()
+
+func enemy_defeated(at: Vector2, direction: float) -> void:
+	enemy_impact(at, direction, true, false, true)
 
 func sword_swing(actor: CharacterBody2D) -> void:
 	_play_sound("swing",actor.global_position,-20.0)
@@ -171,6 +205,9 @@ func sword_ready(at: Vector2) -> void:
 	_play_sound("sword_ready", at, -17.0)
 
 func combat_hit(at: Vector2, direction: float, player_hurt: bool, play_impact_sound: bool = true) -> void:
+	if not player_hurt:
+		enemy_impact(at, direction, false, play_impact_sound)
+		return
 	if combat_effects.size() < 24:
 		combat_effects.append({"kind":"hit","at":at,"facing":direction,"age":0.0,"life":0.22})
 	if player_hurt:
@@ -243,10 +280,13 @@ func _draw() -> void:
 		var progress: float = effect.age / effect.life
 		var fade: float = 1.0-progress
 		var color := Color(1.0,0.91,0.73,fade)
-		var at: Vector2 = effect.at
-		var distance: float = 3.0 if reduced_motion() else 3.0+progress*18.0
-		for i in 6:
-			var ray := Vector2.from_angle(float(i)*TAU/6.0 + 0.22)
+		var at: Vector2 = to_local(effect.at)
+		var enemy_hit: bool = effect.kind == "enemy_hit"
+		var reach := 26.0 if enemy_hit and effect.heavy else 18.0
+		var distance: float = 3.0 if reduced_motion() else 3.0+progress*reach
+		var rays := 10 if enemy_hit else 6
+		for i in rays:
+			var ray := Vector2.from_angle(float(i)*TAU/float(rays) + 0.22)
 			draw_line(at+ray*distance,at+ray*(distance+7.0*fade),color,2.0,false)
 		if progress < 0.35:
 			draw_line(at+Vector2(-4,0),at+Vector2(4,0),color,2.0,false)
@@ -292,7 +332,8 @@ func _play_sound(kind: String, at: Vector2, loudness: float) -> void:
 	var sound := AudioStreamPlayer2D.new()
 	sound.name = "CombatSound"
 	sound.stream = sound_bank[kind]
-	sound.position = at
+	sound.position = to_local(at)
+	sound.bus = preload("res://scripts/combat_audio.gd").bus()
 	sound.volume_db = loudness
 	sound.pitch_scale = 0.96 + float(sound_index % 5)*0.02
 	sound.max_distance = 900.0

@@ -11352,8 +11352,8 @@ limit_left = 0
 limit_top = -160
 limit_right = 736
 limit_bottom = 608
-position_smoothing_enabled = true
-position_smoothing_speed = 12.0
+process_callback = 0
+position_smoothing_enabled = false
 
 [node name="Demon 1" parent="." unique_id=840138975 instance=ExtResource("13_o78kw")]
 position = Vector2(500, -64)

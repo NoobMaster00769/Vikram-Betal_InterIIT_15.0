@@ -8,7 +8,12 @@ vec3 emission(vec3 c) {
 	float warm = smoothstep(0.02, 0.22, c.g - c.b) * smoothstep(0.0, 0.2, c.r - c.g * 0.7);
 	float bright = smoothstep(0.42, 0.85, max(c.r, max(c.g, c.b)));
 	float runes = smoothstep(0.08, 0.35, max(c.r, c.b) - c.g);
-	return c * max(warm, runes) * bright;
+	// Pale cloth and skin are not light sources. In particular, Nachiketa's
+	// cream outfit must not leave a luminous halo around every running pose.
+	float peak = max(c.r, max(c.g, c.b));
+	float saturation = (peak - min(c.r, min(c.g, c.b))) / max(peak, 0.001);
+	float emissive_color = smoothstep(0.5, 0.7, saturation);
+	return c * max(warm, runes) * bright * emissive_color;
 }
 
 void fragment() {
