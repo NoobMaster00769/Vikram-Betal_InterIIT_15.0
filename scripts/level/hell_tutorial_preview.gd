@@ -154,8 +154,8 @@ func _pose() -> void:
 			_frame(guardian, &"attack" if elapsed >= 1.25 and elapsed < 1.85 else &"idle", maxf(elapsed - 1.25, 0))
 			clip = &"Run" if elapsed < 1.3 else (&"Block" if elapsed < 1.85 else &"Idle")
 			if elapsed >= 1.85:
-				action = "Speak to guardian"
-			caption.text = "Clear the guardian’s trial" if elapsed >= 1.85 else "The guardian blocks the way"
+				action = "Speak to Yamadūta"
+			caption.text = "Clear the Yamadūta’s trial" if elapsed >= 1.85 else "The Yamadūta blocks the way"
 		2:
 			var boarding := smoothstep(1.55, 2.25, elapsed)
 			var sail := smoothstep(2.25, 5.6, elapsed)

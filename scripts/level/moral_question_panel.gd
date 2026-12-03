@@ -260,19 +260,30 @@ func present_verdict(story: Dictionary, correct: bool) -> void:
 	_input_devices.pulse("success" if correct else "error")
 	present_dialogue("Betal", str(story.correct_response if correct else story.wrong_response))
 
-func present_dialogue(speaker_name: String, message: String, auto_continue_seconds: float = 0.0) -> void:
+func _show_dialogue(speaker_name: String, message: String) -> void:
 	if entrance != null: entrance.kill()
 	modulate.a = 1
 	show()
 	speaker.text = speaker_name
 	paper_sound.play()
-	verdict_mode = true
 	question_page.hide()
 	dialogue_box.show()
 	for button: Button in buttons:
 		button.hide()
 	response.text = message
 	response.show()
+
+func present_notice(speaker_name: String, message: String) -> void:
+	_show_dialogue(speaker_name, message)
+	verdict_mode = false
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	continue_button.hide()
+	continue_button.disabled = true
+
+func present_dialogue(speaker_name: String, message: String, auto_continue_seconds: float = 0.0) -> void:
+	_show_dialogue(speaker_name, message)
+	verdict_mode = true
+	mouse_filter = Control.MOUSE_FILTER_STOP
 	continue_button.visible = auto_continue_seconds <= 0.0
 	continue_button.text = "..."
 	continue_button.disabled = true

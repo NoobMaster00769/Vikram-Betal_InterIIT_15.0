@@ -9,10 +9,10 @@ func check(ok: bool, message: String) -> void:
 	print(("PASS: " if ok else "FAIL: ") + message)
 	failures += int(not ok)
 
-func press(key: Key) -> void:
+func press(key: Key, pressed := true) -> void:
 	var event := InputEventKey.new()
 	event.physical_keycode = key
-	event.pressed = true
+	event.pressed = pressed
 	Input.parse_input_event(event)
 
 func run() -> void:
@@ -94,26 +94,32 @@ func run() -> void:
 	press(KEY_UP)
 	await process_frame
 	await process_frame
-	check(game.correct == 0, "Arrow keys do not match chart notes")
-	press(KEY_W)
-	await process_frame
-	await process_frame
-	check(game.correct == 1 and game.flash_text[0] == "Perfect!", "A near-onset W hit scores Perfect")
+	check(game.correct == 1 and game.flash_text[0] == "Perfect!", "A near-onset Up Arrow hit scores Perfect")
+	press(KEY_UP, false)
 	game._advance(game.notes[0].time)
 	check(game.lead.playing and game.notes[0].pitch == 73, "The first tile plays the supplied MIDI pitch as a Bansuri voice")
 	press(KEY_A)
 	await process_frame
 	await process_frame
 	check(game.correct == 1 and game.flash_text[1] == "Off beat", "An off-beat press shows feedback without a hit")
+	press(KEY_A, false)
 	game._advance(float(game.notes[1].time) + 0.12)
 	game._judge(game.notes[1].lane)
 	check(game.correct == 2 and game.flash_text[0] == "Good", "A hit 120 ms late can score Good")
 	var hold_index: int = game.notes.find_custom(func(note): return note.hold)
 	var hold: Dictionary = game.notes[hold_index]
 	game._advance(hold.time)
-	game._judge(hold.lane)
+	var arrow_keys := [KEY_UP, KEY_LEFT, KEY_DOWN, KEY_RIGHT]
+	var letter_keys := [KEY_W, KEY_A, KEY_S, KEY_D]
+	press(arrow_keys[hold.lane])
+	await process_frame
 	check(game.judgments[hold_index] == game.Judgment.HOLDING, "A held note begins at its authored onset")
-	game._release_lane(hold.lane)
+	press(letter_keys[hold.lane])
+	press(arrow_keys[hold.lane], false)
+	await process_frame
+	check(game.judgments[hold_index] == game.Judgment.HOLDING, "Either keyboard key can keep the lane held")
+	press(letter_keys[hold.lane], false)
+	await process_frame
 	check(game.judgments[hold_index] == game.Judgment.MISS, "Early release cuts the held note and records a miss")
 	game.timeline.finished.emit()
 	check(game.phase == game.Phase.COMPLETE and game.primary.text == "Retry" and game.primary.get_global_rect() == action_rect, "A failed stage reuses the existing Retry slot")

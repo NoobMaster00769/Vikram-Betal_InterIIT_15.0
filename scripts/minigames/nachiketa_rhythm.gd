@@ -26,6 +26,8 @@ const PAGE_FLIP_PATH := "res://addons/Super Asset Bundle #2 - Adventure Time v1.
 const INSTRUMENT_PAGES := ["Bansuri", "Sitar", "Tabla"]
 const LETTERS := ["W", "A", "S", "D"]
 const LETTER_KEYS := [KEY_W, KEY_A, KEY_S, KEY_D]
+const ARROW_KEYS := [KEY_UP, KEY_LEFT, KEY_DOWN, KEY_RIGHT]
+const KEY_LABELS := ["W/↑", "A/←", "S/↓", "D/→"]
 const LANE_ART := ["Bansuri", "Sitar", "Tabla", "Tanpura"]
 const INK := Color("302735")
 const RULE := Color("a5815c")
@@ -181,6 +183,7 @@ func _start_round() -> void:
 	_stop_audio()
 	_reset_attempt()
 	controller_lane_down.fill(false)
+	keyboard_keys_down.clear()
 	phase = Phase.PLAY
 	_set_round_focus(true)
 	_update_guide()
@@ -402,6 +405,7 @@ func _leave() -> void:
 		get_tree().change_scene_to_file("res://scenes/menu/MainMenu.tscn")
 
 var controller_lane_down := [false, false, false, false]
+var keyboard_keys_down: Dictionary = {}
 
 func _poll_bumpers() -> void:
 	var device: int = _input_devices.active_device
@@ -449,16 +453,24 @@ func _input(event: InputEvent) -> void:
 		return
 	var key: int = event.physical_keycode if event.physical_keycode != KEY_NONE else event.keycode
 	var lane := LETTER_KEYS.find(key)
+	if lane < 0:
+		lane = ARROW_KEYS.find(key)
 	if not event.pressed:
 		if phase == Phase.PLAY and lane >= 0:
-			_release_lane(lane)
+			keyboard_keys_down.erase(key)
+			if not keyboard_keys_down.has(LETTER_KEYS[lane]) and not keyboard_keys_down.has(ARROW_KEYS[lane]):
+				_release_lane(lane)
+			get_viewport().set_input_as_handled()
 		return
 	if key == KEY_F2 and OS.is_debug_build() and not notes.is_empty() and not sequence_passed:
 		_debug_complete()
 	elif key == KEY_R and not notes.is_empty() and not stage_passed:
 		_start_round()
 	elif phase == Phase.PLAY and lane >= 0:
-		_press_lane(lane)
+		var was_down := keyboard_keys_down.has(LETTER_KEYS[lane]) or keyboard_keys_down.has(ARROW_KEYS[lane])
+		keyboard_keys_down[key] = true
+		if not was_down:
+			_press_lane(lane)
 	else:
 		return
 	get_viewport().set_input_as_handled()
@@ -646,7 +658,7 @@ func _show_help(show_help: bool, play_sound: bool = true) -> void:
 func _update_guide() -> void:
 	var complete := phase == Phase.COMPLETE
 	guide_heading.text = "How to Play"
-	guide_cue.text = "Hit tiles at the gold line with W, A, S or D.\nHold the key until a long tile’s tail clears."
+	guide_cue.text = "Hit tiles at the gold line with W/↑, A/←, S/↓ or D/→.\nHold the key until a long tile’s tail clears."
 	guide_cue.visible = not complete
 	if complete:
 		guide_heading.text = "Stage %d cleared" % (stage + 1) if stage_passed else "Try the melody again"
@@ -696,7 +708,7 @@ func _draw_tracks() -> void:
 			var light := maxf(press, flare * flare)
 			lane_canvas.draw_line(strike - Vector2(42, 0), strike + Vector2(42, 0), Color("ffe4ab", light), 4 + 2 * flare, true)
 		var key_dip := 0.0 if reduced_motion else press * 4.0
-		_center_text((_input_devices.rhythm_button(index) if _input_devices.controller_active else LETTERS[index]), strike + Vector2(0, 26 + key_dip), 25, INK.lerp(GOLD, press))
+		_center_text((_input_devices.rhythm_button(index) if _input_devices.controller_active else KEY_LABELS[index]), strike + Vector2(0, 26 + key_dip), 25, INK.lerp(GOLD, press))
 		_draw_lane_icon(index, center, flare, press)
 	if phase == Phase.PLAY:
 		_draw_notes()

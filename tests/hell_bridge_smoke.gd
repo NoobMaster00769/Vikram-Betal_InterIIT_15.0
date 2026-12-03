@@ -33,7 +33,7 @@ func run() -> void:
 	await create_timer(0.43).timeout
 	level.tutorial.next_button.pressed.emit()
 	await create_timer(0.54).timeout
-	check(level.tutorial.page == 1 and level.tutorial.heading.text == "Guardian Trials", "The shared turn opens the guardian lesson")
+	check(level.tutorial.page == 1 and level.tutorial.heading.text == "Yamadūta Trials", "The shared turn opens the Yamadūta lesson")
 	level.tutorial.close_book()
 	while level.tutorial.closing:
 		await process_frame

@@ -28,8 +28,14 @@ func open_guardian() -> void:
 		level._repel(level.guardians[level.active_index])
 		level.attack_windup_left = 0.0
 		level._apply_guardian_hit()
+		check(level.dialogue.visible and level.dialogue.response.text == "You shall not pass." and not paused, "First pushback shows a warning without pausing")
 		level.juice._release_freeze()
 		level._physics_process(level.stun_left + 0.01)
+		var guardian_position: Vector2 = level.guardians[level.active_index].global_position
+		var approach_side := 1.0 if level.active_index == 1 else -1.0
+		level.player.global_position = guardian_position + Vector2(65.0 * approach_side, 0)
+		level._physics_process(0.016)
+		check(not level.dialogue.visible, "Returning to the Yamadūta dismisses the warning")
 		level.player.global_position = original_position
 		check(level.guardian_has_stunned[level.active_index] and level.player.control_enabled, "First stun enables later guardian interactions")
 	level.in_range = true
@@ -99,6 +105,7 @@ func run() -> void:
 	check(not level.player.control_enabled and level.guardians[0].sprite.animation == "attack", "Bypass attempt triggers attack and stun")
 	check(level.attack_windup_left > 0 and level.player.sprite.animation == "Idle", "Attack has visible anticipation before the block reaction")
 	level._physics_process(0.17)
+	check(level.dialogue.visible and level.dialogue.speaker.text == "Yamadūta" and level.dialogue.response.text == "You shall not pass." and not level.dialogue.continue_button.visible, "First pushback shows a warning with no continue button")
 	check(level.guardians[0].scale.x < 0 and level.player.sprite.animation == "Block", "Blood King faces player and player raises guard")
 	check(not paused and level.juice.freeze_owned and level.player.sprite.speed_scale == 0, "Impact briefly holds poses without pausing the world")
 	var frozen_position: Vector2 = level.player.position
@@ -112,7 +119,10 @@ func run() -> void:
 	check(level.player.control_enabled and level.player.position.x == 426, "Short recoil returns player safely to approach side")
 	check(level.player.sprite.modulate == Color.WHITE, "Stun completion resets player tint")
 	level._physics_process(0.016)
-	check(level.in_range and level.prompt.requested, "Prompt appears after recovering from the first stun")
+	check(level.dialogue.visible and not level.prompt.requested and not level.try_interact(), "Warning stays visible after recoil until the player approaches again")
+	level.player.position.x = 435
+	level._physics_process(0.016)
+	check(not level.dialogue.visible and level.in_range and level.prompt.requested and level.prompt.caption.text == "Speak to Yamadūta", "Reapproaching dismisses the warning and restores the interaction prompt")
 	level.guardians[0].face_toward(550)
 	check(level.guardians[0].scale.x > 0, "Guardian turns toward player from either side")
 	preferences.values.reduced_motion = true

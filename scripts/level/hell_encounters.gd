@@ -18,6 +18,7 @@ const TRIALS: Array[PackedScene] = [
 const CHALLENGES: Array[String] = ["Restore the mandala", "Echo the rhythm", "Cross the guardian's chessboard"]
 var guardians: Array[Node2D] = []
 var guardian_has_stunned: Array[bool] = [false, false, false]
+var guardian_warning_visible := false
 var active_index: int = 0
 var busy: bool = false
 var in_range: bool = false
@@ -30,6 +31,7 @@ var pause_owned: bool = false
 var safe_position: Vector2
 const STUN_DURATION: float = 0.24
 const GUARD_DISTANCE: float = 50.0
+const WARNING_REAPPROACH_DISTANCE: float = 70.0
 var attack_windup_left: float = 0.0
 var attacking_guardian: Node2D
 var stun_left: float = 0.0
@@ -146,6 +148,7 @@ func _ready() -> void:
 func _open_tutorial() -> void:
 	if not _tutorial_available():
 		return
+	_dismiss_guardian_warning()
 	prompt.set_available(false)
 	boat_prompt.set_available(false)
 	tutorial.open_book()
@@ -266,8 +269,11 @@ func _physics_process(delta: float) -> void:
 		return
 	if player.is_on_floor():
 		safe_position = player.global_position
-	in_range = guardian_has_stunned[active_index] and player.control_enabled and player.is_on_floor() and player.attack_left <= 0 and absf(player.global_position.x - guardian.global_position.x) <= 85 and absf(player.global_position.y - guardian.global_position.y) <= 38
-	prompt.set_caption("Speak to guardian")
+	var offset: Vector2 = (player.global_position - guardian.global_position).abs()
+	if offset.x <= WARNING_REAPPROACH_DISTANCE and offset.y <= 38:
+		_dismiss_guardian_warning()
+	in_range = not guardian_warning_visible and guardian_has_stunned[active_index] and player.control_enabled and player.is_on_floor() and player.attack_left <= 0 and offset.x <= 85 and offset.y <= 38
+	prompt.set_caption("Speak to Yamadūta")
 	prompt.set_available(in_range)
 	prompt_anchor.global_position = guardian.global_position + Vector2(-45, -12)
 	prompt.follow_world(prompt_anchor)
@@ -319,6 +325,7 @@ func _die_and_respawn(contact: Vector2 = Vector2.INF, splash_on_death: bool = tr
 		return
 	busy = true
 	phase = "death"
+	_dismiss_guardian_warning()
 	get_node("/root/InputDevices").pulse("death")
 	lava_contact_region = Rect2()
 	lava_contact_time = 0.0
@@ -422,6 +429,7 @@ func _finish_hazard_retry(restore_physics: bool) -> void:
 	phase = "exploring"
 
 func _repel(guardian: Node2D) -> void:
+	_dismiss_guardian_warning()
 	in_range = false
 	prompt.set_available(false)
 	attacking_guardian = guardian
@@ -441,8 +449,10 @@ func _repel(guardian: Node2D) -> void:
 
 func _apply_guardian_hit() -> void:
 	var index: int = guardians.find(attacking_guardian)
-	if index >= 0:
+	if index >= 0 and not guardian_has_stunned[index]:
 		guardian_has_stunned[index] = true
+		guardian_warning_visible = true
+		dialogue.present_notice(attacking_guardian.guardian_name, "You shall not pass.")
 	if attacking_guardian.has_method("show_attack_impact"):
 		attacking_guardian.show_attack_impact()
 	player.begin_guardian_block(attacking_guardian.global_position)
@@ -463,6 +473,11 @@ func _apply_guardian_hit() -> void:
 	stun_left = STUN_DURATION
 	juice.guardian_block(attacking_guardian)
 
+func _dismiss_guardian_warning() -> void:
+	if guardian_warning_visible:
+		guardian_warning_visible = false
+		dialogue.hide()
+
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("vikram_interact") and not event.is_echo() and try_interact():
 		get_viewport().set_input_as_handled()
@@ -470,7 +485,7 @@ func _unhandled_input(event: InputEvent) -> void:
 func try_interact() -> bool:
 	if active_index >= guardians.size():
 		return try_board_boat()
-	if busy or not guardian_has_stunned[active_index] or not in_range or attack_windup_left > 0 or stun_left > 0 or get_tree().paused:
+	if busy or guardian_warning_visible or not guardian_has_stunned[active_index] or not in_range or attack_windup_left > 0 or stun_left > 0 or get_tree().paused:
 		return false
 	busy = true
 	in_range = false
