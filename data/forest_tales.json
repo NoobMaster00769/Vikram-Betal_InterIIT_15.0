@@ -15,6 +15,7 @@
       "correct_choice": 0,
       "correct_response": "Correct! Truth is worth more than pleasure.\nI return to the tree. Come find me again.",
       "wrong_response": "Wrong, Vikram. Comfort is not lasting truth.\nYour life is forfeit! Return and try again.",
+      "retry_hint": "Think of Yama’s offer. What could Nachiketa gain that comfort alone couldn’t give him?",
       "lesson": "The pleasant can tempt us away from the good."
     },
     {
@@ -31,6 +32,7 @@
       "correct_choice": 1,
       "correct_response": "Correct! No king can buy her freedom.\nI return to the tree. Come find me again.",
       "wrong_response": "Wrong! Power gives no right over her freedom.\nYour life is forfeit! Return and try again.",
+      "retry_hint": "Think of Umar’s offer. What would Marvi have had to give up in return for a life of luxury?",
       "lesson": "A gilded offer cannot purchase another person’s freedom."
     },
     {
@@ -47,6 +49,7 @@
       "correct_choice": 0,
       "correct_response": "Correct, Vikram. A promise must be kept.\nNow hear the truth about the Tantrik.",
       "wrong_response": "Wrong, Vikram. A promise cannot be forgotten.\nYour life is forfeit! Return and try again.",
+      "retry_hint": "Think of Pabuji’s wedding. What did he put first when Deval’s cattle were in danger?",
       "lesson": "A promise has weight when keeping it costs something."
     }
   ]

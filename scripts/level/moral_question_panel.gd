@@ -19,6 +19,7 @@ var buttons: Array[Button] = []
 var question: Label
 var chapter: Label
 var note: Label
+var question_attempt := 0
 var locked: bool = false
 var paper_sound: AudioStreamPlayer
 var scroll_sound: AudioStreamPlayer
@@ -344,12 +345,15 @@ func present(story: Dictionary, retry: bool = false) -> void:
 	question_page.show()
 	chapter.text = story.title
 	question.text = story.question
+	question_attempt = question_attempt + 1 if retry else 1
 	locked = false
 	for index: int in range(buttons.size()):
 		buttons[index].text = "%d.  %s" % [index+1,story.choices[index]]
 		buttons[index].disabled = false
 		buttons[index].show()
 	note.text = "The same question awaits. Consider the choice made in the tale." if retry else "Press 1 or 2 to answer, or use ↑ ↓ and Enter."
+	if question_attempt == 2:
+		note.text = str(story.get("retry_hint", note.text))
 	_play_opening()
 
 func _play_opening() -> void:
