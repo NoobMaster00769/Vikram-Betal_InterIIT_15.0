@@ -254,7 +254,8 @@ func _physics_process(delta: float) -> void:
 		elif recovering or sprite.frame >= 2:
 			combo_queued = true
 	if jump_buffer > 0 and coyote > 0 and attack_left <= 0 and hurt_motion <= 0:
-		if sprite.sprite_frames == normal_frames or sprite.sprite_frames == carry_frames:
+		_jump_visual = &""
+		if sprite.sprite_frames.has_animation(&"JumpStanding") and sprite.sprite_frames.has_animation(&"JumpRunning"):
 			# Commit to the takeoff style until landing, even if movement input changes in the air.
 			_jump_visual = &"JumpRunning" if absf(velocity.x) > 8.0 or absf(direction) > 0.1 else &"JumpStanding"
 			_jump_visual_frame = 1
