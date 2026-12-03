@@ -9,8 +9,6 @@ const ZOOM := 1.66
 const ARCHER_DEMO_LENGTH := 2.8
 const PARRY_SPARK_DURATION := 0.36
 const DASH_DURATION := preload("res://scripts/player/vikram.gd").DASH_DURATION
-const WIDOW_REACH := preload("res://scripts/level/jungle_combatant.gd").LANDING_REACH
-const LANDING_MARK = preload("res://scripts/level/widow_landing_warning.gd")
 
 var viewport: SubViewport
 var hero: AnimatedSprite2D
@@ -24,7 +22,6 @@ var caption: Label
 var arrow: Node2D
 var parry_spark: Node2D
 var parry_spark_age := 0.0
-var landing_zone: Node2D
 var page := 0
 var elapsed := 0.0
 var reduced := false
@@ -92,11 +89,6 @@ func configure(level: Node2D, combat_guide: bool) -> void:
 		parry_spark.hide()
 		parry_spark.draw.connect(_draw_parry_spark)
 		viewport.add_child(parry_spark)
-		landing_zone = Node2D.new()
-		landing_zone.z_index = 3
-		landing_zone.hide()
-		landing_zone.draw.connect(_draw_landing_zone)
-		viewport.add_child(landing_zone)
 	else:
 		var source: AnimatedSprite2D = level.get_node("HangingBetal").sprite
 		tree_x = source.global_position.x
@@ -241,7 +233,6 @@ func _pose_combat(t: float) -> void:
 		actor.hide()
 	arrow.hide()
 	parry_spark.hide()
-	landing_zone.hide()
 	controls.text = ""
 	match page:
 		0:
@@ -292,9 +283,6 @@ func _pose_dash(t: float, origin: float, archer_x: float) -> void:
 		origin += 30.0
 		if beat >= 0.82:
 			_enemy(3, origin + 31.0, &"vanish attack" if beat < 1.45 else &"idle", beat - 0.82)
-			if beat < 1.12:
-				landing_zone.position = Vector2(origin, ground)
-				landing_zone.show()
 		caption.text = "Dash as Ashtaketu strikes"
 	else:
 		_enemy(2, archer_x, &"attack" if beat < 1.35 else &"idle", beat)
@@ -307,9 +295,6 @@ func _pose_dash(t: float, origin: float, archer_x: float) -> void:
 	var dashing := progress > 0.0 and progress < 1.0
 	var distance := 60.0 * (1.0 - pow(1.0 - progress, 1.35))
 	_place_hero(origin + direction * distance, &"Dash" if dashing else &"Idle", maxf(0.0, beat - launch_time), direction < 0.0)
-
-func _draw_landing_zone() -> void:
-	LANDING_MARK.draw_on(landing_zone, Vector2.ZERO, WIDOW_REACH)
 
 func _pose_archer(demo_time: float, hero_x: float, archer_x: float, parrying: bool) -> void:
 	const SHOT_TIME := 1.2

@@ -36,7 +36,7 @@ var left_edge: float
 var right_edge: float
 var camera_position: Vector2
 const CAMERA_Y := -78.0
-const ARENA_CAMERA_MARGIN := 52.0
+const ARENA_CAMERA_WIDTH := 736.0
 var pixel_scale: float = 4.0
 var bridges: Array[Node2D] = []
 
@@ -201,8 +201,8 @@ func _update_pixel_zoom() -> void:
 	var stretch := get_viewport().get_stretch_transform().get_scale().x
 	var desired_pixels := 4.0 * stretch
 	if boss_fight != null and boss_fight.started:
-		# Frame the complete arena so the summoner and Ashtaketu stay visible together.
-		var arena_width: float = boss_fight.arena_right - boss_fight.arena_left + 2.0 * ARENA_CAMERA_MARGIN
+		# The combat walls sit inside the shot, leaving room for sprites beyond their hitboxes.
+		var arena_width := ARENA_CAMERA_WIDTH
 		var midpoint: float = (boss_fight.arena_left + boss_fight.arena_right) * 0.5
 		var half_width := minf(midpoint - camera.limit_left, camera.limit_right - midpoint)
 		if half_width > 0.0:
@@ -233,7 +233,7 @@ func _physics_process(delta: float) -> void:
 	if boss_fight != null and not reduced:
 		var blend: float = boss_fight.transition_camera_blend
 		if blend > 0.0:
-			center = center.lerp(boss_fight.transition_camera_focus, blend)
+			center.y = lerpf(center.y, boss_fight.transition_camera_focus.y, blend)
 			var zoom_factor: float = 1.0 + boss_fight.transition_camera_push * blend
 			if zoom_factor > 1.0 and is_instance_valid(boss_fight.special):
 				# Keep the complete authored sprite cell inside the shot, with a margin for shake.
@@ -250,6 +250,8 @@ func _physics_process(delta: float) -> void:
 		if boss_fight.started:
 			camera.offset.x = 0.0
 	camera.position = center.snapped(Vector2.ONE / pixel_scale)
+	if boss_fight != null and boss_fight.started:
+		camera.position.x = center.x
 	camera.force_update_scroll()
 	$ForestBackground.align_to_camera(camera)
 

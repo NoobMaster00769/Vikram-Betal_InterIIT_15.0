@@ -144,6 +144,7 @@ func check_production_opening() -> void:
 	await wait_for_beat(f, f.PHASE_CHARGE_TIME + 0.24)
 	check(f.special.state == "charge" and f.transition_camera_blend < 1.0 and level.camera.zoom.x > wide_zoom.x,
 		"The charge starts as the reveal shot pulls back")
+	check(absf(level.camera.get_screen_center_position().x - wide_center.x) < 1.0, "The camera stays horizontally centered during pullback")
 	var pause_menu: Node = root.get_node("PauseMenu")
 	pause_menu.open()
 	var held_time: float = f.transition_elapsed
@@ -250,6 +251,21 @@ func run_checks() -> void:
 	check(absf((sword.get_global_transform_with_canvas().origin - root.get_visible_rect().get_center()).x) < 2.0,
 		"The sword is centered in the opening wide shot")
 	var b: CharacterBody2D = f.boss
+	var original_boss_position := b.position
+	var original_boss_facing: float = b.facing
+	for side: float in [-1.0, 1.0]:
+		var boundary: float = f.arena_left if side < 0.0 else f.arena_right
+		b.position.x = boundary - side * b.radius
+		b.facing = side
+		b._align_art()
+		var sprite: AnimatedSprite2D = b.sprite
+		var frame_size := sprite.sprite_frames.get_frame_texture(sprite.animation, sprite.frame).get_size()
+		var sprite_rect := sprite.get_global_transform_with_canvas() * Rect2(-frame_size * 0.5, frame_size)
+		check(sprite_rect.position.x >= root.get_visible_rect().position.x and sprite_rect.end.x <= root.get_visible_rect().end.x,
+			"The boss's full sprite fits at wall %s" % side)
+	b.position = original_boss_position
+	b.facing = original_boss_facing
+	b._align_art()
 	check(f.active and f.phase == 1, "Play boots directly into phase one")
 	check(f.player_health == 24 and p.sword_damage == 2 and b.health == 20, "Moderate difficulty increases boss health while keeping Vikram's stats")
 	check(f.player_bar.max_value == 24 and f.boss_bar.max_value == 20, "Health bars match the tougher boss balance")
@@ -448,7 +464,7 @@ func run_checks() -> void:
 	check(not f.transition_push_started and f.entrance_cover.color.a == 0, "The summoner visibly winds up before the shove, with no screen dimming")
 	await frames(60)
 	check(f.entrance_cover.color.a == 0, "Knockback and landing remain completely visible")
-	check(f.transition_push_finished and absf(p.position.x - b.position.x) >= 350 and not is_instance_valid(f.special), "Phase attack pushes Vikram farther back before Ashtaketu appears")
+	check(f.transition_push_finished and p.position.x < b.position.x and not is_instance_valid(f.special), "Phase attack separates Vikram and the summoner before Ashtaketu appears")
 	check(absf(p.position.x - (f.arena_left + 44.0)) < 2.0 and absf(b.position.x - (f.arena_right - 64.0)) < 2.0, "The phase strike stages Vikram left and the summoner right")
 	check(f.player_health == transition_hp and p.position.x > f.arena_left and p.position.x < f.arena_right, "Transition knockback stays inside the arena without unavoidable damage")
 	await frames(35)
@@ -480,6 +496,7 @@ func run_checks() -> void:
 		await frames(1)
 	check(f.special.state == "landing" and f.special.sprite.frame >= 4 and f.player_health == transition_hp - 2,
 		"A stationary Vikram takes the opening slam on its contact frame")
+	check(f.special.global_position.is_equal_approx(locked_target), "Ashtaketu lands directly on the marked spot even if Vikram stays there")
 	f.player_health = transition_hp
 	await frames(90)
 	check(f.basic_count() == 0, "Ordinary summons stop at phase two")
@@ -722,7 +739,8 @@ func run_checks() -> void:
 	check(current_scene.tutorial_hud.tome.visible and not current_scene.tutorial_hud.book.visible and not paused, "Retry keeps the guide available without replaying the tutorial")
 	start_opening(f, false)
 	await frames(110)
-	check(absf(f.player.position.x - f.boss.position.x) >= 350, "Phase transition makes extra room even when Vikram is already against a wall")
+	check(is_equal_approx(f.player.position.x, f.arena_left + 44.0) and is_equal_approx(f.boss.position.x, f.arena_right - 64.0),
+		"Phase transition moves both characters to their corner marks even when Vikram starts against a wall")
 	check(f.player.position.x > f.arena_left and f.boss.position.x < f.arena_right, "Wall fallback keeps both actors within arena bounds")
 	print("JUNGLE BOSS CHECKS: %d failure(s)" % failures)
 	current_scene.queue_free()

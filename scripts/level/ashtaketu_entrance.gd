@@ -55,7 +55,7 @@ func prepare_silhouette(actor: CharacterBody2D) -> void:
 		var surface: float = level.terrain_surface_at(level.to_local(global_position).x + x)
 		floor_samples.append(surface - position.y if is_finite(surface) else 0.0)
 
-func update_cue(time: float, plant_time: float, vanish_end: float) -> void:
+func update_cue(time: float, plant_time: float, charge_end: float, vanish_end: float) -> void:
 	reduced = Preferences.values.reduced_motion
 	impact_age = time - plant_time
 	if elapsed < THUNDER_START and time >= THUNDER_START:
@@ -69,13 +69,13 @@ func update_cue(time: float, plant_time: float, vanish_end: float) -> void:
 		wings.play()
 	var swell := smoothstep(THUNDER_START, 3.72, time)
 	var hammer_duck := smoothstep(-0.10, 0.0, impact_age) * (1.0 - smoothstep(0.04, 0.24, impact_age))
-	var tail := smoothstep(5.26, vanish_end if vanish_end > 0.0 else 6.31, time)
+	var tail := smoothstep(charge_end - 0.34, vanish_end if vanish_end > 0.0 else charge_end + 0.71, time)
 	thunder.volume_db = lerpf(-31.0, -11.0, swell) - 11.0 * hammer_duck - 49.0 * tail
 	thunder.volume_db -= 29.0 * (1.0 - smoothstep(THUNDER_START, THUNDER_START + 0.26, time))
 	_update_shadow()
 	if not reduced:
-		var near := _tree_pulse(impact_age - 0.06)
-		var middle := _tree_pulse(impact_age - 0.15) * 0.55
+		var near := _tree_pulse(impact_age - 0.06) * 1.45
+		var middle := _tree_pulse(impact_age - 0.15) * 0.76
 		var light := smoothstep(2.45, 3.80, time) * (1.0 - smoothstep(4.15, 5.65, time))
 		background.show_entrance_storm(global_position.x, near, middle, impact_age, light)
 	else:

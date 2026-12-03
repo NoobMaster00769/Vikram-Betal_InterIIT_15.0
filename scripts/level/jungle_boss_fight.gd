@@ -8,7 +8,6 @@ const PIXEL_FONT: Font = preload("res://assets/menu/fonts/PixelifySans.ttf")
 const TITLE_FONT: Font = preload("res://assets/menu/fonts/GrenzeGotisch.ttf")
 const HEALTH_BAR = preload("res://scripts/level/jungle_health_bar.gd")
 const ARROW = preload("res://scripts/level/jungle_boss_arrow.gd")
-const LANDING_MARK = preload("res://scripts/level/widow_landing_warning.gd")
 const ENTRANCE_FX = preload("res://scripts/level/ashtaketu_entrance.gd")
 const MINT := Color("94e0bb")
 const GOLD := Color("e6bf7a")
@@ -49,7 +48,7 @@ const PHASE_RITUAL_TIME := 1.95
 const PHASE_REVEAL_TIME := 2.9
 const PHASE_TINT_END := PHASE_REVEAL_TIME + 0.65
 const PHASE_ARRIVAL_TIME := 4.0
-const PHASE_CHARGE_TIME := 4.85
+const PHASE_CHARGE_TIME := 5.35
 const PHASE_CHARGE_END := PHASE_CHARGE_TIME + ENEMY.CHARGE_DURATION
 const VANISH_RECOVERY_GRACE := 0.20
 const CAMERA_RETURN_DURATION := 0.95
@@ -359,7 +358,7 @@ func _physics_process(delta: float) -> void:
 				opening_vanish_end = transition_elapsed + special.vanish_duration()
 	_update_entrance_camera()
 	if transition_ritual_started:
-		entrance_fx.update_cue(transition_elapsed, PHASE_ARRIVAL_TIME, opening_vanish_end)
+		entrance_fx.update_cue(transition_elapsed, PHASE_ARRIVAL_TIME, PHASE_CHARGE_END, opening_vanish_end)
 	if is_instance_valid(special) and opening_vanish_end > 0.0:
 		if special.opening_vanish_finished or transition_elapsed >= opening_vanish_end + VANISH_RECOVERY_GRACE:
 			if special.state != "dead":
@@ -709,8 +708,6 @@ func event_burst(at: Vector2, cue: String) -> void:
 	shake = maxf(shake, 5.0 if heavy else (2.0 if cue in ["hit", "parry"] else 0.3))
 
 func _draw() -> void:
-	if landing_warning and is_instance_valid(special):
-		LANDING_MARK.draw_on(self, to_local(special.landing_point), special.LANDING_REACH, level.camera.limit_left + 5.0)
 	for ring: Dictionary in rings:
 		draw_set_transform(Vector2.ZERO)
 		var progress: float = ring.age / ring.life

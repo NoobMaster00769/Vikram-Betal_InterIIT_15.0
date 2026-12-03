@@ -11,7 +11,7 @@ func _init(combat: bool = false) -> void:
 			"Skeleton guards rush you and wind up at close range. Let them come to you, then swing before they can strike.",
 			"Archers take turns firing from behind the guards. Jump when you see the arrow coming.",
 			"You can parry arrows with your sword. Face the incoming arrow and time your swing so it meets the blade.",
-			"Dash through incoming arrows. If you’re inside Ashtaketu’s marked area, dash as she strikes.",
+			"Dash through incoming arrows. If Ashtaketu lands near you, dash as she strikes.",
 			"When Ashtaketu vanishes, move away from where you stood. Strike after she lands."
 		])
 		lesson_details.assign([

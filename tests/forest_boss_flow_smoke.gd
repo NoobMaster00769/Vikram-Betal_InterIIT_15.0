@@ -195,7 +195,7 @@ func run_checks() -> void:
 			check(preview.arrow.visible and preview.arrow.position.x < preview.hero.position.x and preview.hero.animation == &"Dash", "Dash preview shows the arrow passing through the authored dash animation")
 			preview.elapsed = preview.ARCHER_DEMO_LENGTH + 1.10
 			preview._pose()
-			check(not preview.arrow.visible and preview.landing_zone.visible and preview.enemies[3].visible and preview.hero.flip_h and preview.hero.animation == &"Dash", "Dash preview shows Vikram avoiding Ashtaketu's marked landing")
+			check(not preview.arrow.visible and preview.enemies[3].visible and preview.hero.flip_h and preview.hero.animation == &"Dash", "Dash preview shows Vikram avoiding Ashtaketu’s strike")
 	tutorial.book.flip(1)
 	check(paused and tutorial.book.visible and tutorial.book.closing and not tutorial.book.page_content.visible, "Done plays the closing animation before releasing the book pause")
 	await tutorial.book.closed

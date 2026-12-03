@@ -188,10 +188,6 @@ func _physics_process(delta: float) -> void:
 		velocity = Vector2.ZERO
 		if timer <= 0:
 			global_position = landing_point
-			# Keep the landing's impact at the marker while the body emerges beside
-			# a player who stayed there, avoiding an interpenetrating silhouette.
-			if absf(target.global_position.x - landing_point.x) < 35 and absf(target.global_position.y - landing_point.y) < 35:
-				global_position.x = clampf(landing_point.x - facing * 38, fight.arena_left + 18, fight.arena_right - 18)
 			sprite.show()
 			collision_layer = 4
 			collision_mask = 7
@@ -200,6 +196,9 @@ func _physics_process(delta: float) -> void:
 			hit_done = false
 			_play("vanish attack")
 			
+		return
+	if state == "landing":
+		velocity = Vector2.ZERO
 		return
 	if state == "charge" and timer <= 0:
 		_begin_vanish()
