@@ -120,6 +120,9 @@ func _build_pages() -> void:
 			if not button.is_hovered(): marker.hide()
 		)
 		button.mouse_entered.connect(func() -> void:
+			if locked or button.disabled:
+				return
+			button.grab_focus()
 			marker.show()
 			select_sound.play()
 		)

@@ -27,8 +27,6 @@ var _saved: Array[Dictionary] = []
 var _paper: Array[AudioStreamPlayer] = []
 var _cues: Dictionary = {}
 var _held: Dictionary = {}
-var _skip_elapsed := -1.0
-var _skip_from: Dictionary
 var _reveal_started := false
 var _release_time := 0.0
 var _active := false
@@ -142,11 +140,7 @@ func _process(delta: float) -> void:
 	if not _active:
 		return
 	elapsed += delta
-	if _skip_elapsed >= 0.0:
-		_skip_elapsed += delta
-		_sample_skip()
-	else:
-		_sample(elapsed)
+	_sample(elapsed)
 	if not reduced_motion:
 		ornament.queue_redraw()
 	if _menu_alpha >= 1.0:
@@ -209,36 +203,6 @@ static func _page_amount(index: int, time: float) -> float:
 		duration = 0.72
 	return clampf((time - PAGE_START - index * PAGE_CADENCE) / duration, 0.0, 1.0)
 
-func request_skip() -> void:
-	if not _active or _skip_elapsed >= 0.0 or _reveal_started:
-		return
-	_skip_from = {"time": elapsed, "title": title_card.modulate.a, "experience": experience_card.modulate.a,
-		"ornament": ornament.modulate.a, "book": book_rig.modulate.a if book_rig.visible else 0.0, "dimmer": dimmer.modulate.a}
-	_skip_elapsed = 0.0
-	for audio in _paper:
-		audio.stop()
-
-func _sample_skip() -> void:
-	var duration := 0.35 if reduced_motion else 0.7
-	var blend := smoothstep(0.0, duration, _skip_elapsed)
-	title_card.modulate.a = _skip_from.title * (1.0 - blend)
-	experience_card.modulate.a = _skip_from.experience * (1.0 - blend)
-	ornament.modulate.a = _skip_from.ornament * (1.0 - blend)
-	dimmer.modulate.a = _skip_from.dimmer * (1.0 - blend)
-	if not reduced_motion:
-		book_rig.visible = not _reveal_started
-		book_rig.modulate.a = lerpf(_skip_from.book, 1.0, blend)
-		var time: float = _skip_from.time
-		book_rig.set_opening(lerpf(clampf((time - OPEN_START) / 1.8, 0.0, 1.0), 1.0, blend))
-		book_rig.set_framing(lerpf(clampf((time - OPEN_START - 0.2) / 3.65, 0.0, 1.0), 1.0, blend))
-		for i in BOOK.PAGE_COUNT:
-			var initial := _page_amount(i, time)
-			book_rig.set_sheet(i, lerpf(initial, 1.0, blend) if initial > 0.0 else 0.0)
-	if _skip_elapsed >= duration:
-		for i in BOOK.PAGE_COUNT:
-			book_rig.set_sheet(i, 1.0)
-		_present_menu(smoothstep(duration, duration + 0.35, _skip_elapsed), reduced_motion)
-
 func _present_menu(amount: float, fade_book: bool = false) -> void:
 	phase = Phase.REVEAL
 	_reveal_started = true
@@ -255,19 +219,17 @@ func _present_menu(amount: float, fade_book: bool = false) -> void:
 func _input(event: InputEvent) -> void:
 	if not _active:
 		return
-	var token := _skip_token(event)
+	var token := _held_input_token(event)
 	if not token.is_empty():
 		if event.is_pressed():
 			_held[token] = true
-			if not event.is_echo() and elapsed >= 0.3:
-				request_skip()
 		else:
 			_held.erase(token)
-	# Startup owns input until the triggering button is released and focus settles.
+	# Startup is unskippable and owns input until held buttons are released and focus settles.
 	if event is InputEventKey or event is InputEventMouseButton or event is InputEventJoypadButton or event is InputEventJoypadMotion:
 		get_viewport().set_input_as_handled()
 
-func _skip_token(event: InputEvent) -> String:
+func _held_input_token(event: InputEvent) -> String:
 	if event is InputEventKey:
 		var key: int = event.keycode if event.keycode != 0 else event.physical_keycode
 		return "key:%d" % key if key in [KEY_ENTER, KEY_KP_ENTER, KEY_SPACE, KEY_ESCAPE] else ""

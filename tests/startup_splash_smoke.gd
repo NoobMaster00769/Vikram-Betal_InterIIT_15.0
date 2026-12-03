@@ -79,8 +79,8 @@ func _run() -> void:
 	check(menu.page.visible and menu.book.visible and not is_instance_valid(menu.modal), "The completed menu is open and has no accidental dialog")
 	await dispose(menu)
 
-	# Check skip at the title, cover, opening, and middle of the riffle. A held
-	# Enter must never be forwarded to Begin the Tale at the handoff.
+	# Input cannot shorten the title, cover, opening, or riffle. Held input
+	# must never be forwarded to Begin the Tale at the natural handoff.
 	for phase_time in [2.0, 6.8, 8.3, 10.0]:
 		menu = await make_menu()
 		splash = menu.get_node("MenuCanvas/StartupSplash")
@@ -91,16 +91,18 @@ func _run() -> void:
 		press.pressed = true
 		Input.parse_input_event(press)
 		await process_frame
-		splash._process(2.0)
-		check(menu.busy and not splash._held.is_empty(), "Held Enter stays blocked during skip at %.1f seconds" % phase_time)
-		splash.request_skip()
+		splash._process(0.2)
+		check(menu.busy and not splash._reveal_started and not splash._held.is_empty(), "Enter cannot skip startup at %.1f seconds" % phase_time)
+		splash.elapsed = splash.DURATION
+		splash._process(0.2)
+		check(menu.busy, "Held Enter blocks menu activation after natural completion")
 		var release := InputEventKey.new()
 		release.keycode = KEY_ENTER
 		Input.parse_input_event(release)
 		await process_frame
 		splash._process(0.2)
 		await process_frame
-		check(not menu.busy and menu.is_inside_tree() and not menu.has_node("MenuCanvas/StartupSplash"), "Releasing skip opens the menu once at %.1f seconds" % phase_time)
+		check(not menu.busy and menu.is_inside_tree() and not menu.has_node("MenuCanvas/StartupSplash"), "Releasing Enter after natural completion opens the menu once at %.1f seconds" % phase_time)
 		await dispose(menu)
 
 	for device_kind in ["mouse", "controller"]:
@@ -124,8 +126,11 @@ func _run() -> void:
 			device_press = pad
 		Input.parse_input_event(device_press)
 		await process_frame
-		splash._process(2.0)
-		check(menu.busy and not splash._held.is_empty(), "Held %s skip cannot click through to the menu" % device_kind)
+		splash._process(0.2)
+		check(menu.busy and not splash._reveal_started and not splash._held.is_empty(), "%s input cannot skip the book opening" % device_kind)
+		splash.elapsed = splash.DURATION
+		splash._process(0.2)
+		check(menu.busy, "Held %s input blocks menu activation after natural completion" % device_kind)
 		if device_kind == "mouse":
 			var release := InputEventMouseButton.new()
 			release.button_index = MOUSE_BUTTON_LEFT
@@ -135,7 +140,7 @@ func _run() -> void:
 		await process_frame
 		splash._process(0.2)
 		await process_frame
-		check(not menu.busy, "Release or disconnect safely completes %s skip" % device_kind)
+		check(not menu.busy, "Release or disconnect safely activates the completed menu for %s" % device_kind)
 		await dispose(menu)
 
 	menu = await make_menu(true)

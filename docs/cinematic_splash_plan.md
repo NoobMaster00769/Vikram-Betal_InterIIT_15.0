@@ -34,8 +34,8 @@ opacity envelopes; every animated property has an explicit final value.
 5. Draw a code-native SVG leather cover and matching device icons. Render the
    cover title with the project's font into a one-shot viewport so lettering
    rotates with the cover.
-6. Drive the complete cinematic from one elapsed-time state machine. Skip
-   cancels that timeline and eases straight to the final open-book state.
+6. Drive the complete cinematic from one elapsed-time state machine. The
+   startup sequence plays to completion and cannot be skipped.
 7. Keep the existing persistent music player; use local paper audio players that
    are removed with the splash. Preserve existing menu and pause behavior.
 8. Give all 32 story sides a distinct primary illustration from the existing
@@ -66,10 +66,9 @@ opening cinematic fails, restore the original menu and its focus.
 
 ## Accessibility and controls
 
-- Enter, Space, Escape, left click, controller confirm, or controller Start skip.
-- No visible Skip Intro button, per the updated design. Unadvertised input
-  shortcuts remain available without adding an overlay control.
-- Consume startup input while the menu is busy. Wait for held skip inputs to be
+- The startup book opening is unskippable with keyboard, mouse, or controller.
+- No visible Skip Intro button or hidden skip shortcuts.
+- Consume startup input while the menu is busy. Wait for held inputs to be
   released before activating the menu, preventing click-through or auto-start.
 - Use the active controller's existing ownership policy. Release a held-input
   gate safely if its controller disconnects or the application loses focus.
@@ -85,8 +84,8 @@ opening cinematic fails, restore the original menu and its focus.
 - Render the cover and 34 page viewports once (32 unique story sides and two
   menu sides). Retain the hidden prints for Begin, and reuse the persistent
   menu audio. No repeating six-image loop remains.
-- Run focused headless checks for natural completion, skip during different
-  phases, repeated skip, input release gating, reduced motion, final alignment,
+- Run focused headless checks for natural completion, blocked skip attempts during different
+  phases, input release gating, reduced motion, final alignment,
   scene removal, and direct-menu/pause regressions.
 - Preview in the Godot Compatibility renderer and inspect title, device card,
   closed cover, mid-opening, page curls, and final menu frames. Check logs.
@@ -97,7 +96,7 @@ opening cinematic fails, restore the original menu and its focus.
 - [x] Title, device recommendation, closed book, cover opening, and page curls appear.
 - [x] Continuous music and quiet paper cues.
 - [x] Final book matches the existing menu without a second opening.
-- [x] Keyboard, mouse, and controller skip cannot activate the menu underneath.
+- [x] Keyboard, mouse, and controller input cannot skip startup or activate the menu underneath.
 - [x] Reduced motion and the authored-menu regression pass.
 - [x] Existing pause-menu regression passes.
 - [x] Godot Compatibility-rendered frames inspected; no exported build created.
