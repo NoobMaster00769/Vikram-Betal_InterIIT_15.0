@@ -1,9 +1,10 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/player/pabuji.gd" id="1"]
-[ext_resource type="Texture2D" path="res://assets/Pabuji-Mounted-Spear/Idle.png" id="2"]
-[ext_resource type="Texture2D" path="res://assets/Pabuji-Mounted-Spear/Run.png" id="3"]
+[ext_resource type="Texture2D" path="res://assets/Pabuji-Mounted-Spear/RiderIdle.png" id="2"]
+[ext_resource type="Texture2D" path="res://assets/Pabuji-Mounted-Spear/RiderRun.png" id="3"]
 [ext_resource type="Texture2D" path="res://assets/pabuji/updated/mounted/Raise.png" id="4"]
+[ext_resource type="Script" path="res://scripts/player/pabuji_spear.gd" id="5"]
 
 [sub_resource type="CapsuleShape2D" id="Shape"]
 radius = 5.0
@@ -134,3 +135,6 @@ shape = SubResource("MountedTorso")
 position = Vector2(0, -32)
 sprite_frames = SubResource("Frames")
 animation = &"idle"
+
+[node name="SpearArt" type="Node2D" parent="Animation"]
+script = ExtResource("5")

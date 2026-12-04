@@ -8,7 +8,6 @@ signal health_changed(current: int, maximum: int)
 signal dismounted
 const GROUND = preload("res://scripts/level/desert_grounding.gd")
 const FRAMES = preload("res://scripts/level/desert_animation_frames.gd")
-const SPEAR_ART = preload("res://scripts/player/pabuji_spear.gd")
 const HORSE_WALK_SOUNDS := [
 	preload("res://assets/audio/movement/step_horse_1.wav"),
 	preload("res://assets/audio/movement/step_horse_2.wav")
@@ -74,7 +73,6 @@ var _spear_stance := 0.0
 var _spear_follow_up := false
 var _ledge_release_left := 0.0
 var _ledge_release_direction := 0.0
-var _spear_art: Node2D
 var _horse_step_players: Array[AudioStreamPlayer] = []
 var _horse_step_index := 0
 var _jump_sound := preload("res://scripts/player/jump_sound.gd").new()
@@ -93,10 +91,16 @@ var spawn_point: Vector2
 var coyote_time: float = 0.0
 var jump_buffer: float = 0.0
 var _running_foot_jump := false
+var _foot_grade: StringName = &""
+var _foot_ground_offset := 0.0
+var _foot_contact := Vector2.ZERO
+var _foot_contact_grade := 0.0
+var _has_foot_contact := false
 var fall_limit: float = 700.0
 var jump_count: int = 0
 var dying: bool = false
 @onready var sprite: AnimatedSprite2D = $Animation
+@onready var _spear_art: Node2D = $Animation/SpearArt
 @onready var _upper_body: CollisionShape2D = $UpperBodyCollision
 @onready var _mounted_upper_shape: Shape2D = _upper_body.shape
 @onready var _mounted_upper_center: Vector2 = _upper_body.position
@@ -114,8 +118,6 @@ func _ready() -> void:
 	mounted_frames = FRAMES.pabuji_mounted()
 	foot_frames = FRAMES.on_foot()
 	sprite.sprite_frames = mounted_frames
-	_spear_art = SPEAR_ART.new()
-	sprite.add_child(_spear_art)
 	_spear_art.bind(sprite, mounted_frames)
 	health = max_health
 	sprite.play("idle")
@@ -194,6 +196,7 @@ func _physics_process(delta: float) -> void:
 		start_attack()
 	if attack_left <= 0.0 and attack_buffer > 0.0:
 		start_attack(true)
+	var foot_attack_active := not mounted and attack_left > 0.0
 	if attack_left > 0.0:
 		attack_elapsed += delta
 		attack_left = maxf(0.0, attack_left - delta)
@@ -207,7 +210,7 @@ func _physics_process(delta: float) -> void:
 					attack_hit = _strike()
 		elif not attack_hit and sprite.frame >= 2:
 			attack_hit = true
-			var trail := &"sword_follow_up" if sprite.animation == &"attack_down" else &"sword_first"
+			var trail := &"sword_follow_up" if attack_index % 2 == 0 else &"sword_first"
 			get_parent().juice.sword_swing(global_position, sprite, facing, trail)
 			_strike()
 	var supported := not mounted or GROUND.has_support(self)
@@ -239,12 +242,10 @@ func _physics_process(delta: float) -> void:
 	if not water_zones.is_empty():
 		speed *= water_speed_multiplier
 	var movement_limit := speed
-	if attack_left > 0.0 and not mounted:
-		speed *= 0.65
 	var target_x := direction * speed
 	# A lunge is a bounded target, never an impulse accumulated each frame.
-	if attack_left > 0.0 and attack_elapsed < 0.10 and was_grounded and jump_buffer <= 0.0 and not stopping and not (mounted and String(sprite.animation).ends_with("_idle")):
-		target_x = clampf(target_x + facing * (35.0 if mounted else 50.0),-movement_limit,movement_limit)
+	if mounted and attack_left > 0.0 and attack_elapsed < 0.10 and was_grounded and jump_buffer <= 0.0 and not stopping and sprite.animation != &"attack_idle":
+		target_x = clampf(target_x + facing * 35.0,-movement_limit,movement_limit)
 	if hurt_left > 0.0:
 		velocity.x = knockback_x
 		knockback_x = move_toward(knockback_x,0.0,400.0*delta)
@@ -255,6 +256,9 @@ func _physics_process(delta: float) -> void:
 		velocity.x = _ledge_release_direction * LEDGE_BACKSTEP_SPEED * ease
 	elif stopping:
 		velocity.x = move_toward(velocity.x,0.0,700.0*delta)
+		jump_buffer = 0.0
+	elif foot_attack_active:
+		velocity.x = 0.0
 		jump_buffer = 0.0
 	else:
 		velocity.x = clampf(move_toward(velocity.x,target_x,1000.0*delta),-movement_limit,movement_limit)
@@ -277,7 +281,7 @@ func _physics_process(delta: float) -> void:
 			jumped.emit()
 	if Input.is_action_just_released("vikram_jump") and velocity.y < -125.0:
 		velocity.y = -125.0
-	if hurt_left <= 0.0 and _ledge_release_left <= 0.0:
+	if hurt_left <= 0.0 and _ledge_release_left <= 0.0 and not foot_attack_active:
 		_keep_combat_space()
 		velocity.x = clampf(velocity.x,-movement_limit,movement_limit)
 	_check_quicksand_bank(direction, delta, was_grounded and not jumped_this_frame)
@@ -302,8 +306,10 @@ func _physics_process(delta: float) -> void:
 		if attack_left <= 0.0 and not stopping and hurt_left <= 0.0:
 			facing = signf(direction)
 	sprite.flip_h = facing < 0.0
+	if not mounted:
+		_update_foot_grade(grounded)
 	if hurt_left > 0.0:
-		sprite.play("recoil" if mounted else "idle")
+		sprite.play(&"recoil" if mounted else _foot_clip(&"idle"))
 	elif attack_left <= 0.0 and not stopping:
 		if _ledge_release_left > 0.0 and is_on_floor():
 			# Keep facing the ledge and step away with a slow reversed gait.
@@ -327,13 +333,68 @@ func _physics_process(delta: float) -> void:
 		else:
 			var running := absf(velocity.x) > 5.0
 			var resume_gallop := mounted and running and sprite.animation == &"attack"
-			sprite.play(("walk" if not mounted and not water_zones.is_empty() else "run") if running else "idle")
+			if mounted:
+				sprite.play(&"run" if running else &"idle")
+			else:
+				var walking := _foot_grade != &"" or not water_zones.is_empty()
+				sprite.play(_foot_clip((&"walk" if walking else &"run") if running else &"idle"))
 			if resume_gallop:
 				sprite.set_frame_and_progress(2, 0.0)
 	_update_spear_pose(delta)
-	GROUND.pose(self,sprite,mounted,-23.0,delta)
+	if mounted:
+		GROUND.pose(self,sprite,true,-23.0,delta)
+	else:
+		_pose_foot(grounded, delta)
 	if global_position.y > fall_limit:
 		die(false, true)
+
+func _update_foot_grade(grounded: bool) -> void:
+	var incline := -get_floor_normal().x * facing if grounded else 0.0
+	var threshold := 0.38 if _foot_grade == &"" else 0.28
+	_foot_grade = &""
+	if absf(incline) >= threshold:
+		_foot_grade = &"_uphill" if incline > 0.0 else &"_downhill"
+
+func _foot_clip(base: StringName) -> StringName:
+	return StringName(String(base) + String(_foot_grade))
+
+func _support_boot() -> Vector2i:
+	for clip in FRAMES.SLOPE_CLIPS:
+		if sprite.animation == _foot_clip(clip[0]):
+			return FRAMES.SLOPE_SOLES[_foot_grade][clip[1] + sprite.frame]
+	return Vector2i.ZERO
+
+func _align_support_boot(sole: Vector2i) -> void:
+	var boot_x := global_position.x + sole.x * facing
+	var ground_y := _foot_contact.y + (boot_x - _foot_contact.x) * _foot_contact_grade
+	_foot_ground_offset = clampf(ground_y - global_position.y - sole.y, -10.0, 13.0)
+	sprite.position = Vector2(0, -23.0 + roundf(_foot_ground_offset))
+
+func _pose_foot(grounded: bool, delta: float) -> void:
+	sprite.rotation = 0.0
+	if attack_left > 0.0 and hurt_left <= 0.0:
+		var attack := _foot_clip(&"attack_down" if attack_index % 2 == 0 else &"attack")
+		if sprite.animation != attack:
+			var frame := sprite.frame
+			var progress := sprite.frame_progress
+			sprite.play(attack)
+			sprite.set_frame_and_progress(frame, progress)
+	_has_foot_contact = false
+	if grounded and _foot_grade != &"":
+		var sole := _support_boot()
+		if sole != Vector2i.ZERO:
+			var at := global_position + Vector2(sole.x * facing, 0)
+			var query := PhysicsRayQueryParameters2D.create(at + Vector2.UP * 21, at + Vector2.DOWN * 21, 17)
+			query.exclude = [get_rid()]
+			var hit := get_world_2d().direct_space_state.intersect_ray(query)
+			if not hit.is_empty() and hit.normal.dot(Vector2.UP) >= cos(floor_max_angle):
+				_foot_contact = hit.position
+				_foot_contact_grade = -hit.normal.x / hit.normal.y
+				_has_foot_contact = true
+				_align_support_boot(sole)
+				return
+	_foot_ground_offset = move_toward(_foot_ground_offset, 0.0, delta * 170.0) if grounded else 0.0
+	sprite.position = Vector2(0, -23.0 + roundf(_foot_ground_offset))
 
 func _update_spear_pose(delta: float) -> void:
 	var recovering := mounted and attack_left <= 0.0 and _attack_recovery_left > 0.0
@@ -352,6 +413,10 @@ func _reset_spear_pose() -> void:
 	_spear_art.set_stance(0.0, 0.0, false)
 
 func _on_movement_frame_changed() -> void:
+	if not mounted and _has_foot_contact and _foot_grade != &"":
+		var sole := _support_boot()
+		if sole != Vector2i.ZERO:
+			_align_support_boot(sole)
 	if sprite.animation != &"run" or sprite.frame not in [1, 5]:
 		return
 	if not mounted or not is_on_floor() or absf(velocity.x) < 5.0 or hurt_left > 0.0:
@@ -668,6 +733,8 @@ func exit_water(zone: Area2D) -> void:
 
 func _finish_dismount() -> void:
 	mounted = false
+	_foot_grade = &""
+	_foot_ground_offset = 0.0
 	_consecutive_attacks = 0
 	_attack_chain_left = 0.0
 	_attack_recovery_left = 0.0
@@ -713,6 +780,8 @@ func start_attack(buffered: bool = false) -> void:
 		_spear_follow_up = _spear_stance > 0.0
 		animation = _mounted_attack(is_on_floor() and absf(velocity.x) < 12.0)
 		_spear_thrust_started = false
+	else:
+		animation = String(_foot_clip(StringName(animation)))
 	attack_left = 0.0
 	var fps := sprite.sprite_frames.get_animation_speed(animation)
 	for index in sprite.sprite_frames.get_frame_count(animation):

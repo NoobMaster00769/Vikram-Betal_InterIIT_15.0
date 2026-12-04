@@ -1,3 +1,4 @@
+@tool
 extends Node2D
 ## One straight native-resolution shaft per pose. The rendered endpoint is also the hit-test tip.
 const SHAFT := Color("#785638")
@@ -62,6 +63,11 @@ var _stance_amount := 0.0
 var _lowered_amount := 0.0
 var _follow_up := false
 
+func _ready() -> void:
+	if Engine.is_editor_hint():
+		var preview := get_parent() as AnimatedSprite2D
+		bind(preview, preview.sprite_frames)
+
 func bind(sprite: AnimatedSprite2D, frames: SpriteFrames) -> void:
 	_sprite = sprite
 	_mounted_frames = frames
@@ -73,7 +79,7 @@ func bind(sprite: AnimatedSprite2D, frames: SpriteFrames) -> void:
 
 func _sync_frame() -> void:
 	_drawing = {}
-	if _sprite.sprite_frames == _mounted_frames:
+	if Engine.is_editor_hint() or _sprite.sprite_frames == _mounted_frames:
 		var clip := _sprite.animation
 		var index := _sprite.frame
 		if SPEAR_POSES.has(clip) and index < SPEAR_POSES[clip].size():
@@ -85,6 +91,8 @@ func _sync_frame() -> void:
 	queue_redraw()
 
 func _process(_delta: float) -> void:
+	if not is_instance_valid(_sprite):
+		return
 	scale.x = -1.0 if _sprite.flip_h else 1.0
 
 func set_stance(amount: float, lowered: float, follow_up: bool) -> void:

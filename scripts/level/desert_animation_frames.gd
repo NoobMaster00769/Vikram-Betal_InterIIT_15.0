@@ -1,6 +1,12 @@
 extends RefCounted
 ## Shared strip loader. Imported assets keep their original pixel alignment.
 const MOUNTED_TRANSITIONS := [["raise","Raise",12,false],["stop","Stop",12,false],["dismount","MountOff",10,false],["mount","MountOn",10,false],["death","Death",12,false]]
+const SLOPE_CLIPS := [[&"idle",0,3],[&"walk",3,8],[&"attack",11,4],[&"attack_down",15,5]]
+# Bottom edge of the supporting boot in each 64 px slope cell, relative to the feet.
+const SLOPE_SOLES := {
+ &"_uphill": [Vector2i(-9,5),Vector2i(-9,5),Vector2i(-9,5),Vector2i(-8,5),Vector2i(0,1),Vector2i(-5,4),Vector2i(-8,4),Vector2i(-4,2),Vector2i(-2,1),Vector2i(-5,4),Vector2i(-8,4),Vector2i(-6,4),Vector2i(-6,4),Vector2i(-10,5),Vector2i(-10,5),Vector2i(-8,4),Vector2i(-8,4),Vector2i(-8,4),Vector2i(-9,5),Vector2i(-8,4)],
+ &"_downhill": [Vector2i(6,3),Vector2i(6,3),Vector2i(6,3),Vector2i(4,1),Vector2i(0,-1),Vector2i(4,0),Vector2i(6,3),Vector2i(2,0),Vector2i(-2,-1),Vector2i(4,0),Vector2i(6,3),Vector2i(8,4),Vector2i(8,4),Vector2i(8,4),Vector2i(8,4),Vector2i(8,4),Vector2i(8,4),Vector2i(8,4),Vector2i(8,4),Vector2i(8,4)],
+}
 
 static func strip(folder: String, entries: Array, cell: int = 64, cell_height: int = 0) -> SpriteFrames:
  var frames := SpriteFrames.new()
@@ -45,6 +51,10 @@ static func pabuji_mounted() -> SpriteFrames:
 
 static func on_foot() -> SpriteFrames:
  var frames := strip("res://assets/pabuji/updated/on_foot", [["idle","Idle",6,true],["run","Run",12,true],["walk","Walk",10,true],["jump","JumpStanding.svg",12,false],["fall","JumpStanding.svg",12,false],["run_jump","JumpRunning.svg",12,false],["run_fall","JumpRunning.svg",12,false],["attack","Sword-Combo",16,false],["attack_down","Sword-Combo",17,false],["death","Death",12,false,64]],64,48)
+ for animation in frames.get_animation_names():
+  for index in frames.get_frame_count(animation):
+   var frame := frames.get_frame_texture(animation, index) as AtlasTexture
+   frame.filter_clip = true
  # Each click plays one complete cut, rather than a whole nine-frame combo for one hit.
  for i in 5:
   frames.remove_frame("attack",4)
@@ -55,6 +65,19 @@ static func on_foot() -> SpriteFrames:
   frames.remove_frame("fall",0)
   frames.remove_frame("run_jump",4)
   frames.remove_frame("run_fall",0)
+ for suffix: StringName in SLOPE_SOLES:
+  var sheet := preload("res://assets/pabuji/updated/on_foot/Uphill.png") if suffix == &"_uphill" else preload("res://assets/pabuji/updated/on_foot/Downhill.png")
+  for clip in SLOPE_CLIPS:
+   var animation := StringName(String(clip[0]) + String(suffix))
+   frames.add_animation(animation)
+   frames.set_animation_speed(animation, frames.get_animation_speed(clip[0]))
+   frames.set_animation_loop(animation, frames.get_animation_loop(clip[0]))
+   for index in range(clip[1], clip[1] + clip[2]):
+    var frame := AtlasTexture.new()
+    frame.atlas = sheet
+    frame.region = Rect2(index * 64, 0, 64, 64)
+    frame.filter_clip = true
+    frames.add_frame(animation, frame)
  return frames
 
 static func foot_bandit(skin: String = "Short-Hair") -> SpriteFrames:
