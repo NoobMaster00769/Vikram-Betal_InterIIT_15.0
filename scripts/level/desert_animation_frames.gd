@@ -29,8 +29,7 @@ static func pabuji_mounted() -> SpriteFrames:
  var frames := strip("res://assets/pabuji/updated/mounted", MOUNTED_TRANSITIONS)
  var spear := strip("res://assets/Pabuji-Mounted-Spear", [
   ["idle","RiderIdle",6,true],["run","RiderRun",12,true],["recoil","RiderRecoil",25,false],
-  ["attack_idle","FrontalIdle",12,false],["attack","FrontalRun",12,false],
-  ["down_idle","DownwardIdle",12,false],["down","DownwardRun",12,false]])
+  ["attack_idle","FrontalIdle",12,false],["attack","FrontalRun",12,false]])
  for animation in spear.get_animation_names():
   frames.add_animation(animation)
   var fps := spear.get_animation_speed(animation)
@@ -39,8 +38,6 @@ static func pabuji_mounted() -> SpriteFrames:
   var timing: Array = []
   if animation in [&"attack", &"attack_idle"]:
    timing = [75,70,128,60,60,107,75,92]
-  elif animation in [&"down", &"down_idle"]:
-   timing = [75,80,126,52,65,102,75,92]
   for i in spear.get_frame_count(animation):
    var weight := 1.0 if timing.is_empty() else float(timing[i]) * fps / 1000.0
    frames.add_frame(animation,spear.get_frame_texture(animation,i),weight)

@@ -31,10 +31,6 @@ const WEAPON_TRAILS := {
 		[Vector2(-20, -2), Vector2(-8, -3), Vector2(2, -1), Vector2(-10, -1)],
 		Vector2(4, -1),
 	],
-	&"spear_down": [
-		[Vector2(9, -23), Vector2(7, -11), Vector2(1, 3), Vector2(3, -11)],
-		[Vector2(5, -12), Vector2(3, -3), Vector2(0, 2), Vector2(1, -5)],
-	],
 }
 var mounted_shake_left := 0.0
 var mounted_shake_x := 0.0
@@ -267,18 +263,17 @@ func sword_swing(at: Vector2, sprite: AnimatedSprite2D, direction: float, style:
 		center.y += 6.0
 	_weapon_trail(style, center, sprite, direction)
 
-func spear_thrust(tip: Vector2, sprite: AnimatedSprite2D, direction: float, downward: bool, ground_distance: float) -> void:
+func spear_thrust(tip: Vector2, sprite: AnimatedSprite2D, direction: float) -> void:
 	_play_sound("swing", tip, -20.0)
-	_weapon_trail(&"spear_down" if downward else &"spear_forward", tip, sprite, direction,
-		ground_distance if downward else INF)
+	_weapon_trail(&"spear_forward", tip, sprite, direction)
 
-func _weapon_trail(style: StringName, at: Vector2, sprite: AnimatedSprite2D, direction: float, ground_distance: float = INF) -> void:
+func _weapon_trail(style: StringName, at: Vector2, sprite: AnimatedSprite2D, direction: float) -> void:
 	if combat_effects.size() >= 24:
 		return
 	var muted := style in [&"bandit_foot", &"bandit_mounted"]
 	combat_effects.append({"kind": "weapon_trail", "style": style, "at": at, "facing": direction,
 		"source": sprite, "source_at": sprite.global_position, "muted": muted,
-		"ground_distance": ground_distance, "age": 0.0, "life": 0.09 if muted else 0.13})
+		"age": 0.0, "life": 0.09 if muted else 0.13})
 	queue_redraw()
 
 func _draw_weapon_trail(effect: Dictionary) -> void:
@@ -300,11 +295,6 @@ func _draw_weapon_trail(effect: Dictionary) -> void:
 		draw_colored_polygon(PackedVector2Array(art[1]), Color("#fff2cb"))
 		if art.size() == 3:
 			draw_rect(Rect2(art[2], Vector2.ONE), Color("#fff2cb") if effect.style == &"spear_forward" else gold)
-		if effect.ground_distance < 7.0 and not reduced_motion():
-			var span: float = 4.0 + effect.age * 130.0
-			for ray in [Vector2(-1, -0.25), Vector2(-0.62, -0.48), Vector2(0.75, -0.34), Vector2(1, -0.16)]:
-				var origin := Vector2(0, effect.ground_distance - 1.0)
-				draw_line((origin + ray * span).round(), (origin + ray * (span - 3.0)).round(), gold, 1.0, false)
 	draw_set_transform(Vector2.ZERO)
 
 func sword_ready(at: Vector2) -> void:

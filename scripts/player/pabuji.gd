@@ -26,7 +26,11 @@ const SPEAR_MAX_MOMENTUM_MULTIPLIER := 1.5
 const SPEAR_GALLOP_DAMAGE := roundi(SPEAR_STANDING_DAMAGE * SPEAR_MAX_MOMENTUM_MULTIPLIER)
 const MAX_CHAINED_ATTACKS := 3
 const ATTACK_CHAIN_GRACE := 0.25
-const ATTACK_RECOVERY := 0.5
+const FOOT_ATTACK_RECOVERY := 0.5
+const MOUNTED_ATTACK_RECOVERY := 1.55
+const SPEAR_TRANSITION_TIME := 0.42
+const SPEAR_STANCE_GRACE := 0.32
+const SPEAR_IDLE_BLEND_TIME := 0.24
 const LEDGE_BACKSTEP_DURATION := 0.45
 const LEDGE_BACKSTEP_SPEED := 70.0
 @export var max_health: int = 100
@@ -65,8 +69,9 @@ var _quicksand_rescue_left := 0.0
 var _mounted_jump_shape := RectangleShape2D.new()
 var _foot_upper_shape := RectangleShape2D.new()
 var _spear_thrust_started := false
-var _aim_spear_down := false
-var _buffered_spear_down := false
+var _spear_input_left := 0.0
+var _spear_stance := 0.0
+var _spear_follow_up := false
 var _ledge_release_left := 0.0
 var _ledge_release_direction := 0.0
 var _spear_art: Node2D
@@ -149,6 +154,7 @@ func _physics_process(delta: float) -> void:
 	_ledge_release_left = maxf(0.0, _ledge_release_left - delta)
 	hurt_left = maxf(0.0,hurt_left-delta)
 	attack_buffer = maxf(0.0,attack_buffer-delta)
+	_spear_input_left = maxf(0.0, _spear_input_left - delta)
 	if attack_left <= 0.0:
 		_attack_recovery_left = maxf(0.0, _attack_recovery_left - delta)
 		_attack_chain_left = maxf(0.0, _attack_chain_left - delta)
@@ -196,8 +202,7 @@ func _physics_process(delta: float) -> void:
 				if not _spear_thrust_started:
 					_spear_thrust_started = true
 					var tip: Vector2 = _spear_art.tip_world(facing)
-					var ground_distance := global_position.y - tip.y if is_on_floor() else INF
-					get_parent().juice.spear_thrust(tip, sprite, facing, _aim_spear_down, ground_distance)
+					get_parent().juice.spear_thrust(tip, sprite, facing)
 				if not attack_hit:
 					attack_hit = _strike()
 		elif not attack_hit and sprite.frame >= 2:
@@ -321,13 +326,30 @@ func _physics_process(delta: float) -> void:
 					sprite.play(&"jump" if velocity.y < 0.0 else &"fall")
 		else:
 			var running := absf(velocity.x) > 5.0
-			var resume_gallop := mounted and running and sprite.animation in [&"attack", &"down"]
+			var resume_gallop := mounted and running and sprite.animation == &"attack"
 			sprite.play(("walk" if not mounted and not water_zones.is_empty() else "run") if running else "idle")
 			if resume_gallop:
 				sprite.set_frame_and_progress(2, 0.0)
+	_update_spear_pose(delta)
 	GROUND.pose(self,sprite,mounted,-23.0,delta)
 	if global_position.y > fall_limit:
 		die(false, true)
+
+func _update_spear_pose(delta: float) -> void:
+	var recovering := mounted and attack_left <= 0.0 and _attack_recovery_left > 0.0
+	var keep_stance := mounted and (attack_left > 0.0 or recovering or _spear_input_left > 0.0)
+	_spear_stance = move_toward(_spear_stance, 1.0 if keep_stance else 0.0, delta / SPEAR_IDLE_BLEND_TIME)
+	var lowered := 0.0
+	if recovering:
+		var elapsed := MOUNTED_ATTACK_RECOVERY - _attack_recovery_left
+		lowered = smoothstep(0.0, SPEAR_TRANSITION_TIME, minf(elapsed, _attack_recovery_left))
+	_spear_art.set_stance(_spear_stance, lowered, _spear_follow_up)
+
+func _reset_spear_pose() -> void:
+	_spear_input_left = 0.0
+	_spear_stance = 0.0
+	_spear_follow_up = false
+	_spear_art.set_stance(0.0, 0.0, false)
 
 func _on_movement_frame_changed() -> void:
 	if sprite.animation != &"run" or sprite.frame not in [1, 5]:
@@ -489,6 +511,7 @@ func respawn() -> void:
 	_consecutive_attacks = 0
 	_attack_chain_left = 0.0
 	_attack_recovery_left = 0.0
+	_reset_spear_pose()
 	sprite.speed_scale = 1.0
 	hit_material.set_shader_parameter("flash",0.0)
 	dismount_left = 0.0
@@ -630,6 +653,10 @@ func _begin_dismount(in_daldal: bool) -> void:
 func _finish_mount() -> void:
 	_input_devices.pulse("mount")
 	mounted = true
+	_consecutive_attacks = 0
+	_attack_chain_left = 0.0
+	_attack_recovery_left = 0.0
+	_reset_spear_pose()
 	horse_trapped = false
 	if is_instance_valid(trapped_horse):
 		trapped_horse.queue_free()
@@ -641,6 +668,10 @@ func exit_water(zone: Area2D) -> void:
 
 func _finish_dismount() -> void:
 	mounted = false
+	_consecutive_attacks = 0
+	_attack_chain_left = 0.0
+	_attack_recovery_left = 0.0
+	_reset_spear_pose()
 	_set_upper_body(_foot_upper_shape, FOOT_UPPER_BODY.get_center())
 	parked_horse_feet = global_position
 	trapped_horse.global_position = global_position + Vector2(0,-32)
@@ -658,17 +689,16 @@ func _finish_dismount() -> void:
 	dismounted.emit()
 
 func _mounted_attack(stationary: bool) -> StringName:
-	if _aim_spear_down:
-		return &"down_idle" if stationary else &"down"
 	return &"attack_idle" if stationary else &"attack"
 
 func start_attack(buffered: bool = false) -> void:
+	if mounted and not buffered:
+		_spear_input_left = SPEAR_STANCE_GRACE
 	if dying or not control_enabled or dismount_left > 0.0 or mount_left > 0.0 or horse_stop_left > 0.0 or hurt_left > 0.0 or _attack_recovery_left > 0.0:
 		return
 	if attack_left > 0.0:
 		if attack_left <= 0.18:
 			attack_buffer = attack_left + 0.12
-			_buffered_spear_down = Input.is_action_pressed("pabuji_aim_down")
 		return
 	_input_devices.pulse("swing")
 	attack_buffer = 0.0
@@ -676,11 +706,11 @@ func start_attack(buffered: bool = false) -> void:
 	_attack_chain_left = ATTACK_CHAIN_GRACE
 	_consecutive_attacks += 1
 	if _consecutive_attacks == MAX_CHAINED_ATTACKS:
-		_attack_recovery_left = ATTACK_RECOVERY
+		_attack_recovery_left = MOUNTED_ATTACK_RECOVERY if mounted else FOOT_ATTACK_RECOVERY
 	attack_index += 1
 	var animation := "attack" if attack_index % 2 == 1 else "attack_down"
 	if mounted:
-		_aim_spear_down = _buffered_spear_down if buffered else Input.is_action_pressed("pabuji_aim_down")
+		_spear_follow_up = _spear_stance > 0.0
 		animation = _mounted_attack(is_on_floor() and absf(velocity.x) < 12.0)
 		_spear_thrust_started = false
 	attack_left = 0.0
@@ -712,15 +742,9 @@ func _strike() -> bool:
 	var origin := sprite.to_global(Vector2(facing * 8, -3)) if mounted else global_position + Vector2(0,-20)
 	for enemy in get_tree().get_nodes_in_group("desert_bandits"):
 		var offset: Vector2 = enemy.global_position - global_position
-		var downward := mounted and _aim_spear_down
 		var in_reach := absf(offset.x) <= reach and offset.x * facing >= rear_reach and absf(offset.y) < 42.0
-		if downward:
-			var tip_offset: Vector2 = tip - enemy.global_position
-			in_reach = offset.x * facing >= 0.0 and absf(tip_offset.x) <= 9.0 and tip_offset.y >= -32.0 and tip_offset.y <= 4.0
 		if in_reach:
-			var ray_start: Vector2 = _spear_art.grip_world(facing) if downward else origin
-			var ray_end: Vector2 = tip if downward else enemy.global_position + Vector2(0, -20)
-			var ray := PhysicsRayQueryParameters2D.create(ray_start, ray_end, 1)
+			var ray := PhysicsRayQueryParameters2D.create(origin, enemy.global_position + Vector2(0, -20), 1)
 			if get_world_2d().direct_space_state.intersect_ray(ray).is_empty():
 				var pause := lerpf(0.035, 0.06, momentum) if mounted else 0.04
 				if enemy.take_damage(damage, facing, mounted, pause, momentum):
@@ -737,8 +761,8 @@ func _strike_desert_prop(tip: Vector2) -> bool:
 	props.append_array(get_tree().get_nodes_in_group(&"desert_breakable_props"))
 	if props.is_empty():
 		return false
-	var grip: Vector2 = _spear_art.grip_world(facing) if _aim_spear_down else sprite.to_global(Vector2(facing * 8, -3))
-	var direction := grip.direction_to(tip) if _aim_spear_down else Vector2(facing, 0).rotated(sprite.global_rotation)
+	var grip := sprite.to_global(Vector2(facing * 8, -3))
+	var direction := Vector2(facing, 0).rotated(sprite.global_rotation)
 	var ray := PhysicsRayQueryParameters2D.create(grip, tip, 1)
 	if not get_world_2d().direct_space_state.intersect_ray(ray).is_empty():
 		return false

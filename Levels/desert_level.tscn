@@ -3105,10 +3105,10 @@ script = ExtResource("21_water")
 pool_size = Vector2(374, 40)
 mounted_fall_fails_rescue = true
 
-[node name="QuicksandCheckpoint" type="Marker2D" parent="."]
+[node name="QuicksandCheckpoint" type="Marker2D" parent="." unique_id=1430424345]
 position = Vector2(1904, 30)
 
-[node name="LongWaterLanding" type="Marker2D" parent="."]
+[node name="LongWaterLanding" type="Marker2D" parent="." unique_id=1415115496]
 position = Vector2(1680, 2)
 
 [node name="FarWater" type="Area2D" parent="." unique_id=1885614876]

@@ -11218,7 +11218,6 @@ script = ExtResource("99_skull_piles")
 skull_atlas_source = 2
 
 [node name="TerrainCollision" type="StaticBody2D" parent="." unique_id=545279496]
-visible = false
 collision_mask = 2
 
 [node name="UpperWalkway" type="CollisionShape2D" parent="TerrainCollision" unique_id=417327738]
@@ -11373,10 +11372,10 @@ muddy_water = true
 
 [node name="BridgeMotion" parent="." unique_id=1453381476 instance=ExtResource("20_gnc6n")]
 
-[node name="SecondTrialLanding" type="Marker2D" parent="."]
+[node name="SecondTrialLanding" type="Marker2D" parent="." unique_id=1490968408]
 position = Vector2(55, 288)
 
-[node name="BridgeDropLanding" type="Marker2D" parent="."]
+[node name="BridgeDropLanding" type="Marker2D" parent="." unique_id=168083894]
 position = Vector2(710, 464)
 
 [node name="Demon 2" parent="." unique_id=290610829 instance=ExtResource("20_fdcwv")]

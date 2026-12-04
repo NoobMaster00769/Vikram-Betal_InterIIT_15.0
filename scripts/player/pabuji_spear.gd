@@ -2,6 +2,8 @@ extends Node2D
 ## One straight native-resolution shaft per pose. The rendered endpoint is also the hit-test tip.
 const SHAFT := Color("#785638")
 const TIP := Color("#c5c4b8")
+const COMBAT_READY_ANGLE := deg_to_rad(-16.0)
+const LOWERED_ANGLE := deg_to_rad(17.0)
 const SPEAR_POSES := {
 	&"idle": [
 		[Vector2(9, -1), Vector2(15, -32)],
@@ -38,26 +40,6 @@ const SPEAR_POSES := {
 		[Vector2(10, 0), Vector2(41, -7)],
 		[Vector2(11, 0), Vector2(29, -25)],
 	],
-	&"down_idle": [
-		[Vector2(9, -1), Vector2(14, -28)],
-		[Vector2(6, -4), Vector2(20, -27)],
-		[Vector2(3, -6), Vector2(31, -17)],
-		[Vector2(10, -6), Vector2(25, 11)],
-		[Vector2(13, 5), Vector2(20, 27)],
-		[Vector2(12, 5), Vector2(18, 27)],
-		[Vector2(9, 0), Vector2(26, 15)],
-		[Vector2(9, -1), Vector2(14, -28)],
-	],
-	&"down": [
-		[Vector2(10, 0), Vector2(25, -22)],
-		[Vector2(8, -4), Vector2(22, -27)],
-		[Vector2(5, -6), Vector2(33, -17)],
-		[Vector2(11, -5), Vector2(26, 12)],
-		[Vector2(13, 6), Vector2(20, 28)],
-		[Vector2(12, 5), Vector2(18, 27)],
-		[Vector2(10, 0), Vector2(27, 15)],
-		[Vector2(11, 0), Vector2(26, -22)],
-	],
 	&"recoil": [
 		[Vector2(9, -1), Vector2(15, -32)],
 		[Vector2(7, -1), Vector2(15, -32)],
@@ -76,6 +58,9 @@ const TRANSITION_GRIPS := {
 var _sprite: AnimatedSprite2D
 var _mounted_frames: SpriteFrames
 var _drawing: Dictionary
+var _stance_amount := 0.0
+var _lowered_amount := 0.0
+var _follow_up := false
 
 func bind(sprite: AnimatedSprite2D, frames: SpriteFrames) -> void:
 	_sprite = sprite
@@ -102,19 +87,37 @@ func _sync_frame() -> void:
 func _process(_delta: float) -> void:
 	scale.x = -1.0 if _sprite.flip_h else 1.0
 
+func set_stance(amount: float, lowered: float, follow_up: bool) -> void:
+	if is_equal_approx(_stance_amount, amount) and is_equal_approx(_lowered_amount, lowered) and _follow_up == follow_up:
+		return
+	_stance_amount = amount
+	_lowered_amount = lowered
+	_follow_up = follow_up
+	queue_redraw()
+
 func tip_world(facing: float) -> Vector2:
 	var tip: Vector2 = _drawing.get("tip", Vector2(30, -3))
 	return _sprite.to_global(Vector2((tip.x + 0.5) * facing, tip.y + 0.5))
-
-func grip_world(facing: float) -> Vector2:
-	var grip: Vector2 = _drawing.get("grip", Vector2(8, -3))
-	return _sprite.to_global(Vector2((grip.x + 0.5) * facing, grip.y + 0.5))
 
 func _draw() -> void:
 	if _drawing.is_empty():
 		return
 	var grip: Vector2 = _drawing.grip
 	var tip: Vector2 = _drawing.tip
+	var stance := _stance_amount
+	if _sprite.animation in [&"attack", &"attack_idle"]:
+		# Keep the authored thrust and hit frames. Blend only its entry and exit poses.
+		match _sprite.frame:
+			0: stance = stance if _follow_up else 0.0
+			1: stance = stance * 0.4 if _follow_up else 0.0
+			6: stance *= 0.4
+			7: pass
+			_: stance = 0.0
+	if stance > 0.0:
+		var shaft := tip - grip
+		var ready_angle := lerpf(COMBAT_READY_ANGLE, LOWERED_ANGLE, _lowered_amount)
+		var angle := lerp_angle(shaft.angle(), ready_angle, stance)
+		tip = grip + Vector2.from_angle(angle) * shaft.length()
 	var axis := grip.direction_to(tip)
 	var butt := (grip - axis * 16.0).round()
 	var length := tip - butt

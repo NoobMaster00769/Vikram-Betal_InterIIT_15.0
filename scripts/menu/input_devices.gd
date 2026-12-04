@@ -117,7 +117,7 @@ func _preferences_changed(key: String) -> void:
 		_refresh_prompts()
 		return
 	if key == "stick_deadzone":
-		for action in ["vikram_left", "vikram_right", "pabuji_aim_down", "ui_left", "ui_right", "ui_up", "ui_down"]:
+		for action in ["vikram_left", "vikram_right", "ui_left", "ui_right", "ui_up", "ui_down"]:
 			InputMap.action_set_deadzone(action, 0.18 if String(action).begins_with("ui_") else float(Preferences.values.stick_deadzone))
 		return
 	if key not in ["input_mode", "controller_guid", "controller_slot"]: return
@@ -163,7 +163,7 @@ func _rebuild_bindings() -> void:
 	for action in BUTTONS: _bind_button(action, BUTTONS[action])
 	for action in UI_BUTTONS: _bind_button(action, UI_BUTTONS[action])
 	for binding in [["vikram_left", JOY_AXIS_LEFT_X, -1.0], ["vikram_right", JOY_AXIS_LEFT_X, 1.0],
-		["pabuji_aim_down", JOY_AXIS_LEFT_Y, 1.0], ["player_sneak", JOY_AXIS_TRIGGER_LEFT, 1.0], ["ui_left", JOY_AXIS_LEFT_X, -1.0],
+		["player_sneak", JOY_AXIS_TRIGGER_LEFT, 1.0], ["ui_left", JOY_AXIS_LEFT_X, -1.0],
 		["ui_right", JOY_AXIS_LEFT_X, 1.0], ["ui_up", JOY_AXIS_LEFT_Y, -1.0], ["ui_down", JOY_AXIS_LEFT_Y, 1.0]]:
 		if String(binding[0]).begins_with("ui_"): continue
 		var motion := InputEventJoypadMotion.new()
@@ -174,7 +174,6 @@ func _rebuild_bindings() -> void:
 		InputMap.action_set_deadzone(binding[0], float(Preferences.values.stick_deadzone))
 	_bind_button("vikram_left", JOY_BUTTON_DPAD_LEFT)
 	_bind_button("vikram_right", JOY_BUTTON_DPAD_RIGHT)
-	_bind_button("pabuji_aim_down", JOY_BUTTON_DPAD_DOWN)
 
 func _bind_button(action: String, button: int) -> void:
 	var event := InputEventJoypadButton.new()
