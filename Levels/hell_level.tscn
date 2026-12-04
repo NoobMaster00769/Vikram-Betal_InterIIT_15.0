@@ -26,6 +26,7 @@
 [ext_resource type="PackedScene" path="res://Levels/Level Sprites/blood_tree_1.tscn" id="blood_tree_1"]
 [ext_resource type="PackedScene" path="res://Levels/Level Sprites/blood_tree_2.tscn" id="blood_tree_2"]
 [ext_resource type="PackedScene" uid="uid://1xi107dbba8d" path="res://scenes/AudioSettings.tscn" id="scene_audio_settings"]
+[ext_resource type="Shader" path="res://shaders/hell_lava.gdshader" id="lower_lake_shader"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_ca5jy"]
 texture = ExtResource("4_prd1v")
@@ -11029,6 +11030,11 @@ texture = ExtResource("9_djawx")
 [sub_resource type="TileSet" id="TileSet_nbig2"]
 sources/0 = SubResource("TileSetAtlasSource_hb5ka")
 
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_lower_lake"]
+resource_local_to_scene = true
+shader = ExtResource("lower_lake_shader")
+shader_parameter/deep_silt = true
+
 [node name="Hell Level" type="Node2D" unique_id=1973219344]
 texture_filter = 1
 script = ExtResource("16_encounters")
@@ -11370,6 +11376,9 @@ pool_size = Vector2(569, 134)
 boat_pool = true
 muddy_water = true
 
+[node name="Lava" parent="LavaPools/LowerLake" index="1"]
+material = SubResource("ShaderMaterial_lower_lake")
+
 [node name="BridgeMotion" parent="." unique_id=1453381476 instance=ExtResource("20_gnc6n")]
 
 [node name="SecondTrialLanding" type="Marker2D" parent="." unique_id=1490968408]
@@ -11389,3 +11398,4 @@ preview_sound = 20
 thunder_volume_db = 12.0
 
 [editable path="BridgeMotion"]
+[editable path="LavaPools/LowerLake"]

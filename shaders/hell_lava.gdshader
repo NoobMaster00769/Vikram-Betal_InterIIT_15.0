@@ -5,6 +5,7 @@ uniform float elapsed = 0.0;
 uniform float surface_y = 0.0;
 uniform float depth = 24.0;
 uniform bool muddy_water = false;
+uniform bool deep_silt = false;
 uniform vec4 ripples[8]; // world x, surface y, start time, strength
 uniform float boat_x = -10000.0;
 uniform float boat_strength = 0.0;
@@ -58,7 +59,28 @@ void fragment() {
 	float rim = 1.0 - smoothstep(0.5, 2.2, below);
 	color = mix(color, vec3(1.5, 0.77, 0.16), rim * 0.85);
 	color *= mix(1.0, 0.65, clamp(below / max(depth, 1.0), 0.0, 1.0));
-	if (muddy_water) {
+	if (muddy_water && deep_silt) {
+		// Keep the surface pixel sharp and let the bed fade into near-black teal.
+		float water_pixel = max(0.0, floor(p.y) - floor(surface_y + wave));
+		float depth_fade = pow(clamp(water_pixel / 126.0, 0.0, 1.0), 0.8);
+		color = mix(vec3(37.0, 56.0, 47.0), vec3(10.0, 22.0, 24.0), depth_fade) / 255.0;
+		float current = sin(pixel.x * 0.060 + pixel.y * 0.288 - elapsed * 0.9)
+			+ sin(pixel.x * 0.0234 - pixel.y * 0.138 + elapsed * 0.65);
+		float streak = step(1.5, current) - step(current, -0.8);
+		color += vec3(streak * (2.0 / 255.0) * exp(-water_pixel * 0.02));
+		color = mix(color, vec3(79.0, 106.0, 81.0) / 255.0, 1.0 - step(1.0, water_pixel));
+
+		// A broken stern line spreads into the shallows and fades behind the ferry.
+		float wake_x = max(behind, 0.0);
+		float wake_depth = 2.0 + wake_x * 0.075;
+		float wake_width = 1.0 + wake_x * 0.018;
+		float line = 1.0 - smoothstep(0.35, wake_width, abs(water_pixel - wake_depth));
+		float breaks = smoothstep(0.12, 0.38, hash(vec2(floor((wake_x + elapsed * 11.0) / 7.0), 4.0)));
+		float wake = line * breaks * wake_envelope * boat_strength;
+		float hull_rim = hull_envelope * (boat_impact * 0.48 + boat_strength * 0.18)
+			* (1.0 - smoothstep(0.0, 4.0, water_pixel));
+		color = mix(color, vec3(94.0, 124.0, 102.0) / 255.0, clamp(wake * 0.85 + hull_rim, 0.0, 1.0));
+	} else if (muddy_water) {
 		float silt = noise(pixel * vec2(0.045, 0.18) + vec2(elapsed * 0.15, 0.0));
 		color = mix(vec3(0.055, 0.12, 0.085), vec3(0.19, 0.27, 0.15), silt);
 		float ripple = pow(max(0.0, sin(pixel.x * 0.19 + elapsed * 1.2 + noise(pixel * 0.06) * 5.0)), 18.0);
