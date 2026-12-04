@@ -405,6 +405,7 @@ func _die_and_respawn(contact: Vector2 = Vector2.INF, splash_on_death: bool = tr
 	player.sprite.speed_scale = 1
 	player.sprite.modulate = Color.WHITE
 	player.effects.clear()
+	player.queue_redraw()
 	if contact.is_finite():
 		# Feet touch the actual visible fluid before any death reaction.
 		player.global_position = contact
