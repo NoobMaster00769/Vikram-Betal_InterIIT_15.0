@@ -2,6 +2,7 @@ extends TileMapLayer
 ## Replaces the painted pile only when the player touches it.
 
 @export var skull_atlas_source: int
+@export var large_skull_atlas_source := -1
 const WALK_SOUND := preload("res://assets/audio/environment/bones_walk.wav")
 const LAND_SOUND := preload("res://assets/audio/environment/bones_landing.wav")
 const CONTACT_MARGIN := 9.0
@@ -12,14 +13,25 @@ const REFERENCE_CENTERS: Array[Vector2] = [
 	Vector2(30, 10), Vector2(39, 11), Vector2(20, 8), Vector2(26, 6), Vector2(31, 7),
 ]
 
+const LARGE_SKULL_ROWS := [
+	[Vector2i.ZERO, Vector2i.ZERO, Vector2i(3, 7), Vector2i(2, 7), Vector2i(2, 8), Vector2i(1, 8), Vector2i(1, 8), Vector2i(1, 8), Vector2i(2, 7)],
+	[Vector2i.ZERO, Vector2i(9, 12), Vector2i(8, 12), Vector2i(7, 13), Vector2i(7, 13), Vector2i(7, 13), Vector2i(7, 13), Vector2i(8, 12), Vector2i(8, 12)],
+	[Vector2i(13, 16), Vector2i(13, 18), Vector2i(12, 18), Vector2i(12, 19), Vector2i(12, 19), Vector2i(12, 19), Vector2i(12, 19), Vector2i(13, 19), Vector2i(13, 18)],
+	[Vector2i.ZERO, Vector2i.ZERO, Vector2i.ZERO, Vector2i.ZERO, Vector2i(20, 23), Vector2i(20, 26), Vector2i(19, 27), Vector2i(20, 28), Vector2i(20, 28)],
+]
+
 class Pile:
 	var cells: Array[Vector2i] = []
 	var artwork: Image
 	var origin: Vector2
 	var bounds: Rect2
 	var atlas_start: int
+	var large := false
+	var debris_bounds := Rect2()
+	var debris_contact := true
 
 var _piles: Array[Pile] = []
+var _debris: Array[Pile] = []
 var _player: CharacterBody2D
 var _last_foot: Vector2
 var _last_grounded := false
@@ -28,28 +40,38 @@ var _active_sounds: Dictionary[AudioStreamPlayer, Rect2] = {}
 
 func _ready() -> void:
 	process_physics_priority = 50
-	var atlas := tile_set.get_source(skull_atlas_source) as TileSetAtlasSource
+	_collect_piles(skull_atlas_source, false)
+	if large_skull_atlas_source >= 0:
+		_collect_piles(large_skull_atlas_source, true)
+
+func _collect_piles(source: int, large: bool) -> void:
+	var atlas := tile_set.get_source(source) as TileSetAtlasSource
 	var texture_image := atlas.texture.get_image()
 	if texture_image.is_compressed():
 		if texture_image.decompress() != OK:
 			set_physics_process(false)
 			return
-	var cells := get_used_cells_by_id(skull_atlas_source)
+	var cells := get_used_cells_by_id(source)
 	cells.sort_custom(func(a: Vector2i, b: Vector2i) -> bool:
 		return a.x < b.x if a.y == b.y else a.y < b.y)
+	var first_new_pile := _piles.size()
 	var pile: Pile
 	var previous_atlas := Vector2i(-2, -2)
 	for cell in cells:
 		var coord := get_cell_atlas_coords(cell)
-		if coord.x < 11 or coord.x > 14 or coord.y < 2 or coord.y > 3:
+		var matches := (coord.y == 20 and coord.x >= 13 and coord.x <= 14) if large else (
+			coord.x >= 11 and coord.x <= 14 and coord.y >= 2 and coord.y <= 3)
+		if not matches:
 			continue
 		if pile == null or cell != pile.cells.back() + Vector2i.RIGHT or coord != previous_atlas + Vector2i.RIGHT:
 			pile = Pile.new()
 			pile.atlas_start = coord.x
+			pile.large = large
 			_piles.append(pile)
 		pile.cells.append(cell)
 		previous_atlas = coord
-	for entry in _piles:
+	for pile_index in range(first_new_pile, _piles.size()):
+		var entry := _piles[pile_index]
 		var first := entry.cells[0]
 		var size := atlas.texture_region_size
 		entry.origin = map_to_local(first) - Vector2(size) * 0.5
@@ -57,7 +79,11 @@ func _ready() -> void:
 		for index in entry.cells.size():
 			var region := atlas.get_tile_texture_region(get_cell_atlas_coords(entry.cells[index]))
 			entry.artwork.blit_rect(texture_image, region, Vector2i(index * size.x, 0))
-		entry.bounds = Rect2(entry.artwork.get_used_rect())
+		var visible := entry.artwork.get_used_rect()
+		if large:
+			# The sword above the pile is static decoration, not landing height.
+			visible = visible.intersection(Rect2i(0, 7, entry.artwork.get_width(), size.y - 7))
+		entry.bounds = Rect2(visible)
 		entry.bounds.position += entry.origin
 
 func _physics_process(_delta: float) -> void:
@@ -73,6 +99,17 @@ func _physics_process(_delta: float) -> void:
 	var foot := to_local(_player.global_position)
 	var grounded := _player.is_on_floor()
 	var foot_travel := foot.distance_to(_last_foot)
+	for pile in _debris:
+		if not pile.debris_bounds.has_point(foot):
+			pile.debris_contact = false
+		elif not pile.debris_contact and grounded and _has_previous and foot_travel < 40.0:
+			if absf(foot.x - _last_foot.x) > 0.01 or not _last_grounded:
+				for sound in _active_sounds.keys():
+					var sound_bounds: Rect2 = _active_sounds[sound]
+					if sound_bounds == pile.bounds.grow(CONTACT_MARGIN) or sound_bounds == pile.debris_bounds.grow(CONTACT_MARGIN):
+						_stop_bones(sound)
+				_play_bones(pile.debris_bounds, not _last_grounded)
+				pile.debris_contact = true
 	if _has_previous and foot_travel < 40.0:
 		for index in range(_piles.size() - 1, -1, -1):
 			var pile := _piles[index]
@@ -88,7 +125,7 @@ func _physics_process(_delta: float) -> void:
 	_last_foot = foot
 	_last_grounded = grounded
 	_has_previous = true
-	if _piles.is_empty() and _active_sounds.is_empty():
+	if _piles.is_empty() and _debris.is_empty() and _active_sounds.is_empty():
 		set_physics_process(false)
 
 func _landing_x(bounds: Rect2, before: Vector2, foot: Vector2, was_grounded: bool) -> float:
@@ -117,6 +154,10 @@ func _run_direction(bounds: Rect2, before: Vector2, foot: Vector2, grounded: boo
 
 func _collapse(pile: Pile, direction: int, landing_x: float = INF) -> void:
 	_play_bones(pile.bounds, is_finite(landing_x))
+	if pile.large:
+		_jostle_large_skulls(pile, direction, is_finite(landing_x))
+		_debris.append(pile)
+		return
 	var visible_rect := pile.artwork.get_used_rect()
 	var parts: Array[Image] = []
 	for center in REFERENCE_CENTERS:
@@ -170,11 +211,76 @@ func _collapse(pile: Pile, direction: int, landing_x: float = INF) -> void:
 				travel = (13.0 + float((index * 7) % 10)) * strength
 				ground_gap *= strength
 				if strength == 0.0:
+					_extend_debris(pile, sprite.position.x, rect.size.x)
 					continue
+		_extend_debris(pile, sprite.position.x + side * travel, rect.size.x)
 		var delay: float = distance_from_hit * 0.002
 		var tween := sprite.create_tween().set_parallel(true).set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
 		tween.tween_property(sprite, "position:x", sprite.position.x + side * travel, 0.42).set_delay(delay).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 		tween.tween_property(sprite, "position:y", sprite.position.y + ground_gap, 0.22).set_delay(delay).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+
+	_debris.append(pile)
+
+func _extend_debris(pile: Pile, left: float, width: float) -> void:
+	# Track the final horizontal footprint at the walkable floor, not the old tiles.
+	var strip := Rect2(left - 5.0, pile.bounds.end.y - 9.0, width + 10.0, 18.0)
+	pile.debris_bounds = pile.debris_bounds.merge(strip) if pile.debris_bounds.has_area() else strip
+
+func _jostle_large_skulls(pile: Pile, direction: int, landing: bool) -> void:
+	var base := pile.artwork.duplicate() as Image
+	var sprites: Array[Sprite2D] = []
+	for index in LARGE_SKULL_ROWS.size():
+		var piece := Image.create_empty(base.get_width(), base.get_height(), false, Image.FORMAT_RGBA8)
+		for row in LARGE_SKULL_ROWS[index].size():
+			var span: Vector2i = LARGE_SKULL_ROWS[index][row]
+			for atlas_x in range(span.x + 209, span.y + 209):
+				var x := atlas_x - pile.atlas_start * 16
+				var y: int = row + 7
+				if x >= 0 and x < base.get_width():
+					piece.set_pixel(x, y, base.get_pixel(x, y))
+					base.set_pixel(x, y, Color.TRANSPARENT)
+		sprites.append(_add_large_skull_piece(piece, pile.origin))
+	for cell in pile.cells:
+		erase_cell(cell)
+	_extend_debris(pile, pile.bounds.position.x, pile.bounds.size.x)
+	var remainder := _add_large_skull_piece(base, pile.origin)
+	if remainder != null:
+		for sprite in sprites:
+			if sprite != null:
+				move_child(remainder, sprite.get_index())
+				break
+	for index in sprites.size():
+		var sprite := sprites[index]
+		if sprite == null:
+			continue
+		var start := sprite.position
+		var tween := sprite.create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
+		tween.tween_interval(float(index) * 0.012)
+		if landing:
+			# Each skull reacts individually and stays within the original cluster.
+			var peak_x: int = [1, -2, 1, 2][index]
+			var end_x: int = [-1, 1, 0, 1][index]
+			var lift: int = [1, 2, 2, 1][index]
+			_extend_debris(pile, start.x + end_x, sprite.texture.get_width())
+			tween.tween_property(sprite, "position", start + Vector2(peak_x, -lift), 0.10).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
+			tween.tween_property(sprite, "position", start + Vector2(end_x, 0), 0.14).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD)
+		else:
+			var travel := float(direction * (2 + index))
+			_extend_debris(pile, start.x + travel, sprite.texture.get_width())
+			var settle := float(1 if index == 1 or index == 2 else 0)
+			tween.tween_property(sprite, "position", start + Vector2(travel, settle), 0.24).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
+
+func _add_large_skull_piece(art: Image, origin: Vector2) -> Sprite2D:
+	var region := art.get_used_rect()
+	if not region.has_area():
+		return null
+	var sprite := Sprite2D.new()
+	sprite.centered = false
+	sprite.texture = ImageTexture.create_from_image(art.get_region(region))
+	sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	sprite.position = origin + Vector2(region.position)
+	add_child(sprite)
+	return sprite
 
 func _play_bones(bounds: Rect2, landing: bool) -> void:
 	var sound := AudioStreamPlayer.new()

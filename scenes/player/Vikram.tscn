@@ -5,3 +5,4 @@
 [node name="Vikram" type="CharacterBody2D"]
 script = ExtResource("1")
 dash_enabled = true
+use_vikram_jump_cues = true

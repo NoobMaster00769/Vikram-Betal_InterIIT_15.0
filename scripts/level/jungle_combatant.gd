@@ -49,6 +49,9 @@ var special_audio := AudioStreamPlayer.new()
 var skeleton_steps: AudioStreamPlayer2D
 var melee_swing: AudioStreamPlayer2D
 var special_steps: AudioStreamPlayer2D
+var _body_collider: CollisionShape2D
+var _player_collider: CollisionShape2D
+var _player_pass_through := false
 
 func _ready() -> void:
 	if kind == "special":
@@ -72,6 +75,11 @@ func _ready() -> void:
 	shape.shape = capsule
 	shape.position.y = -capsule.height * 0.5
 	add_child(shape)
+	if kind in ["skeleton", "archer"]:
+		_body_collider = shape
+		var player: CharacterBody2D = fight.player
+		_player_collider = player.shape_owner_get_owner(player.get_shape_owners()[0]) as CollisionShape2D
+		get_tree().physics_frame.connect(_update_player_body_collision)
 	sprite = ART[kind].instantiate()
 	sprite.sprite_frames = sprite.sprite_frames.duplicate()
 	for clip: StringName in sprite.sprite_frames.get_animation_names():
@@ -154,6 +162,28 @@ func _align_art() -> void:
 		foot = Vector2(84, 90)
 	sprite.flip_h = facing < 0
 	sprite.position = Vector2((cell.x * 0.5 - foot.x) * facing, cell.y * 0.5 - foot.y) * sprite.scale + art_offset
+
+func _update_player_body_collision() -> void:
+	var player: CharacterBody2D = fight.player
+	if not is_instance_valid(player) or not is_instance_valid(_player_collider):
+		return
+	var pass_through := false
+	if fight.active and state != "dead":
+		var body_top := _body_collider.global_position.y + _body_collider.shape.get_rect().position.y
+		# Check before either actor moves. Include the rounded cap so it cannot be a floor.
+		pass_through = not player.is_on_floor() and player.global_position.y <= body_top + radius
+		if not pass_through and _player_pass_through:
+			pass_through = _body_collider.shape.collide(_body_collider.global_transform,
+				_player_collider.shape, _player_collider.global_transform)
+	if pass_through == _player_pass_through:
+		return
+	_player_pass_through = pass_through
+	if pass_through:
+		player.add_collision_exception_with(self)
+		add_collision_exception_with(player)
+	else:
+		player.remove_collision_exception_with(self)
+		remove_collision_exception_with(player)
 
 func _physics_process(delta: float) -> void:
 	stagger_resistance = maxf(0, stagger_resistance - delta)

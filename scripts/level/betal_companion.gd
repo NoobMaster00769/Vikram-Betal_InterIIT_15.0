@@ -20,7 +20,6 @@ func _ready() -> void:
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	position = hover_anchor
 	sprite.centered = false
-	sprite.position = Vector2(-83, -84) * 0.75
 	sprite.scale = Vector2.ONE * 0.75
 	var frames := SpriteFrames.new()
 	frames.remove_animation("default")
@@ -28,12 +27,13 @@ func _ready() -> void:
 	_add_animation(frames, &"hover", HOVER_SHEET, 8.0)
 	sprite.sprite_frames = frames
 	add_child(sprite)
-	sprite.play(&"flight")
-	set_physics_process(is_instance_valid(follow_target))
-	if is_instance_valid(follow_target):
+	var following := is_instance_valid(follow_target)
+	set_physics_process(following)
+	if following:
 		_flag_history.resize(maxi(1, roundi(FOLLOW_DELAY * Engine.physics_ticks_per_second)))
 		_flag_history.fill(follow_target.position + FOLLOW_OFFSET)
 		sprite.flip_h = true
+	_update_animation()
 
 func _add_animation(frames: SpriteFrames, animation: StringName, sheet: Texture2D, fps: float) -> void:
 	frames.add_animation(animation)
@@ -64,16 +64,17 @@ func _physics_process(delta: float) -> void:
 	if absf(movement.x) > 0.01:
 		sprite.flip_h = movement.x < 0.0
 
+func _update_animation() -> void:
+	var animation := &"flight" if is_instance_valid(follow_target) and _in_flight else &"hover"
+	var origin := Vector2(-81, -77) if animation == &"hover" else Vector2(-79 if sprite.flip_h else -83, -84)
+	sprite.position = origin * 0.75
+	if sprite.animation != animation or not sprite.is_playing():
+		sprite.play(animation)
+
 func _process(delta: float) -> void:
 	var preferences := get_node_or_null("/root/Preferences")
 	var reduced: bool = preferences != null and bool(preferences.values.get("reduced_motion", false))
-	var animation: StringName = &"flight"
-	if is_instance_valid(follow_target):
-		animation = &"flight" if _in_flight else &"hover"
-		var origin := Vector2(-81, -77) if animation == &"hover" else Vector2(-79 if sprite.flip_h else -83, -84)
-		sprite.position = origin * 0.75
-	if sprite.animation != animation or not sprite.is_playing():
-		sprite.play(animation)
+	_update_animation()
 	if reduced:
 		sprite.pause()
 		position = hover_anchor

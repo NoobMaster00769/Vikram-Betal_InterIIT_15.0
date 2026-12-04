@@ -29,6 +29,7 @@ const MONUMENT_BLADE_PATHS := [
 const JUMP_STANDING_SHEET := preload("res://assets/vikram/rajput/JumpStanding.png")
 const JUMP_RUNNING_SHEET := preload("res://assets/vikram/rajput/JumpRunning.png")
 const JUMP_LAND_POSE_TIME := 0.055
+const VIKRAM_TAKEOFF_CLIP := preload("res://assets/vikram/jump.wav")
 const DASH_INVULNERABILITY := 0.20
 const DASH_COOLDOWN := 0.42
 const GRASS_FOOTSTEP := preload("res://assets/audio/movement/step_grass.wav")
@@ -45,6 +46,8 @@ const STONE_FOOTSTEP := preload("res://assets/audio/movement/step_stone.wav")
 @export var jump_buffer_time: float = 0.14
 @export var respawn_y: float = 350.0
 @export var dash_enabled := false
+@export var sprite_ground_offset := 0.0
+@export var use_vikram_jump_cues := false
 @export var wood_footsteps := false
 @export var quiet_stone_footsteps := false
 @export var stone_step_volume_db: float = -25.0
@@ -112,7 +115,7 @@ func _ready() -> void:
 	sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	sprite.scale = Vector2.ONE
 	# Rajput sheets use 162 x 162 cells, with standing soles at pixel 101.
-	sprite.position = Vector2(0, -101)
+	sprite.position = Vector2(0, -101 + sprite_ground_offset)
 	sprite.centered = false
 	sprite.offset.x = -81
 	var frames := SpriteFrames.new()
@@ -265,7 +268,7 @@ func _physics_process(delta: float) -> void:
 		jump_buffer = 0.0
 		coyote = 0.0
 		burst(7, Color("9ea38c"))
-		_play_sound("jump", -21)
+		_play_jump_cue(false)
 	if Input.is_action_just_released("vikram_jump") and velocity.y < -90 and hurt_motion <= 0:
 		velocity.y *= 0.48
 	var speed := run_speed
@@ -291,7 +294,7 @@ func _physics_process(delta: float) -> void:
 	if _skid_enabled:
 		_update_skid(direction, previous_speed, grounded)
 	if is_on_floor() and not grounded and fall_speed > 0:
-		_jump_sound.play()
+		_play_jump_cue(true)
 	if is_on_floor() and not grounded and fall_speed > 90:
 		burst(clampi(int(fall_speed / 28), 5, 15), Color("b0ad8d"))
 		impact.emit(clampf(fall_speed / 170, 0.5, 2.3))
@@ -343,7 +346,10 @@ func _move_dash(delta: float) -> void:
 	var fall_multiplier := 1.4 if velocity.y > 0 else 1.0
 	var apex := 0.65 if absf(velocity.y) < 35 and Input.is_action_pressed("vikram_jump") else 1.0
 	velocity.y = minf(velocity.y + gravity * fall_multiplier * apex * delta, 470)
+	var landing_from_dash := use_vikram_jump_cues and not is_on_floor() and velocity.y > 0.0
 	move_and_slide()
+	if landing_from_dash and is_on_floor():
+		_play_jump_cue(true)
 	if _check_fall_boundary():
 		return
 	# The last recovery pose must finish; a separate physics timer must not cut it.
@@ -625,7 +631,7 @@ func _align_feet() -> void:
 		bottom = [101.0, 100.0, 101.0, 101.0, 101.0, 101.0, 99.0, 101.0][sprite.frame]
 	elif sprite.animation == &"Dash":
 		bottom = [100.0, 101.0, 102.0, 101.0, 102.0, 102.0, 101.0, 101.0][sprite.frame]
-	sprite.position.y = -bottom
+	sprite.position.y = -bottom + sprite_ground_offset
 	if attack_left > 0 and not recovering and sprite.animation == StringName("Attack%d" % attack_index):
 		var contact_frame := 1 if attack_index == 1 else 2
 		if sprite.frame >= contact_frame:
@@ -734,7 +740,7 @@ func _clear_slash_effects() -> void:
 
 func betal_release_point() -> Vector2:
 	# Betal's torso in the last dismount cell, relative to Vikram's feet.
-	return global_position+Vector2(-20*facing,-53)
+	return global_position + Vector2(-20 * facing, -53 + sprite_ground_offset)
 
 func play_betal_transition(mounting: bool) -> void:
 	var restore_controls: bool = control_enabled
@@ -794,10 +800,13 @@ func _draw() -> void:
 			var center: float = 0.0 if effect.face > 0 else PI
 			draw_arc(at, 23, center - 1.0, center + 1.0, 14, Color(1, 0.83, 0.48, alpha * 0.8), 1.3, true)
 
+func _play_jump_cue(landing: bool) -> void:
+	if use_vikram_jump_cues:
+		_jump_sound.stream = _jump_sound.CLIP if landing else VIKRAM_TAKEOFF_CLIP
+		_jump_sound.volume_db = -8.0 if landing else -21.0
+	_jump_sound.play()
+
 func _play_sound(cue: String, volume: float) -> void:
-	if cue == "jump":
-		_jump_sound.play()
-		return
 	if cue == "sword":
 		sound.stream = preload("res://assets/audio/combat/vikram_sword_hit.wav")
 		sound.volume_db = volume + preload("res://scripts/combat_audio.gd").LIGHTNING_BOOST_DB

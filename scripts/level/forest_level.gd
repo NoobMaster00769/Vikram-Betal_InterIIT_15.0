@@ -48,7 +48,9 @@ func _ready() -> void:
 	player = PLAYER.instantiate()
 	player.position = _starting_position()
 	player.z_index = 5
+	player.sprite_ground_offset = 2.0
 	add_child(player)
+	_add_foreground_grass()
 	for pair: Array in [["RopeBridgeMotion", "RopeBridge"], ["ShortBridgeMotion", "ShortBridge"]]:
 		var bridge: Node2D = get_node(pair[0])
 		bridge.configure(get_node(pair[1]), bridge.deck_points, player, bridge.max_sag)
@@ -180,6 +182,23 @@ func terrain_surface_at(x: float) -> float:
 			floor_y = minf(floor_y, bounds.position.y)
 	return floor_y
 
+func _add_foreground_grass() -> void:
+	var terrain: TileMapLayer = $"Main Layer"
+	var grass := TileMapLayer.new()
+	grass.name = "ForegroundGrass"
+	grass.tile_set = terrain.tile_set
+	grass.transform = terrain.transform
+	grass.z_index = player.z_index + 1
+	grass.collision_enabled = false
+	grass.navigation_enabled = false
+	# Only the grass silhouettes belong in front of the actors.
+	for cell: Vector2i in terrain.get_used_cells():
+		var source := terrain.get_cell_source_id(cell)
+		var atlas := terrain.get_cell_atlas_coords(cell)
+		if source in [1, 7] and atlas.y == 1 and atlas.x in [2, 3, 4]:
+			grass.set_cell(cell, source, atlas, terrain.get_cell_alternative_tile(cell))
+	add_child(grass)
+
 func _build_terrain() -> void:
 	# Collision nodes are authored in the scene. Never regenerate over editor changes.
 	left_edge = INF
@@ -270,7 +289,7 @@ func _add_betal_companion(follow_player: bool) -> void:
 		return
 	betal_companion = preload("res://scripts/level/betal_companion.gd").new()
 	betal_companion.name = "BetalCompanion"
-	betal_companion.hover_anchor = player.position + Vector2(-28, -64)
+	betal_companion.hover_anchor = player.position + Vector2(-28, -64 if follow_player else -112)
 	if follow_player:
 		betal_companion.follow_target = player
 	add_child(betal_companion)
