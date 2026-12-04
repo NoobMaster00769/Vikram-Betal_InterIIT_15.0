@@ -192,9 +192,9 @@ func _make_cover_texture() -> void:
 	art.flip_h = true
 	art.size = Vector2(600, 756)
 	cover_viewport.add_child(art)
-	_cover_label("Kathā", Rect2(85, 204, 430, 103), 86, SERIF)
-	_cover_label("Reborn", Rect2(85, 290, 430, 83), 68, SERIF)
-	_cover_label("TALES BEYOND THE NIGHT", Rect2(80, 590, 440, 40), 17, LORA)
+	_cover_label("Katha", Rect2(85, 204, 430, 103), 86, SERIF)
+	_cover_label("Chakra", Rect2(85, 290, 430, 83), 68, SERIF)
+	_cover_label("A world in every tale", Rect2(80, 590, 440, 40), 17, LORA)
 	_cover_label("A chronicle of promises & spirits", Rect2(80, 629, 440, 32), 14, LORA)
 
 func _cover_label(text: String, bounds: Rect2, font_size: int, font: Font) -> void:

@@ -1,6 +1,6 @@
 # Illustrated Respawn Transition Implementation Plan
 
-**Project** Kathā Reborn / Vikram–Betal  
+**Project** Katha Chakra / Vikram–Betal  
 **Status** Planning only  
 **Scope** The transition from pressing Retry on the illustrated failure page to regaining control at the existing recovery point.
 

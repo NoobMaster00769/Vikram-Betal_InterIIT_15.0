@@ -54,8 +54,8 @@ func _ready() -> void:
 	_fit()
 	_build_backdrop()
 	_paper(canvas, Rect2(690, 70, 540, 98))
-	_label(canvas, "Kathā Reborn", Rect2(690, 63, 540, 100), 65, INK, true, true)
-	_label(canvas, "T A L E S   B E Y O N D   T H E   N I G H T", Rect2(530, 176, 860, 34), 20, Color("b8a080"), true)
+	_label(canvas, "Katha Chakra", Rect2(690, 63, 540, 100), 65, INK, true, true)
+	_label(canvas, "A world in every tale", Rect2(530, 176, 860, 34), 20, Color("b8a080"), true)
 	book = _image(canvas, ORNAMENTED_BOOK.resource_path, Rect2(153.6, -105.8, 1612.8, 1296), Color(0.79, 0.75, 0.7))
 	book.name = "AnimatedBook"
 	page = Control.new()

@@ -1,4 +1,4 @@
-# Cinematic startup: Kathā Reborn
+# Cinematic startup: Katha Chakra
 
 ## Purpose
 
@@ -11,7 +11,7 @@ forest. Use the shipped title, fonts, music, and menu parchment palette.
 | Time | State | Picture and sound |
 | --- | --- | --- |
 | 0–0.9 s | Arrival | Fade from near black into the forest; thin gold ornament appears. Start the existing menu score once, using its normal fade. |
-| 0.7–3.9 s | Title | Large warm-gold “Kathā Reborn”, with the existing “Tales beyond the night” tagline. A slow, small push-in; no bounce or flash. |
+| 0.7–3.9 s | Title | Large warm-gold “Katha Chakra”, with the existing “A world in every tale” tagline. A slow, small push-in; no bounce or flash. |
 | 2.1–5.7 s | Experience | Matching outline headphone and controller icons. “For the best experience, use headphones and a controller.” A smaller line confirms keyboard and mouse are supported. |
 | 5.7–7.3 s | Closed book | After the device recommendation dissolves, an engraved burgundy-and-gold cover emerges in the same forest. Hold the closed book before opening. |
 | 7.3–9.1 s | Opening | Open from the back: the cover lifts from the left-hand stack and rotates right about its spine. Its reverse becomes an illustrated right-hand page. Soft paper sweep. |

@@ -37,7 +37,7 @@ Scripted repositioning, nonfatal damage, and the tutorial previews continue thro
 - Run `godot --fixed-fps 60 --script res://tests/failure_screen_smoke.gd -- --render-failures` with the Compatibility renderer to check and save the drawing, zoom midpoint, brush progress, and handoff frames in `output/failure_screen/`. Repeat at 30 fps to check the same timing at a lower frame rate.
 - Run with `-- --preview-respawn` to save the boss death and Retry sequence as frames, or `-- --profile-respawn` to report native death capture time and peak viewport render time on first and repeated retries.
 - Use `--verbose` to log the scene instance, request and attempt IDs, stage, fallback, outcome, and capture time. The capture time covers the native death readback and texture allocation.
-- The release preset targets Windows x86-64 with the project’s Compatibility renderer. With Godot 4.7.2 export templates installed, run `godot --headless --export-release "Windows Desktop" output/windows/KathaReborn.exe` after creating `output/windows`. Keep the executable and its PCK together.
+- The release preset targets Windows x86-64 with the project’s Compatibility renderer. With Godot 4.7.2 export templates installed, run `godot --headless --export-release "Windows Desktop" output/windows/KathaChakra.exe` after creating `output/windows`. Keep the executable and its PCK together.
 
 ## Baseline
 

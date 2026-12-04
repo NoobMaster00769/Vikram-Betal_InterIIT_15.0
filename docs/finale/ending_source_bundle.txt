@@ -1769,7 +1769,7 @@
       "text": [
         {
           "t": 6.2,
-          "text": "KATH\u0100 REBORN",
+          "text": "Katha Chakra",
           "anchor": [
             0.5,
             0.45
@@ -1784,7 +1784,7 @@
         },
         {
           "t": 7.7,
-          "text": "Tales beyond the night",
+          "text": "A world in every tale",
           "anchor": [
             0.5,
             0.58
@@ -1906,14 +1906,14 @@
         "speed": 80,
         "blocks": [
           {
-            "text": "KATHĀ REBORN",
+            "text": "Katha Chakra",
             "font_size": 76,
             "height": 150,
             "gap": 110,
             "color": "#FFD36B"
           },
           {
-            "text": "TALES BEYOND THE NIGHT",
+            "text": "A world in every tale",
             "font_size": 34,
             "height": 80,
             "gap": 140
@@ -3729,7 +3729,7 @@ func run_checks() -> void:
 					var bounds: Rect2 = r.builder.bounds_cache[record.data.path]
 					check(bounds.size.x*record.sprite.scale.x <= 560.1 and bounds.size.y*record.sprite.scale.y <= 300.1,"Tale fits its content box")
 		if index == 3:
-			check(str(r.scene_data.text[0].text) == "KATH"+String.chr(0x100)+" REBORN","Title retains the correct Unicode macron")
+			check(str(r.scene_data.text[0].text) == "Katha Chakra" and str(r.scene_data.text[1].text) == "A world in every tale","Ending shows the game title and tagline")
 	r.finish()
 	await wait_seconds(.75)
 	check(signals_seen == ["music_victory","boss_defeat"],"Required victory cue precedes finish when skipping")

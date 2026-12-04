@@ -715,7 +715,7 @@ mouse_filter = 2
 texture = ExtResource("8_whx4l")
 expand_mode = 1
 
-[node name="KathāReborn" type="Label" parent="MenuCanvas" unique_id=234148357]
+[node name="KathaChakra" type="Label" parent="MenuCanvas" unique_id=234148357]
 texture_filter = 2
 layout_mode = 0
 offset_left = 690.0
@@ -725,11 +725,11 @@ offset_bottom = 163.0
 theme_override_colors/font_color = Color(0.1882353, 0.15294118, 0.20784314, 1)
 theme_override_fonts/font = ExtResource("9_jfl25")
 theme_override_font_sizes/font_size = 65
-text = "Kathā Reborn"
+text = "Katha Chakra"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="TALESBEYONDTHENIGHT" type="Label" parent="MenuCanvas" unique_id=1913018855]
+[node name="Tagline" type="Label" parent="MenuCanvas" unique_id=1913018855]
 texture_filter = 2
 layout_mode = 0
 offset_left = 530.0
@@ -739,7 +739,7 @@ offset_bottom = 210.0
 theme_override_colors/font_color = Color(0.72156864, 0.627451, 0.5019608, 1)
 theme_override_fonts/font = ExtResource("10_2aa1e")
 theme_override_font_sizes/font_size = 20
-text = "T A L E S   B E Y O N D   T H E   N I G H T"
+text = "A world in every tale"
 horizontal_alignment = 1
 vertical_alignment = 1
 

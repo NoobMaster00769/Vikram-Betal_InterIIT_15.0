@@ -66,11 +66,11 @@ func _build() -> void:
 	title_card.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(title_card)
 	_label(title_card, "A N   A N C I E N T   T A L E   A W A K E N S", Rect2(460, 282, 1000, 42), 20, Color("a99576"))
-	var title := _label(title_card, "Kathā Reborn", Rect2(310, 334, 1300, 204), 146, GOLD, SERIF)
+	var title := _label(title_card, "Katha Chakra", Rect2(310, 334, 1300, 204), 146, GOLD, SERIF)
 	title.add_theme_color_override("font_shadow_color", Color(0.7, 0.43, 0.2, 0.18))
 	title.add_theme_constant_override("shadow_outline_size", 10)
 	title.add_theme_constant_override("shadow_offset_y", 2)
-	_label(title_card, "T A L E S   B E Y O N D   T H E   N I G H T", Rect2(460, 555, 1000, 42), 22, Color("c0ac8c"))
+	_label(title_card, "A world in every tale", Rect2(460, 555, 1000, 42), 22, Color("c0ac8c"))
 	experience_card = Control.new()
 	experience_card.name = "ExperienceRecommendation"
 	experience_card.mouse_filter = Control.MOUSE_FILTER_IGNORE

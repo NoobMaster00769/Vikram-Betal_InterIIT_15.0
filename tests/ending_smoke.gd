@@ -52,7 +52,7 @@ func run_checks() -> void:
 					var bounds: Rect2 = r.builder.bounds_cache[record.data.path]
 					check(bounds.size.x*record.sprite.scale.x <= 560.1 and bounds.size.y*record.sprite.scale.y <= 300.1,"Tale fits its content box")
 		if index == 3:
-			check(str(r.scene_data.text[0].text) == "KATH"+String.chr(0x100)+" REBORN","Title retains the correct Unicode macron")
+			check(str(r.scene_data.text[0].text) == "Katha Chakra" and str(r.scene_data.text[1].text) == "A world in every tale","Ending shows the game title and tagline")
 	r.finish()
 	await wait_seconds(2.1)
 	check(signals_seen == ["music_victory","boss_defeat"],"Required victory cue precedes finish when skipping")

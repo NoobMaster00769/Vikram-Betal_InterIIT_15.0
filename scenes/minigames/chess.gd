@@ -1,6 +1,6 @@
 class_name ChaturangaTrial
 extends Control
-## "The Guardian's Board" - Nachiketa's Chaturanga-inspired trial (Katha Reborn).
+## "The Guardian's Board" - Nachiketa's Chaturanga-inspired trial (Katha Chakra).
 ##
 ## Self-contained: no autoloads, no other scenes. Add the scene to any CanvasLayer,
 ## listen to `trial_completed`, then free it. Everything is drawn in code, so

@@ -108,14 +108,14 @@
 		"speed": 80,
 		"blocks": [
 		  {
-			"text": "KATH\u0100 REBORN",
+			"text": "Katha Chakra",
 			"font_size": 76,
 			"height": 150,
 			"gap": 110,
 			"color": "#FFD36B"
 		  },
 		  {
-			"text": "TALES BEYOND THE NIGHT",
+			"text": "A world in every tale",
 			"font_size": 34,
 			"height": 80,
 			"gap": 140
@@ -148,7 +148,7 @@
 		  },
 		  {
 			"id": "music_credit_license",
-			"text": "Licensed under Creative Commons: By Attribution 4.0\nhttps://creativecommons.org/licenses/by/4.0/\nMusic excerpted, normalized and crossfaded for Kath\u0101 Reborn",
+			"text": "Licensed under Creative Commons: By Attribution 4.0\nhttps://creativecommons.org/licenses/by/4.0/\nMusic excerpted, normalized and crossfaded for Katha Chakra",
 			"font_size": 26,
 			"height": 150,
 			"gap": 90
