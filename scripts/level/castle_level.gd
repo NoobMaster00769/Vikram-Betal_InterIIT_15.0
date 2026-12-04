@@ -230,7 +230,7 @@ func _physics_process(delta: float) -> void:
 	_update_clue_pickup(delta)
 	_choose_interaction()
 	if target in levers:
-		prompt.set_caption("Hold to pull lever")
+		prompt.set_caption("Hold to push the lever")
 		if prompt.hold_to_activate(delta, target, player.action_left <= 0):
 			interact()
 	else:
