@@ -4193,7 +4193,7 @@ sources/1 = SubResource("TileSetAtlasSource_n83fm")
 sources/2 = SubResource("TileSetAtlasSource_qm3aw")
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_fdcwv"]
-size = Vector2(94, 4)
+size = Vector2(104, 4)
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_mdm35"]
 texture = ExtResource("1_1whic")
@@ -11091,7 +11091,7 @@ collision_mask = 0
 sync_to_physics = false
 
 [node name="DeckShape" type="CollisionShape2D" parent="Ship/DeckCollider" unique_id=453236203]
-position = Vector2(6, 37)
+position = Vector2(1, 37)
 shape = SubResource("RectangleShape2D_fdcwv")
 one_way_collision = true
 
@@ -11372,6 +11372,12 @@ boat_pool = true
 muddy_water = true
 
 [node name="BridgeMotion" parent="." unique_id=1453381476 instance=ExtResource("20_gnc6n")]
+
+[node name="SecondTrialLanding" type="Marker2D" parent="."]
+position = Vector2(55, 288)
+
+[node name="BridgeDropLanding" type="Marker2D" parent="."]
+position = Vector2(710, 464)
 
 [node name="Demon 2" parent="." unique_id=290610829 instance=ExtResource("20_fdcwv")]
 position = Vector2(123, 80)

@@ -63,13 +63,18 @@ static func add_key_hint(button: Button, key: String, hint_name: String) -> void
 	button.add_child(hint)
 
 static func fly_tome(host: Node, layer: CanvasLayer, button: Button, landed: Callable, finished_flight: Callable) -> void:
+	button.flying_to_slot = true
+	button.hide()
 	var proxy := Sprite2D.new()
 	proxy.name = "FlyingTutorialBook"
 	proxy.texture = TOME
 	proxy.position = host.get_viewport().get_visible_rect().size * 0.5
 	proxy.scale = Vector2.ONE * 4.8
 	layer.add_child(proxy)
-	fly_to_slot(host, proxy, button, button.icon_scale, landed, finished_flight)
+	fly_to_slot(host, proxy, button, button.icon_scale, func():
+		button.flying_to_slot = false
+		landed.call()
+	, finished_flight)
 
 static func fly_to_slot(host: Node, proxy: Sprite2D, button: Button, icon_scale: float, landed: Callable, finished_flight: Callable) -> void:
 	proxy.z_index = 1

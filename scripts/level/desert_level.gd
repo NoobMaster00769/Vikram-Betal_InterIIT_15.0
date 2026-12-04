@@ -108,7 +108,7 @@ func _build_tutorial(layer: CanvasLayer) -> void:
 	tutorial.open_book()
 
 func open_tutorial() -> void:
-	if not tutorial_collected or not _can_open_book():
+	if not tutorial_collected or tutorial_button.flying_to_slot or not _can_open_book():
 		return
 	_dismount_prompt.set_available(false)
 	_mount_prompt.set_available(false)
@@ -119,16 +119,14 @@ func _can_open_book() -> bool:
 	return not recovering and not completed and not ending.active and not player.dying and not get_tree().paused
 
 func _on_tutorial_closed() -> void:
-	if not tutorial_collected:
-		BOOK_HUD.fly_tome(self, _tutorial_hud, tutorial_button, func():
-			tutorial_collected = true
-			_update_book_icons()
-		, func(): pass)
-	_update_book_icons()
+	BOOK_HUD.fly_tome(self, _tutorial_hud, tutorial_button, func():
+		tutorial_collected = true
+		_update_book_icons()
+	, func(): pass)
 
 func _update_book_icons() -> void:
 	var available := _can_open_book()
-	tutorial_button.visible = tutorial_collected and available
+	tutorial_button.visible = tutorial_collected and not tutorial_button.flying_to_slot and available
 
 func reset_bandits() -> void:
 	for enemy in bandits:

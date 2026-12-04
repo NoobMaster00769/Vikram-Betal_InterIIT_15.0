@@ -32,9 +32,9 @@ func set_chapter(combat: bool, reopen_page: int = 0) -> void:
 	book.page = reopen_page
 	add_child(book)
 	book.preview.configure(level, combat)
+	book.closed.connect(_fly_book)
 
 func introduce_chapter() -> void:
-	book.closed.connect(_fly_book, CONNECT_ONE_SHOT)
 	_open_book()
 
 func _fly_book() -> void:
@@ -44,10 +44,11 @@ func _available() -> bool:
 	return not get_tree().paused and level.player.control_enabled and (encounter == null or not encounter.busy)
 
 func _reopen() -> void:
-	if _available():
+	if _available() and not tome.flying_to_slot:
 		_open_book()
 
 func _open_book() -> void:
+	tome.hide()
 	if encounter != null and encounter.prompt != null:
 		encounter.prompt.set_available(false)
 	book.open_book()

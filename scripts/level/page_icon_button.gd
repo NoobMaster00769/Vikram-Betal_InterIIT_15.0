@@ -6,6 +6,7 @@ var icon_art: Texture2D = PAGE_TEXTURE
 var icon_scale := 0.72
 var icon_caption := "Read clue page (Tab)"
 var icon_accessibility := "Read clue page"
+var flying_to_slot := false
 
 func _ready() -> void:
 	tooltip_text = icon_caption

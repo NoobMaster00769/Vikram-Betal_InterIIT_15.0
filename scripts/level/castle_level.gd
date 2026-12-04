@@ -8,7 +8,13 @@ const BOOK_HUD = preload("res://scripts/level/tutorial_book_hud.gd")
 const ICON_BUTTON = preload("res://scripts/level/page_icon_button.gd")
 const Keys = preload("res://scripts/level/castle_elemental_keys.gd")
 const LOWER_FLOOR_LOOKOUT := Rect2(285,-438,495,75)
+const MARKED_DROP_APPROACH := Rect2(224, -320, 116, 80)
+const MARKED_DROP_LANDING_Y := -112.0
+const LANDING_FRAME_MARGIN := 26.0
 const LOOKOUT_VIEW_HEIGHT := 440.0
+const UPPER_CAMERA_BOTTOM := 16
+const LOWER_CAMERA_BOTTOM := 112
+const LOWER_FLOOR_CAMERA_Y := -35.0
 const AURA_PERIOD := 2.4
 const CLUE_DROP_DURATION := 0.4
 const CLUE_PICKUP_RELEASE_TIME := 0.35
@@ -36,6 +42,9 @@ var sound := AudioStreamPlayer.new()
 var background_music := preload("res://scripts/level/castle_background_music.gd").new()
 var camera_position: Vector2
 var lookout_blend := 0.0
+var drop_pan_blend := 0.0
+var on_lower_floor := false
+var lower_floor_blend := 0.0
 var finished: bool = false
 var notice_tween: Tween
 var effects_layer := Node2D.new()
@@ -45,7 +54,6 @@ var clue_button: Button
 var tutorial: Control
 var tutorial_button: Button
 var tutorial_collected := false
-var tutorial_in_flight := false
 var modal_open: bool = false
 var clue_page_collected: bool = false
 var clue_in_flight: bool = false
@@ -83,7 +91,7 @@ func _ready() -> void:
 	camera.limit_left = 0
 	camera.limit_right = 864
 	camera.limit_top = -864
-	camera.limit_bottom = 16
+	camera.limit_bottom = UPPER_CAMERA_BOTTOM
 	camera_position = player.position+Vector2(-25,-70)
 	camera.position = camera_position
 	camera.make_current()
@@ -184,7 +192,7 @@ func _ui() -> void:
 	layer.add_child(veil)
 
 func open_tutorial() -> void:
-	if modal_open or retrying or finished or clue_in_flight or tutorial_in_flight:
+	if modal_open or retrying or finished or clue_in_flight or tutorial_button.flying_to_slot:
 		return
 	modal_open = true
 	_update_hud_icons()
@@ -192,16 +200,14 @@ func open_tutorial() -> void:
 	tutorial.open_book()
 
 func _on_tutorial_closed() -> void:
-	if not tutorial_collected:
-		tutorial_in_flight = true
-		BOOK_HUD.fly_tome(self, veil.get_parent(), tutorial_button, func():
-			tutorial_collected = true
-			_update_hud_icons()
-		, func(): tutorial_in_flight = false)
+	BOOK_HUD.fly_tome(self, veil.get_parent(), tutorial_button, func():
+		tutorial_collected = true
+		_update_hud_icons()
+	, func(): pass)
 	_on_book_closed()
 
 func _update_hud_icons() -> void:
-	tutorial_button.visible = tutorial_collected and not modal_open and not finished
+	tutorial_button.visible = tutorial_collected and not tutorial_button.flying_to_slot and not modal_open and not finished
 	clue_button.visible = clue_page_collected and not modal_open and not finished
 
 func _physics_process(delta: float) -> void:
@@ -217,9 +223,26 @@ func _physics_process(delta: float) -> void:
 	var lookout_zoom := minf(normal_zoom,get_viewport_rect().size.y/LOOKOUT_VIEW_HEIGHT)
 	var lookout_target := 1.0 if LOWER_FLOOR_LOOKOUT.has_point(player.position) else 0.0
 	lookout_blend = move_toward(lookout_blend,lookout_target,delta*2.2)
-	var camera_mix := smoothstep(0.0,1.0,lookout_blend)
-	camera.zoom = Vector2.ONE*lerpf(normal_zoom,lookout_zoom,camera_mix)
-	var follow_offset := Vector2(player.facing*25,lerpf(-65,6,camera_mix))
+	var camera_mix := smoothstep(0.0, 1.0, lookout_blend)
+	# Keep the lower framing through jumps. Return to regular framing on an upper landing.
+	if player.is_on_floor() and not retrying:
+		if player.position.y >= -36.0:
+			on_lower_floor = true
+		elif player.position.y <= -88.0:
+			on_lower_floor = false
+	lower_floor_blend = move_toward(lower_floor_blend, 1.0 if on_lower_floor else 0.0, delta * 2.2)
+	var lower_mix := smoothstep(0.0, 1.0, lower_floor_blend)
+	var lower_zoom := maxf(pixel_scale, roundf(4.0 * stretch)) / maxf(stretch, 0.01)
+	camera.zoom = Vector2.ONE * lerpf(lerpf(normal_zoom, lookout_zoom, camera_mix), lower_zoom, lower_mix)
+	camera.limit_bottom = roundi(lerpf(UPPER_CAMERA_BOTTOM, LOWER_CAMERA_BOTTOM, lower_mix))
+	var drop_target := 1.0 if MARKED_DROP_APPROACH.has_point(player.position) else 0.0
+	drop_pan_blend = move_toward(drop_pan_blend, drop_target, delta * 2.2)
+	var follow_y := lerpf(-65.0, 6.0, camera_mix)
+	var half_view_height := get_viewport_rect().size.y / (2.0 * camera.zoom.y)
+	var landing_offset := MARKED_DROP_LANDING_Y + LANDING_FRAME_MARGIN - half_view_height - player.position.y
+	follow_y = lerpf(follow_y, maxf(follow_y, landing_offset), smoothstep(0.0, 1.0, drop_pan_blend))
+	follow_y = lerpf(follow_y, LOWER_FLOOR_CAMERA_Y - player.position.y, lower_mix)
+	var follow_offset := Vector2(player.facing * 25, follow_y)
 	camera_position = camera_position.lerp(player.position+follow_offset,1-exp(-delta*6))
 	camera.position = (camera_position+Vector2(sin(elapsed*90),cos(elapsed*75))*shake).snapped(Vector2.ONE/pixel_scale)
 	if retrying or modal_open or finished or clue_in_flight:
@@ -470,6 +493,7 @@ func sync_respawn_camera() -> void:
 	var stretch := maxf(get_viewport().get_stretch_transform().get_scale().x, 0.01)
 	var pixel_scale := maxf(1.0, roundf(3.0 * stretch))
 	camera.zoom = Vector2.ONE * pixel_scale / stretch
+	camera.limit_bottom = UPPER_CAMERA_BOTTOM
 	camera.position = camera_position.snapped(Vector2.ONE / pixel_scale)
 	camera.reset_smoothing()
 	camera.force_update_scroll()
@@ -512,6 +536,9 @@ func _reset() -> void:
 		levers[i].reset_pose()
 	retrying = false
 	lookout_blend = 0.0
+	drop_pan_blend = 0.0
+	on_lower_floor = false
+	lower_floor_blend = 0.0
 	camera_position = player.position+Vector2(-25,-65)
 
 func _notice(text_value: String,duration: float) -> void:

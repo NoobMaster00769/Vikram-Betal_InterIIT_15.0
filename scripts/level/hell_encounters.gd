@@ -63,8 +63,10 @@ var shore_position: Vector2
 var voyage_duration: float = 0.0
 var exit_door: AnimatedSprite2D
 var door_opened: bool = false
-var boat_rest_position: Vector2
+var boat_art_offset: Vector2
 var boat_clock: float = 0.0
+var camera_drop_offset := 0.0
+var camera_drop_zoom := 1.0
 const LAVA_GRACE_SECONDS := 0.12
 var last_liquid_check := Vector2.INF
 var lava_contact_region := Rect2()
@@ -75,6 +77,11 @@ var background_music := preload("res://scripts/level/hell_background_music.gd").
 var _lake_ambience_started := false
 var _lake_ambience_finished := false
 @onready var player: CharacterBody2D = $Vikram
+@onready var route_camera: Camera2D = $Vikram/Camera2D
+@onready var camera_home: Vector2 = route_camera.position
+@onready var camera_home_zoom: Vector2 = route_camera.zoom
+@onready var second_trial_landing: Marker2D = $SecondTrialLanding
+@onready var bridge_drop_landing: Marker2D = $BridgeDropLanding
 @onready var boat_deck: Marker2D = $Ship/PassengerDeck
 @onready var boat_collider: AnimatableBody2D = $Ship/DeckCollider
 
@@ -142,13 +149,14 @@ func _ready() -> void:
 	tutorial = TUTORIAL.new()
 	ui.add_child(tutorial)
 	tutorial.preview.configure(self)
-	tutorial.closed.connect(_on_tutorial_closed, CONNECT_ONE_SHOT)
+	tutorial.closed.connect(_on_tutorial_closed)
 	tutorial.open_book()
 	add_child(background_music)
 
 func _open_tutorial() -> void:
-	if not _tutorial_available():
+	if not _tutorial_available() or tutorial_button.flying_to_slot:
 		return
+	tutorial_button.hide()
 	_dismiss_guardian_warning()
 	prompt.set_available(false)
 	boat_prompt.set_available(false)
@@ -170,7 +178,7 @@ func _setup_boat() -> void:
 	boat_prompt = PROMPT.new()
 	ui.add_child(boat_prompt)
 	boat_prompt.add_to_group("failure_capture_exclusion")
-	boat_rest_position = boat.global_position
+	boat_art_offset = boat.offset
 
 func _setup_exit_door() -> void:
 	for node: Node in find_children("*", "AnimatedSprite2D", true, false):
@@ -197,23 +205,61 @@ func _setup_exit_door() -> void:
 func _process(delta: float) -> void:
 	if not get_tree().paused:
 		_update_lake_ambience()
+		_update_drop_camera(delta)
 	tutorial_button.disabled = not _tutorial_available()
 	if boat == null or get_tree().paused:
 		return
 	boat_clock += delta
 	if phase in ["exploring", "boarding", "disembarking", "door_opening", "door_entering"]:
-		var gentle: bool = juice.reduced_motion()
-		boat.global_position = boat_rest_position + Vector2(0, 0 if gentle else sin(boat_clock * 1.8) * 1.0)
-		boat.rotation = 0 if gentle else sin(boat_clock * 1.5) * 0.015
+		# Keep the moored deck steady so waiting aboard cannot lose floor contact.
+		var bob := 0.0 if juice.reduced_motion() else sin(boat_clock * 1.8) * 1.4
+		boat.offset = boat_art_offset + Vector2(0, bob)
+
+func _update_drop_camera(delta: float) -> void:
+	if phase == "death":
+		return
+	var at := player.global_position
+	var home := player.to_global(camera_home)
+	var target_offset := 0.0
+	var target_zoom := 1.0
+	if phase == "exploring":
+		var landing: Marker2D
+		var weight := 0.0
+		if active_index >= 3 and at.y >= 255.0 and at.x > 475.0:
+			landing = bridge_drop_landing
+			weight = smoothstep(475.0, 550.0, at.x)
+		elif active_index >= 2 and at.y >= 60.0 and at.x < 280.0:
+			landing = second_trial_landing
+			weight = 1.0 - smoothstep(210.0, 280.0, at.x)
+		if landing != null:
+			var distance_to_landing := landing.global_position.y - home.y
+			target_zoom = 1.0 - 0.22 * weight * smoothstep(20.0, 120.0, distance_to_landing)
+			var half_height := get_viewport_rect().size.y / (2.0 * camera_home_zoom.y * target_zoom)
+			target_offset = clampf(distance_to_landing - half_height * 0.65, 0.0, 108.0) * weight
+	var blend := 1.0 if juice.reduced_motion() else 1.0 - exp(-5.0 * delta)
+	camera_drop_offset = lerpf(camera_drop_offset, target_offset, blend)
+	camera_drop_zoom = lerpf(camera_drop_zoom, target_zoom, blend)
+	route_camera.zoom = camera_home_zoom * camera_drop_zoom
+	route_camera.global_position = home + Vector2(0, camera_drop_offset)
 
 func _update_boat_prompt() -> void:
 	if boat == null or boat_prompt == null:
 		return
-	boat_available = active_index >= guardians.size() and not busy and player.control_enabled and player.is_on_floor() and absf(player.global_position.x - boat.global_position.x) <= 95 and absf(player.global_position.y - _boat_deck_position().y) <= 38
-	boat_prompt.set_caption("Depart" if _is_on_boat() else "Board boat")
+	boat_available = _can_board_boat()
+	var aboard := _is_on_boat()
+	boat_prompt.set_caption("Depart" if aboard else "Board boat")
 	boat_prompt.set_available(boat_available)
-	boat_anchor.global_position = boat.global_position + Vector2(-45, 5)
-	boat_prompt.follow_world(boat_anchor)
+	if aboard:
+		boat_prompt.follow_world(player, Vector2(0, -48))
+	else:
+		boat_anchor.global_position = boat.global_position + Vector2(-45, 5)
+		boat_prompt.follow_world(boat_anchor)
+
+func _can_board_boat() -> bool:
+	if boat == null or active_index < guardians.size() or busy or get_tree().paused or not player.control_enabled or not player.is_on_floor():
+		return false
+	var offset := player.global_position - _boat_deck_position()
+	return absf(offset.x) <= 95.0 and absf(offset.y) <= 18.0
 
 func _is_on_boat() -> bool:
 	if not player.is_on_floor():
@@ -348,7 +394,7 @@ func _die_and_respawn(contact: Vector2 = Vector2.INF, splash_on_death: bool = tr
 	var impact_speed: float = player.velocity.y
 	var old_material: Material = player.sprite.material
 	var camera: Camera2D = player.get_node("Camera2D")
-	var camera_local: Vector2 = camera.position
+	var camera_local: Vector2 = camera_home
 	var camera_world: Vector2 = camera.global_position
 	player.set_physics_process(false)
 	player.control_enabled = false
@@ -423,6 +469,9 @@ func _restore_hazard_checkpoint(old_material: Material, camera: Camera2D, camera
 	player.sprite.show()
 	camera.set_as_top_level(false)
 	camera.position = camera_local
+	camera_drop_offset = 0.0
+	camera_drop_zoom = 1.0
+	camera.zoom = camera_home_zoom
 	camera.reset_smoothing()
 	camera.force_update_scroll()
 
@@ -514,7 +563,7 @@ func try_interact() -> bool:
 	return true
 
 func try_board_boat() -> bool:
-	if busy or get_tree().paused or not boat_available or active_index < guardians.size():
+	if not _can_board_boat():
 		return false
 	var already_aboard := _is_on_boat()
 	busy = true
@@ -545,6 +594,7 @@ func _board_and_depart(already_aboard: bool) -> void:
 	voyage_passenger_offset = boat.to_local(player.global_position)
 	player.sprite.play("Idle")
 	phase = "sailing"
+	boat.offset = boat_art_offset
 	boat.play(&"row_left")
 	voyage_from = boat.global_position
 	var bank: CollisionPolygon2D = get_node("TerrainCollision/BottomLeftBank")
@@ -559,7 +609,7 @@ func _board_and_depart(already_aboard: bool) -> void:
 	dock_position = Vector2(bank_right + 37, voyage_from.y)
 	voyage_duration = clampf(voyage_from.distance_to(dock_position) / 92.0, 3.2, 7.0)
 	await create_tween().tween_method(_voyage_step, 0.0, 1.0, voyage_duration).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT).finished
-	boat_rest_position = dock_position
+	boat.global_position = dock_position
 	atmosphere.boat_splash(0.3)
 	boat.rotation = 0
 	boat.play(&"idle")
