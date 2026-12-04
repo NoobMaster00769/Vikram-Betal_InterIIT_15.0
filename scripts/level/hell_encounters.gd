@@ -19,6 +19,7 @@ const CHALLENGES: Array[String] = ["Restore the mandala", "Echo the rhythm", "Cr
 var guardians: Array[Node2D] = []
 var guardian_has_stunned: Array[bool] = [false, false, false]
 var guardian_warning_visible := false
+var guardian_warning_dismiss_at := 0
 var active_index: int = 0
 var busy: bool = false
 var in_range: bool = false
@@ -32,6 +33,8 @@ var safe_position: Vector2
 const STUN_DURATION: float = 0.24
 const GUARD_DISTANCE: float = 50.0
 const WARNING_REAPPROACH_DISTANCE: float = 70.0
+const WARNING_MIN_DISPLAY_MSEC := 1550
+const DROP_CAMERA_RESPONSE := 3.5
 var attack_windup_left: float = 0.0
 var attacking_guardian: Node2D
 var stun_left: float = 0.0
@@ -67,6 +70,7 @@ var boat_art_offset: Vector2
 var boat_clock: float = 0.0
 var camera_drop_offset := 0.0
 var camera_drop_zoom := 1.0
+var camera_drop_goal := Vector2(0, 1)
 const LAVA_GRACE_SECONDS := 0.12
 var last_liquid_check := Vector2.INF
 var lava_contact_region := Rect2()
@@ -225,20 +229,22 @@ func _update_drop_camera(delta: float) -> void:
 	if phase == "exploring":
 		var landing: Marker2D
 		var weight := 0.0
-		if active_index >= 3 and at.y >= 255.0 and at.x > 475.0:
+		if active_index >= 3 and at.y > 220.0 and at.x > 475.0:
 			landing = bridge_drop_landing
-			weight = smoothstep(475.0, 550.0, at.x)
-		elif active_index >= 2 and at.y >= 60.0 and at.x < 280.0:
+			weight = smoothstep(475.0, 550.0, at.x) * smoothstep(220.0, 278.0, at.y)
+		elif active_index >= 2 and at.y > 40.0 and at.x < 280.0:
 			landing = second_trial_landing
-			weight = 1.0 - smoothstep(210.0, 280.0, at.x)
+			weight = (1.0 - smoothstep(210.0, 280.0, at.x)) * smoothstep(40.0, 76.0, at.y)
 		if landing != null:
 			var distance_to_landing := landing.global_position.y - home.y
 			target_zoom = 1.0 - 0.22 * weight * smoothstep(20.0, 120.0, distance_to_landing)
 			var half_height := get_viewport_rect().size.y / (2.0 * camera_home_zoom.y * target_zoom)
 			target_offset = clampf(distance_to_landing - half_height * 0.65, 0.0, 108.0) * weight
-	var blend := 1.0 if juice.reduced_motion() else 1.0 - exp(-5.0 * delta)
-	camera_drop_offset = lerpf(camera_drop_offset, target_offset, blend)
-	camera_drop_zoom = lerpf(camera_drop_zoom, target_zoom, blend)
+	var blend := 1.0 if juice.reduced_motion() else 1.0 - exp(-DROP_CAMERA_RESPONSE * delta)
+	# Ease the target as well as the camera so the reveal accelerates gently.
+	camera_drop_goal = camera_drop_goal.lerp(Vector2(target_offset, target_zoom), blend)
+	camera_drop_offset = lerpf(camera_drop_offset, camera_drop_goal.x, blend)
+	camera_drop_zoom = lerpf(camera_drop_zoom, camera_drop_goal.y, blend)
 	route_camera.zoom = camera_home_zoom * camera_drop_zoom
 	route_camera.global_position = home + Vector2(0, camera_drop_offset)
 
@@ -320,7 +326,7 @@ func _physics_process(delta: float) -> void:
 	if player.is_on_floor():
 		safe_position = player.global_position
 	var offset: Vector2 = (player.global_position - guardian.global_position).abs()
-	if offset.x <= WARNING_REAPPROACH_DISTANCE and offset.y <= 38:
+	if offset.x <= WARNING_REAPPROACH_DISTANCE and offset.y <= 38 and Time.get_ticks_msec() >= guardian_warning_dismiss_at:
 		_dismiss_guardian_warning()
 	in_range = not guardian_warning_visible and guardian_has_stunned[active_index] and player.control_enabled and player.is_on_floor() and player.attack_left <= 0 and offset.x <= 85 and offset.y <= 38
 	prompt.set_caption("Speak to Yamadūta")
@@ -472,6 +478,7 @@ func _restore_hazard_checkpoint(old_material: Material, camera: Camera2D, camera
 	camera.position = camera_local
 	camera_drop_offset = 0.0
 	camera_drop_zoom = 1.0
+	camera_drop_goal = Vector2(0, 1)
 	camera.zoom = camera_home_zoom
 	camera.reset_smoothing()
 	camera.force_update_scroll()
@@ -489,7 +496,6 @@ func _finish_hazard_retry(restore_physics: bool) -> void:
 	phase = "exploring"
 
 func _repel(guardian: Node2D) -> void:
-	_dismiss_guardian_warning()
 	in_range = false
 	prompt.set_available(false)
 	attacking_guardian = guardian
@@ -511,9 +517,9 @@ func _apply_guardian_hit() -> void:
 	var index: int = guardians.find(attacking_guardian)
 	if index >= 0 and not guardian_has_stunned[index]:
 		guardian_has_stunned[index] = true
-		if index == 1:
-			guardian_warning_visible = true
-			dialogue.present_notice(attacking_guardian.guardian_name, "You shall not pass.")
+		guardian_warning_visible = true
+		guardian_warning_dismiss_at = Time.get_ticks_msec() + WARNING_MIN_DISPLAY_MSEC
+		dialogue.present_notice(attacking_guardian.guardian_name, "You shall not pass.")
 	if attacking_guardian.has_method("show_attack_impact"):
 		attacking_guardian.show_attack_impact()
 	player.begin_guardian_block(attacking_guardian.global_position)
