@@ -468,8 +468,8 @@ func _play_preview(override_key: String = "") -> void:
   _preview_base_db = -15.0 if selected_preview_sound_path.get_file() in ["ancient_raga_bed.wav", "darkest_child.mp3"] else -6.0
  elif selected_preview_sound_path.contains("/mixed/"):
   _preview_base_db = -1.0
- elif selected_preview_sound_path.get_file() in ["paper.wav", "select.wav", "tutorial_chime.wav"]:
-  _preview_base_db = {"paper.wav": -8.0, "select.wav": -15.0, "tutorial_chime.wav": -21.0}[selected_preview_sound_path.get_file()]
+ elif selected_preview_sound_path.get_file() in ["paper.wav", "select.wav"]:
+  _preview_base_db = {"paper.wav": -8.0, "select.wav": -15.0}[selected_preview_sound_path.get_file()]
  elif selected_preview_sound_path.get_file() in ["bridge_creak.ogg", "cage_gate_open.ogg", "lava_loop.mp3", "quicksand_step.wav", "quicksand_land.wav", "cow_moo.mp3"]:
   # Bridge and landing levels vary with impact; audition a medium contact.
   _preview_base_db = {"bridge_creak.ogg": -18.0, "cage_gate_open.ogg": -10.0, "lava_loop.mp3": -2.0, "quicksand_step.wav": -8.0, "quicksand_land.wav": -8.5, "cow_moo.mp3": -12.0}[selected_preview_sound_path.get_file()]

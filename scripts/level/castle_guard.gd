@@ -19,6 +19,9 @@ var blocked_time: float = 0.0
 const ALERT_MEMORY: float = 1.1
 const CLOSE_CATCH_DISTANCE: float = 32.0
 const CONE_STEPS: int = 24
+# Both guard sprites share the same eye position relative to their feet.
+const GUARD_EYE := Vector2(5, -47)
+const PLAYER_HEAD := Vector2(0, -46)
 const STONE_STEP := preload("res://assets/audio/movement/step_stone_guard.wav")
 const STEP_RANGE := 300.0
 var _step_audio: AudioStreamPlayer2D
@@ -141,11 +144,11 @@ func can_see_player() -> bool:
 	return _clear_sight_to_player()
 
 func _cone_origin() -> Vector2:
-	return Vector2(facing*7,-38)
+	return Vector2(facing * GUARD_EYE.x, GUARD_EYE.y)
 
 func _player_sight_point() -> Vector2:
-	# Upper torso: the same point must enter the drawn cone before detection.
-	return level.player.to_global(Vector2(0,-38))
+	# Check the head so a player directly ahead can still be seen at close range.
+	return level.player.to_global(PLAYER_HEAD)
 
 func _visible_cone() -> PackedVector2Array:
 	var origin := _cone_origin()

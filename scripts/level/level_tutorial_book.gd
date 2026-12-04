@@ -133,7 +133,8 @@ func _navigation_button(caption: String, bounds: Rect2, action: Callable) -> But
 	button.add_theme_color_override("font_hover_color", Color("853c2c"))
 	button.add_theme_color_override("font_disabled_color", Color(INK, 0.35))
 	button.mouse_entered.connect(func():
-		if not button.disabled:
+		var closes_book := button == close_button or (button == next_button and page == titles.size() - 1)
+		if not closing and not button.disabled and not closes_book:
 			select_sound.play()
 	)
 	button.pressed.connect(action)
@@ -209,6 +210,7 @@ func close_book() -> void:
 	page_content.hide()
 	get_node("TutorialCloseHint").hide()
 	paper_sound.stop()
+	select_sound.stop()
 	if _reduced_motion():
 		_finish_closing()
 		return
