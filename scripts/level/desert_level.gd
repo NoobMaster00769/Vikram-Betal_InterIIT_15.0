@@ -32,7 +32,9 @@ var tutorial_button: Button
 var tutorial_collected := false
 var _tutorial_hud: CanvasLayer
 var background_music := preload("res://scripts/level/desert_background_music.gd").new()
+var quicksand_look_ahead := Vector2.ZERO
 @onready var quicksand_checkpoint: Marker2D = $QuicksandCheckpoint
+@onready var long_water_landing: Marker2D = $LongWaterLanding
 
 func _ready() -> void:
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
@@ -319,6 +321,7 @@ func _reset_rider(rider: CharacterBody2D) -> void:
 	sync_respawn_camera()
 
 func sync_respawn_camera() -> void:
+	quicksand_look_ahead = Vector2.ZERO
 	camera.position = (player.position + Vector2(75, -75)).round()
 	camera.reset_smoothing()
 	camera.force_update_scroll()
@@ -337,7 +340,7 @@ func _update_mount_prompts() -> void:
 	if can_mount:
 		_mount_prompt.follow_world(player.trapped_horse, Vector2(0,-30))
 
-func _physics_process(_delta: float) -> void:
+func _physics_process(delta: float) -> void:
 	if not is_instance_valid(player):
 		return
 	player.position.x = clampf(player.position.x, camera.limit_left + 12, camera.limit_right - 12)
@@ -346,6 +349,18 @@ func _physics_process(_delta: float) -> void:
 		var feet: Vector2 = player.global_position
 		if not player.dying and player.is_on_floor() and feet.x >= checkpoint.x and feet.y >= checkpoint.y:
 			player.spawn_point = checkpoint
-		camera.position = (player.position + Vector2(75, -75)).round()
+		_update_trail_camera(delta)
 	_update_mount_prompts()
 	_update_book_icons()
+
+func _update_trail_camera(delta: float) -> void:
+	var follow_position := player.position + Vector2(75, -75)
+	var near_bank: float = $LongWater.position.x
+	var landing := long_water_landing.position
+	var approach := smoothstep(near_bank - 204.0, near_bank - 58.0, player.position.x)
+	var crossing := 1.0 - smoothstep(landing.x, landing.x + 160.0, player.position.x)
+	var half_view_height := get_viewport_rect().size.y / (2.0 * camera.zoom.y)
+	var reveal_y := clampf(landing.y + 42.0 - follow_position.y - half_view_height, 0.0, 120.0)
+	var target_offset := Vector2(45.0, reveal_y) * approach * crossing
+	quicksand_look_ahead = quicksand_look_ahead.lerp(target_offset, 1.0 - exp(-5.0 * delta))
+	camera.position = (follow_position + quicksand_look_ahead).round()
