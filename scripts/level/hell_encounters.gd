@@ -461,7 +461,9 @@ func _apply_guardian_hit() -> void:
 	var index: int = guardians.find(attacking_guardian)
 	if index >= 0 and not guardian_has_stunned[index]:
 		guardian_has_stunned[index] = true
-		# The challenge scroll opens only through the E interaction.
+		if index == 1:
+			guardian_warning_visible = true
+			dialogue.present_notice(attacking_guardian.guardian_name, "You shall not pass.")
 	if attacking_guardian.has_method("show_attack_impact"):
 		attacking_guardian.show_attack_impact()
 	player.begin_guardian_block(attacking_guardian.global_position)

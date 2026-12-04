@@ -95,9 +95,6 @@ var active_holds: Dictionary = {}
 var last_wrong_note := -1.0
 @onready var guide: VBoxContainer = $BookCanvas/HowToPlay
 @onready var pulse: Control = $BookCanvas/HowToPlay/Pulse
-@onready var guide_heading: Label = $BookCanvas/HowToPlay/Heading
-@onready var guide_cue: Label = $BookCanvas/HowToPlay/Cue
-@onready var closing_note: Label = $BookCanvas/HowToPlay/ClosingNote
 @onready var canvas: Control = $BookCanvas
 @onready var lane_canvas: Control = $BookCanvas/LeftPage/PromptLane
 @onready var note_canvas: Control = $BookCanvas/LeftPage/PromptLane/NoteClip/Notes
@@ -164,6 +161,8 @@ func _load_chart(stage_index: int) -> void:
 func _update_status() -> void:
 	var raga: String = CHART.data.stages[stage].raga
 	status.text = "Stage %d · %s" % [stage + 1, raga]
+	if phase == Phase.COMPLETE:
+		status.text += " · Cleared" if stage_passed else " · Try again"
 
 func _reset_attempt() -> void:
 	correct = 0
@@ -183,12 +182,11 @@ func _start_round() -> void:
 		return
 	success_prompt.hide()
 	_stop_audio()
+	phase = Phase.PLAY
 	_reset_attempt()
 	controller_lane_down.fill(false)
 	keyboard_keys_down.clear()
-	phase = Phase.PLAY
 	_set_round_focus(true)
-	_update_guide()
 	primary.hide()
 	timeline.volume_db = BACKING_GAIN_DB + PERFORMANCE_HEADROOM_DB
 	lead.volume_db = PERFORMANCE_HEADROOM_DB + STAGE_LEAD_TRIM_DB[stage]
@@ -374,8 +372,8 @@ func _complete() -> void:
 	stage_passed = correct >= required_hits
 	_input_devices.pulse("success" if stage_passed else "error")
 	sequence_passed = stage_passed and stage == CHART.data.stages.size() - 1
-	_show_help(true)
-	_update_guide()
+	_update_status()
+	pulse.queue_redraw()
 	if sequence_passed:
 		primary.hide()
 		success_prompt.show()
@@ -549,7 +547,6 @@ func _build_ui() -> void:
 	lane_art.append(DRONE_ART)
 	feedback.hide()
 	pulse.draw.connect(_draw_pulse)
-	_update_guide()
 	_show_help(false)
 	primary.pressed.connect(_on_primary_pressed)
 	_build_success_prompt()
@@ -674,21 +671,6 @@ func _show_help(show_help: bool, play_sound: bool = true) -> void:
 		paper_audio.play()
 	$BookCanvas/HeritagePage.visible = not show_help
 	$BookCanvas/HowToPlay.visible = show_help
-
-func _update_guide() -> void:
-	var complete := phase == Phase.COMPLETE
-	guide_heading.text = "How to Play"
-	guide_cue.text = "Hit tiles at the gold line with W/↑, A/←, S/↓ or D/→.\nHold the key until a long tile’s tail clears."
-	guide_cue.visible = not complete
-	if complete:
-		guide_heading.text = "Stage %d cleared" % (stage + 1) if stage_passed else "Try the melody again"
-	closing_note.text = "Select Retry for another attempt."
-	if sequence_passed:
-		closing_note.text = "All stages cleared."
-	elif stage_passed:
-		closing_note.text = "Select Next Rag when you’re ready."
-	closing_note.visible = complete
-	pulse.queue_redraw()
 
 func _draw_pulse() -> void:
 	var active := phase == Phase.PLAY and beat_seconds > 0.0

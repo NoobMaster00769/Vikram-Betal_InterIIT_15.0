@@ -51,7 +51,6 @@ var tile_tweens: Array[Tween] = []
 var cell_size := 0.0
 var board_rect := Rect2(LEFT_CENTER - 270, 320, 540, 540)
 var source_square := Rect2()
-var correctly_oriented := 0
 var solved := false
 var busy := false
 var _was_tree_paused := false
@@ -66,7 +65,6 @@ var tile_overlay: Control
 var book_image: TextureRect
 var result_shade: ColorRect
 var continue_button: Button
-var progress_fill: ColorRect
 var _selected_cell := Vector2i.ZERO
 var _keyboard_selection := false
 var _target_angles: Array[float] = []
@@ -129,8 +127,6 @@ func _ready() -> void:
 	_build_tiles()
 	if scramble_on_start:
 		_scramble()
-	else:
-		_update_progress()
 	board_area.grab_focus()
 	var opening := OPENING.new()
 	opening.show_level_behind = show_level_behind
@@ -194,17 +190,6 @@ func _build_book_ui() -> void:
 		if is_instance_valid(tile_overlay): tile_overlay.queue_redraw())
 	puzzle_page.add_child(board_area)
 	feedback = _label(puzzle_page, "", Rect2(205, 920, 640, 30), 22, MUTED)
-	var track := ColorRect.new()
-	track.position = Vector2(255, 868)
-	track.size = Vector2(540, 4)
-	track.color = Color(GOLD, 0.35)
-	track.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	puzzle_page.add_child(track)
-	progress_fill = ColorRect.new()
-	progress_fill.size = Vector2(0, 4)
-	progress_fill.color = GREEN
-	progress_fill.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	track.add_child(progress_fill)
 	heritage_page = Control.new()
 	heritage_page.name = "HeritagePage"
 	heritage_page.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -220,8 +205,6 @@ func _build_book_ui() -> void:
 		reference_image = _image(reference_page, mandala_texture, Rect2(RIGHT_CENTER - 180, 320, 360, 360))
 		reference_image.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 		_label(reference_page, "THE COMPLETE PATTERN", Rect2(1095, 699, 600, 32), 22, MUTED)
-	else:
-		_label(reference_page, "Follow each line into the next tile.", Rect2(1095, 440, 600, 70), 27, MUTED)
 	_rule(Rect2(1150, 758, 490, 1), true, reference_page)
 	_label(reference_page, "Click to turn / right-click to turn back" if allow_counter_clockwise else "Click to turn a tile clockwise", Rect2(1080, 780, 630, 36), 24, GREEN)
 	_label(reference_page, "The center stays upright as your anchor.", Rect2(1080, 820, 630, 32), 24, GREEN)
@@ -449,7 +432,7 @@ func _scramble() -> void:
 		_glow[i] = 0.0
 		_target_angles[i] = deg_to_rad(steps * 90.0)
 		tile_nodes[i].rotation = deg_to_rad(steps * 90.0)
-	_update_progress()
+	tile_overlay.queue_redraw()
 	_set_feedback("", MUTED)
 	heading.text = "The Mandala"
 	if is_instance_valid(result_panel):
@@ -510,8 +493,6 @@ func _rotate_tile(index: int, direction: int) -> void:
 	if tile_steps[index] == 0: return
 	_input_devices.pulse("select")
 	tile_steps[index] = posmod(tile_steps[index] + direction, 4)
-	if tile_steps[index] != 0:
-		_set_feedback("Follow the lines into the next tile.", MUTED)
 	_target_angles[index] += direction * PI * 0.5
 	var tile := tile_nodes[index]
 	if tile_tweens[index] and tile_tweens[index].is_running(): tile_tweens[index].kill()
@@ -549,7 +530,6 @@ func _rotate_tile(index: int, direction: int) -> void:
 	tween.tween_property(tile, "rotation", _target_angles[index], settle_time * 0.6).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
 	tween.parallel().tween_property(tile, "modulate", Color.WHITE, settle_time * 0.6)
 	tween.finished.connect(_after_tile_turn.bind(index))
-	_update_progress()
 
 
 func _after_tile_turn(index: int) -> void:
@@ -559,20 +539,11 @@ func _after_tile_turn(index: int) -> void:
 	tile_nodes[index].modulate = Color.WHITE
 	if tile_steps[index] == 0:
 		_glow[index] = 1.0
-	_update_progress()
+		tile_overlay.queue_redraw()
 	if solved: return
 	for tween in tile_tweens:
 		if tween and tween.is_running(): return
 	_check_win()
-
-
-func _update_progress() -> void:
-	correctly_oriented = 0
-	for step in tile_steps:
-		if step == 0:
-			correctly_oriented += 1
-	if is_instance_valid(progress_fill): progress_fill.size.x = 540.0 * correctly_oriented / maxi(1, tile_steps.size())
-	if is_instance_valid(tile_overlay): tile_overlay.queue_redraw()
 
 
 func _check_win() -> void:
@@ -791,8 +762,6 @@ func _dev_solve() -> void:
 		tile_nodes[i].modulate = Color.WHITE
 		tile_nodes[i].z_index = 0
 	busy = false
-	_update_progress()
-	tile_overlay.queue_redraw()
 	_check_win()
 
 

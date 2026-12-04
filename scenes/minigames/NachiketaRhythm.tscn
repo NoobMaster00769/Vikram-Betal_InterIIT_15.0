@@ -408,8 +408,8 @@ layout_mode = 2
 theme_override_colors/font_color = Color(0.188235, 0.152941, 0.207843, 1)
 theme_override_fonts/font = ExtResource("3_67vah")
 theme_override_font_sizes/font_size = 28
-text = "Follow the note to the gold line.
-Press its lane key: W/↑, A/←, S/↓, or D/→."
+text = "Hit tiles at the gold line with W/↑, A/←, S/↓ or D/→.
+Hold the key until a long tile’s tail clears."
 horizontal_alignment = 1
 vertical_alignment = 1
 
@@ -422,15 +422,6 @@ mouse_filter = 2
 layout_mode = 2
 mouse_filter = 2
 theme_override_styles/separator = SubResource("StyleBoxLine_InstrumentRule")
-
-[node name="ClosingNote" type="Label" parent="BookCanvas/HowToPlay" unique_id=29866327]
-custom_minimum_size = Vector2(0, 50)
-layout_mode = 2
-theme_override_colors/font_color = Color(0.188235, 0.152941, 0.207843, 1)
-theme_override_fonts/font = ExtResource("3_67vah")
-theme_override_font_sizes/font_size = 25
-horizontal_alignment = 1
-vertical_alignment = 1
 
 [node name="Instruments" type="VBoxContainer" parent="BookCanvas/HowToPlay" unique_id=1939789696]
 layout_mode = 2
