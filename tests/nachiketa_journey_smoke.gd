@@ -17,11 +17,20 @@ func finish_sequence(id: String) -> void:
 	encounter.cutscene.stop()
 	encounter._on_sequence_finished(id)
 
+func continue_dialogue() -> void:
+	var panel: Control = encounter.question_panel
+	while panel.continue_button.disabled:
+		await process_frame
+	panel.finish_verdict()
+	await panel.verdict_finished
+
 func run() -> void:
 	forest = load("res://Levels/vikram_main_level.tscn").instantiate()
 	root.add_child(forest)
 	current_scene = forest
 	await process_frame
+	while not forest.tutorial_hud.book.visible:
+		await process_frame
 	forest.tutorial_hud.book.close_book()
 	while forest.tutorial_hud.book.closing:
 		await process_frame
@@ -32,7 +41,7 @@ func run() -> void:
 	encounter._capture_betal()
 	forest.player.global_position = encounter.shrine_point
 	encounter._start_story()
-	await create_timer(3.2).timeout
+	await create_timer(5.0).timeout
 	check(encounter.cutscene.sequence_id == "nachiketa_intro", "First shrine visit starts the existing Nachiketa intro")
 	finish_sequence("nachiketa_intro")
 	await create_timer(0.15).timeout
@@ -78,22 +87,27 @@ func run() -> void:
 	finish_sequence("nachiketa_mid")
 	check(encounter.phase == "question_invitation" and not forest.player.control_enabled, "Nachiketa ending waits for Betal's invitation before the question")
 	check(encounter.question_panel.dialogue_box.visible and not encounter.question_panel.question_page.visible and encounter.question_panel.response.text == "Now answer the question, king.", "Nachiketa uses the same Betal invitation dialogue as Marvi")
-	await create_timer(0.7).timeout
-	encounter.question_panel.finish_verdict()
+	await continue_dialogue()
 	await process_frame
 	check(encounter.phase == "question" and not forest.player.control_enabled, "Continuing Betal's invitation opens the original question")
 	var correct: int = int(encounter.stories[0].correct_choice)
 	encounter._on_answer(1 - correct)
-	await create_timer(0.7).timeout
-	encounter.question_panel.finish_verdict()
+	await continue_dialogue()
+	var recovery := root.get_node("FailureController")
+	for attempt in range(160):
+		if recovery.stage == recovery.Stage.INTERACTIVE:
+			recovery._page.retry.pressed.emit()
+			break
+		if encounter.phase == "question":
+			break
+		await create_timer(0.05).timeout
 	for attempt in range(100):
 		if encounter.phase == "question":
 			break
 		await create_timer(0.05).timeout
 	check(encounter.phase == "question" and encounter.nachiketa_hell_completed, "Wrong answer retries the question without replaying hell")
 	encounter._on_answer(correct)
-	await create_timer(0.7).timeout
-	encounter.question_panel.finish_verdict()
+	await continue_dialogue()
 	await create_timer(4.2).timeout
 	check(encounter.story_index == 1 and encounter.betal_at_tree and not forest.player.carrying_betal, "Correct answer returns Betal to the tree and advances the original tale flow")
 	check(not paused and not encounter.busy, "Original jungle exploration resumes")

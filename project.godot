@@ -24,7 +24,7 @@ config/windows_native_icon="res://icon.ico"
 
 [audio]
 
-buses/default_bus_layout="uid://compnox2akr4f"
+buses/default_bus_layout="res://default_bus_layout.tres"
 
 [autoload]
 

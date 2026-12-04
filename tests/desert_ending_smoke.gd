@@ -69,9 +69,12 @@ func run() -> void:
 	var completion_events := [0]
 	level.level_completed.connect(func(): completion_events[0] += 1)
 	Input.action_press("vikram_interact")
-	await frames(3)
+	for i in range(120):
+		if ending.active:
+			break
+		await frames(1)
 	Input.action_release("vikram_interact")
-	check(lever.used and ending.active and player.mounted and player.dismount_left == 0, "E pulls the lever before it can dismount Pabuji")
+	check(lever.used and ending.active and player.mounted and player.dismount_left == 0, "Holding E pulls the lever without dismounting Pabuji")
 	check(not level.completed and not player.control_enabled, "Controls lock during the reveal and completion waits for it")
 	check(lever.art.is_playing(), "Pulling the lever starts the animation")
 	await frames(35)

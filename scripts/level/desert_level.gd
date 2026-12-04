@@ -140,6 +140,8 @@ func has_living_mounted_bandits() -> bool:
 	return false
 
 func try_interact(rider: CharacterBody2D) -> bool:
+	if $Lever.can_interact(rider):
+		return true
 	if rider.can_dismount_at_quicksand() or rider.can_mount():
 		rider.toggle_mount()
 		return true

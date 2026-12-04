@@ -17,7 +17,7 @@
 [ext_resource type="Script" uid="uid://d1xd825hmyv8s" path="res://scripts/level/desert_level.gd" id="20_desert"]
 [ext_resource type="Script" uid="uid://t1lr3pg3wl6l" path="res://scripts/level/desert_water.gd" id="21_water"]
 [ext_resource type="Script" uid="uid://cjfk8g7p0ffeh" path="res://scripts/level/desert_bandit_spawn.gd" id="22_spawn"]
-[ext_resource type="PackedScene" uid="uid://bousds5i3eua2" path="res://scenes/levels/DesertEnding.tscn" id="23_ending"]
+[ext_resource type="PackedScene" path="res://scenes/levels/DesertEnding.tscn" id="23_ending"]
 [ext_resource type="Script" uid="uid://brb3prd7gmv38" path="res://scripts/level/desert_end_lever.gd" id="24_lever"]
 [ext_resource type="PackedScene" uid="uid://1xi107dbba8d" path="res://scenes/AudioSettings.tscn" id="scene_audio_settings"]
 

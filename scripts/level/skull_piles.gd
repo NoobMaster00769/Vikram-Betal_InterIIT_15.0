@@ -2,6 +2,9 @@ extends TileMapLayer
 ## Replaces the painted pile only when the player touches it.
 
 @export var skull_atlas_source: int
+const WALK_SOUND := preload("res://assets/audio/environment/bones_walk.wav")
+const LAND_SOUND := preload("res://assets/audio/environment/bones_landing.wav")
+const CONTACT_MARGIN := 9.0
 const REFERENCE_CENTERS: Array[Vector2] = [
 	Vector2(2, 14), Vector2(8, 14), Vector2(14, 14), Vector2(20, 14),
 	Vector2(26, 14), Vector2(32, 14), Vector2(38, 14), Vector2(44, 14),
@@ -21,8 +24,7 @@ var _player: CharacterBody2D
 var _last_foot: Vector2
 var _last_grounded := false
 var _has_previous := false
-var _scattered_bounds: Array[Rect2] = []
-var _bone_cooldown := 0.0
+var _active_sounds: Dictionary[AudioStreamPlayer, Rect2] = {}
 
 func _ready() -> void:
 	process_physics_priority = 50
@@ -59,22 +61,19 @@ func _ready() -> void:
 		entry.bounds.position += entry.origin
 
 func _physics_process(_delta: float) -> void:
-	_bone_cooldown = maxf(0.0, _bone_cooldown - _delta)
 	if not is_instance_valid(_player):
 		_player = get_parent().get("player") as CharacterBody2D
 		if _player == null:
 			_player = get_parent().get_node_or_null("Vikram") as CharacterBody2D
 		_has_previous = false
 		if _player == null:
+			for sound in _active_sounds.keys():
+				_stop_bones(sound)
 			return
 	var foot := to_local(_player.global_position)
 	var grounded := _player.is_on_floor()
-	if grounded and _bone_cooldown <= 0.0 and foot.distance_to(_last_foot) > 0.2:
-		for bounds in _scattered_bounds:
-			if bounds.grow(8.0).has_point(foot):
-				_play_bones(foot)
-				break
-	if _has_previous and foot.distance_to(_last_foot) < 40.0:
+	var foot_travel := foot.distance_to(_last_foot)
+	if _has_previous and foot_travel < 40.0:
 		for index in range(_piles.size() - 1, -1, -1):
 			var pile := _piles[index]
 			var landing_x := _landing_x(pile.bounds, _last_foot, foot, _last_grounded)
@@ -83,10 +82,13 @@ func _physics_process(_delta: float) -> void:
 			if direction != 2:
 				_collapse(pile, direction, landing_x)
 				_piles.remove_at(index)
+	for sound in _active_sounds.keys():
+		if not _active_sounds[sound].has_point(foot):
+			_stop_bones(sound)
 	_last_foot = foot
 	_last_grounded = grounded
 	_has_previous = true
-	if _piles.is_empty():
+	if _piles.is_empty() and _active_sounds.is_empty():
 		set_physics_process(false)
 
 func _landing_x(bounds: Rect2, before: Vector2, foot: Vector2, was_grounded: bool) -> float:
@@ -114,8 +116,7 @@ func _run_direction(bounds: Rect2, before: Vector2, foot: Vector2, grounded: boo
 	return 2
 
 func _collapse(pile: Pile, direction: int, landing_x: float = INF) -> void:
-	_scattered_bounds.append(pile.bounds)
-	_play_bones(pile.origin)
+	_play_bones(pile.bounds, is_finite(landing_x))
 	var visible_rect := pile.artwork.get_used_rect()
 	var parts: Array[Image] = []
 	for center in REFERENCE_CENTERS:
@@ -175,13 +176,17 @@ func _collapse(pile: Pile, direction: int, landing_x: float = INF) -> void:
 		tween.tween_property(sprite, "position:x", sprite.position.x + side * travel, 0.42).set_delay(delay).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 		tween.tween_property(sprite, "position:y", sprite.position.y + ground_gap, 0.22).set_delay(delay).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 
-func _play_bones(at: Vector2) -> void:
-	_bone_cooldown = 0.4
-	var sound := AudioStreamPlayer2D.new()
-	sound.stream = preload("res://assets/audio/environment/rattling_bones.mp3")
+func _play_bones(bounds: Rect2, landing: bool) -> void:
+	var sound := AudioStreamPlayer.new()
+	sound.stream = LAND_SOUND if landing else WALK_SOUND
 	sound.bus = preload("res://scripts/combat_audio.gd").bus()
-	sound.volume_db = -4.0
+	sound.volume_db = -7.0 if landing else -12.0
 	add_child(sound)
-	sound.position = at
-	sound.finished.connect(sound.queue_free)
+	_active_sounds[sound] = bounds.grow(CONTACT_MARGIN)
+	sound.finished.connect(_stop_bones.bind(sound))
 	sound.play()
+
+func _stop_bones(sound: AudioStreamPlayer) -> void:
+	_active_sounds.erase(sound)
+	sound.stop()
+	sound.queue_free()

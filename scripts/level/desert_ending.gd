@@ -77,7 +77,7 @@ func _ready() -> void:
   if not cows.is_empty():
    vocal_cows.append(cows[0])
    if cows.size() > 1:
-	vocal_cows.append(cows[-1])
+    vocal_cows.append(cows[-1])
 
 func _process(delta: float) -> void:
  if Engine.is_editor_hint() or completed or vocal_cows.is_empty() or get_tree().paused:

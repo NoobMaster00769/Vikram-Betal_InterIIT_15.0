@@ -47,7 +47,8 @@ func fly_to(from: Vector2, destination: Vector2, departure_arc: bool = true) -> 
 func _process(_delta: float) -> void:
 	if not track_departure or sprite == null:
 		return
-	var bounds: Rect2 = sprite.get_global_transform_with_canvas() * sprite.get_rect()
+	var frame := sprite.sprite_frames.get_frame_texture(sprite.animation, sprite.frame)
+	var bounds: Rect2 = sprite.get_global_transform_with_canvas() * Rect2(Vector2.ZERO, frame.get_size())
 	var on_screen := get_viewport_rect().intersects(bounds)
 	if departure_visible and not on_screen:
 		track_departure = false

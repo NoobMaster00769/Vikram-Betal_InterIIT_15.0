@@ -4,13 +4,16 @@ uniform float shadow_threshold = 0.52;
 uniform float hatching_density = 0.28;
 uniform float grain = 0.13;
 uniform float bands = 14.0;
+uniform vec2 sketch_direction = vec2(1.0);
+uniform vec2 sketch_wave = vec2(0.0, 0.014);
 
 const vec2 PRINT_GRID = vec2(560.0, 420.0);
 
 float band_mark(vec2 paper_uv) {
-	float row = min(floor(paper_uv.y * bands), bands - 1.0);
-	float travel = mix(paper_uv.x, 1.0 - paper_uv.x, mod(row, 2.0));
-	float stagger = sin(paper_uv.y * 210.0 + row * 2.5) * 0.014;
+	vec2 draw_uv = vec2(0.5) + (paper_uv - vec2(0.5)) * sketch_direction;
+	float row = min(floor(draw_uv.y * bands), bands - 1.0);
+	float travel = mix(draw_uv.x, 1.0 - draw_uv.x, mod(row, 2.0));
+	float stagger = sin(draw_uv.y * 210.0 + row * 2.5 + sketch_wave.x) * sketch_wave.y;
 	return row + clamp(travel + stagger, 0.0, 0.999);
 }
 

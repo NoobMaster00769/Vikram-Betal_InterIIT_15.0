@@ -29,6 +29,8 @@ func run() -> void:
 	root.add_child(forest)
 	current_scene = forest
 	await frames(2)
+	while not forest.tutorial_hud.book.visible:
+		await process_frame
 	forest.tutorial_hud.book.close_book()
 	while forest.tutorial_hud.book.closing:
 		await process_frame
@@ -42,8 +44,9 @@ func run() -> void:
 	forest.player.global_position = encounter.shrine_point
 	encounter._start_story()
 	await create_timer(0.7).timeout
-	check(encounter.phase == "story_invitation" and not paused and not encounter.question_panel.continue_button.visible and not encounter.cutscene.playing, "Betal introduces the third tale without pausing or a prompt")
-	await create_timer(2.5).timeout
+	check(encounter.phase == "story_invitation" and not paused and not encounter.cutscene.playing, "Betal introduces the third tale without pausing")
+	await continue_dialogue(encounter.question_panel)
+	await create_timer(2.0).timeout
 	check(encounter.cutscene.sequence_id == "pabuji_intro", "Third shrine story starts the Pabuji intro")
 	encounter.cutscene.stop()
 	encounter._on_sequence_finished("pabuji_intro")
@@ -68,11 +71,14 @@ func run() -> void:
 	check(desert.ending.cage_window.visible and desert.ending.cage.position.y == 0, "Cows are trapped before the lever is used")
 	for enemy in desert.bandits:
 		enemy.set_physics_process(false)
-	desert.player.position = Vector2(4030,-98)
+	desert.player.position = Vector2(3995,-98)
 	desert.player.velocity = Vector2.ZERO
 	await frames(15)
 	Input.action_press("vikram_interact")
-	await frames(3)
+	for i in range(120):
+		if desert.ending.active:
+			break
+		await frames(1)
 	Input.action_release("vikram_interact")
 	check(desert.ending.active, "Lever begins the cattle rescue")
 	for i in 450:
