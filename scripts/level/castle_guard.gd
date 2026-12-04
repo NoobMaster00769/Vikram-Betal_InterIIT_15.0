@@ -16,8 +16,8 @@ var sprite: AnimatedSprite2D
 var level: Node2D
 var rest_time: float = 0.0
 var blocked_time: float = 0.0
-const ALERT_MEMORY: float = 1.1
-const CLOSE_CATCH_DISTANCE: float = 32.0
+const ALERT_MEMORY: float = 0.9
+const SUSPICION_DECAY: float = 0.65
 const CONE_STEPS: int = 24
 # Both guard sprites share the same eye position relative to their feet.
 const GUARD_EYE := Vector2(5, -47)
@@ -108,23 +108,17 @@ func _update_detection(delta: float) -> void:
 	alert_left = maxf(0,alert_left-delta)
 	var player: CharacterBody2D = level.player
 	if player.hidden_in_cover:
-		suspicion = maxf(0,suspicion-delta*0.5)
+		suspicion = maxf(0, suspicion - delta * SUSPICION_DECAY)
 		return
-	var offset := player.global_position-global_position
-	var takedown_in_progress: bool = player.takedown_target == self and player.action_left > 0
-	var visible_player := can_see_player()
-	# Close catches obey exactly the same cone and walls as ordinary vision.
-	if visible_player and absf(offset.y) < 20 and absf(offset.x) <= CLOSE_CATCH_DISTANCE and not takedown_in_progress:
-		suspicion = 1
-		level.caught(self)
-		return
-	if visible_player:
-		var closeness := 1.0-clampf(offset.length()/view_range,0,1)
-		suspicion = minf(1,suspicion+delta*lerpf(1.2,5.5,closeness))
+	if can_see_player():
+		var distance := global_position.distance_to(player.global_position)
+		var closeness := 1.0 - clampf(distance / view_range, 0, 1)
+		# Nearby players fill the suspicion meter faster, with time to react.
+		suspicion = minf(1, suspicion + delta * lerpf(1.0, 3.5, closeness))
 		alert_left = ALERT_MEMORY
 		last_seen_x = player.global_position.x
 	elif alert_left <= 0:
-		suspicion = maxf(0,suspicion-delta*0.5)
+		suspicion = maxf(0, suspicion - delta * SUSPICION_DECAY)
 	if suspicion >= 1:
 		level.caught(self)
 
