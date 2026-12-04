@@ -32,6 +32,7 @@ var tutorial_button: Button
 var tutorial_collected := false
 var _tutorial_hud: CanvasLayer
 var background_music := preload("res://scripts/level/desert_background_music.gd").new()
+@onready var quicksand_checkpoint: Marker2D = $QuicksandCheckpoint
 
 func _ready() -> void:
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
@@ -247,9 +248,9 @@ func recover_player(rider: CharacterBody2D, quicksand_failure: bool = false, fel
 		var snapshot := FailureController.Snapshot
 		if snapshot.readable(get_viewport(), snapshot.subject_point(rider.trapped_horse)):
 			subject = rider.trapped_horse
-	var book_pose := -1 if quicksand_failure else maxi(0, rider.sprite.sprite_frames.get_frame_count(&"death") - 2)
+	var book_pose := -1 if quicksand_failure or fell_off_trail else maxi(0, rider.sprite.sprite_frames.get_frame_count(&"death") - 2)
 	var result := FailureController.request(self, kind, subject, &"Pabuji",
-		_retry_desert.bind(rider), Callable(), fell_off_trail, _play_failure.bind(rider, quicksand_failure), book_pose)
+		_retry_desert.bind(rider), Callable(), fell_off_trail, _play_failure.bind(rider, quicksand_failure, fell_off_trail), book_pose)
 	if result == FailureController.Result.ACCEPTED:
 		var outcome: StringName = await FailureController.active.completed
 		return outcome == &"retry"
@@ -293,10 +294,12 @@ func recover_player(rider: CharacterBody2D, quicksand_failure: bool = false, fel
 	recovering = false
 	return true
 
-func _play_failure(rider: CharacterBody2D, quicksand_failure: bool) -> void:
+func _play_failure(rider: CharacterBody2D, quicksand_failure: bool, fell_off_trail: bool) -> void:
 	if quicksand_failure and rider.horse_trapped and is_instance_valid(rider.trapped_horse) and rider.trapped_horse.visible:
 		var horse: AnimatedSprite2D = rider.trapped_horse
 		FailureController.play_death_drop(horse, horse, &"idle", 28.0)
+	elif fell_off_trail:
+		FailureController.play_death_drop(rider, rider.sprite, &"raise" if rider.mounted else &"fall", 100.0)
 	else:
 		FailureController.play_death_sprite(rider.sprite, &"idle" if quicksand_failure else &"death")
 
@@ -310,9 +313,15 @@ func _retry_desert(rider: CharacterBody2D) -> bool:
 
 func _reset_rider(rider: CharacterBody2D) -> void:
 	rider.respawn()
+	if rider.spawn_point == quicksand_checkpoint.global_position:
+		rider.facing = 1.0
+		rider.sprite.flip_h = false
 	rider.sprite.modulate = Color.WHITE
 	rider.sprite.play("idle")
-	camera.position = (rider.position + Vector2(75, -75)).round()
+	sync_respawn_camera()
+
+func sync_respawn_camera() -> void:
+	camera.position = (player.position + Vector2(75, -75)).round()
 	camera.reset_smoothing()
 	camera.force_update_scroll()
 
@@ -335,6 +344,10 @@ func _physics_process(_delta: float) -> void:
 		return
 	player.position.x = clampf(player.position.x, camera.limit_left + 12, camera.limit_right - 12)
 	if not recovering and not ending.active:
+		var checkpoint := quicksand_checkpoint.global_position
+		var feet: Vector2 = player.global_position
+		if not player.dying and player.is_on_floor() and feet.x >= checkpoint.x and feet.y >= checkpoint.y:
+			player.spawn_point = checkpoint
 		camera.position = (player.position + Vector2(75, -75)).round()
 	_update_mount_prompts()
 	_update_book_icons()
