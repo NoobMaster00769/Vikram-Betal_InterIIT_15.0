@@ -14,7 +14,7 @@
       ],
       "correct_choice": 1,
       "correct_response": "You were correct.\nCome find me again.",
-      "wrong_response": "You were wrong.\nCome find me again.",
+      "wrong_response": "You were wrong.\nA wrong answer costs you your life.",
       "retry_hint": "Think of Nachiketa's third boon. Would Yama's wealth and pleasures answer his question about death?",
       "lesson": "The pleasant can tempt us away from the good."
     },
@@ -31,7 +31,7 @@
       ],
       "correct_choice": 0,
       "correct_response": "You were correct.\nCome find me again.",
-      "wrong_response": "You were wrong.\nCome find me again.",
+      "wrong_response": "You were wrong.\nA wrong answer costs you your life.",
       "retry_hint": "Remember the well and the people Marvi was taken from. Could a throne replace the home she wanted?",
       "lesson": "A gilded offer cannot purchase another person’s freedom."
     },
@@ -48,7 +48,7 @@
       ],
       "correct_choice": 1,
       "correct_response": "You were correct.\nCome find me again.",
-      "wrong_response": "You were wrong.\nCome find me again.",
+      "wrong_response": "You were wrong.\nA wrong answer costs you your life.",
       "retry_hint": "Think of the messenger's warning. What would happen to Deval's cattle if Pabuji waited until after the wedding?",
       "lesson": "A promise has weight when keeping it costs something."
     }
