@@ -52,7 +52,7 @@ project/assembly_name="VikramBetal"
 
 [editor_plugins]
 
-enabled=PackedStringArray("res://addons/godot_ai/plugin.cfg", "res://addons/audio_inspector/plugin.cfg")
+enabled=PackedStringArray("res://addons/audio_inspector/plugin.cfg", "res://addons/godot_ai/plugin.cfg")
 
 [gameplay]
 

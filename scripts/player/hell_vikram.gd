@@ -66,7 +66,25 @@ func _build_frames(sheet_dir: String) -> SpriteFrames:
 	_add_sheet(frames, sheet_dir, "Hit", "Hurt", [0, 1, 2], 12, false)
 	_add_sheet(frames, sheet_dir, "Block", "Shield", [0, 1], 12, false)
 	_add_sheet(frames, sheet_dir, "Death", "Dead", [0, 1, 2], 10, false)
+	_add_cream_jump_sheet(frames, sheet_dir, "JumpStanding", [0, 0, 1, 1, 2, 2, 3, 3, 4, 5])
+	frames.add_frame("JumpStanding", frames.get_frame_texture("Idle", 0))
+	frames.add_frame("JumpStanding", frames.get_frame_texture("Idle", 0))
+	_add_cream_jump_sheet(frames, sheet_dir, "JumpRunning", [0, 0, 1, 1, 2, 2, 2, 3, 3, 4, 5])
+	frames.add_frame("JumpRunning", frames.get_frame_texture("Run", 0))
 	return frames
+
+func _add_cream_jump_sheet(frames: SpriteFrames, sheet_dir: String, animation: String, indices: Array[int]) -> void:
+	var sheet: Texture2D = load(sheet_dir + animation + ".tres")
+	frames.add_animation(animation)
+	frames.set_animation_loop(animation, false)
+	for index in indices:
+		var texture := AtlasTexture.new()
+		texture.atlas = sheet
+		texture.region = Rect2(index * 72, 0, 72, 80)
+		# Restore the original 128 × 128 cell and its registration point.
+		texture.margin = Rect2(28, 48, 56, 48)
+		texture.filter_clip = true
+		frames.add_frame(animation, texture)
 
 func _add_sheet(frames: SpriteFrames, sheet_dir: String, animation: String, file: String, indices: Array, fps: float, looped: bool) -> void:
 	frames.add_animation(animation)
