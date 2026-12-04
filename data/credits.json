@@ -46,7 +46,7 @@
   "scenes": [
 	{
 	  "id": "C1",
-	  "duration": 53,
+	  "duration": 41.3,
 	  "fade_in": 0.45,
 	  "finish_fade": 0.6,
 	  "enter": {
@@ -96,7 +96,7 @@
 	  "subtitles": [],
 	  "cues": [
 		{
-		  "t": 52.5,
+		  "t": 40.8,
 		  "name": "credits_complete",
 		  "data": {},
 		  "required_on_skip": true
@@ -131,27 +131,6 @@
 			"font_size": 42,
 			"height": 150,
 			"gap": 150
-		  },
-		  {
-			"id": "music_credit_tales",
-			"text": "MUSIC \u2014 THE TALES\nNachiketa \u2014 Thunderbird / Long Note Two\nMarvi \u2014 Sovereign\nPabuji \u2014 Eastern Thought\nKevin MacLeod (incompetech.com)",
-			"font_size": 30,
-			"height": 235,
-			"gap": 70
-		  },
-		  {
-			"id": "music_credit_cinematics",
-			"text": "MUSIC \u2014 THE JOURNEY\nMain Menu \u2014 Darkest Child\nRitual / Night of Chaos\nLightless Dawn / Intrepid / At Rest\nFive Armies / Exotic Battle / The Descent\nKevin MacLeod (incompetech.com)\nHell nightfall \u2014 The Long Dark (excerpt)\nScott Buckley (scottbuckley.com.au) \u2014 CC BY 4.0",
-			"font_size": 30,
-			"height": 320,
-			"gap": 70
-		  },
-		  {
-			"id": "music_credit_license",
-			"text": "Licensed under Creative Commons: By Attribution 4.0\nhttps://creativecommons.org/licenses/by/4.0/\nMusic excerpted, normalized and crossfaded for Katha Chakra",
-			"font_size": 26,
-			"height": 150,
-			"gap": 90
 		  },
 		  {
 			"text": "WITH THANKS\nTo the storytellers who keep these tales alive",

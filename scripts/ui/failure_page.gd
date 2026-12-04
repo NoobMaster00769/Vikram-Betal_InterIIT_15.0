@@ -9,6 +9,7 @@ const MESSAGE_PATH := "res://data/failure_messages.json"
 const GENERIC := {"title": "The Tale Pauses", "message": "Take a breath. The story can continue."}
 const PAGE_SIZE := Vector2(1920, 1080)
 const BOOK_OPENING := preload("res://scripts/minigames/book_opening.gd")
+const CHRONICLE_COVER := preload("res://scripts/ui/chronicle_cover.gd")
 const OPEN_FRAMES := BOOK_OPENING.FRAMES
 const STOCK_OPEN_BOOK := preload("res://addons/Super Asset Bundle #2 - Adventure Time v1.5/Updated Paper Book/Sprites/Inventory Book/Book Open and Close/Style 2/Open/4.png")
 const PAPER_SOUND := preload("res://assets/menu/sounds/paper.wav")
@@ -119,6 +120,11 @@ func play_story_opening(crop: Rect2, subject: Vector2, reduced_motion: bool) -> 
 		await get_tree().process_frame
 
 func play_story_closing(photo: Snapshot.Frame, reduced_motion: bool) -> void:
+	var cover := CHRONICLE_COVER.new()
+	cover.name = "VictoryCover"
+	add_child(cover)
+	tome_cover.texture = cover.get_texture()
+	tome_cover.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	_story_ornaments = true
 	_fold_story_book(1.0)
 	_set_content_visible(false, photo != null)
