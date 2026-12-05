@@ -39,6 +39,8 @@ var quicksand_look_ahead := Vector2.ZERO
 func _ready() -> void:
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	get_viewport().snap_2d_transforms_to_pixel = true
+	# Follow Pabuji after his movement on the same physics tick.
+	process_physics_priority = 100
 	var ground: TileMapLayer = $"Main Layer"
 	var bounds := ground.get_used_rect()
 	var tile_size := Vector2(ground.tile_set.tile_size)
