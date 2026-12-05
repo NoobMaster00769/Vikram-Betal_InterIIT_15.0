@@ -29,6 +29,7 @@ var flash_rect: ColorRect
 var top_bar: ColorRect
 var bottom_bar: ColorRect
 var skip_ring: Control
+var speed_hint: Label
 var markers: Node2D
 var scenes: Array = []
 var config: Dictionary = {}
@@ -36,6 +37,8 @@ var scene_data: Dictionary = {}
 var shot_data: Dictionary = {}
 var scene_index: int = -1
 var scene_playback_rate: float = 1.0
+var playback_speed: float = 1.0
+var input_focused := true
 var elapsed: float = 0.0
 var total_time: float = 0.0
 var active: bool = false
@@ -144,7 +147,7 @@ func build_hud() -> void:
 	skip_ring.position = Vector2(1800, 970)
 	hud.add_child(skip_ring)
 	var hint: Label = Label.new()
-	hint.text = "HOLD ANY KEY TO SKIP"
+	hint.text = "HOLD ANY OTHER KEY TO SKIP"
 	hint.position = Vector2(1440, 1007)
 	hint.add_theme_font_size_override("font_size", 20)
 	hint.add_theme_color_override("font_shadow_color", Color.BLACK)
@@ -152,7 +155,13 @@ func build_hud() -> void:
 	hint.add_theme_constant_override("shadow_offset_y", 4)
 	hint.modulate = Color(0.91, 0.86, 0.76, 0.65)
 	hint.visible = not loop_capture
+	hint.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	hud.add_child(hint)
+	speed_hint = hint.duplicate() as Label
+	speed_hint.name = "PlaybackSpeedHint"
+	speed_hint.position.y += 28.0
+	speed_hint.text = "HOLD Space FOR 2×"
+	hud.add_child(speed_hint)
 	flash_rect = rect(hud, Color(1, 0.416, 0.169, 0), Vector2.ZERO, Vector2(1920, 1080))
 	black = rect(hud, Color.BLACK, Vector2.ZERO, Vector2(1920, 1080))
 	black.name = "TransitionBlack"
@@ -160,6 +169,7 @@ func build_hud() -> void:
 func start() -> void:
 	if scenes.is_empty():
 		return
+	set_playback_speed(1.0)
 	if score != null and not score.consume_continuation():
 		score.stop()
 	if fade_tween != null:
@@ -173,16 +183,17 @@ func start() -> void:
 	scene_index = -1
 	load_scene(capture_index() if loop_capture else 0)
 	black.color.a = 1.0
-	fade_tween = create_tween()
+	fade_tween = create_playback_tween()
 	fade_tween.tween_property(black, "color:a", 0.0, float(scene_data.get("fade_in", 1.0)))
 	if bar_tween != null:
 		bar_tween.kill()
-	bar_tween = create_tween().set_parallel()
+	bar_tween = create_playback_tween().set_parallel()
 	bar_tween.tween_property(top_bar, "position:y", 0.0, 0.65)
 	bar_tween.tween_property(bottom_bar, "position:y", 1080.0 - float(config.get("bar_height", 90)), 0.65)
 
 func stop() -> void:
 	active = false
+	set_playback_speed(1.0)
 	builder.release()
 	transitioning = false
 	for tween: Tween in [fade_tween, flash_tween, bar_tween]:
@@ -270,6 +281,7 @@ func build_shot(data: Dictionary) -> void:
 	shot.name = str(shot_data.get("id", "Shot"))
 	world.add_child(shot)
 	builder.build(shot, shot_data)
+	update_particle_speed()
 	cinematic_text.configure(shot_data.get("text", []), subtitle.get_theme_font("normal_font"))
 	build_markers()
 	update_visuals(0.0)
@@ -297,15 +309,20 @@ func _process(delta: float) -> void:
 	if next_scene_requested and prepared_next_scene == null:
 		if ResourceLoader.load_threaded_get_status(next_scene_path) == ResourceLoader.THREAD_LOAD_LOADED:
 			prepared_next_scene = ResourceLoader.load_threaded_get(next_scene_path) as PackedScene
-	if not active or finishing:
+	if not active:
 		return
-	total_time += delta
+	if not loop_capture:
+		set_playback_speed(2.0 if input_focused and _input_devices.cutscene_fast_forward_pressed() else 1.0)
+	if finishing:
+		return
 	if not loop_capture:
 		skip_elapsed = skip_elapsed + delta if not held_inputs.is_empty() else 0.0
 		skip_ring.progress = clampf(skip_elapsed / float(config.get("skip_hold", 0.6)), 0, 1)
 		if skip_ring.progress >= 1.0:
 			finish()
 			return
+	delta *= playback_speed
+	total_time += delta
 	builder.poll()
 	if transitioning:
 		return
@@ -322,6 +339,28 @@ func _process(delta: float) -> void:
 			transition_to(scene_index + 1)
 		else:
 			finish()
+
+func create_playback_tween() -> Tween:
+	return create_tween().set_speed_scale(playback_speed)
+
+func set_playback_speed(speed: float) -> void:
+	if playback_speed == speed:
+		return
+	playback_speed = speed
+	speed_hint.text = "2× SPEED" if speed > 1.0 else "HOLD Space FOR 2×"
+	speed_hint.modulate.a = 1.0 if speed > 1.0 else 0.65
+	for tween: Tween in [fade_tween, flash_tween, bar_tween]:
+		if tween != null and tween.is_valid():
+			tween.set_speed_scale(speed)
+	audio.set_playback_speed(speed)
+	if score != null:
+		score.set_playback_speed(speed)
+	update_particle_speed()
+
+func update_particle_speed() -> void:
+	if shot != null:
+		for particles: CPUParticles2D in shot.find_children("*", "CPUParticles2D", true, false):
+			particles.speed_scale = playback_speed
 
 func update_visuals(delta: float) -> void:
 	var local_time: float = elapsed - cut_start
@@ -367,7 +406,7 @@ func flash(color: Color, duration: float = 0.1) -> void:
 	if flash_tween != null:
 		flash_tween.kill()
 	flash_rect.color = color
-	flash_tween = create_tween()
+	flash_tween = create_playback_tween()
 	flash_tween.tween_property(flash_rect, "color:a", 0.0, duration)
 
 func transition_to(index: int) -> void:
@@ -382,7 +421,7 @@ func transition_to(index: int) -> void:
 		transitioning = false
 		return
 	var duration: float = float(config.get("transition_seconds", 0.3))
-	fade_tween = create_tween()
+	fade_tween = create_playback_tween()
 	fade_tween.tween_property(black, "color:a", 1.0, duration)
 	fade_tween.tween_callback(func() -> void:
 		load_scene(index)
@@ -401,7 +440,7 @@ func finish() -> void:
 		score.fade_out(finish_duration)
 	if fade_tween != null:
 		fade_tween.kill()
-	fade_tween = create_tween()
+	fade_tween = create_playback_tween()
 	fade_tween.tween_property(black, "color:a", 1.0, finish_duration)
 	fade_tween.tween_callback(func() -> void:
 		active = false
@@ -454,6 +493,8 @@ func _input(event: InputEvent) -> void:
 			return
 	if loop_capture:
 		return
+	if event is InputEventKey and (event.physical_keycode == KEY_SPACE or event.keycode == KEY_SPACE):
+		return
 	var code: String = ""
 	var pressed: bool = false
 	if event is InputEventKey and not event.echo:
@@ -473,8 +514,11 @@ func _input(event: InputEvent) -> void:
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_APPLICATION_FOCUS_OUT:
+		input_focused = false
 		held_inputs.clear()
 		skip_elapsed = 0.0
+	elif what == NOTIFICATION_APPLICATION_FOCUS_IN:
+		input_focused = true
 
 func _exit_tree() -> void:
 	builder.release()

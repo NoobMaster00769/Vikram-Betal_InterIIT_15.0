@@ -109,7 +109,7 @@ func finish() -> void:
 	black.color.a = 0
 	flash_rect.color = Color(config.get("impact_color","#FFE4DE"))
 	flash_rect.color.a = 0
-	fade_tween = create_tween()
+	fade_tween = create_playback_tween()
 	fade_tween.tween_property(flash_rect,"color:a",1.0,float(config.get("impact_duration",.15)))
 	fade_tween.tween_callback(func() -> void:
 		active = false

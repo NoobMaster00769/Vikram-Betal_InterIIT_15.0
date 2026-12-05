@@ -19,7 +19,7 @@ func play_cue(cue: Dictionary) -> void:
 			if action == "stop":
 				stopping_player.stop()
 			else:
-				var tween: Tween = create_tween()
+				var tween: Tween = create_tween().set_speed_scale(playback_speed)
 				tween.tween_property(stopping_player, "volume_db", -70.0, float(cue.get("duration", 0.5)))
 				tween.tween_callback(stopping_player.stop)
 				fades[key] = tween
@@ -51,6 +51,7 @@ func play_cue(cue: Dictionary) -> void:
 		add_child(player)
 		tracks[key] = player
 	player.set_meta("path", path)
+	player.pitch_scale = playback_speed
 	player.set_meta("audio_source_path", path)
 	player.stream = stream
 	var bus: String = str(cue.get("bus", "Master"))
@@ -61,9 +62,15 @@ func play_cue(cue: Dictionary) -> void:
 	if float(cue.get("fade_in", 0.0)) > 0.0:
 		var target_volume: float = player.volume_db
 		player.volume_db = -50.0
-		var fade: Tween = create_tween()
+		var fade: Tween = create_tween().set_speed_scale(playback_speed)
 		fade.tween_property(player, "volume_db", target_volume, float(cue.fade_in))
 		fades[key] = fade
+
+func set_playback_speed(speed: float) -> void:
+	super.set_playback_speed(speed)
+	for tween: Tween in fades.values():
+		if tween.is_valid():
+			tween.set_speed_scale(speed)
 
 func stop() -> void:
 	super.stop()

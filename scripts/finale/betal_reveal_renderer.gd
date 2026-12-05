@@ -41,6 +41,11 @@ func update_visuals(delta: float) -> void:
 		closing_started = true
 		eye.reveal_at(builder.vec(closing_data.get("anchor",[.31,.28])),false,float(closing_data.get("duration",.5)),Color(closing_data.get("color","#3FD0C9")))
 
+func set_playback_speed(speed: float) -> void:
+	super.set_playback_speed(speed)
+	if eye != null:
+		eye.set_playback_speed(speed)
+
 func finish() -> void:
 	if eye != null: eye.reset()
 	super.finish()

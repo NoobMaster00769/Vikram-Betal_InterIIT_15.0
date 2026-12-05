@@ -5,6 +5,7 @@ var cursor: int = 0
 var bgm: AudioStreamPlayer
 var sfx: AudioStreamPlayer
 var bgm_path: String = ""
+var playback_speed := 1.0
 
 func _ready() -> void:
 	bgm = AudioStreamPlayer.new()
@@ -21,6 +22,11 @@ func update_time(time: float) -> void:
 	while cursor < cues.size() and time >= float(cues[cursor].get("t", 0.0)):
 		play_cue(cues[cursor])
 		cursor += 1
+
+func set_playback_speed(speed: float) -> void:
+	playback_speed = speed
+	for player: AudioStreamPlayer in get_children():
+		player.pitch_scale = speed
 
 func play_cue(cue: Dictionary) -> void:
 	if cue.get("path") == null or str(cue.get("path", "")).is_empty():

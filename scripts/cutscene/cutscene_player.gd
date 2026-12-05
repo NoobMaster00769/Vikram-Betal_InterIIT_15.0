@@ -96,6 +96,7 @@ func play(json_path: String, start_data: Dictionary = {}, pause_game: bool = tru
 		var handoff: Dictionary = data.get("handoff", {}).duplicate(true)
 		if renderer.score != null and not continue_to.is_empty():
 			carried_score = renderer.score
+			carried_score.set_playback_speed(1.0)
 			renderer.score = null
 			carried_score.reparent(self)
 			carry_target = continue_to

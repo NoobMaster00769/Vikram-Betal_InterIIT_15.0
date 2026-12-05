@@ -1,6 +1,6 @@
 extends Node2D
 ## Betal trails Vikram's movement after the reveal and waits at the arena entry.
-const FOLLOW_OFFSET := Vector2(-96.0, -64.0)
+const FOLLOW_OFFSET_X := -96.0
 const FOLLOW_DELAY := 0.5
 const INITIAL_FLIGHT_SPEED := 145.0
 const FLIGHT_SHEET := preload("res://assets/betal/Betaal-Flying-Away.png")
@@ -10,7 +10,7 @@ var follow_target: CharacterBody2D
 var hover_anchor := Vector2.ZERO
 var clock := 0.0
 var sprite := AnimatedSprite2D.new()
-var _flag_history: Array[Vector2] = []
+var _flag_history: Array[float] = []
 var _next_flag := 0
 var _approaching_flag := true
 var _in_flight := false
@@ -31,7 +31,7 @@ func _ready() -> void:
 	set_physics_process(following)
 	if following:
 		_flag_history.resize(maxi(1, roundi(FOLLOW_DELAY * Engine.physics_ticks_per_second)))
-		_flag_history.fill(follow_target.position + FOLLOW_OFFSET)
+		_flag_history.fill(follow_target.position.x + FOLLOW_OFFSET_X)
 		sprite.flip_h = true
 	_update_animation()
 
@@ -48,21 +48,21 @@ func _add_animation(frames: SpriteFrames, animation: StringName, sheet: Texture2
 func _physics_process(delta: float) -> void:
 	if not is_instance_valid(follow_target):
 		return
-	# Replay the flag's position half a second later, including reversals and stops.
-	var flag := _flag_history[_next_flag]
-	_flag_history[_next_flag] = follow_target.position + FOLLOW_OFFSET
+	# Replay the horizontal trail while keeping the height set at spawn.
+	var flag_x := _flag_history[_next_flag]
+	_flag_history[_next_flag] = follow_target.position.x + FOLLOW_OFFSET_X
 	_next_flag = (_next_flag + 1) % _flag_history.size()
 
-	var previous := hover_anchor
+	var previous_x := hover_anchor.x
 	if _approaching_flag:
-		hover_anchor = hover_anchor.move_toward(flag, INITIAL_FLIGHT_SPEED * delta)
-		_approaching_flag = not hover_anchor.is_equal_approx(flag)
+		hover_anchor.x = move_toward(hover_anchor.x, flag_x, INITIAL_FLIGHT_SPEED * delta)
+		_approaching_flag = not is_equal_approx(hover_anchor.x, flag_x)
 	else:
-		hover_anchor = flag
-	var movement := hover_anchor - previous
-	_in_flight = movement.length_squared() > 0.0001
-	if absf(movement.x) > 0.01:
-		sprite.flip_h = movement.x < 0.0
+		hover_anchor.x = flag_x
+	var movement_x := hover_anchor.x - previous_x
+	_in_flight = absf(movement_x) > 0.01
+	if _in_flight:
+		sprite.flip_h = movement_x < 0.0
 
 func _update_animation() -> void:
 	var animation := &"flight" if is_instance_valid(follow_target) and _in_flight else &"hover"

@@ -116,7 +116,7 @@ func transition_to(index: int) -> void:
 		reveal_material.set_shader_parameter("radius", 0.0)
 		reveal.visible = true
 		transitioning = false
-		fade_tween = create_tween()
+		fade_tween = create_playback_tween()
 		fade_tween.tween_method(set_reveal_radius, 0.0, 2.3, float(enter.get("duration", 1.0)))
 		fade_tween.tween_callback(func() -> void: reveal.visible = false)
 	elif mode == "hard":
@@ -132,7 +132,7 @@ func transition_to(index: int) -> void:
 	else:
 		transitioning = true
 		var duration: float = float(enter.get("duration", 0.25))
-		fade_tween = create_tween()
+		fade_tween = create_playback_tween()
 		fade_tween.tween_property(black, "color:a", 1.0, duration)
 		fade_tween.tween_callback(func() -> void:
 			load_scene(index)

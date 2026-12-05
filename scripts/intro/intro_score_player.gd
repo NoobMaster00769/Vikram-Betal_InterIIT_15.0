@@ -11,6 +11,7 @@ var keep_playing: bool = false
 var continuation: bool = false
 var continue_next_sync: bool = false
 var stream_path: String = ""
+var playback_speed := 1.0
 
 func configure(data: Dictionary) -> void:
 	var path: String = str(data.get("path", ""))
@@ -44,6 +45,14 @@ func clear_ramps() -> void:
 			ramp.kill()
 	ramps.clear()
 
+func set_playback_speed(speed: float) -> void:
+	playback_speed = speed
+	for voice: AudioStreamPlayer in voices:
+		voice.pitch_scale = speed
+	for ramp: Tween in ramps:
+		if ramp.is_valid():
+			ramp.set_speed_scale(speed)
+
 func sync_scene(marker: float, continuous: bool = false) -> void:
 	last_marker = marker
 	var preserve_playback: bool = continuous or continue_next_sync
@@ -62,7 +71,7 @@ func sync_scene(marker: float, continuous: bool = false) -> void:
 	incoming.volume_linear = 0.0
 	incoming.stream_paused = false
 	incoming.play(marker)
-	var ramp: Tween = create_tween().set_parallel()
+	var ramp: Tween = create_tween().set_speed_scale(playback_speed).set_parallel()
 	# Linear amplitude ramps avoid spending most of a dB fade almost inaudible.
 	ramp.tween_property(incoming,"volume_linear",db_to_linear(target_db),crossfade if outgoing.playing else fade_in).set_trans(Tween.TRANS_SINE)
 	if outgoing.playing:
@@ -74,7 +83,7 @@ func fade_out(duration: float) -> void:
 	clear_ramps()
 	for voice: AudioStreamPlayer in voices:
 		if voice.playing:
-			var ramp: Tween = create_tween()
+			var ramp: Tween = create_tween().set_speed_scale(playback_speed)
 			ramp.tween_property(voice,"volume_linear",0.0,maxf(.01,duration)).set_trans(Tween.TRANS_SINE)
 			ramp.tween_callback(voice.stop)
 			ramps.append(ramp)
@@ -89,6 +98,7 @@ func stop() -> void:
 
 func release_tail(duration: float = 1.2) -> void:
 	# A short visual handoff may remove its renderer before a musical fade completes.
+	set_playback_speed(1.0)
 	reparent(get_tree().root)
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	fade_out(duration)

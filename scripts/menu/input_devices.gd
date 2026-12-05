@@ -28,6 +28,7 @@ const UI_BUTTONS := {"ui_accept": JOY_BUTTON_A, "ui_cancel": JOY_BUTTON_B,
 	"ui_up": JOY_BUTTON_DPAD_UP, "ui_down": JOY_BUTTON_DPAD_DOWN,
 	"ui_focus_next": JOY_BUTTON_RIGHT_SHOULDER, "ui_focus_prev": JOY_BUTTON_LEFT_SHOULDER}
 const RHYTHM_BUTTONS := [JOY_BUTTON_LEFT_SHOULDER, JOY_BUTTON_A, JOY_BUTTON_B, JOY_BUTTON_RIGHT_SHOULDER]
+const CUTSCENE_TRIGGER_THRESHOLD := 0.5
 const CUES := { # weak, strong, seconds, priority
 	"focus": [0.09, 0.0, 0.025, 0], "select": [0.19, 0.06, 0.045, 1],
 	"jump": [0.12, 0.03, 0.055, 1], "land": [0.12, 0.22, 0.09, 2],
@@ -52,6 +53,8 @@ func _ready() -> void:
 	_add_key("puzzle_retry", KEY_R)
 	_add_key("puzzle_rules", KEY_F1)
 	_add_key("puzzle_undo", KEY_BACKSPACE)
+	InputMap.add_action("cutscene_fast_forward")
+	_add_key("cutscene_fast_forward", KEY_SPACE)
 	Input.joy_connection_changed.connect(_connection_changed)
 	Preferences.changed.connect(_preferences_changed)
 	get_tree().node_added.connect(_node_added)
@@ -186,6 +189,15 @@ func accepts(event: InputEvent) -> bool:
 		return Preferences.values.input_mode != "Keyboard" and event.device == active_device
 	return true
 
+func cutscene_fast_forward_pressed() -> bool:
+	if Input.is_action_pressed("cutscene_fast_forward"):
+		return true
+	if active_device < 0 or Preferences.values.input_mode == "Keyboard":
+		return false
+	# Read both standardized trigger axes from the current controller, including after a device switch.
+	return maxf(Input.get_joy_axis(active_device, JOY_AXIS_TRIGGER_LEFT),
+		Input.get_joy_axis(active_device, JOY_AXIS_TRIGGER_RIGHT)) >= CUTSCENE_TRIGGER_THRESHOLD
+
 func _input(event: InputEvent) -> void:
 	if event is InputEventJoypadMotion and accepts(event):
 		if event.axis == JOY_AXIS_LEFT_X: _navigation_stick.x = event.axis_value
@@ -284,11 +296,13 @@ func button_name(index: int) -> String:
 
 func prompt(action: String) -> String:
 	if controller_active:
+		if action == "cutscene_fast_forward":
+			return {"PlayStation": "L2 / R2", "Nintendo": "ZL / ZR"}.get(family(), "LT / RT")
 		if action == "player_sneak": return "L2" if family() == "PlayStation" else "LT"
 		if action in BUTTONS: return button_name(BUTTONS[action])
 		if action in UI_BUTTONS: return button_name(UI_BUTTONS[action])
 		return "Left stick / D-pad"
-	return {"vikram_jump": "Space", "vikram_attack": "Left click", "vikram_interact": "E", "player_dash": "Left Shift", "player_sneak": "Shift", "tutorial_book": "Alt", "clue_book": "Tab", "ui_accept": "Enter", "ui_cancel": "Esc", "pause_game": "Esc"}.get(action, "Arrows")
+	return {"vikram_jump": "Space", "vikram_attack": "Left click", "vikram_interact": "E", "player_dash": "Left Shift", "player_sneak": "Shift", "tutorial_book": "Alt", "clue_book": "Tab", "ui_accept": "Enter", "ui_cancel": "Esc", "pause_game": "Esc", "cutscene_fast_forward": "Space"}.get(action, "Arrows")
 
 func adapt_text(source: String) -> String:
 	if not controller_active or source.begins_with("Enter the "): return source
@@ -306,6 +320,8 @@ func adapt_text(source: String) -> String:
 	if "Press 1 or 2" in result: return "D-pad to choose · %s to answer" % prompt("ui_accept")
 	if "Hit tiles at the gold line" in result: return "Use %s / %s / %s / %s at the gold line.\nHold the button until a long tile’s tail clears." % [rhythm_button(0), rhythm_button(1), rhythm_button(2), rhythm_button(3)]
 	if result == "E": return prompt("vikram_interact")
+	if result == "HOLD Space FOR 2×": return "HOLD %s FOR 2×" % prompt("cutscene_fast_forward")
+	if result == "HOLD ANY OTHER KEY TO SKIP": return "HOLD %s TO SKIP" % prompt("ui_accept")
 	if "HOLD ANY KEY" in result: return result.replace("HOLD ANY KEY", "HOLD " + prompt("ui_accept"))
 	var replacements := {
 		"Chess · Left mouse": "Chess · D-pad + " + prompt("ui_accept"), "Mandala · Arrow keys": "Mandala · D-pad", "A / D  or  ← / →": "Left stick / D-pad", "A / D": "Left stick / D-pad", "A/D": "Left stick / D-pad",
