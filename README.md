@@ -9,6 +9,7 @@
 2. We have added the exe file in zip as well as added a drive link that has the exe file in it. 
 3. The first launch may take a few seconds. Select **Begin the tale** when the main menu appears.
 4. Use Headphones and Controller for enhanced experience.
+5. When prompted with "Unknown author this might contain harmful..." prompt when running the exe please click run anyways from more options.
 
 
 ## Cultural Foundation and Design Philosophy
