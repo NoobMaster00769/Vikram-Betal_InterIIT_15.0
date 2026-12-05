@@ -159,7 +159,7 @@ func build_hud() -> void:
 	hud.add_child(hint)
 	speed_hint = hint.duplicate() as Label
 	speed_hint.name = "PlaybackSpeedHint"
-	speed_hint.position.y += 28.0
+	speed_hint.position = Vector2(64, hint.position.y)
 	speed_hint.text = "HOLD Space FOR 2×"
 	hud.add_child(speed_hint)
 	flash_rect = rect(hud, Color(1, 0.416, 0.169, 0), Vector2.ZERO, Vector2(1920, 1080))
