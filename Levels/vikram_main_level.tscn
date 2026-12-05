@@ -15761,6 +15761,7 @@ shape = SubResource("RectangleShape2D_jungle_41")
 metadata/level_boundary = true
 
 [node name="RopeBridgeMotion" type="Node2D" parent="." unique_id=1203017318]
+z_index = 100
 script = ExtResource("19_baked_bridge")
 deck_points = PackedVector2Array(-288, -2, -272, -1, -256, 3, -240, 6, -224, 10, -208, 13, -192, 14, -176, 14, -160, 13, -144, 11, -128, 9, -112, 5, -96, 1, -80, 0)
 use_baked_collision = true
