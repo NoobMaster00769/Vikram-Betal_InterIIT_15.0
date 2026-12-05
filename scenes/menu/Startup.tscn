@@ -1,6 +1,6 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene format=3 uid="uid://c1ixkmxrgi0mq"]
 
-[ext_resource type="PackedScene" path="res://scenes/menu/MainMenu.tscn" id="1_menu"]
+[ext_resource type="PackedScene" uid="uid://d17waxfumks54" path="res://scenes/menu/MainMenu.tscn" id="1_menu"]
 
-[node name="Startup" instance=ExtResource("1_menu")]
+[node name="Startup" unique_id=453406048 instance=ExtResource("1_menu")]
 play_startup_splash = true
