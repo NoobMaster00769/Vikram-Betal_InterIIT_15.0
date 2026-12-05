@@ -389,13 +389,6 @@ func _on_primary_pressed() -> void:
 			_load_chart(stage + 1)
 		_start_round()
 
-func _debug_complete() -> void:
-	_load_chart(CHART.data.stages.size() - 1)
-	_reset_attempt()
-	correct = notes.size()
-	judgments.fill(Judgment.PERFECT)
-	_complete()
-
 func _leave() -> void:
 	if phase == Phase.CLOSED:
 		return
@@ -476,9 +469,7 @@ func _input(event: InputEvent) -> void:
 				_release_lane(lane)
 			get_viewport().set_input_as_handled()
 		return
-	if key == KEY_F2 and OS.is_debug_build() and not notes.is_empty() and not sequence_passed:
-		_debug_complete()
-	elif key == KEY_R and not notes.is_empty() and not stage_passed:
+	if key == KEY_R and not notes.is_empty() and not stage_passed:
 		_start_round()
 	elif phase == Phase.PLAY and lane >= 0:
 		var was_down := keyboard_keys_down.has(LETTER_KEYS[lane]) or keyboard_keys_down.has(ARROW_KEYS[lane])

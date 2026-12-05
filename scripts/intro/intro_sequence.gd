@@ -30,7 +30,6 @@ var top_bar: ColorRect
 var bottom_bar: ColorRect
 var skip_ring: Control
 var speed_hint: Label
-var markers: Node2D
 var scenes: Array = []
 var config: Dictionary = {}
 var scene_data: Dictionary = {}
@@ -44,7 +43,6 @@ var total_time: float = 0.0
 var active: bool = false
 var transitioning: bool = false
 var finishing: bool = false
-var anchors_visible: bool = false
 var skip_elapsed: float = 0.0
 var held_inputs: Dictionary = {}
 var fade_tween: Tween
@@ -139,10 +137,6 @@ func build_hud() -> void:
 	cinematic_text = CinematicText.new()
 	cinematic_text.name = "CinematicText"
 	hud.add_child(cinematic_text)
-	markers = Node2D.new()
-	markers.name = "AnchorMarkers"
-	hud.add_child(markers)
-	markers.visible = false
 	skip_ring = SkipRing.new()
 	skip_ring.position = Vector2(1800, 970)
 	hud.add_child(skip_ring)
@@ -283,27 +277,7 @@ func build_shot(data: Dictionary) -> void:
 	builder.build(shot, shot_data)
 	update_particle_speed()
 	cinematic_text.configure(shot_data.get("text", []), subtitle.get_theme_font("normal_font"))
-	build_markers()
 	update_visuals(0.0)
-
-func build_markers() -> void:
-	for child: Node in markers.get_children():
-		markers.remove_child(child)
-		child.queue_free()
-	for anchor: Dictionary in builder.anchors:
-		var marker: Node2D = Node2D.new()
-		markers.add_child(marker)
-		marker.set_meta("anchor_node", anchor.node)
-		var cross: Line2D = Line2D.new()
-		cross.points = PackedVector2Array([Vector2(-15, 0), Vector2(15, 0), Vector2.ZERO, Vector2(0, -15), Vector2(0, 15)])
-		cross.width = 2.0
-		cross.default_color = Color("3fd0c9")
-		marker.add_child(cross)
-		var label: Label = Label.new()
-		label.text = str(anchor.name)
-		label.position = Vector2(18, -24)
-		label.add_theme_font_size_override("font_size", 24)
-		marker.add_child(label)
 
 func _process(delta: float) -> void:
 	if next_scene_requested and prepared_next_scene == null:
@@ -392,10 +366,6 @@ func update_visuals(delta: float) -> void:
 		var cue: Dictionary = flashes[flash_cursor]
 		flash(Color(cue.get("color", "#FF6A2B")), float(cue.get("duration", 0.1)))
 		flash_cursor += 1
-	if anchors_visible:
-		for marker: Node2D in markers.get_children():
-			var anchor: Node2D = marker.get_meta("anchor_node")
-			marker.position = anchor.global_position
 
 func shake(strength: float, duration: float) -> void:
 	shake_strength = strength
@@ -476,15 +446,10 @@ func _complete_intro() -> void:
 func _input(event: InputEvent) -> void:
 	if not active or finishing:
 		return
+	if event is InputEventKey and (event.keycode in [KEY_F2, KEY_F3] or event.physical_keycode in [KEY_F2, KEY_F3]):
+		return
 	if OS.is_debug_build() and event is InputEventKey and event.pressed and not event.echo:
 		var key: int = event.keycode
-		if key == KEY_F3 and not event.shift_pressed:
-			# Bare F3 is reserved for the global boss shortcut.
-			if event.ctrl_pressed:
-				anchors_visible = not anchors_visible
-				markers.visible = anchors_visible
-				get_viewport().set_input_as_handled()
-			return
 		if key >= KEY_F1 and key <= KEY_F8:
 			var target: int = key - KEY_F1
 			if target < scenes.size():

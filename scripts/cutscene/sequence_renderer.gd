@@ -18,10 +18,6 @@ func update_visuals(delta: float) -> void:
 		extra_zoom += smoothstep(float(cue.get("t",0)),float(cue.get("t",0))+float(cue.get("duration",.18)),elapsed)*float(cue.get("amount",.03))
 	world.scale += Vector2.ONE*extra_zoom
 	world.position -= camera_pivot*extra_zoom
-	if anchors_visible:
-		for marker: Node2D in markers.get_children():
-			var anchor: Node2D = marker.get_meta("anchor_node")
-			marker.position = anchor.global_position
 
 func _input(event: InputEvent) -> void:
 	if not active or finishing:
@@ -33,6 +29,6 @@ func _input(event: InputEvent) -> void:
 				transition_to(index)
 			get_viewport().set_input_as_handled()
 			return
-		if event.keycode >= KEY_F1 and event.keycode <= KEY_F8 and event.keycode != KEY_F3:
+		if event.keycode >= KEY_F1 and event.keycode <= KEY_F8:
 			return
 	super._input(event)

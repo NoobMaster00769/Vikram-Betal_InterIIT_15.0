@@ -34,7 +34,3 @@ func update_visuals(delta: float) -> void:
 	world.scale = Vector2.ONE * zoom
 	world.position -= camera_pivot * (zoom - 1.0)
 	world.position += event_offset * smoothstep(event_at, event_at + event_duration, elapsed)
-	if anchors_visible:
-		for marker: Node2D in markers.get_children():
-			var anchor: Node2D = marker.get_meta("anchor_node")
-			marker.position = anchor.global_position

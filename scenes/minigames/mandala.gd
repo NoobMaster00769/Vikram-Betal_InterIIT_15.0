@@ -741,28 +741,6 @@ func _input(event: InputEvent) -> void:
 		elif event.is_action_pressed("ui_cancel"):
 			close_book()
 			get_viewport().set_input_as_handled()
-	if OS.is_debug_build() and is_visible_in_tree() and event is InputEventKey and event.pressed and not event.echo and (event.keycode == KEY_F2 or event.physical_keycode == KEY_F2):
-		get_viewport().set_input_as_handled()
-		_dev_solve()
-
-
-func _dev_solve() -> void:
-	if solved or _closed or tile_nodes.is_empty():
-		return
-	_stop_turn_audio()
-	for i in tile_nodes.size():
-		if tile_tweens[i] != null:
-			tile_tweens[i].kill()
-			tile_tweens[i] = null
-		tile_steps[i] = 0
-		_glow[i] = 0.0
-		_target_angles[i] = 0.0
-		tile_nodes[i].rotation = 0.0
-		tile_nodes[i].scale = Vector2.ONE
-		tile_nodes[i].modulate = Color.WHITE
-		tile_nodes[i].z_index = 0
-	busy = false
-	_check_win()
 
 
 func _unhandled_key_input(event: InputEvent) -> void:

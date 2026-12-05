@@ -77,10 +77,6 @@ func _input(event: InputEvent) -> void:
 		return
 	if event.is_action_pressed("ui_cancel") or event.is_action_pressed("pause_game"):
 		return
-	if event is InputEventKey and event.pressed and not event.echo:
-		if OS.is_debug_build() and (event.keycode == KEY_F2 or event.physical_keycode == KEY_F2):
-			finish()
-			return
 	get_viewport().set_input_as_handled()
 
 static func cover_book(transition: Control) -> Array[CanvasItem]:

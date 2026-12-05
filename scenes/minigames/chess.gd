@@ -178,7 +178,6 @@ var _was_tree_paused := false
 var _closed := false
 var _page_turn_audio := AudioStreamPlayer.new()
 var _position_counts: Dictionary = {}
-var _dev_solving: bool = false
 
 
 var show_level_behind := false
@@ -698,27 +697,6 @@ func _on_result_pressed() -> void:
 			close_book()
 
 
-func _dev_solve() -> void:
-	if _closed or _state == State.WON or _dev_solving:
-		return
-	_dev_solving = true
-	# Cancel pending AI turns and automatic failure retries.
-	_attempt_serial += 1
-	_enemy_pending = false
-	while _turning:
-		await get_tree().process_frame
-		if _closed:
-			return
-	_rules_open = false
-	_turn_texture = null
-	_raja = Vector2i(_raja.x, 0)
-	_rebuild_board_state()
-	_update_tabs()
-	_win()
-	queue_redraw()
-	_dev_solving = false
-
-
 func _input(event: InputEvent) -> void:
 	if not is_visible_in_tree() or _closed: return
 	if event is InputEventJoypadButton and _input_devices.accepts(event):
@@ -728,13 +706,9 @@ func _input(event: InputEvent) -> void:
 		elif event.is_action_pressed("ui_cancel"):
 			close_book()
 			get_viewport().set_input_as_handled()
-	if event is InputEventKey and event.pressed and not event.echo:
-		if OS.is_debug_build() and is_visible_in_tree() and (event.keycode == KEY_F2 or event.physical_keycode == KEY_F2):
-			get_viewport().set_input_as_handled()
-			_dev_solve()
-		elif event.keycode == KEY_F1 and _state != State.LOST:
-			_turn_page()
-			get_viewport().set_input_as_handled()
+	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_F1 and _state != State.LOST:
+		_turn_page()
+		get_viewport().set_input_as_handled()
 
 
 func close_book() -> void:
